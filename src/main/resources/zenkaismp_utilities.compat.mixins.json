@@ -1,0 +1,13 @@
+{
+  "required": false,
+  "minVersion": "0.8",
+  "package": "fr.zenkaismputilities.compat",
+  "compatibilityLevel": "JAVA_17",
+  "plugin": "fr.zenkaismputilities.compat.CompatPlugin",
+  "refmap": "zenkaismp_utilities.refmap.json",
+  "client": ["KiHandMixin", "KiQueueMixin", "TrackerMixin", "RegionMixin", "InvasionMixin", "TrophyMixin", "LobbyMapMixin", "HitShakeMixin", "KiShakeMixin",
+    "OwnAuraMixin", "LegendaryAuraMixin", "AuraRocksMixin", "AuraParticleMixin",
+    "FastVertexMixin", "LayerSortMixin", "HairMixin",
+    "CrowdBufferMixin", "CrowdBoneMixin", "CrowdCubesMixin", "CrowdWorldMixin", "TwinMixin", "MaskMixin",
+    "SpareStatsMixin", "HairLayerMixin", "HairStateMixin", "CapeDrawMixin", "CapeStateMixin", "StackMixin", "ItemDrawMixin", "HatDrawMixin", "DepthSortMixin", "DepthOrderMixin", "SkinFilesMixin", "ArmorNameMixin"]
+}

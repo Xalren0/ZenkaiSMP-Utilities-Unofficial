@@ -1,0 +1,27 @@
+modLoader="javafml"
+loaderVersion="[48,)"
+license="MIT"
+
+[[mods]]
+modId="zenkaismp_utilities"
+version="${mod_version}"
+displayName="ZenkaiSMP Utilities (Unofficial)"
+authors="Xalren"
+logoFile="zenkaismp_utilities_logo.png"
+displayTest="IGNORE_ALL_VERSION"
+description="Camera, HUD editor, borderless window and shortcut wheel for ZenkaiSMP. Unofficial, fan-made, client side."
+
+[[dependencies.zenkaismp_utilities]]
+modId="minecraft"
+mandatory=true
+versionRange="[1.20.2,1.20.3)"
+ordering="NONE"
+side="CLIENT"
+
+# L'ancien jar (autre identifiant, mêmes fonctions) ferait tout en double, ventes comprises : Forge refuse les deux ensemble.
+[[dependencies.zenkaismp_utilities]]
+modId="zenkaicam"
+mandatory=false
+versionRange="[REMOVE-THE-OLD-JAR]"
+ordering="NONE"
+side="CLIENT"

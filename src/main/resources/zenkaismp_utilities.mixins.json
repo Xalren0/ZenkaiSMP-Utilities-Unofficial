@@ -1,0 +1,10 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "fr.zenkaismputilities.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "refmap": "zenkaismp_utilities.refmap.json",
+  "client": ["ParticleMixin", "EntityAccess", "ParticleEngineMixin", "CameraMixin", "GuiGraphicsMixin", "ChatComponentMixin", "ChatAccess", "ChatScreenAccess", "EntityMixin", "EntityRenderDispatcherMixin", "RenderSystemMixin", "FontAccessor", "GuiMixin", "LocalPlayerMixin", "GameRendererMixin", "ClientPacketListenerMixin",
+    "DownloadedPackSourceMixin", "PackRepositoryMixin", "ConnectScreenMixin", "MinecraftMixin", "ResourcePackPacketMixin", "ClientCommonPacketListenerMixin"],
+  "injectors": { "defaultRequire": 1 }
+}

@@ -1,0 +1,285 @@
+# Mots masqués par le filtre du chat (langage au-dessus de PEGI 12).
+# mot : le mot entier.  mot* : tout mot qui commence ainsi.  *mot* : tout mot qui le contient.
+# -mot : exception, jamais masquée.  Minuscules sans accent, sauf le ñ.
+# Les jurons légers (damn, crap, noob, idiot...) ne sont pas dans la liste.
+# Attention aux mots innocents dans une autre langue : con (es), bite (en), pede (pt), niquel (es, pt)...
+
+# Anglais
+*fuck*
+fuk
+fuking
+fukin
+fuker
+fuked
+fck
+fcking
+fcked
+fking
+fkin
+phuck*
+motherf*
+stfu
+shit*
+*shit
+shyt
+-shitake*
+-shiitake*
+ass
+asses
+-assess
+asshole*
+arsehole*
+dumbass*
+jackass*
+bitch*
+biatch*
+btch
+cunt*
+whore*
+slut*
+thot
+thots
+dick
+dicks
+dickhead*
+cock
+cocks
+cocksuck*
+pussy
+pussies
+penis*
+vagina*
+dildo*
+porn*
+hentai
+milf
+milfs
+blowjob*
+handjob*
+cum
+cums
+cumming
+jizz*
+boner
+boners
+boob
+boobs
+boobies
+tits
+titties
+anal
+orgasm*
+masturbat*
+rape
+raped
+rapes
+raping
+rapist*
+wank*
+twat*
+prick
+pricks
+bollocks
+bastard*
+*nigger*
+*nigga*
+niga
+nigas
+*faggot*
+fag
+fags
+dyke
+dykes
+tranny
+trannies
+retard*
+-en retard
+-du retard
+-de retard
+-le retard
+kike
+kikes
+spic
+spics
+chink
+chinks
+coon
+coons
+gook
+gooks
+paki
+pakis
+beaner*
+wetback*
+kys
+kill yourself
+kill urself
+kill ur self
+kill your self
+
+# Espagnol
+puta
+putas
+puto
+putos
+putit*
+putisim*
+hijoput*
+hijaput*
+hijueput*
+jueput*
+joput*
+hdp
+hijo de perra
+hija de perra
+mierda*
+pendej*
+cabron*
+gilipoll*
+coño*
+culo
+culos
+culero*
+culiao*
+culiad*
+joder
+jodete
+jodido*
+jodida*
+verga
+vergas
+polla
+pollas
+chinga*
+chingue*
+marica
+maricas
+maricon*
+mamaguevo*
+mamahuevo*
+mamagueb*
+mamabicho*
+malparid*
+gonorrea*
+follar
+follarte
+follando
+follate
+prostitut*
+subnormal*
+retrasad*
+mongolic*
+mogolic*
+concha de tu madre
+concha tu madre
+conchatumadre
+conchetumare
+conchetumadre
+ctm
+me cago en
+chupame*
+chupala
+chupapolla*
+chupapija*
+pija
+pijas
+tetas
+sidoso*
+suicidate
+matate
+
+# Portugais (Brésil et Portugal)
+caralh*
+krl
+porra
+foda
+fodas
+fodase
+foder
+fodendo
+fodid*
+fuder
+fudid*
+fudeu
+merda
+merdas
+bosta
+bostas
+buceta*
+boceta*
+xota
+xoxota*
+xereca*
+piroca*
+cuzao
+cuzoes
+cuzinho
+no cu
+seu cu
+teu cu
+arrombad*
+viado
+viados
+viadinho*
+viadao
+boiola*
+baitola*
+punhet*
+puteiro*
+putaria*
+filhodaput*
+filhadaput*
+fdp
+vtnc
+vtmnc
+tmnc
+vsf
+pqp
+corno
+cornos
+vagabund*
+desgracad*
+escroto
+escrota
+estupr*
+traveco*
+
+# Français
+putain*
+pute
+putes
+connard*
+connass*
+conne
+connes
+encul*
+enfoir*
+salop*
+salaud*
+batard*
+merde*
+couille*
+nique
+niquer
+niquez
+ntm
+trou du cul
+tapette*
+bougnoul*
+branleur*
+branler
+suicide toi
+
+# Autres
+arschloch*
+hurensohn*
+fotze*
+wichser*
+scheisse
+ficken
+cazzo
+vaffanculo
+stronzo
+kurwa
+blyat
+cyka

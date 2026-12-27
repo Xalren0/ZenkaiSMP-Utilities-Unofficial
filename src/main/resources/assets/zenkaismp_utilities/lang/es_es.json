@@ -1,0 +1,12 @@
+{
+  "key.categories.zenkaismp_utilities": "ZenkaiSMP Utilities (Unofficial)",
+  "key.zenkaismp_utilities.menu": "Abrir el menú",
+  "key.zenkaismp_utilities.wheel": "Rueda de atajos (mantener)",
+  "key.zenkaismp_utilities.mode": "Cambiar modo de cámara",
+  "key.zenkaismp_utilities.zoom": "Zoom (mantener + rueda)",
+  "key.zenkaismp_utilities.look": "Zoom OptiFine (mantener)",
+  "key.zenkaismp_utilities.freeview": "Vista libre (mirar alrededor)",
+  "key.zenkaismp_utilities.photo": "Modo foto",
+  "key.zenkaismp_utilities.wheeladd": "Añadir rueda",
+  "key.zenkaismp_utilities.wheelremove": "Borrar rueda"
+}

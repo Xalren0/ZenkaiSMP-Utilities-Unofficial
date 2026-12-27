@@ -1,0 +1,17 @@
+package fr.zenkaismputilities.mixin;
+
+import fr.zenkaismputilities.HandRefill;
+import net.minecraft.client.player.LocalPlayer;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+
+/** Un objet jeté exprès n'est pas remplacé dans la main. */
+@Mixin(LocalPlayer.class)
+public abstract class LocalPlayerMixin {
+    @Inject(method = "drop(Z)Z", at = @At("HEAD"), require = 0)
+    private void zenkaismp$drop(boolean all, CallbackInfoReturnable<Boolean> cir) {
+        HandRefill.dropped();
+    }
+}

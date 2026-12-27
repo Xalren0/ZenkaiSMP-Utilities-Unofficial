@@ -1,0 +1,84 @@
+package fr.zenkaismputilities;
+
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.EditBox;
+
+import java.util.Collections;
+import java.util.List;
+
+/** Ajouter, renommer, ordonner les raccourcis de la roue. */
+public final class WheelEditor extends ZScreen {
+    /** Roue en cours d'édition, à partir de 0. */
+    static int page;
+
+    private static List<Settings.Shortcut> list() {
+        List<List<Settings.Shortcut>> wheels = Settings.get().wheels;
+        page = Math.max(0, Math.min(page, wheels.size() - 1));
+        return wheels.get(page);
+    }
+
+    public WheelEditor() {
+        super(L.t("Wheel editor", "Éditeur de roues"));
+    }
+
+    @Override
+    protected void init() {
+        List<Settings.Shortcut> list = list();
+        int x = width / 2 - 150, y = 30;
+        for (int i = 0; i < list.size() && i < Settings.MAX_SHORTCUTS; i++) {
+            int index = i;
+            Settings.Shortcut shortcut = list.get(i);
+            addRenderableWidget(new Ui.Btn(x, y, 22, "", "",
+                    () -> open(new IconPicker(this, shortcut.icon, icon -> shortcut.icon = icon))).tip(L.t("Click to change the icon.", "Clique pour changer l'icône.")));
+            EditBox label = Ui.input(x + 27, y + 1, 76, 14, L.t("Name", "Nom"), 14);
+            label.setValue(shortcut.label);
+            label.setResponder(v -> shortcut.label = v);
+            addRenderableWidget(label);
+            EditBox command = Ui.input(x + 108, y + 1, 130, 14, L.t("Command", "Commande"), 100);
+            command.setValue(shortcut.command);
+            command.setResponder(v -> shortcut.command = v);
+            addRenderableWidget(command);
+            addRenderableWidget(new Ui.Btn(x + 242, y, 18, "^", "", () -> {
+                if (index > 0) Collections.swap(list, index, index - 1);
+                rebuildWidgets();
+            }).tip(L.t("Move up.", "Monter d'une place.")));
+            addRenderableWidget(new Ui.Btn(x + 262, y, 18, "v", "", () -> {
+                if (index < list.size() - 1) Collections.swap(list, index, index + 1);
+                rebuildWidgets();
+            }).tip(L.t("Move down.", "Descendre d'une place.")));
+            addRenderableWidget(new Ui.Btn(x + 282, y, 18, "x", "", () -> {
+                list.remove(index);
+                rebuildWidgets();
+            }).tip(L.t("Delete this shortcut.", "Supprimer ce raccourci.")));
+            y += 19;
+        }
+        addRenderableWidget(new Ui.Btn(x, height - 26, 96, L.t("Add", "Ajouter"),
+                list.size() + "/" + Settings.MAX_SHORTCUTS, () -> {
+            if (list.size() < Settings.MAX_SHORTCUTS) {
+                list.add(new Settings.Shortcut("Home 2", "/home name", "minecraft:red_bed"));
+            }
+            rebuildWidgets();
+        }).tip(L.t("Add a shortcut to this wheel.", "Ajouter un raccourci à cette roue.")));
+        addRenderableWidget(new Ui.Btn(x + 102, height - 26, 96, L.t("Wheel", "Roue"), (page + 1) + "/" + Settings.get().wheels.size(), () -> {
+            page = (page + 1) % Settings.get().wheels.size();
+            rebuildWidgets();
+        }).tip(L.t("Edit the next wheel.", "Modifier la roue suivante.")));
+        addRenderableWidget(new Ui.Btn(x + 204, height - 26, 96, L.t("Done", "Terminé"), "",
+                () -> open(new ConfigScreen())));
+    }
+
+    @Override
+    public void renderBackground(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+        Ui.frame(g, width / 2 - 158, 2, 316, height - 4);
+        Ui.banner(g, width / 2, 7, 180, L.t("Wheel %s", "Roue %s").formatted(page + 1));
+    }
+
+    @Override
+    public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+        super.render(g, mouseX, mouseY, partialTick);
+        List<Settings.Shortcut> list = list();
+        for (int i = 0; i < list.size() && i < Settings.MAX_SHORTCUTS; i++) {
+            Ui.drawIcon(g, list.get(i).icon, width / 2 - 147, 30 + i * 19);
+        }
+    }
+}

@@ -1,0 +1,136 @@
+package fr.zenkaismputilities;
+
+import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import java.lang.invoke.MethodHandle;
+import java.lang.invoke.MethodHandles;
+import java.lang.invoke.MethodType;
+import java.lang.reflect.Method;
+import java.util.List;
+import net.minecraft.world.phys.Vec3;
+import org.apache.logging.log4j.LogManager;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
+
+/**
+ * Cubes des modèles GeckoLib (joueurs, halos, pets, armures) : mêmes sommets, sans refaire à chaque image les calculs
+ * qui ne dépendent que du modèle, et répartis sur plusieurs cœurs par {@link CrowdWork}.
+ * CompatPlugin pose l'appel dans GeoRenderer.renderCubesOfBone, si GeckoLib est celui qui a été vérifié.
+ */
+public final class FastCubes {
+    /** Ajouté à GeoBone : garde sa copie fixe, qui disparaît avec lui. */
+    public interface Bone {
+        CubeShape zenkaismp$shape();
+
+        void zenkaismp$shape(CubeShape shape);
+    }
+
+    private static final MethodHandle HIDDEN, CUBES;
+    private static boolean broken;
+
+    static {
+        MethodHandle hidden = null, cubes = null;
+        try {
+            Class<?> bone = Class.forName("software.bernie.geckolib.cache.object.GeoBone");
+            hidden = MethodHandles.publicLookup().findVirtual(bone, "isHidden", MethodType.methodType(boolean.class)).asType(MethodType.methodType(boolean.class, Object.class));
+            cubes = MethodHandles.publicLookup().findVirtual(bone, "getCubes", MethodType.methodType(List.class)).asType(MethodType.methodType(List.class, Object.class));
+        } catch (Throwable t) {
+            broken = true;
+        }
+        HIDDEN = hidden;
+        CUBES = cubes;
+    }
+
+    /** Un moteur de rendu qui a sa propre façon de dessiner un cube garde la sienne. */
+    private static final ClassValue<Boolean> PLAIN = new ClassValue<>() {
+        @Override
+        protected Boolean computeValue(Class<?> type) {
+            for (Method method : type.getMethods()) {
+                String name = method.getName();
+                if ((name.equals("renderCube") || name.equals("createVerticesOfQuad"))
+                        && !method.getDeclaringClass().getName().equals("software.bernie.geckolib.renderer.GeoRenderer")) return false;
+            }
+            return true;
+        }
+    };
+
+    private FastCubes() {}
+
+    /** Remplace bone.isHidden() : vrai s'il n'y a plus rien à dessiner pour cet os. */
+    public static boolean done(Object bone, Object renderer, PoseStack stack, VertexConsumer consumer, int light, int overlay, float r, float g, float b, float a) throws Throwable {
+        if ((boolean) HIDDEN.invokeExact(bone)) return true;
+        if (broken || !(bone instanceof Bone keeper) || !RenderSystem.isOnRenderThread() || !PLAIN.get(renderer.getClass())) return false;
+        CubeShape shape = shape(keeper, (List<?>) CUBES.invokeExact(bone));
+        if (shape == null) return false;
+        if (shape.quads == 0) return true;
+        int buffers = CrowdTargets.find(consumer);
+        for (int i = 0; i < buffers; i++) if (!CrowdTargets.BUFFERS[i].zenkaismp$ready()) return false;
+        if (buffers == 0) return false;
+        PoseStack.Pose pose = stack.last();
+        int color = (int) (r * 255) & 255 | ((int) (g * 255) & 255) << 8 | ((int) (b * 255) & 255) << 16 | (int) (a * 255) << 24;
+        for (int i = 0; i < buffers; i++) {
+            CrowdBuffer buffer = CrowdTargets.BUFFERS[i];
+            long at = buffer.zenkaismp$reserve(shape.quads);
+            boolean extended = buffer.zenkaismp$extended(), masked = CrowdTargets.MASKED[i];
+            CrowdWork.add(buffer, shape, at, pose.pose(), pose.normal(), extended, masked, masked ? CrowdTargets.COLORS[i] : color, masked ? 0 : overlay,
+                    masked ? 0 : light, extended ? FastVertex.ids() : 0, extended ? FastVertex.item() : 0);
+        }
+        return true;
+    }
+
+    private static CubeShape shape(Bone keeper, List<?> cubes) {
+        CubeShape shape = keeper.zenkaismp$shape();
+        if (shape != null && shape.cubes.length == cubes.size()) {
+            int i = 0;
+            while (i < shape.cubes.length && shape.cubes[i].source() == cubes.get(i)) i++;
+            if (i == shape.cubes.length) return shape;
+        }
+        try {
+            CubeShape.Cube[] all = new CubeShape.Cube[cubes.size()];
+            for (int i = 0; i < all.length; i++) all[i] = cube(cubes.get(i));
+            shape = new CubeShape(all);
+            keeper.zenkaismp$shape(shape);
+            return shape;
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            broken = true;
+            LogManager.getLogger("ZenkaiSMP Utilities (Unofficial)").warn("Rendu rapide : modeles laisses a GeckoLib", e);
+            return null;
+        }
+    }
+
+    private static CubeShape.Cube cube(Object cube) throws ReflectiveOperationException {
+        Vec3 pivot = (Vec3) get(cube, "pivot"), turn = (Vec3) get(cube, "rotation"), size = (Vec3) get(cube, "size");
+        Object[] quads = (Object[]) get(cube, "quads");
+        int count = 0;
+        for (Object quad : quads) if (quad != null) count++;
+        float[] normals = new float[count * 3], points = new float[count * 20];
+        int n = 0, k = 0;
+        for (Object quad : quads) {
+            if (quad == null) continue;
+            Vector3f normal = (Vector3f) get(quad, "normal");
+            normals[n++] = normal.x;
+            normals[n++] = normal.y;
+            normals[n++] = normal.z;
+            Object[] vertices = (Object[]) get(quad, "vertices");
+            if (vertices.length != 4) throw new IllegalStateException("face a " + vertices.length + " sommets");
+            for (Object vertex : vertices) {
+                Vector3f at = (Vector3f) get(vertex, "position");
+                points[k++] = at.x;
+                points[k++] = at.y;
+                points[k++] = at.z;
+                points[k++] = (float) get(vertex, "texU");
+                points[k++] = (float) get(vertex, "texV");
+            }
+        }
+        float x = (float) turn.x, y = (float) turn.y, z = (float) turn.z;
+        return new CubeShape.Cube(cube, (float) (pivot.x / 16.0), (float) (pivot.y / 16.0), (float) (pivot.z / 16.0),
+                (float) (-pivot.x / 16.0), (float) (-pivot.y / 16.0), (float) (-pivot.z / 16.0),
+                z == 0 ? null : new Quaternionf().rotationXYZ(0f, 0f, z), y == 0 ? null : new Quaternionf().rotationXYZ(0f, y, 0f),
+                x == 0 ? null : new Quaternionf().rotationXYZ(x, 0f, 0f), size.x == 0, size.y == 0, size.z == 0, normals, points);
+    }
+
+    private static Object get(Object from, String name) throws ReflectiveOperationException {
+        return from.getClass().getMethod(name).invoke(from);
+    }
+}

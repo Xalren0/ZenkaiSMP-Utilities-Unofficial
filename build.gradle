@@ -1,0 +1,37 @@
+plugins {
+    id 'java'
+    id 'net.minecraftforge.gradle' version '[6.0.16,6.2)'
+    id 'org.spongepowered.mixin' version '0.7-SNAPSHOT'
+}
+version = mod_version
+group = 'fr.zenkaismputilities'
+base { archivesName = 'ZenkaiSMP-Utilities-Unofficial' }
+java.toolchain.languageVersion = JavaLanguageVersion.of(17)
+
+minecraft { mappings channel: 'official', version: '1.20.2' }
+
+dependencies {
+    minecraft 'net.minecraftforge:forge:1.20.2-48.1.0'
+    annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
+}
+mixin {
+    add sourceSets.main, 'zenkaismp_utilities.refmap.json'
+    config 'zenkaismp_utilities.mixins.json'
+    config 'zenkaismp_utilities.compat.mixins.json'
+}
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
+processResources {
+    inputs.property 'mod_version', mod_version
+    filesMatching('META-INF/mods.toml') { expand mod_version: mod_version }
+    // Noms des touches : Minecraft veut un fichier par pays, on les copie depuis une seule source par langue.
+    [es_es: ['es_ar', 'es_cl', 'es_ec', 'es_mx', 'es_uy', 'es_ve'], fr_fr: ['fr_ca'], pt_br: ['pt_pt']].each { source, copies ->
+        copies.each { code ->
+            from("src/main/resources/assets/zenkaismp_utilities/lang/${source}.json") {
+                into 'assets/zenkaismp_utilities/lang'
+                rename { code + '.json' }
+            }
+        }
+    }
+}
+jar.finalizedBy 'reobfJar'
+apply from: 'gradle/checkTexts.gradle'

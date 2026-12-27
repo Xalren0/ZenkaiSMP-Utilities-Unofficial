@@ -1,0 +1,95 @@
+# ZenkaiSMP Utilities (Unofficial)
+
+A client-side companion for players of the ZenkaiSMP server. It adds a smooth third-person camera, a full interface editor, a shortcut wheel for your commands, and menus styled like the server. Nothing has to be installed on the server.
+
+*Unofficial and fan-made. Not a ZenkaiSMP, DragonMineZ, Mojang or Microsoft product. The ZenkaiSMP staff allowed the use of the server name.*
+
+## What it adds
+
+**Camera**
+- A smooth camera behind your character, with a free view (look around without turning) and an adjustable zoom.
+- Zoom out of first person and back in with the mouse wheel, without a cut.
+- Steady camera, off by default: the view no longer moves at each step, nor when you take a hit or charge your ki.
+- A held zoom key, and a photo mode with a free camera and no interface.
+- Smaller or hidden ki weapons in first person (only on your screen).
+- Off by default: hide the stones that rise around auras (also in photo mode), and your own aura in first person, always or only while you fly.
+
+**Smoother in a crowd**
+- Places full of players, like the spawn, take much less work to draw, above all with shaders: characters, hair, capes, worn items, aura particles. No effect is removed: the picture stays the same. It turns itself off if the other mods are not the versions it knows.
+
+**Interface**
+- Move, resize or hide the elements of the interface. An element that is not on screen shows an example at its place, so you can set it up before a fight.
+- Interface profiles: save yours, share it as a text, import one. It fits your screen size by itself.
+- Vertical hotbar, borderless window, opacity.
+- Menu themes, and your own colors or gradient.
+
+**Shortcut wheel**
+- Up to 20 wheels of commands, in three styles.
+- A list of your own homes opens from the Home shortcut.
+
+**Chat**
+- Tabs, longer history, text selection and copy, emote bar.
+- The chat is kept when you change lobby.
+- Your local time in front of each message, off by default.
+- A swear word filter and an ignore list, both only on your PC.
+- Market listings with their real item colors. The same listing repeated within 30 seconds stays on one line with a counter.
+- Choose which listed items show in your chat, and get a sound when one is listed at your price or less. The mod only reads the chat: it buys nothing.
+
+**Small helps for ZenkaiSMP**
+- Keeps the server resource pack loaded between two connections.
+- A search bar for all the settings, and a Favorites tab you fill yourself.
+- Banner and sound when you can fight again.
+- A history of the planets you destroyed and their loot.
+- Favorite and last visited characters on the lobby map.
+- An optional bar with your current form and its mastery, instead of the XP bar.
+- Escape in a vault goes back to the vault list.
+
+## Actions the mod can do for you
+
+They only use the normal commands and clicks a player has.
+
+- **Sell helper:** lists the lots and prices *you* entered on the server market, after you press the button. It stops when you close its menu.
+- **Smelt helper:** smelts the items *you* chose with the server's `/smelt` command, after you press the button. It stops when you close its menu.
+- **Crafting helper:** makes blocks and the recipes *you* saved, with the server's `/craft` command, after you press the button. An option, off by default, makes blocks by itself when your inventory is full, and also the saved recipes you marked "Auto".
+- **Time rift return:** sends the warp command after you leave a cleared rift. On by default, on/off in the menu.
+- **Trophy list:** asked once when you join, to unlock the menu themes. On/off in the menu.
+- **Home list:** sends `/homes` when you join and after `/sethome` or `/delhome`, for the wheel. On/off in the menu.
+- **Hand refill:** when the stack you are using runs out, in either hand, swaps in another stack of the same item from your inventory. On by default, on/off in the menu.
+- **Farm in the background:** while the server's own auto click is on in `/farms`, the pause menu no longer opens when you switch to another window, like the game's F3+P. The mod does not click by itself. On by default, on/off in the menu.
+- **Vaults:** Escape in a vault sends `/vault` to go back to the list. On by default, on/off in the menu.
+- **Money Tournament:** when your next fight is ready, a window offers to take you to its character on the lobby map; it only goes there if you click. On by default, on/off in the menu. An option, off by default, goes there without asking and holds your movement keys until you arrive.
+- **Dungeons:** three options, all off by default. One sends `/exit` when the dungeon is won, after a delay you choose (0 to 5 seconds). The others read `/dungeon` in the background, only while a dungeon you have the key of is open, and join the one a member of your party, or of your clan, is in. Your key is used.
+- **Automatic `/exit`, auto join and chained saga quests:** off by default.
+
+`/zmpuoff` turns off the automatic teleport and the dungeon options at once.
+
+Follow the rules of the server you play on.
+
+## How to use it
+
+1. Install Minecraft 1.20.2 with Forge 48.1.0 or newer, and put the file in your `mods` folder. If you already had an older version, delete its file first: your settings are kept.
+2. The first launch opens a short setup (English, French, Spanish, Brazilian Portuguese).
+3. Press numpad `9` or type `/zmputils` to open the menu. Hold `Left Alt` for the wheel. `F6` opens the photo mode.
+
+All keys can be changed. A tutorial is in the menu, under Info.
+
+## Good to know
+
+- Made for ZenkaiSMP: the camera and the interface editor work in any world, the server features only on ZenkaiSMP.
+- It has no ads, no tracking and downloads nothing by itself. It connects to no website; it only talks to the Minecraft server you join.
+- Settings are saved in `config/zenkaismp_utilities.json`, with a copy in a `ZenkaiSMPUtilities` folder in your user folder, so that a modpack update does not erase them. The planet history and the chests you choose are saved there too.
+
+Ideas or bugs: `@Xaalren` on Discord.
+
+## Build from source
+
+You need JDK 17 and an internet connection for the first build.
+
+- Windows: `gradlew.bat build`
+- Linux and macOS: `sh gradlew build`
+
+The mod file is created in `build/libs/`. Code comments are in French. The build stops if a text is missing one of its four translations.
+
+## License
+
+Open source under the [MIT License](LICENSE). Copyright (c) 2026 Xalren. The license covers this mod only, not the ZenkaiSMP or DragonMineZ names and assets, which belong to their owners.
