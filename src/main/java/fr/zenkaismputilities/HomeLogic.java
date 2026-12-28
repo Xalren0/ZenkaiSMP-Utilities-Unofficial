@@ -20,6 +20,11 @@ final class HomeLogic {
     private static final Pattern VALID = Pattern.compile("[^\\s'§/]+"), HOME = Pattern.compile("/?homes?(?:\\s.*)?"),
             CHANGES = Pattern.compile("/?(?:sethome|delhome)(?:\\s.*)?"), LISTS = Pattern.compile("(?i)/?homes");
 
+    /** Dans un donjon, le serveur refuse toutes les commandes. Le début de ligne exact : un joueur ne peut pas l'imiter. */
+    static boolean refused(String line) {
+        return ChatLogic.plain(line).trim().startsWith("[Dungeon] Commands are disabled inside the dungeon.");
+    }
+
     static boolean valid(String name) {
         return name != null && name.length() <= 40 && VALID.matcher(name).matches();
     }

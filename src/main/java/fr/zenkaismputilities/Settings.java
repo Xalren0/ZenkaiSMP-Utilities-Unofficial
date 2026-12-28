@@ -104,6 +104,18 @@ public final class Settings {
         }
     }
 
+    /** Préset de sorts : l'identifiant de chacun des 8 emplacements de DragonMineZ ; vide pour ne pas y toucher. */
+    public static final class SpellPreset {
+        public String name;
+        public List<String> slots = new ArrayList<>();
+
+        public SpellPreset() {}
+
+        SpellPreset(String name) {
+            this.name = name;
+        }
+    }
+
     /** Recette enregistrée par le joueur (CraftBook) : neuf cases et un résultat, écrits comme le jeu écrit un objet. */
     public static final class SavedRecipe {
         public String result = "";
@@ -325,6 +337,9 @@ public final class Settings {
     public Set<String> zenohAccounts = new HashSet<>();
     /** Présets de skins par compte (jamais réinitialisés), et le dernier utilisé. */
     public Map<String, List<SkinPreset>> skinPresets = new HashMap<>();
+    /** Présets de sorts par compte, et le dernier équipé. */
+    public Map<String, List<SpellPreset>> spellPresets = new HashMap<>();
+    public String lastSpellPreset = "";
     /** Tenues vues dans les boutiques du serveur : boutique, puis tenue et prix. Jamais effacé par une remise à zéro. */
     public Map<String, Map<String, String>> shopOutfits = new HashMap<>();
     public String lastPreset = "";
@@ -380,6 +395,13 @@ public final class Settings {
     public boolean handRefill = true;
     /** Objets jetés tout seuls (liste dans DropRules), et barre 1-9 comprise. */
     public boolean dropOn, dropBar;
+    /** Favoris impossibles à jeter (liste dans Favorites). */
+    public boolean favoriteItems = true;
+    /** Keycraft : clés choisies, prix de vente de chacune, vente après fabrication, coffres de l'atelier seulement, et nombre par lancement (0 : autant que possible). */
+    public List<String> keyForge = new ArrayList<>();
+    public Map<String, Long> keyPrices = new HashMap<>();
+    public boolean keySell, keyMine;
+    public int keyMost;
     /** Molette dans les menus à pages du serveur. */
     public boolean pageWheel = true;
     public Map<String, Element> layout = new HashMap<>();
@@ -507,6 +529,11 @@ public final class Settings {
         wheelClick = d.wheelClick;
         wheels = Wheels.defaults();
         wheelAllOpacity = d.wheelAllOpacity;
+    }
+
+    /** Les présets sont gardés : ils se suppriment un par un. */
+    public void resetCombat() {
+        Settings d = new Settings();
         spellStyle = d.spellStyle;
         spellPaint = d.spellPaint;
         spellColors.clear();
@@ -573,6 +600,12 @@ public final class Settings {
         handRefill = d.handRefill;
         dropOn = d.dropOn;
         dropBar = d.dropBar;
+        favoriteItems = d.favoriteItems;
+        keyForge.clear();
+        keyPrices.clear();
+        keySell = d.keySell;
+        keyMine = d.keyMine;
+        keyMost = d.keyMost;
         pageWheel = d.pageWheel;
     }
 
@@ -823,6 +856,23 @@ public final class Settings {
             }
             while (presets.size() > PresetLogic.MAX) presets.remove(presets.size() - 1);
         }
+        if (keyForge == null) keyForge = new ArrayList<>();
+        if (keyPrices == null) keyPrices = new HashMap<>();
+        keyForge.removeIf(Objects::isNull);
+        keyPrices.values().removeIf(price -> price == null || price < 1 || price > SellLogic.MAX_PRICE);
+        keyMost = Math.max(0, Math.min(keyMost, 640));
+        if (lastSpellPreset == null) lastSpellPreset = "";
+        if (spellPresets == null) spellPresets = new HashMap<>();
+        spellPresets.values().removeIf(Objects::isNull);
+        for (List<SpellPreset> presets : spellPresets.values()) {
+            presets.removeIf(p -> p == null || p.slots == null || PresetLogic.clean(p.name).isEmpty());
+            for (SpellPreset p : presets) {
+                p.name = PresetLogic.clean(p.name);
+                p.slots.replaceAll(id -> id == null ? "" : id);
+                while (p.slots.size() > 8) p.slots.remove(8);
+            }
+            while (presets.size() > PresetLogic.MAX) presets.remove(presets.size() - 1);
+        }
         if (homes == null) homes = new HashMap<>();
         homes.values().removeIf(Objects::isNull);
         for (List<String> names : homes.values()) names.removeIf(name -> !HomeLogic.valid(name));
@@ -908,7 +958,7 @@ public final class Settings {
         // Affichage est maintenant dans Interface, et l'onglet Tutoriel dans Infos ; Menus auto et Personnalisation ont leur écran.
         if (lastTab == 3) lastTab = 1;
         else if (lastTab == 8) lastTab = 5;
-        else if (lastTab < 0 || lastTab == 6 || lastTab > 7 && lastTab != ConfigScreen.FAVORITES && lastTab != ConfigScreen.KEYS && lastTab != ConfigScreen.SKINS) lastTab = 0;
+        else if (lastTab < 0 || lastTab == 6 || lastTab > 7 && lastTab != ConfigScreen.FAVORITES && lastTab != ConfigScreen.KEYS && lastTab != ConfigScreen.COMBAT && lastTab != ConfigScreen.SKINS) lastTab = 0;
     }
 
     private static List<String> names(List<String> list, int most) {

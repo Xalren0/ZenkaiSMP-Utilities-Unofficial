@@ -1,5 +1,26 @@
 # Changelog
 
+## 2.4.2
+
+New since 2.4.1:
+
+### New
+
+- **Spell presets** (menu > Combat, or `/zmpuspells`): save the spells of your 8 DragonMineZ slots, name them, and equip them all again in one click, with a key, from the wheel, or with `/zmpuspells` and the name. An empty slot in a preset leaves your slot as it is.
+- **Combat tab:** the fast spell wheel has its own tab in the menu.
+- **Favorite items** (menu > Auto menus): choose items you can no longer drop, with the drop key, with Ctrl, or by clicking outside a menu. A small star shows them in your inventory. A favorite always wins over Auto drop. You can also set a key that adds or removes the item under the mouse. Dying and server commands are not affected.
+- **Keycraft** (menu > Auto menus, `/zmpukeys`, or the button on `/keyforge`): stand near your chests, choose the keys, and the mod takes the materials it needs and makes the keys by itself. Blocks are used too. It can then sell the keys one by one in `/ah` at your price (off by default). It only starts when you click, and closing the menu stops it.
+- **/skins outfits in HD** (menu > Skins): the four kimonos, the five samurai armors and the Halloween Candlelight are redrawn in the style of the other HD armors. Fused Zamasu has more details too. Only you see it.
+- **Zeno outfits for the staff:** they are no longer only for the Zenoh rank. Wear your staff tag once and they open.
+
+### Fixes
+
+- **Outfits:** belts, sides and the inside of the legs match better when you walk, on the Zeno outfits, Champa, Beerus and several HD armors.
+- **Dungeons:** the mod no longer sends a command several times when you enter one.
+- **Farm:** the Money Tournament window waits for the end of your auto click instead of stopping it.
+- **Time rifts:** if you move during the return, the mod waits until you stand still before it asks again.
+- **Chat tabs:** private messages, clan messages, sales and messages with your name stay longer in the history, so they come back when you change the settings of a tab.
+
 ## 2.4.1
 
 New since 2.3.8:
@@ -25,8 +46,6 @@ New since 2.3.7:
 
 New since 2.3.6:
 
-- **Spell presets** (menu > Combat, or `/zmpuspells`): save the spells of your 8 DragonMineZ slots, name them, and equip them all again in one click, with a key or from the wheel.
-- **Combat tab:** the fast spell wheel has its own tab in the menu.
 - **Fast spell wheel** (first side button of the mouse, MB4, by default; change it in menu > Keybinds): hold one key, flick the mouse towards a technique, and it is cast. The wheel reads the techniques of your 8 DragonMineZ slots by itself, with their colors and the time left before each is ready. Ki attacks charge for as long as you hold the key, and a quick flick works too. You keep moving, and the camera is yours again right after the flick. You can also cast when you release the key or with a left click: point at a technique, then walk and aim freely until you let go. Set the length of the flick, the size, the opacity, one of three styles, and a color for each spell.
 - **Auto drop** (off by default, menu > Auto menus): pick the items you never keep, and they are thrown on the ground by themselves. Renamed or enchanted items stay with you.
 - **Pages with the mouse wheel:** in the server menus that have pages (time rifts, shops, fusion...), the mouse wheel changes the page. On by default.

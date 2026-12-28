@@ -27,7 +27,7 @@ public final class ChatTime {
 
     /** Notée même quand l'option est coupée : en l'activant, les messages déjà là ont leur heure. */
     public static void stamp(Component message) {
-        if (TIMES.size() > Settings.get().chatHistory * 2) forget();
+        if (TIMES.size() > Settings.get().chatHistory * 3) forget();
         TIMES.put(message, System.currentTimeMillis());
     }
 

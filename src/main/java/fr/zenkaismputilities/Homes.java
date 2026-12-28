@@ -18,7 +18,7 @@ public final class Homes {
     private Homes() {}
 
     /** Demandes sans réponse avant d'abandonner, ticks entre deux, et ticks laissés au serveur pour appliquer /sethome. */
-    private static final int TRIES = 3, ANSWER = 100, CHANGE = 40;
+    private static final int TRIES = 3, ANSWER = 100, CHANGE = 40, REFUSED = 600;
     private static final long FRESH_MS = 600_000;
     /** Ticks avant la prochaine demande, -1 si rien n'est attendu. */
     private static int wait = -1, tries;
@@ -43,7 +43,8 @@ public final class Homes {
 
     static void tick(Minecraft mc) {
         if (wait < 0 || mc.player == null || --wait > 0) return;
-        if (!Busy.settled()) {
+        // Dans un donjon, le serveur refuse /homes et le dit dans le chat à chaque essai : on attend la sortie.
+        if (!Busy.settled() || Busy.dungeon()) {
             wait = 1;
             return;
         }
@@ -88,6 +89,13 @@ public final class Homes {
     public static void onChat(ClientChatReceivedEvent event) {
         if (!Settings.get().wheelHomes || !here(Minecraft.getInstance())) return;
         String line = event.getMessage().getString();
+        // Donjon pas encore reconnu : ce refus répond à notre demande, elle repartira plus tard sans insister.
+        if (quiet && event.isSystem() && HomeLogic.refused(line)) {
+            event.setCanceled(true);
+            quiet = false;
+            later(REFUSED);
+            return;
+        }
         List<String> names = event.isSystem() ? HomeLogic.names(line) : null;
         if (names == null) {
             learn(line);

@@ -60,6 +60,11 @@ final class SellRules {
             return value == null ? "" : value.toString();
         }
 
+        /** Même type, nom et apparence : enchanter ou user un objet ne le change pas. */
+        boolean sameKind(Look other) {
+            return Objects.equals(item, other.item) && Objects.equals(name, other.name) && Objects.equals(model, other.model);
+        }
+
         boolean sameName(Look other) {
             return Objects.equals(item, other.item) && Objects.equals(name, other.name)
                     && Objects.equals(model, other.model) && Objects.equals(enchants, other.enchants);

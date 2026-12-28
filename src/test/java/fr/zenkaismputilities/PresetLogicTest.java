@@ -64,4 +64,15 @@ public class PresetLogicTest {
         assertEquals(new PresetLogic.Name("Videl", ""), PresetLogic.name("Videl Chestplate"));
         assertEquals(new PresetLogic.Name("Chaotzu", "Crane School GI"), PresetLogic.name("Crane School GI Chesptlate (Chaotzu)"));
     }
+
+    @Test
+    public void spellSlots() {
+        String[] now = {"a", "", "b", "", "", "", "", ""};
+        List<String> want = List.of("b", "x", "a", "", "", "", "", "");
+        assertEquals(0, PresetLogic.nextSpell(now, want, java.util.Set.of("x")));
+        now[0] = "b";
+        now[2] = "a";
+        assertEquals(-1, PresetLogic.nextSpell(now, want, java.util.Set.of("x")));
+        assertEquals(1, PresetLogic.nextSpell(now, want, java.util.Set.of()));
+    }
 }

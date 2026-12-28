@@ -22,6 +22,8 @@ public final class Rift {
     private static final RiftLogic LOGIC = new RiftLogic();
     private static ClientLevel level, spawnLevel;
     private static Vec3 position, spawn;
+    /** Dernière fois que le joueur a bougé. */
+    private static long movedAt;
 
     private static long now() {
         return System.nanoTime() / 1_000_000L;
@@ -74,6 +76,7 @@ public final class Rift {
         long now = now();
         Vec3 here = mc.player.position();
         boolean moved = level != null && far(level, position, mc.level, here);
+        if (position == null || level != mc.level || position.distanceToSqr(here) > 1.0e-6) movedAt = now;
         level = mc.level;
         position = here;
 
@@ -94,7 +97,7 @@ public final class Rift {
         if (dead) return;
 
         if (LOGIC.shouldExit(now)) mc.player.connection.sendCommand("exit");
-        if (answers() && Busy.quick() && LOGIC.shouldRetry(now)) warp(mc);
+        if (answers() && Busy.quick() && LOGIC.shouldRetry(now, now - movedAt)) warp(mc);
 
         // On attend seulement que le terrain soit chargé, sinon la position n'est pas encore la bonne.
         if (LOGIC.shouldFire(now, !(mc.screen instanceof ReceivingLevelScreen) && Busy.quick())) {

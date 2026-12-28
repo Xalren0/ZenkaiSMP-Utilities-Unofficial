@@ -9,6 +9,8 @@
   "key.zenkaismp_utilities.freeview": "Vue libre (regarder autour)",
   "key.zenkaismp_utilities.photo": "Mode photo",
   "key.zenkaismp_utilities.preset": "Préset de skins suivant",
+  "key.zenkaismp_utilities.spellpreset": "Préset de sorts suivant",
+  "key.zenkaismp_utilities.favorite": "Objet favori",
   "key.zenkaismp_utilities.wheeladd": "Ajouter une roue",
   "key.zenkaismp_utilities.wheelremove": "Supprimer une roue"
 }

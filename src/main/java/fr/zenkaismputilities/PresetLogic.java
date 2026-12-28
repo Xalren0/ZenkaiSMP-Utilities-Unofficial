@@ -50,6 +50,15 @@ final class PresetLogic {
         return null;
     }
 
+    /** Prochain emplacement de sort à changer, ou -1. Un emplacement vide du préset n'est pas touché : le menu DragonMineZ ne sait pas le vider. */
+    static int nextSpell(String[] now, List<String> wanted, Set<String> skipped) {
+        for (int i = 0; i < now.length && i < wanted.size(); i++) {
+            String id = wanted.get(i);
+            if (!id.isEmpty() && !skipped.contains(id) && !id.equals(now[i])) return i;
+        }
+        return -1;
+    }
+
     static String clean(String name) {
         if (name == null) return "";
         String trimmed = name.replace('\u00a7', ' ').strip().replaceAll("\\s+", " ");

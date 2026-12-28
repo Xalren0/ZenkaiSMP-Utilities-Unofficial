@@ -15,13 +15,15 @@ public final class RiftLogic {
     /** Le serveur répond « Teleporting to warp » tout de suite : sans réponse, ou s'il annule, la demande est refaite. */
     public static final long ANSWER_MS = 2_500, AGAIN_MS = 500;
     public static final int MAX_TRIES = 5;
+    /** Annulée parce que le joueur bougeait : on attend qu'il soit resté immobile STAND_MS, pendant MOVING_MS au plus. */
+    public static final long STAND_MS = 400, MOVING_MS = 10_000;
     /** Une victoire aussi récente n'est pas oubliée si le joueur tombe à zéro en même temps que le boss. */
     public static final long FRESH_MS = 20_000;
     private static final long NEVER = -1_000_000_000L;
 
     private long armedAt = NEVER, fireAt = NEVER, coverUntil = NEVER;
     private long coverStart = NEVER, arrivedAt = NEVER, exitAt = NEVER;
-    private long clearedAt = NEVER, exitedAt = NEVER, askedAt = NEVER, stillUntil = NEVER;
+    private long clearedAt = NEVER, exitedAt = NEVER, askedAt = NEVER, stillUntil = NEVER, cancelledAt = NEVER;
     private int tries;
     private boolean waiting, exiting, counting;
     /** Vitesse de la barre : plus lente quand on attend aussi le /exit. */
@@ -86,15 +88,21 @@ public final class RiftLogic {
             case DONE -> arrived(now);
             case CANCELLED -> {
                 counting = false;
+                cancelledAt = now;
                 stillUntil = now + AGAIN_MS + ANSWER_MS;
                 askedAt = now + AGAIN_MS - ANSWER_MS;
             }
         }
     }
 
-    /** Vrai quand la demande est à refaire : pas de réponse, ou annulée. */
-    public boolean shouldRetry(long now) {
+    /** Vrai quand la demande est à refaire : pas de réponse, ou annulée. stood : depuis combien de temps le joueur est immobile. */
+    public boolean shouldRetry(long now, long stood) {
         if (!waiting || counting || now - askedAt < ANSWER_MS) return false;
+        if (cancelledAt != NEVER && stood < STAND_MS) {
+            // Il marche encore : une nouvelle demande serait annulée aussi. S'il continue, il a choisi d'aller ailleurs.
+            if (now - cancelledAt > MOVING_MS) cancel();
+            return false;
+        }
         if (tries >= MAX_TRIES) {
             cancel();
             return false;
@@ -115,6 +123,7 @@ public final class RiftLogic {
     private void ask(long now) {
         waiting = true;
         counting = false;
+        cancelledAt = NEVER;
         tries++;
         askedAt = now;
         stillUntil = now + ANSWER_MS;
@@ -208,7 +217,7 @@ public final class RiftLogic {
         coverUntil = NEVER;
         arrivedAt = NEVER;
         exitAt = NEVER;
-        clearedAt = exitedAt = NEVER;
+        clearedAt = exitedAt = cancelledAt = NEVER;
         exiting = false;
         waiting = false;
     }

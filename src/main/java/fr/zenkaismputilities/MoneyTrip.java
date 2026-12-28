@@ -129,7 +129,8 @@ public final class MoneyTrip {
                     if (s.fightTravel) {
                         Quick.say(L.t("Teleporting to the Money Tournament, do not move.", "Téléportation au Money Tournament, ne bouge pas."), Quick.TRAVEL);
                         go();
-                    } else {
+                    } else if (!FarmFocus.clicking()) {
+                        // Comme RiftCall : un écran arrêterait l'autoclick de la farm, la question attend qu'il soit coupé.
                         step = Step.NONE;
                         mc.setScreen(new MoneyScreen());
                     }

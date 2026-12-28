@@ -10,6 +10,8 @@ A client-side companion for players of the ZenkaiSMP server. It adds a smooth th
 - A smooth camera behind your character, with a free view (look around without turning) and an adjustable zoom.
 - Zoom out of first person and back in with the mouse wheel, without a cut.
 - Steady camera, off by default: the view no longer moves at each step, nor when you take a hit or charge your ki.
+- Reliable lock-on: one press locks and stays locked, a slightly longer press unlocks.
+- Cleaner effects with shaders: auras, energy balls and planets keep their place, colors and transparency.
 - A held zoom key, and a photo mode with a free camera and no interface.
 - Smaller or hidden ki weapons in first person (only on your screen).
 - Off by default: hide the stones that rise around auras (also in photo mode), and your own aura in first person, always or only while you fly.
@@ -27,7 +29,7 @@ A client-side companion for players of the ZenkaiSMP server. It adds a smooth th
 - Wardrobe: try the armors of the server, and its halos, capes, auras and `/skins` accessories, on your own character, even the ones you do not own. A filter shows the outfits of `/dungeonshop` and `/gemshop` with their price. In photo mode you can walk around with the outfit on. Only you see it.
 - Presets: save your accessories, halo, cape and aura together, and put them back in one click, with a key, from the wheel or with a command.
 - The server armors that were still blurry, redrawn in HD in the style of the others. Only you see them; on/off in the menu.
-- Nine extra outfits for the Zenoh rank, Champa instead of Beerus, and the Doom capes without their mask: other players see them if they have the mod. Your real armor never changes.
+- Nine extra outfits for the Zenoh rank and the staff, Champa instead of Beerus, and the Doom capes without their mask: other players see them if they have the mod. Your real armor never changes.
 - A cape no longer goes through a long coat worn under it.
 
 **Shortcut wheel**
@@ -76,6 +78,8 @@ They only use the normal commands and clicks a player has.
 - **AZERTY keys:** the keys to press in fights, time rifts, the fusion and training show the letter of your own keyboard. On by itself in French (France), off otherwise.
 - **Chained saga quests:** while its button in the quest menu is on, takes the rewards and starts the next quest of the saga as soon as you meet its conditions. Off by default.
 - **Auto drop:** throws on the ground the items *you* chose, never a renamed or enchanted one. Off by default.
+- **Favorite items:** items you chose that can no longer be dropped, not even with Ctrl or outside a menu.
+- **Keycraft:** makes the `/keyforge` keys with the materials of nearby chests, and can sell them one by one at your price (off by default). It starts only when you click.
 - **Mental training again:** starts it again when the wait is over, with the same choices. Off by default.
 - **Automatic `/exit` and auto join:** off by default.
 

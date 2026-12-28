@@ -229,7 +229,7 @@ public final class Wardrobe {
             if (piece != null) sets.computeIfAbsent(id.getNamespace() + ":" + piece[0], key -> new ItemStack[4])[part(piece[1])] = new ItemStack(e.getValue());
         }
         for (int i = 1; i <= Skins.ZENOS; i++) {
-            to.add(armor("zeno" + i, "Zeno " + i, L.t("Zenoh rank", "Rang Zenoh"), "", Skins.pieces(i)));
+            to.add(armor("zeno" + i, "Zeno " + i, L.t("Zenoh rank and staff", "Rang Zenoh et staff"), "", Skins.pieces(i)));
         }
         to.add(armor("champa", "Champa", L.t("Instead of Beerus", "Au lieu de Beerus"), "", Skins.pieces(Skins.CHAMPA)));
         sets.forEach((id, pieces) -> {

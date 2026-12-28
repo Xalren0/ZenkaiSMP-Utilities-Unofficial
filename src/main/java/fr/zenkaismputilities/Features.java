@@ -105,6 +105,26 @@ final class Features {
         List<Feature> list = new ArrayList<>();
         String talk = L.t("Chat tabs and emotes", "Onglets et émotes du chat");
         String steady = L.t("Steady camera", "Caméra sans tremblement"), dungeons = L.t("Dungeons", "Donjons"), find = L.t("Find a setting", "Trouver un réglage");
+        list.add(new Feature("2.4.2", "minecraft:blaze_powder", L.t("Spell presets", "Présets de sorts"),
+                L.t("Save the spells of your 8 DragonMineZ slots and equip them all again in one click, with a key or from the wheel. Menu > Combat.",
+                        "Garde les sorts de tes 8 emplacements DragonMineZ et rééquipe-les tous en un clic, avec une touche ou depuis la roue. Menu > Combat."),
+                null, null));
+        list.add(new Feature("2.4.2", "minecraft:nether_star", L.t("Favorite items", "Objets favoris"),
+                L.t("Choose the items you can no longer drop, by key, with Ctrl or outside a menu. Auto drop leaves them too. Menu > Auto menus.",
+                        "Choisis les objets que tu ne peux plus jeter, avec la touche, avec Ctrl ou hors d'un menu. Jeter tout seul les laisse aussi. Menu > Menus auto."),
+                null, null));
+        list.add(new Feature("2.4.2", "minecraft:tripwire_hook", "Keycraft",
+                L.t("Near your chests, makes the /keyforge keys by itself and, if you want, sells them one by one at your price. Menu > Auto menus, or /zmpukeys.",
+                        "Près de tes coffres, fabrique tout seul les clés de /keyforge et, si tu veux, les vend une par une à ton prix. Menu > Menus auto, ou /zmpukeys."),
+                null, null));
+        list.add(new Feature("2.4.2", "minecraft:golden_chestplate", L.t("Skins in HD", "Skins en HD"),
+                L.t("Kimonos, samurai armors and Halloween Candlelight from /skins in HD, and Zeno outfits for the staff too. Menu > Skins.",
+                        "Les kimonos, les armures de samouraï et la Halloween Candlelight de /skins en HD, et les tenues Zeno aussi pour le staff. Menu > Skins."),
+                null, null));
+        list.add(new Feature("2.4.2", "minecraft:clock", L.t("Fewer interruptions", "Moins d'interruptions"),
+                L.t("No more commands sent when you enter a dungeon, no window over your farm, and a calmer return to the time rifts.",
+                        "Plus de commandes envoyées en entrant dans un donjon, plus de fenêtre par-dessus ta farm, et un retour aux timerifts plus calme."),
+                null, null));
         list.add(new Feature("2.4.1", "minecraft:leather_chestplate", L.t("Wardrobe", "Garde-robe"),
                 L.t("Try every armor of the server, and every halo, cape, aura and /skins, on your own character, even without owning them. Menu > Skins.",
                         "Essaie toutes les armures du serveur, et tous les halos, capes, auras et /skins, sur ton personnage, même sans les avoir. Menu > Skins."),

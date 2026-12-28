@@ -34,7 +34,7 @@ public class RiftLogicTest {
         assertTrue(rift.waiting(T + 5_100) && rift.covering(T + 5_100));
         rift.answer(RiftLogic.travel("Teleporting to timerifts in 3s. Don't move."), T + 5_200);
         assertTrue(rift.still(T + 7_000));
-        assertFalse(rift.shouldRetry(T + 8_000));
+        assertFalse(rift.shouldRetry(T + 8_000, 5_000));
         rift.answer(RiftLogic.travel("Teleported to timerifts"), T + 8_300);
         assertFalse(rift.still(T + 8_300));
         assertEquals(1, rift.progress(T + 8_300 + RiftLogic.SETTLE_MS), 0.001);
@@ -70,9 +70,34 @@ public class RiftLogicTest {
         rift.teleport(T, 0);
         assertTrue(rift.shouldFire(T, true));
         int again = 0;
-        for (long now = T; now < T + 60_000; now += 50) if (rift.shouldRetry(now)) again++;
+        for (long now = T; now < T + 60_000; now += 50) if (rift.shouldRetry(now, 0)) again++;
         assertEquals(RiftLogic.MAX_TRIES - 1, again);
         assertFalse(rift.covering(T + 60_000));
+    }
+
+    private static RiftLogic cancelled() {
+        RiftLogic rift = new RiftLogic();
+        rift.cleared(T);
+        rift.teleport(T, 0);
+        assertTrue(rift.shouldFire(T, true));
+        rift.answer(RiftLogic.travel("Teleporting to warp 'timerifts' in 3s. Don't move."), T + 100);
+        rift.answer(RiftLogic.travel("Teleport cancelled: you moved."), T + 1_000);
+        return rift;
+    }
+
+    @Test
+    public void waitsForThePlayerToStand() {
+        RiftLogic rift = cancelled();
+        for (long now = T + 1_000; now < T + 5_000; now += 50) assertFalse("il marche encore", rift.shouldRetry(now, 0));
+        assertTrue(rift.shouldRetry(T + 5_000, RiftLogic.STAND_MS));
+        assertFalse("une seule demande", rift.shouldRetry(T + 5_050, 450));
+    }
+
+    @Test
+    public void letsAWalkingPlayerGo() {
+        RiftLogic rift = cancelled();
+        for (long now = T + 1_000; now < T + 1_100 + RiftLogic.MOVING_MS; now += 50) assertFalse(rift.shouldRetry(now, 0));
+        assertFalse(rift.shouldRetry(T + 30_000, 5_000));
     }
 
     @Test

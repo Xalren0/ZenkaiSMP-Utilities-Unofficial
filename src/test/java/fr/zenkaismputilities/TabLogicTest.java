@@ -33,6 +33,30 @@ public class TabLogicTest {
     }
 
     @Test
+    public void rareMessagesOutliveTheGlobalChat() {
+        List<String> chat = new ArrayList<>();
+        String thanks = "\uE001 \uE002 Lou \u00bb thanks Ami", dm = "\uE003 Lou \u00bb You \u00bb hey!";
+        for (int i = 0; i < 500; i++) {
+            chat.add(0, i == 5 ? thanks : i == 6 ? dm : "\uE001 \uE002 Lou \u00bb message " + i);
+            TabLogic.trim(chat, 100, line -> TabLogic.rare(line, "Ami"));
+        }
+        assertEquals(102, chat.size());
+        assertEquals(List.of(dm, thanks), chat.subList(100, 102));
+        for (int i = 0; i < 500; i++) {
+            chat.add(0, dm + i);
+            TabLogic.trim(chat, 100, line -> TabLogic.rare(line, "Ami"));
+        }
+        assertEquals("jamais sans fin", 200, chat.size());
+    }
+
+    @Test
+    public void refusedInsideADungeon() {
+        assertTrue(HomeLogic.refused("\u00a78[\u00a74Dungeon\u00a78]\u00a7r \u00a7cCommands are disabled inside the dungeon. Type \u00a7f/exit \u00a7cto leave."));
+        assertFalse(HomeLogic.refused("[Dungeon] The Boss will spawn in 5 seconds!"));
+        assertFalse(HomeLogic.refused("\uE001 \uE002 Lou \u00bb [Dungeon] Commands are disabled inside the dungeon."));
+    }
+
+    @Test
     public void words() {
         List<String> words = new ArrayList<>();
         assertTrue(MentionLogic.add(words, "  épée   rare "));

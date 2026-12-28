@@ -1,5 +1,7 @@
 package fr.zenkaismputilities;
 
+import java.util.List;
+import java.util.function.Predicate;
 import java.util.regex.Pattern;
 
 /** Décisions pures, sans Minecraft : à quel type de message appartient une ligne du chat, pour les onglets. */
@@ -60,6 +62,23 @@ public final class TabLogic {
         if (DUNGEON.matcher(text).matches()) return Kind.DUNGEON;
         if (TRADE.matcher(text).matches()) return Kind.TRADE;
         return Kind.OTHER;
+    }
+
+    /** Message qu'un onglet peut encore vouloir longtemps après : le chat global et les annonces ne doivent pas le chasser. */
+    public static boolean rare(String line, String name) {
+        return switch (of(line, false)) {
+            case CLAN, CLAN_NEWS, DM, PARTY, TRADE -> true;
+            default -> mentions(line, name);
+        };
+    }
+
+    /**
+     * Après chaque ajout au début de la liste : le message qui sort des plus récents (most) n'est gardé que s'il est rare, et
+     * jamais plus de most en plus. Un seul message est examiné à chaque fois.
+     */
+    public static <T> void trim(List<T> messages, int most, Predicate<T> rare) {
+        if (messages.size() > most && !rare.test(messages.get(most))) messages.remove(most);
+        while (messages.size() > most * 2) messages.remove(messages.size() - 1);
     }
 
     /** Vrai si un autre joueur a écrit ce pseudo, en entier, dans son message. */

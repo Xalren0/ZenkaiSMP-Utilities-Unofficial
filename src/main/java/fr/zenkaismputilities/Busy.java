@@ -127,7 +127,7 @@ public final class Busy {
 
     /** Une de nos listes d'objets est en cours : elle a besoin que le joueur reste où il est. */
     private static boolean working() {
-        return SellEngine.running() || SmeltEngine.running() || BlockEngine.running();
+        return SellEngine.running() || SmeltEngine.running() || BlockEngine.running() || KeyForge.running();
     }
 
     static boolean now(Minecraft mc) {

@@ -34,13 +34,19 @@ public final class Skins {
     private static final String TAG = "ZmpuSkin";
     /** Les images du tag animé Zenoh dans la police du serveur. */
     private static final char TAG_FIRST = '\uE0C0', TAG_LAST = '\uE0F1';
+    /** Tags du staff dans la même police : Owner, Admin, Mod, Helper, Creator, puis les anciens (dont Dev, gérant et stagiaire). */
+    private static final String STAFF = "\uE216\uE217\uE218\uE219\uE21A\uE008\uE009\uE00A\uE057\uE05C\uE080\uE065\uB002";
     private static final ResourceLocation HOOD = id("item/doom_hood"), QUARTZ_HOOD = id("item/doom_quartz_hood");
     private static final Map<String, ResourceLocation> TEXTURES = new HashMap<>();
     /** Armures du serveur restées en basse définition dans son pack, redessinées dans son style HD. */
     private static final Set<String> HD = Set.of("a13", "a14", "a17super", "a18cell", "a18kame", "a18tournament", "a20", "capsule_corp", "chaoz", "cooler_soldier", "dragon_clan", "evil_buu", 
-            "fighter", "gero", "gilgamesh", "goku_gi_damaged", "gokuwhis", "great_saiyaman_2", "kefla", "kibito", "king_vegeta", "majin21", "mighty_majin", 
+            "fighter", "fzamasu_gi", "gero", "gilgamesh", "goku_gi_damaged", "gokuwhis", "great_saiyaman_2", "kefla", "kibito", "king_vegeta", "majin21", "mighty_majin", 
             "mystic", "raditz", "saiyaman_gi_damaged", "slug", "subaru_natsuki", "subaru_natsuki_arc6", "super_buu", "thragg", "vegeta_saiyan_armor_damaged", 
             "vegetagt", "vegetawhis", "vergil", "videl", "warrior_clan", "whis", "wonder_majin", "xeno_goku", "xeno_goku_patreon");
+    /** Tenues de /skins restées en 128 x 64 : mêmes feuilles, huit fois plus fines. */
+    private static final Set<String> WORN_HD = Set.of("basickimono", "emperorkimono", "samuraikimono", "senseikimono", "samurai", "redsamurai", "richsamurai", "decoratesamurai",
+            "japanwarrior", "halloween_candlelight_armor");
+    private static final Map<String, String> WORN = new HashMap<>();
     private static final Map<Integer, ItemStack> PIECES = new HashMap<>();
     private static Method nametag;
     private static boolean noNametag;
@@ -58,7 +64,7 @@ public final class Skins {
 
     // ------------------------------------------------------------------ le choix du joueur
 
-    /** Le rang est reconnu au tag affiché ; retenu par compte, pour pouvoir changer de tag ensuite. */
+    /** Rang Zenoh ou staff, reconnu au tag affiché ; retenu par compte, pour pouvoir changer de tag ensuite. */
     static boolean zenoh() {
         Player me = Minecraft.getInstance().player;
         return me != null && Settings.get().zenohAccounts.contains(me.getUUID().toString());
@@ -184,6 +190,17 @@ public final class Skins {
         return HD.contains(name) ? ours(name, slot) : null;
     }
 
+    /** Version HD de la texture d'une tenue de /skins (kimonos, samouraïs, bougies), ou null. */
+    public static String sharperSkin(String chosen) {
+        if (chosen == null || !Settings.get().armorsHd) return null;
+        String ours = WORN.computeIfAbsent(chosen, path -> {
+            String file = path.substring(path.lastIndexOf('/') + 1);
+            int to = file.lastIndexOf("_layer_");
+            return to > 0 && WORN_HD.contains(file.substring(0, to)) ? ZenkaiSMPUtilities.ID + ":textures/armor/skins/" + file : "";
+        });
+        return ours.isEmpty() ? null : ours;
+    }
+
     private static ResourceLocation ours(String skin, EquipmentSlot slot) {
         return TEXTURES.computeIfAbsent(skin + (slot == EquipmentSlot.LEGS ? "_layer2" : "_layer1"), name -> id("textures/armor/" + name + ".png"));
     }
@@ -215,7 +232,7 @@ public final class Skins {
     private static boolean tagged(Component name) {
         if (name == null) return false;
         String text = name.getString();
-        for (int i = 0; i < text.length(); i++) if (text.charAt(i) >= TAG_FIRST && text.charAt(i) <= TAG_LAST) return true;
+        for (int i = 0; i < text.length(); i++) if (text.charAt(i) >= TAG_FIRST && text.charAt(i) <= TAG_LAST || STAFF.indexOf(text.charAt(i)) >= 0) return true;
         return false;
     }
 

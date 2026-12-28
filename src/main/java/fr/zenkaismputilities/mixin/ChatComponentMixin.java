@@ -47,7 +47,9 @@ public abstract class ChatComponentMixin {
 
     @ModifyConstant(method = ADD, constant = @Constant(intValue = 100, ordinal = 1), require = 0)
     private int zenkaismp$messages(int most) {
-        return Settings.get().chatHistory;
+        // Le tri est fait ici : le jeu, lui, ne sait enlever que le plus ancien.
+        ChatTabs.trim(allMessages);
+        return Integer.MAX_VALUE;
     }
 
     /** Un message d'un autre onglet est gardé, sans être affiché. */
@@ -58,7 +60,7 @@ public abstract class ChatComponentMixin {
         ci.cancel();
         if (again) return;
         allMessages.add(0, new GuiMessage(time, message, signature, tag));
-        while (allMessages.size() > Settings.get().chatHistory) allMessages.remove(allMessages.size() - 1);
+        ChatTabs.trim(allMessages);
     }
 
     /** Seules les lignes affichées reçoivent l'heure, pas le message gardé. */

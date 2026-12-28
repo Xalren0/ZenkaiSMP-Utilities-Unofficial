@@ -34,7 +34,7 @@ public final class ClientEvents {
     /** Onglets de l'atelier, planètes détruites, arrêt ou reprise de la saga enchaînée, et PNJ de la roue. */
     static final String SMELT = "zmpuautosmelt", BLOCKS = "zmpublocks", CRAFT = "zmpuautocraft",
             PLANETS = "zmpuplanets", SAGA = "zmpusaga", NPC = "zmpunpc", OFF = "zmpuoff",
-            SKINS = "zmpuskins", PRESET = "zmpupreset";
+            SKINS = "zmpuskins", PRESET = "zmpupreset", SPELL_PRESET = "zmpuspells", KEYCRAFT = "zmpukeys";
     private static Supplier<Screen> asked;
 
     private static final String CATEGORY = "key.categories.zenkaismp_utilities";
@@ -55,7 +55,11 @@ public final class ClientEvents {
     static final KeyMapping WHEEL_REMOVE = key("wheelremove", GLFW.GLFW_KEY_KP_SUBTRACT);
     /** Préset de skins suivant : sans touche au départ. */
     static final KeyMapping NEXT_PRESET = key("preset", InputConstants.UNKNOWN.getValue());
-    private static final KeyMapping[] KEYS = {MENU, WHEEL, MODE, ZOOM, FREE, PHOTO, WHEEL_ADD, WHEEL_REMOVE, LOOK, SPELLS, NEXT_PRESET};
+    static final KeyMapping NEXT_SPELLS = key("spellpreset", InputConstants.UNKNOWN.getValue());
+    /** Objet favori : sans touche au départ. */
+    static final KeyMapping FAVORITE = new KeyMapping("key." + ZenkaiSMPUtilities.ID + ".favorite", KeyConflictContext.UNIVERSAL,
+            InputConstants.UNKNOWN, CATEGORY);
+    private static final KeyMapping[] KEYS = {MENU, WHEEL, MODE, ZOOM, FREE, PHOTO, WHEEL_ADD, WHEEL_REMOVE, LOOK, SPELLS, NEXT_PRESET, NEXT_SPELLS, FAVORITE};
 
     private static Guard guard(String name, Consumer<Minecraft> work) {
         return new Guard(name, () -> work.accept(Minecraft.getInstance()));
@@ -71,6 +75,7 @@ public final class ClientEvents {
             new Guard("Keys", ClientEvents::firstKeys), guard("ServerPack", ServerPack::tick), new Guard("AutoJoin", AutoJoin::tick),
             new Guard("SellEngine", SellEngine::tick, () -> SellEngine.stop(failed())), new Guard("SmeltEngine", SmeltEngine::tick, () -> SmeltEngine.stop(failed())),
             new Guard("BlockEngine", () -> BlockEngine.tick(Minecraft.getInstance()), () -> BlockEngine.stop(failed())),
+            new Guard("KeyForge", KeyForge::tick, () -> KeyForge.stop(failed())),
             new Guard("LobbyMap", LobbyMap::tick), guard("MasteryBar", MasteryBar::tick), guard("SagaChain", SagaChain::tick), guard("SpellWheel", SpellWheel::tick),
             guard("Planets", Planets::tick), guard("PhotoMode", PhotoMode::tick), guard("Busy", Busy::tick), guard("FightAlert", FightAlert::tick),
             new Guard("MoneyTrip", () -> MoneyTrip.tick(Minecraft.getInstance()), MoneyTrip::stop),
@@ -148,7 +153,7 @@ public final class ClientEvents {
 
     /** Touches facultatives : Suppr les enlève. */
     static boolean optional(KeyMapping key) {
-        return key == LOOK || key == SPELLS || key == MODE || key == NEXT_PRESET;
+        return key == LOOK || key == SPELLS || key == MODE || key == NEXT_PRESET || key == NEXT_SPELLS || key == FAVORITE;
     }
 
     private static void rememberKeys() {
@@ -186,6 +191,8 @@ public final class ClientEvents {
         MinecraftForge.EVENT_BUS.register(Planets.class);
         MinecraftForge.EVENT_BUS.register(BlockEngine.class);
         MinecraftForge.EVENT_BUS.register(ChestBook.class);
+        MinecraftForge.EVENT_BUS.register(KeyForge.class);
+        MinecraftForge.EVENT_BUS.register(Favorites.class);
         MinecraftForge.EVENT_BUS.register(LobbyMap.class);
         MinecraftForge.EVENT_BUS.register(ListingBook.class);
         MinecraftForge.EVENT_BUS.register(Busy.class);
@@ -237,6 +244,20 @@ public final class ClientEvents {
             return builder.buildFuture();
         }).executes(context -> {
             Wardrobe.apply(StringArgumentType.getString(context, "name"));
+            return 1;
+        })));
+        event.getDispatcher().register(Commands.literal(KEYCRAFT).executes(context -> {
+            asked = KeyForgeScreen::new;
+            return 1;
+        }));
+        event.getDispatcher().register(Commands.literal(SPELL_PRESET).executes(context -> {
+            SpellPresets.next();
+            return 1;
+        }).then(Commands.argument("name", StringArgumentType.greedyString()).suggests((context, builder) -> {
+            SpellPresets.names().forEach(builder::suggest);
+            return builder.buildFuture();
+        }).executes(context -> {
+            SpellPresets.apply(StringArgumentType.getString(context, "name"));
             return 1;
         })));
         event.getDispatcher().register(Commands.literal(OFF).executes(context -> {
@@ -354,6 +375,9 @@ public final class ClientEvents {
             if (mc.screen == null && mc.isWindowActive() && !WheelScreen.spent) mc.setScreen(new WheelScreen(WHEEL, 0));
         }
         while (NEXT_PRESET.consumeClick()) Wardrobe.next();
+        while (FAVORITE.consumeClick()) if (mc.screen == null) Favorites.held();
+        while (NEXT_SPELLS.consumeClick()) SpellPresets.next();
+        SpellPresets.tick();
         while (MODE.consumeClick()) {
             Settings s = Settings.get();
             if (s.cameraModule) s.mode = (s.mode + 1) % 3;

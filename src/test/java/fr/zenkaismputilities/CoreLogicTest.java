@@ -22,6 +22,9 @@ public class CoreLogicTest {
         assertFalse(NewsLogic.fromCurse("2.4.1") || NewsLogic.fromCurse("2.3.8"));
         assertEquals("2.3.8", NewsLogic.from("2.3.8", "2.4.1"));
         assertEquals("2.3.6", NewsLogic.from("2.5", "2.4.1"));
+        // De la 2.4.1 à la 2.4.2 : seulement la 2.4.2.
+        assertEquals("2.4.1", NewsLogic.from("2.4.1", "2.4.2"));
+        assertTrue(NewsLogic.isNew("2.4.2", "2.4.1", "2.4.2") && !NewsLogic.isNew("2.4.1", "2.4.1", "2.4.2"));
         for (String bad : new String[]{null, "", "1.", "v2", "1..2"}) assertFalse(bad, NewsLogic.valid(bad));
         assertEquals(List.of(new NewsLogic.Piece(' ', "a "), new NewsLogic.Piece('*', "b"), new NewsLogic.Piece(' ', " _c "), new NewsLogic.Piece('(', "(d)")),
                 NewsLogic.pieces("a *b* _c (d)"));

@@ -131,11 +131,16 @@ public final class SpellWheel {
     }
 
     private static List<Spell> read(LocalPlayer player) throws ReflectiveOperationException {
+        return read(player, null);
+    }
+
+    /** Les sorts équipés, ou ceux d'un préset. */
+    private static List<Spell> read(LocalPlayer player, String[] preset) throws ReflectiveOperationException {
         List<Spell> list = new ArrayList<>();
         Object data = data(player);
         if (data == null) return list;
         Object mine = techniques.invoke(data);
-        String[] ids = (String[]) equipped.invoke(mine);
+        String[] ids = preset != null ? preset : (String[]) equipped.invoke(mine);
         Map<?, ?> known = (Map<?, ?>) unlocked.invoke(mine);
         for (int i = 0; i < ids.length && i < 8; i++) {
             Object technique = ids[i] == null || ids[i].isEmpty() ? null : known.get(ids[i]);
@@ -222,6 +227,44 @@ public final class SpellWheel {
         } catch (ReflectiveOperationException | RuntimeException e) {
             return List.of();
         }
+    }
+
+    /** Les 8 emplacements du menu DragonMineZ, vides compris ; null s'ils sont illisibles. */
+    static String[] slots() {
+        if (!searched) search();
+        LocalPlayer player = Minecraft.getInstance().player;
+        if (broken || player == null) return null;
+        try {
+            Object data = data(player);
+            if (data == null) return null;
+            String[] ids = ((String[]) equipped.invoke(techniques.invoke(data))).clone();
+            for (int i = 0; i < ids.length; i++) if (ids[i] == null) ids[i] = "";
+            return ids.length < 8 ? null : ids;
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            return null;
+        }
+    }
+
+    /** Les sorts d'un préset que le joueur possède, pour les dessiner. */
+    static List<Spell> preview(List<String> ids) {
+        if (!searched) search();
+        LocalPlayer player = Minecraft.getInstance().player;
+        if (broken || player == null) return List.of();
+        try {
+            return read(player, ids.toArray(new String[0]));
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            return List.of();
+        }
+    }
+
+    /** Nom d'un sort que le joueur possède, sinon null. */
+    static String title(String id) {
+        List<Spell> found = preview(List.of(id));
+        return found.isEmpty() ? null : found.get(0).name;
+    }
+
+    static boolean casting() {
+        return phase == Phase.CAST || pressed >= 0;
     }
 
     /** Ce qui charge la technique : le clic si la roue se joue au clic, sinon la touche de la roue. */

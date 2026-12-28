@@ -4,7 +4,7 @@
   "package": "fr.zenkaismputilities.mixin",
   "compatibilityLevel": "JAVA_17",
   "refmap": "zenkaismp_utilities.refmap.json",
-  "client": ["MouseAccess", "ParticleMixin", "EntityAccess", "PlayerPartsAccess", "OptionsMixin", "ParticleEngineMixin", "CameraMixin", "GuiGraphicsMixin", "ChatComponentMixin", "ChatAccess", "ChatScreenAccess", "EntityMixin", "EntityRenderDispatcherMixin", "RenderSystemMixin", "FontAccessor", "TextDisplayMixin", "GuiMixin", "LocalPlayerMixin", "GameRendererMixin", "ClientPacketListenerMixin",
+  "client": ["MouseAccess", "ParticleMixin", "EntityAccess", "PlayerPartsAccess", "OptionsMixin", "ParticleEngineMixin", "CameraMixin", "GuiGraphicsMixin", "ChatComponentMixin", "ChatAccess", "ChatScreenAccess", "EntityMixin", "EntityRenderDispatcherMixin", "RenderSystemMixin", "FontAccessor", "TextDisplayMixin", "GuiMixin", "LocalPlayerMixin", "GameModeMixin", "GameRendererMixin", "ClientPacketListenerMixin",
     "DownloadedPackSourceMixin", "PackRepositoryMixin", "ConnectScreenMixin", "MinecraftMixin", "ResourcePackPacketMixin", "ClientCommonPacketListenerMixin"],
   "injectors": { "defaultRequire": 1 }
 }

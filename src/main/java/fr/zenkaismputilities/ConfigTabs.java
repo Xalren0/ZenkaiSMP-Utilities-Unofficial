@@ -2,7 +2,7 @@ package fr.zenkaismputilities;
 
 /** Le contenu de chaque onglet du menu de réglages, une méthode par onglet. */
 abstract class ConfigTabs extends ConfigRows {
-    static final int FAVORITES = 10, KEYS = 11, SKINS = 12;
+    static final int FAVORITES = 10, KEYS = 11, SKINS = 12, COMBAT = 13;
     boolean copied;
 
     /** Les réglages d'un onglet, dans l'ordre où ils s'affichent. */
@@ -16,6 +16,7 @@ abstract class ConfigTabs extends ConfigRows {
             case 7 -> chat(s);
             case KEYS -> keys();
             case SKINS -> skins(s);
+            case COMBAT -> combat(s);
             default -> about(s);
         }
     }
@@ -253,7 +254,59 @@ abstract class ConfigTabs extends ConfigRows {
                 "While the wheel is open, left click shows the previous wheel. On an empty wheel, click a slot to fill it, or the center to go back.",
                 "Pendant que la roue est ouverte, le clic gauche montre la roue précédente. Sur une roue vide, clique une part pour la remplir, ou le centre pour revenir."),
                 () -> s.wheelLeftBack = !s.wheelLeftBack);
+        section(L.t("Look", "Apparence"));
+        button(L.t("Wheel style", "Style de roue"), WheelSkin.name(s.wheelStyle), L.t(
+                "Three looks: the server's wheel, the mod's first wheel, and the Dragon Balls. Click to see the next one on the left.",
+                "Trois styles : la roue du serveur, la première roue du mod et les boules de cristal. Clique pour voir le suivant à gauche."),
+                () -> s.wheelStyle = (s.wheelStyle + 1) % WheelSkin.COUNT);
+        button(L.t("Wheel colors", "Couleurs de la roue"), WheelSkin.colors(s.wheelColors), L.t(
+                "Original, the theme chosen for the menus, or your own colors. Works with the three styles.",
+                "D'origine, le thème choisi pour les menus, ou tes propres couleurs. Marche avec les trois styles."),
+                () -> s.wheelColors = (s.wheelColors + 1) % 3);
+        if (s.wheelColors == 2) button(L.t("Choose my colors", "Choisir mes couleurs"), "", L.t(
+                "One color or a gradient. The menus can use it too: Customize > Themes > My colors.",
+                "Une couleur ou un dégradé. Les menus peuvent aussi l'utiliser : Personnalisation > Thèmes > Mes couleurs."),
+                () -> open(new ColorScreen(this)));
+        fold("look", L.t("Size, opacity, sound", "Taille, opacité, son"), () -> {
+            slider(L.t("Size", "Taille"), s.wheelRadius, 60, 110, L.t("Radius of the wheels.", "Rayon des roues."),
+                    v -> s.wheelRadius = (int) Math.round(v), Ui::whole);
+            slider(L.t("Opacity", "Opacité"), s.wheelOpacity, 0.2, 0.9,
+                    L.t("How solid the wheel background is.", "Transparence du fond des roues."),
+                    v -> s.wheelOpacity = v, Ui::percent);
+            slider(L.t("Whole wheel", "Roue entière"), s.wheelAllOpacity, 0.2, 1.0,
+                    L.t("Transparency of the whole wheel, icons and text included.",
+                            "Transparence de toute la roue, icônes et texte compris."),
+                    v -> s.wheelAllOpacity = v, Ui::percent);
+            toggle("Animation", s.wheelAnimation, L.t("Small opening animation. OFF: instant.",
+                    "Petite animation d'ouverture. NON : instantané."), () -> s.wheelAnimation = !s.wheelAnimation);
+            toggle(L.t("Sound", "Son"), s.wheelSound, L.t("The server's wheel sound when it opens or changes.",
+                    "Le son de la roue du serveur à l'ouverture et au changement."), () -> s.wheelSound = !s.wheelSound);
+        });
+        fold("resetWheel", L.t("Reset", "Réinitialiser"), () -> {
+            reset(L.t("Reset wheels", "Réinitialiser les roues"), L.t(
+                    "Warning: all your wheels are replaced by the two default ones.",
+                    "Attention : toutes tes roues sont remplacées par les deux roues d'origine."),
+                    () -> {
+                        s.resetWheel();
+                        ClientEvents.resetKeys(ClientEvents.WHEEL, ClientEvents.WHEEL_ADD, ClientEvents.WHEEL_REMOVE);
+                    });
+        });
+    }
+
+    /** La roue de combat et les présets de sorts. */
+    private void combat(Settings s) {
+        section(L.t("Spell presets", "Présets de sorts"));
+        button(L.t("My spell presets", "Mes présets de sorts"), "", L.t(
+                "Save the spells of your 8 DragonMineZ slots, and equip them all again in one click.",
+                "Garde les sorts de tes 8 emplacements DragonMineZ, et rééquipe-les tous en un clic."), () -> open(new SpellPresetScreen(this)));
+        for (Settings.SpellPreset preset : SpellPresets.all()) button(preset.name, L.t("Equip", "Équiper"), "", () -> SpellPresets.apply(preset));
+        keyRow(L.t("Next spell preset", "Préset de sorts suivant"), L.t("Equips your next spell preset, in order. No key at first. Delete: removes the key.",
+                "Équipe ton préset de sorts suivant, dans l'ordre. Aucune touche au départ. Suppr : enlève la touche."), ClientEvents.NEXT_SPELLS);
         section(L.t("Fast spells", "Fast spell"));
+        keyRow(L.t("Fast spell key", "Touche du fast spell"), L.t(
+                "Hold it, flick the mouse towards a technique: it is cast. Shows the techniques of your 8 DragonMineZ slots. At first, the first side button of the mouse. Delete: no key, wheel off.",
+                "Maintiens-la, un petit geste de souris vers une technique : elle part. Montre les techniques de tes 8 emplacements DragonMineZ. Au départ, le premier bouton sur le côté de la souris. Suppr : sans touche, roue désactivée."),
+                ClientEvents.SPELLS);
         button(L.t("Fast spell control", "Commande du fast spell"), s.spellClick ? L.t("Click", "Clic") : s.spellInstant ? L.t("Flick", "Geste") : L.t("Release", "Relâcher"), L.t(
                 "Flick: the technique starts during the flick, and charges for as long as you hold the key. Release: point at it, stop for an instant, the camera is yours again: walk, aim, and let go of the key to cast. Click: the same, but a left click casts, and holding it charges. Right click: choose again.",
                 "Geste : la technique part pendant le geste, et se charge tant que tu tiens la touche. Relâcher : pointe-la, arrête-toi un instant, la caméra est de nouveau à toi : marche, vise, et relâche la touche pour lancer. Clic : pareil, mais le clic gauche lance, et le garder enfoncé charge. Clic droit : choisir de nouveau."),
@@ -285,43 +338,15 @@ abstract class ConfigTabs extends ConfigRows {
             slider(L.t("Fast spell wheel opacity", "Opacité du fast spell"), s.spellOpacity, 0.3, 1.0, "",
                     v -> s.spellOpacity = v, Ui::percent);
         });
-        section(L.t("Look", "Apparence"));
-        button(L.t("Wheel style", "Style de roue"), WheelSkin.name(s.wheelStyle), L.t(
-                "Three looks: the server's wheel, the mod's first wheel, and the Dragon Balls. Click to see the next one on the left.",
-                "Trois styles : la roue du serveur, la première roue du mod et les boules de cristal. Clique pour voir le suivant à gauche."),
-                () -> s.wheelStyle = (s.wheelStyle + 1) % WheelSkin.COUNT);
-        button(L.t("Wheel colors", "Couleurs de la roue"), WheelSkin.colors(s.wheelColors), L.t(
-                "Original, the theme chosen for the menus, or your own colors. Works with the three styles.",
-                "D'origine, le thème choisi pour les menus, ou tes propres couleurs. Marche avec les trois styles."),
-                () -> s.wheelColors = (s.wheelColors + 1) % 3);
-        if (s.wheelColors == 2 || s.spellPaint == 2) button(L.t("Choose my colors", "Choisir mes couleurs"), "", L.t(
+        if (s.spellPaint == 2) button(L.t("Choose my colors", "Choisir mes couleurs"), "", L.t(
                 "One color or a gradient. The menus can use it too: Customize > Themes > My colors.",
                 "Une couleur ou un dégradé. Les menus peuvent aussi l'utiliser : Personnalisation > Thèmes > Mes couleurs."),
                 () -> open(new ColorScreen(this)));
-        fold("look", L.t("Size, opacity, sound", "Taille, opacité, son"), () -> {
-            slider(L.t("Size", "Taille"), s.wheelRadius, 60, 110, L.t("Radius of the wheels.", "Rayon des roues."),
-                    v -> s.wheelRadius = (int) Math.round(v), Ui::whole);
-            slider(L.t("Opacity", "Opacité"), s.wheelOpacity, 0.2, 0.9,
-                    L.t("How solid the wheel background is.", "Transparence du fond des roues."),
-                    v -> s.wheelOpacity = v, Ui::percent);
-            slider(L.t("Whole wheel", "Roue entière"), s.wheelAllOpacity, 0.2, 1.0,
-                    L.t("Transparency of the whole wheel, icons and text included.",
-                            "Transparence de toute la roue, icônes et texte compris."),
-                    v -> s.wheelAllOpacity = v, Ui::percent);
-            toggle("Animation", s.wheelAnimation, L.t("Small opening animation. OFF: instant.",
-                    "Petite animation d'ouverture. NON : instantané."), () -> s.wheelAnimation = !s.wheelAnimation);
-            toggle(L.t("Sound", "Son"), s.wheelSound, L.t("The server's wheel sound when it opens or changes.",
-                    "Le son de la roue du serveur à l'ouverture et au changement."), () -> s.wheelSound = !s.wheelSound);
-        });
-        fold("resetWheel", L.t("Reset", "Réinitialiser"), () -> {
-            reset(L.t("Reset wheels", "Réinitialiser les roues"), L.t(
-                    "Warning: all your wheels are replaced by the two default ones.",
-                    "Attention : toutes tes roues sont remplacées par les deux roues d'origine."),
-                    () -> {
-                        s.resetWheel();
-                        ClientEvents.resetKeys(ClientEvents.WHEEL, ClientEvents.WHEEL_ADD, ClientEvents.WHEEL_REMOVE, ClientEvents.SPELLS);
-                    });
-        });
+        fold("resetCombat", L.t("Reset", "Réinitialiser"), () -> reset(L.t("Reset the fast spell wheel", "Réinitialiser le fast spell"),
+                L.t("Your presets are kept.", "Tes présets sont gardés."), () -> {
+                    s.resetCombat();
+                    ClientEvents.resetKeys(ClientEvents.SPELLS);
+                }));
     }
 
     private void automatic(Settings s) {
@@ -455,6 +480,9 @@ abstract class ConfigTabs extends ConfigRows {
                 "La case tenue montre combien tu en as dans tout ton inventaire. Quand le stack est fini, un autre stack du même item prend sa place. Les deux mains."),
                 () -> s.handRefill = !s.handRefill);
         button(L.t("Auto drop", "Jeter tout seul"), "", L.t("The items you never want to keep", "Les objets que tu ne veux jamais garder"), () -> open(new DropScreen()));
+        button(L.t("Favorite items", "Objets favoris"), "", L.t("The items you can no longer drop", "Les objets que tu ne peux plus jeter"), () -> open(new DropScreen(true)));
+        section("Keycraft");
+        button("Keycraft", "", L.t("The /keyforge keys, made from nearby chests", "Les clés de /keyforge, depuis les coffres proches"), () -> open(new KeyForgeScreen()));
         section(L.t("Server menus", "Menus du serveur"));
         toggle(L.t("Wheel changes the page", "Molette pour les pages"), s.pageWheel, L.t(
                 "In the server menus with pages (time rifts, shops, fusion...), the mouse wheel goes to the next or previous page.",
@@ -639,6 +667,10 @@ abstract class ConfigTabs extends ConfigRows {
                 "Pendant que la roue est ouverte. Une roue avec des raccourcis demande un second appui."), ClientEvents.WHEEL_REMOVE);
         keyRow(L.t("Next skins preset", "Préset de skins suivant"), L.t("Applies your next preset, in order. No key at first. Delete: removes the key.",
                 "Applique ton préset suivant, dans l'ordre. Aucune touche au départ. Suppr : enlève la touche."), ClientEvents.NEXT_PRESET);
+        keyRow(L.t("Next spell preset", "Préset de sorts suivant"), L.t("Equips your next spell preset, in order. No key at first. Delete: removes the key.",
+                "Équipe ton préset de sorts suivant, dans l'ordre. Aucune touche au départ. Suppr : enlève la touche."), ClientEvents.NEXT_SPELLS);
+        keyRow(L.t("Favorite item", "Objet favori"), L.t("Adds or removes the item under the mouse, or the one you hold. A favorite cannot be dropped. No key at first. Delete: removes the key.",
+                "Ajoute ou enlève l'objet sous la souris, ou celui que tu tiens. Un favori ne peut pas être jeté. Aucune touche au départ. Suppr : enlève la touche."), ClientEvents.FAVORITE);
         section(L.t("Camera", "Caméra"));
         keyRow(L.t("Camera mode key", "Touche du mode caméra"), L.t("Next camera mode: Cinematic, Combat, Custom. No key at first. Delete: removes the key.",
                 "Mode de caméra suivant : Cinématique, Combat, Perso. Aucune touche au départ. Suppr : enlève la touche."), ClientEvents.MODE);
@@ -705,12 +737,12 @@ abstract class ConfigTabs extends ConfigRows {
             if (minecraft.player == null || Preview.empty()) open(new WardrobeScreen(this));
             else PhotoMode.startDressed();
         });
-        section(L.t("Zenoh rank", "Rang Zenoh"));
+        section(L.t("Zenoh rank and staff", "Rang Zenoh et staff"));
         if (Skins.zenoh() || collecting != null) button(L.t("Zeno outfit", "Tenue Zeno"), zenoName(s.zenoSkin), L.t(
                 "Drawn over your armor, with a chestplate and leggings on. Your real armor does not change. Players with the mod see it.",
                 "Dessinée par-dessus ton armure, avec un plastron et des jambières. Ta vraie armure ne change pas. Les joueurs du mod la voient."),
                 () -> s.zenoSkin = (s.zenoSkin + 1) % (Skins.ZENOS + 1));
-        else note(L.t("Wear the Zenoh tag once (/tags)", "Porte une fois le tag Zenoh (/tags)"));
+        else note(L.t("Wear your Zenoh or staff tag once (/tags)", "Porte une fois ton tag Zenoh ou staff (/tags)"));
         section(L.t("Gods of destruction", "Dieux de la destruction"));
         toggle(L.t("Beerus in HD", "Beerus en HD"), s.beerusHd, L.t(
                 "The Beerus armor redrawn in HD, on every player. Only you see it.",
@@ -720,8 +752,8 @@ abstract class ConfigTabs extends ConfigRows {
                 "Quand tu portes l'armure de Beerus, avec un plastron et des jambières. Les joueurs du mod la voient."), () -> s.champaSkin = !s.champaSkin);
         section(L.t("Other armors", "Autres armures"));
         toggle(L.t("All armors in HD", "Toutes les armures en HD"), s.armorsHd, L.t(
-                "The server armors that were still blurry, redrawn in the style of the others. Only you see it.",
-                "Les armures du serveur qui étaient encore floues, redessinées dans le style des autres. Toi seul les vois."), () -> s.armorsHd = !s.armorsHd);
+                "The server armors and /skins outfits that were still blurry, redrawn in the style of the others. Only you see it.",
+                "Les armures du serveur et les tenues de /skins qui étaient encore floues, redessinées dans le style des autres. Toi seul les vois."), () -> s.armorsHd = !s.armorsHd);
         section("Doctor Doom");
         toggle(L.t("Hide my mask", "Cacher mon masque"), s.doomNoMask, L.t(
                 "With a Doom cape: only the cape and the hood stay. Players with the mod see you without the mask too.",

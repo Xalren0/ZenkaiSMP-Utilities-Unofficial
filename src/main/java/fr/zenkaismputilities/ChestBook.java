@@ -307,6 +307,11 @@ public final class ChestBook {
         return null;
     }
 
+    /** Vrai si ce bloc est un coffre compté dans l'atelier. */
+    static boolean counts(Level level, BlockPos pos) {
+        return find(level.dimension().location().toString(), pos.getX(), pos.getY(), pos.getZ()) != null;
+    }
+
     private static Chest known() {
         return shown == null ? null : find(shown.d, shown.x, shown.y, shown.z);
     }

@@ -1324,7 +1324,7 @@ The *fast spell wheel* is here, with ^auto drop^, *pages with the mouse wheel* a
 Fast spell wheel	Rueda fast spell	Roda fast spell
 Hold _MB4_, the first side button, and flick towards a spell: *it is cast*. (You can change the key)	Mantén _MB4_, el primer botón lateral, y un gesto hacia un hechizo: *se lanza*. (Puedes cambiar la tecla)	Segure _MB4_, o primeiro botão lateral, e um gesto até uma magia: *ela é lançada*. (Dá para trocar a tecla)
 ^Release mode^: point at a spell, then *walk and aim freely*. Let go to cast.	^Modo soltar^: apunta a un hechizo, luego *camina y apunta con libertad*. Suelta para lanzar.	^Modo soltar^: aponte para uma magia, depois *ande e mire livremente*. Solte para lançar.
-*Size*, *three styles* and a color for each spell. (Menu > Wheel)	*Tamaño*, *tres estilos* y un color por hechizo. (Menú > Rueda)	*Tamanho*, *três estilos* e uma cor por magia. (Menu > Roda)
+*Size*, *three styles* and a color for each spell. (Menu > Combat)	*Tamaño*, *tres estilos* y un color por hechizo. (Menú > Combate)	*Tamanho*, *três estilos* e uma cor por magia. (Menu > Combate)
 Choose the items you never keep: they are *thrown away by themselves*. (Off by default, Menu > Auto menus)	Elige los objetos que nunca guardas: *se tiran solos*. (Desactivado por defecto, Menú > Menús auto)	Escolha os itens que você nunca guarda: eles são *jogados fora sozinhos*. (Desativado por padrão, Menu > Menus auto)
 An item that is _renamed_ or _enchanted_ stays with you.	Un objeto _renombrado_ o _encantado_ se queda contigo.	Um item _renomeado_ ou _encantado_ fica com você.
 Less waiting	Menos esperas	Menos espera
@@ -1355,11 +1355,8 @@ Update	Actualización	Atualização
 9. Guardian	9. Guardián	9. Guardião
 Other armors	Otras armaduras	Outras armaduras
 All armors in HD	Todas las armaduras en HD	Todas as armaduras em HD
-The server armors that were still blurry, redrawn in the style of the others. Only you see it.	Las armaduras del servidor que aún se veían borrosas, redibujadas en el estilo de las demás. Solo tú las ves.	As armaduras do servidor que ainda estavam borradas, redesenhadas no estilo das outras. Só você vê.
-Zenoh rank	Rango Zenoh	Rank Zenoh
 Zeno outfit	Traje de Zeno	Traje do Zeno
 Drawn over your armor, with a chestplate and leggings on. Your real armor does not change. Players with the mod see it.	Se dibuja sobre tu armadura, con peto y pantalones puestos. Tu armadura real no cambia. Los jugadores con el mod lo ven.	Desenhado por cima da sua armadura, com peitoral e calças. Sua armadura real não muda. Os jogadores com o mod veem.
-Wear the Zenoh tag once (/tags)	Usa una vez el tag Zenoh (/tags)	Use a tag Zenoh uma vez (/tags)
 Gods of destruction	Dioses de la destrucción	Deuses da destruição
 Beerus in HD	Beerus en HD	Beerus em HD
 The Beerus armor redrawn in HD, on every player. Only you see it.	La armadura de Beerus redibujada en HD, en todos los jugadores. Solo tú la ves.	A armadura do Beerus redesenhada em HD, em todos os jogadores. Só você vê.
@@ -1480,3 +1477,89 @@ Only the outfits sold in /dungeonshop, then in /gemshop.	Solo la ropa que se ven
 Open /%s once	Abre /%s una vez	Abra /%s uma vez
 Its outfits then show here, with their price.	Su ropa aparece luego aquí, con su precio.	As roupas aparecem aqui depois, com o preço.
 The outfits of _/dungeonshop_ and _/gemshop_ have their own filter, with their *price*. (Open each shop once)	La ropa de _/dungeonshop_ y _/gemshop_ tiene su filtro, con su *precio*. (Abre cada tienda una vez)	As roupas de _/dungeonshop_ e _/gemshop_ têm seu filtro, com o *preço*. (Abra cada loja uma vez)
+Spell presets	Ajustes de hechizos	Conjuntos de magias
+My spell presets	Mis ajustes de hechizos	Meus conjuntos de magias
+Save the spells of your 8 DragonMineZ slots, and equip them all again in one click.	Guarda los hechizos de tus 8 espacios de DragonMineZ y vuelve a equiparlos todos con un clic.	Guarde as magias dos seus 8 espaços do DragonMineZ e equipe todas de novo com um clique.
+Next spell preset	Siguiente ajuste de hechizos	Próximo conjunto de magias
+Equips your next spell preset, in order. No key at first. Delete: removes the key.	Equipa tu siguiente ajuste de hechizos, en orden. Sin tecla al principio. Supr: quita la tecla.	Equipa seu próximo conjunto de magias, em ordem. Sem tecla no começo. Delete: remove a tecla.
+Reset the fast spell wheel	Restablecer el fast spell	Redefinir o fast spell
+Your presets are kept.	Tus ajustes guardados se conservan.	Seus conjuntos são mantidos.
+Save the spells of your 8 DragonMineZ slots and equip them all again in one click, with a key or from the wheel. Menu > Combat.	Guarda los hechizos de tus 8 espacios de DragonMineZ y vuelve a equiparlos todos con un clic, con una tecla o desde la rueda. Menú > Combate.	Guarde as magias dos seus 8 espaços do DragonMineZ e equipe todas de novo com um clique, com uma tecla ou pela roda. Menu > Combate.
+Save your *8 spells* and equip them all again in ^one click^. (Menu > Combat)	Guarda tus *8 hechizos* y vuelve a equiparlos todos con ^un clic^. (Menú > Combate)	Guarde suas *8 magias* e equipe todas de novo com ^um clique^. (Menu > Combate)
+Also with a *key*, the *wheel*, or _/zmpuspells_ and the name.	También con una *tecla*, la *rueda*, o _/zmpuspells_ y el nombre.	Também com uma *tecla*, a *roda*, ou _/zmpuspells_ e o nome.
+Spells	Hechizos	Magias
+No spell preset named %s	No hay ajuste de hechizos llamado %s	Nenhum conjunto de magias chamado %s
+No spell preset yet: Menu > Combat	Aún no hay ajuste de hechizos: Menú > Combate	Ainda não há conjunto de magias: Menu > Combate
+DragonMineZ spells cannot be read right now.	Los hechizos de DragonMineZ no se pueden leer ahora.	As magias do DragonMineZ não podem ser lidas agora.
+Spells: %s	Hechizos: %s	Magias: %s
+Save my spells	Guardar mis hechizos	Guardar minhas magias
+The list is full.	La lista está llena.	A lista está cheia.
+No spell in your DragonMineZ slots.	No hay hechizos en tus espacios de DragonMineZ.	Nenhuma magia nos seus espaços do DragonMineZ.
+Makes a preset with the 8 slots you have now in the DragonMineZ menu.	Crea un ajuste con los 8 espacios que tienes ahora en el menú de DragonMineZ.	Cria um conjunto com os 8 espaços que você tem agora no menu do DragonMineZ.
+Puts these spells back in the same slots. An empty slot of the preset is left as it is.	Vuelve a poner estos hechizos en los mismos espacios. Un espacio vacío del ajuste no se toca.	Coloca essas magias de volta nos mesmos espaços. Um espaço vazio do conjunto não é alterado.
+Replace	Reemplazar	Substituir
+This preset takes the spells you have now.	Este ajuste toma los hechizos que tienes ahora.	Este conjunto recebe as magias que você tem agora.
+Add to my wheel	Poner en mi rueda	Colocar na minha roda
+Added to your wheel.	Añadido a tu rueda.	Adicionado à sua roda.
+One shortcut of your command wheel equips this preset.	Un acceso directo de tu rueda de comandos equipa este ajuste.	Um atalho da sua roda de comandos equipa este conjunto.
+Sure? Click again	¿Seguro? Otro clic	Certeza? Clique de novo
+Equip your spells in the DragonMineZ menu, then save them here.	Equipa tus hechizos en el menú de DragonMineZ y guárdalos aquí.	Equipe suas magias no menu do DragonMineZ e guarde-as aqui.
+%s: spells you do not have: %s	%s: hechizos que no tienes: %s	%s: magias que você não tem: %s
+%s: spells refused by the server: %s	%s: hechizos rechazados por el servidor: %s	%s: magias recusadas pelo servidor: %s
+Favorite items	Objetos favoritos	Itens favoritos
+Favorite item	Objeto favorito	Item favorito
+The items you can no longer drop	Los objetos que ya no puedes tirar	Os itens que você não pode mais jogar fora
+The /keyforge keys, made from nearby chests	Las llaves de /keyforge, desde los cofres cercanos	As chaves do /keyforge, a partir dos baús próximos
+Adds or removes the item under the mouse, or the one you hold. A favorite cannot be dropped. No key at first. Delete: removes the key.	Añade o quita el objeto bajo el ratón, o el que llevas en la mano. Un favorito no se puede tirar. Sin tecla al principio. Supr: quita la tecla.	Adiciona ou remove o item sob o mouse, ou o que você segura. Um favorito não pode ser jogado fora. Sem tecla no começo. Delete: remove a tecla.
+Protect them	Protegerlos	Protegê-los
+Your favorites can no longer be thrown away: not with the drop key, not with Ctrl, not by clicking outside a menu. Auto drop leaves them too.	Tus favoritos ya no se pueden tirar: ni con la tecla de tirar, ni con Ctrl, ni haciendo clic fuera de un menú. Tirar solo también los deja.	Seus favoritos não podem mais ser jogados fora: nem com a tecla, nem com Ctrl, nem clicando fora de um menu. Jogar fora sozinho também os deixa.
+Click what you never want to drop	Haz clic en lo que nunca quieras tirar	Clique no que você nunca quer jogar fora
+Favorite: this item cannot be dropped	Favorito: este objeto no se puede tirar	Favorito: este item não pode ser jogado fora
+Added to your favorites: %s	Añadido a tus favoritos: %s	Adicionado aos seus favoritos: %s
+Removed from your favorites: %s	Quitado de tus favoritos: %s	Removido dos seus favoritos: %s
+Stopped: /keyforge changed	Detenido: /keyforge cambió	Parado: /keyforge mudou
+Choose at least one key	Elige al menos una llave	Escolha pelo menos uma chave
+ZenkaiExtra changed: keys cannot be made	ZenkaiExtra cambió: no se pueden fabricar llaves	ZenkaiExtra mudou: não dá para fazer chaves
+Not now: fight, travel or another task	Ahora no: combate, viaje u otra tarea	Agora não: luta, viagem ou outra tarefa
+Set the price of: %s	Pon el precio de: %s	Defina o preço de: %s
+Reading the chests: %s/%s	Leyendo los cofres: %s/%s	Lendo os baús: %s/%s
+Keys made: %s	Llaves hechas: %s	Chaves feitas: %s
+Stopped: a key in your hand could be used on a chest	Detenido: la llave en tu mano podría usarse en un cofre	Parado: a chave na sua mão poderia ser usada em um baú
+Stopped: inventory full	Detenido: inventario lleno	Parado: inventário cheio
+Missing for %s: %s %s	Falta para %s: %s %s	Falta para %s: %s %s
+Chests that did not open: %s	Cofres que no se abrieron: %s	Baús que não abriram: %s
+Taking materials: %s	Tomando materiales: %s	Pegando materiais: %s
+Stopped: the chests changed	Detenido: los cofres cambiaron	Parado: os baús mudaram
+Making: %s	Fabricando: %s	Fazendo: %s
+Stopped: the server did not make the key	Detenido: el servidor no hizo la llave	Parado: o servidor não fez a chave
+Makes the keys by itself with the materials of nearby chests. Added by %s.	Fabrica las llaves solo con los materiales de los cofres cercanos. Añadido por %s.	Faz as chaves sozinho com os materiais dos baús próximos. Adicionado por %s.
+Sell them	Venderlas	Vendê-las
+When the keys are made, each one goes to /ah alone, at the price written on its line. It stops if the market is full.	Cuando las llaves están hechas, cada una va sola a /ah, al precio escrito en su línea. Se detiene si el mercado está lleno.	Quando as chaves estão prontas, cada uma vai sozinha para o /ah, pelo preço escrito na sua linha. Para se o mercado estiver cheio.
+Only my chests	Solo mis cofres	Só meus baús
+ON: only the chests counted in your workshop. OFF: every chest, barrel and shulker box you can reach and see from here.	SÍ: solo los cofres contados en tu taller. NO: todos los cofres, barriles y cajas de shulker que alcanzas y ves desde aquí.	SIM: só os baús contados na sua oficina. NÃO: todos os baús, barris e caixas de shulker que você alcança e vê daqui.
+As many as possible	Tantas como se pueda	Quantas for possível
+Stop	Detener	Parar
+Make the keys	Fabricar	Fabricar
+/keyforge does not answer here	/keyforge no responde aquí	/keyforge não responde aqui
+Stand near your chests, choose the keys, then start.	Ponte cerca de tus cofres, elige las llaves y empieza.	Fique perto dos seus baús, escolha as chaves e comece.
+Choose the items you can *no longer drop*, even with Ctrl or outside the menu. (Menu > Auto menus)	Elige los objetos que *ya no puedes tirar*, ni con Ctrl ni fuera del menú. (Menú > Menús auto)	Escolha os itens que você *não pode mais jogar fora*, nem com Ctrl nem fora do menu. (Menu > Menus auto)
+The _/keyforge_ keys are made *by themselves* with your ^nearby chests^. (/zmpukeys)	Las llaves de _/keyforge_ se fabrican *solas* con tus ^cofres cercanos^. (/zmpukeys)	As chaves do _/keyforge_ são feitas *sozinhas* com seus ^baús próximos^. (/zmpukeys)
+It can also sell them *one by one* in _/ah_, at your price. (Off by default)	También puede venderlas *una por una* en _/ah_, a tu precio. (Desactivado al principio)	Também pode vendê-las *uma por uma* no _/ah_, pelo seu preço. (Desativado no começo)
+Choose the items you can no longer drop, by key, with Ctrl or outside a menu. Auto drop leaves them too. Menu > Auto menus.	Elige los objetos que ya no puedes tirar, con la tecla, con Ctrl o fuera de un menú. Tirar solo también los deja. Menú > Menús auto.	Escolha os itens que você não pode mais jogar fora, com a tecla, com Ctrl ou fora de um menu. Jogar fora sozinho também os deixa. Menu > Menus auto.
+Near your chests, makes the /keyforge keys by itself and, if you want, sells them one by one at your price. Menu > Auto menus, or /zmpukeys.	Cerca de tus cofres, fabrica solo las llaves de /keyforge y, si quieres, las vende una por una a tu precio. Menú > Menús auto, o /zmpukeys.	Perto dos seus baús, faz sozinho as chaves do /keyforge e, se quiser, vende uma por uma pelo seu preço. Menu > Menus auto, ou /zmpukeys.
+Fewer interruptions	Menos interrupciones	Menos interrupções
+No more commands sent when you enter a dungeon, no window over your farm, and a calmer return to the time rifts.	Ya no se envían comandos al entrar en una mazmorra, ninguna ventana tapa tu farm y el regreso a los timerifts es más tranquilo.	Nenhum comando enviado ao entrar numa masmorra, nenhuma janela por cima da sua farm e uma volta mais calma às timerifts.
+*Dungeons*: the mod no longer sends a command when you enter.	*Mazmorras*: el mod ya no envía un comando cuando entras.	*Masmorras*: o mod não envia mais um comando quando você entra.
+*Farm*: the Money Tournament window waits for the end of your auto click.	*Farm*: la ventana del Money Tournament espera a que termine tu autoclick.	*Farm*: a janela do Money Tournament espera o fim do seu autoclick.
+*Time rifts*: if you move, the return waits until you stand still.	*Timerifts*: si te mueves, el regreso espera a que te quedes quieto.	*Timerifts*: se você se mover, a volta espera você ficar parado.
+*Chat tabs*: private messages, clan and your name stay longer in the history.	*Pestañas del chat*: los mensajes privados, el clan y tu nombre duran más en el historial.	*Abas do chat*: mensagens privadas, clã e seu nome ficam mais tempo no histórico.
+Outfits	Trajes	Trajes
+The *Zeno outfits* are open to the _staff_ too.	Los *trajes Zeno* también están abiertos al _staff_.	Os *trajes Zeno* também estão abertos ao _staff_.
+Belts, sides and legs of the outfits ~match better~ when you walk.	Cinturones, lados y piernas de los trajes ~encajan mejor~ al caminar.	Cintos, lados e pernas dos trajes ~combinam melhor~ ao andar.
+Zenoh rank and staff	Rango Zenoh y staff	Rank Zenoh e staff
+Wear your Zenoh or staff tag once (/tags)	Lleva una vez tu tag Zenoh o de staff (/tags)	Use uma vez sua tag Zenoh ou de staff (/tags)
+The server armors and /skins outfits that were still blurry, redrawn in the style of the others. Only you see it.	Las armaduras del servidor y los trajes de /skins que aún se veían borrosos, redibujados en el estilo de los demás. Solo tú los ves.	As armaduras do servidor e os trajes de /skins que ainda estavam borrados, redesenhados no estilo dos outros. Só você vê.
+Skins in HD	Skins en HD	Skins em HD
+Kimonos, samurai armors and Halloween Candlelight from /skins in HD, and Zeno outfits for the staff too. Menu > Skins.	Los kimonos, las armaduras de samurái y la Halloween Candlelight de /skins en HD, y los trajes Zeno también para el staff. Menú > Skins.	Os kimonos, as armaduras de samurai e a Halloween Candlelight de /skins em HD, e os trajes Zeno também para o staff. Menu > Skins.
+The *kimonos*, *samurai armors* and *Halloween Candlelight* of _/skins_ are now ^in HD^. (Menu > Skins)	Los *kimonos*, las *armaduras de samurái* y la *Halloween Candlelight* de _/skins_ ya están ^en HD^. (Menú > Skins)	Os *kimonos*, as *armaduras de samurai* e a *Halloween Candlelight* de _/skins_ agora estão ^em HD^. (Menu > Skins)
+More details on *Fused Zamasu*.	Más detalles en *Zamasu fusionado*.	Mais detalhes no *Zamasu fundido*.

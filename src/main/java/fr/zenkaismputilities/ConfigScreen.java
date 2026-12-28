@@ -16,11 +16,11 @@ public final class ConfigScreen extends ConfigTabs {
      */
     static final String[] TABS = {"minecraft:spyglass", "minecraft:painting", "minecraft:compass",
             "minecraft:glass_pane", "minecraft:clock", "minecraft:poppy", "minecraft:hopper",
-            "minecraft:writable_book", "minecraft:book", "minecraft:brush", "minecraft:nether_star", "minecraft:tripwire_hook", "minecraft:leather_chestplate"};
+            "minecraft:writable_book", "minecraft:book", "minecraft:brush", "minecraft:nether_star", "minecraft:tripwire_hook", "minecraft:leather_chestplate", "minecraft:blaze_powder"};
     /** Les catégories : le visuel, les outils, le social et les infos. */
-    private static final int[][] GROUPS = {{0, 1, SKINS, 9}, {FAVORITES, 2, 6, 4}, {KEYS, 7, 5}};
-    static final int[] ORDER = {0, 1, SKINS, 9, FAVORITES, 2, 6, 4, KEYS, 7, 5};
-    private static final int WIDEST = 4;
+    private static final int[][] GROUPS = {{0, 1, SKINS, 9}, {FAVORITES, 2, COMBAT, 6, 4}, {KEYS, 7, 5}};
+    static final int[] ORDER = {0, 1, SKINS, 9, FAVORITES, 2, COMBAT, 6, 4, KEYS, 7, 5};
+    private static final int WIDEST = 5;
 
     /** Recherche en cours, gardée quand on revient d'un sous-menu. */
     private static String search = "";
@@ -46,7 +46,7 @@ public final class ConfigScreen extends ConfigTabs {
     static String[] tabNames() {
         return new String[]{L.t("Camera", "Caméra"), L.t("Interface", "Interface"), L.t("Wheel", "Roue"),
                 "", L.t("Automations", "Automatismes"), L.t("Info", "Infos"), L.t("Auto menus", "Menus auto"), "Chat",
-                "", L.t("Customize", "Personnalisation"), L.t("Favorites", "Favoris"), L.t("Keybinds", "Touches"), "Skins"};
+                "", L.t("Customize", "Personnalisation"), L.t("Favorites", "Favoris"), L.t("Keybinds", "Touches"), "Skins", L.t("Combat", "Combat")};
     }
 
     @Override
@@ -129,6 +129,9 @@ public final class ConfigScreen extends ConfigTabs {
         } finally {
             collecting = null;
         }
+        // Le fast spell a quitté l'onglet Roue : les favoris du joueur le suivent.
+        Settings.get().favorites.replaceAll(id -> id.startsWith("2:") && found.stream().noneMatch(e -> e.id().equals(id))
+                && found.stream().anyMatch(e -> e.id().equals(COMBAT + id.substring(1))) ? COMBAT + id.substring(1) : id);
         return found;
     }
 
@@ -141,6 +144,8 @@ public final class ConfigScreen extends ConfigTabs {
         button(L.t("Chests", "Coffres"), "", L.t("Everything your base holds", "Tout ce que ta base contient"), () -> open(new SmeltScreen(SmeltScreen.STOCK)));
         button(L.t("Planets", "Planètes"), "", L.t("What you destroyed, and the loot", "Ce que tu as détruit, et les loots"), () -> open(new PlanetScreen()));
         button(L.t("Auto drop", "Jeter tout seul"), "", L.t("The items you never want to keep", "Les objets que tu ne veux jamais garder"), () -> open(new DropScreen()));
+        button(L.t("Favorite items", "Objets favoris"), "", L.t("The items you can no longer drop", "Les objets que tu ne peux plus jeter"), () -> open(new DropScreen(true)));
+        button("Keycraft", "", L.t("The /keyforge keys, made from nearby chests", "Les clés de /keyforge, depuis les coffres proches"), () -> open(new KeyForgeScreen()));
     }
 
     private void looks() {
@@ -186,7 +191,7 @@ public final class ConfigScreen extends ConfigTabs {
                 "La liste redevient celle du départ. Aucun réglage ne change."), s::resetFavorites));
     }
 
-    /** Les dix menus en bas de l'écran, par catégorie ; une catégorie par ligne si la place manque. */
+    /** Les menus en bas de l'écran, par catégorie ; une catégorie par ligne si la place manque. */
     private void addTabs() {
         int start = 6 + leftW, gap = rightX - start, middle = start + gap / 2;
         boolean square = gap < 290;

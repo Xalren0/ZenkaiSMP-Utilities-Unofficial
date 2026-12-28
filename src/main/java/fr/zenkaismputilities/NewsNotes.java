@@ -21,7 +21,11 @@ final class NewsNotes {
             if (!f.since().equals(version)) {
                 version = f.since();
                 lines = null;
-                if (version.equals("2.4.1")) wardrobe(all);
+                if (version.equals("2.4.2")) {
+                    latest(all);
+                    all.add(new Section(version, L.t("Fixes", "Corrections"), List.of(dungeonCommands(), farmWindow(), riftWalk(), tabHistory())));
+                }
+                else if (version.equals("2.4.1")) wardrobe(all, version);
                 else if (version.equals("2.3.8")) skins(all);
                 else if (version.equals("2.3.7")) last(all);
                 else all.add(new Section(version, L.t("Version %s", "Version %s").formatted(version), lines = new ArrayList<>()));
@@ -31,14 +35,15 @@ final class NewsNotes {
         return all;
     }
 
-    /** Tout ce qui est arrivé depuis la 2.4 de CurseForge, rangé par sujet. Même liste que curseforge/CHANGELOG-2.4.1.md. */
+    /** Tout ce qui est arrivé depuis la 2.4 de CurseForge, rangé par sujet. Même liste que les curseforge/CHANGELOG-2.4.1.md et 2.4.2. */
     static List<Section> sinceCurse() {
-        String v = "2.4.1";
+        String v = "2.4.2";
         List<Section> all = new ArrayList<>();
         all.add(new Section(v, L.t("The big update", "La grosse mise à jour"), List.of(
                 L.t("A *wardrobe*, ^skins presets^, a *fast spell wheel*, _HD armors_ and many ~fixes~.",
                         "Une *garde-robe*, des ^présets de skins^, une *roue fast spell*, des _armures HD_ et beaucoup de ~corrections~."))));
-        wardrobe(all);
+        latest(all);
+        wardrobe(all, v);
         all.add(new Section(v, L.t("Armors and outfits", "Armures et tenues"), List.of(
                 armors(), zenoh(), champa(), mask())));
         spells(all, v);
@@ -63,14 +68,14 @@ final class NewsNotes {
                         "Avec les *shaders* : ~auras~, effets de _/profile_, boules des boss et planètes de la galaxie s'affichent bien."),
                 walls(), panels(), capes(), stuck(),
                 L.t("*Farm*: Alt+Tab no longer stops the auto click, even with the wheel on Alt.", "*Farm* : Alt+Tab n'arrête plus l'autoclick, même avec la roue sur Alt."),
+                dungeonCommands(), farmWindow(), riftWalk(), tabHistory(),
                 L.t("*Automatic blocks* also work with a reserved first slot.", "Les *blocs automatiques* marchent aussi avec la première case réservée."),
                 L.t("*Borderless*: the window goes back to its place by itself.", "*Sans bordure* : la fenêtre reprend sa place toute seule."),
                 crash())));
         return all;
     }
 
-    private static void wardrobe(List<Section> all) {
-        String v = "2.4.1";
+    private static void wardrobe(List<Section> all, String v) {
         all.add(new Section(v, L.t("Wardrobe", "Garde-robe"), List.of(
                 L.t("Try *every armor*, _halo_, _cape_, _aura_ and */skins* of the server on your character. (Menu > Skins)",
                         "Essaie *toutes les armures*, _halos_, _capes_, _auras_ et */skins* du serveur sur ton personnage. (Menu > Skins)"),
@@ -83,6 +88,45 @@ final class NewsNotes {
                         "Garde */skins*, _halo_, _cape_ et _aura_ ensemble, et change tout en ^un clic^."),
                 L.t("Even faster: a *key*, the *wheel*, or _/zmpupreset_ and the name.",
                         "Encore plus vite : une *touche*, la *roue*, ou _/zmpupreset_ et le nom."))));
+    }
+
+    private static void latest(List<Section> all) {
+        String v = "2.4.2";
+        all.add(new Section(v, L.t("Spell presets", "Présets de sorts"), List.of(
+                L.t("Save your *8 spells* and equip them all again in ^one click^. (Menu > Combat)", "Garde tes *8 sorts* et rééquipe-les tous en ^un clic^. (Menu > Combat)"),
+                L.t("Also with a *key*, the *wheel*, or _/zmpuspells_ and the name.", "Aussi avec une *touche*, la *roue*, ou _/zmpuspells_ et le nom."))));
+        all.add(new Section(v, L.t("Favorite items", "Objets favoris"), List.of(
+                L.t("Choose the items you can *no longer drop*, even with Ctrl or outside the menu. (Menu > Auto menus)",
+                        "Choisis les objets que tu ne peux *plus jeter*, même avec Ctrl ou hors du menu. (Menu > Menus auto)"))));
+        all.add(new Section(v, L.t("Outfits", "Tenues"), List.of(
+                L.t("The *kimonos*, *samurai armors* and *Halloween Candlelight* of _/skins_ are now ^in HD^. (Menu > Skins)",
+                        "Les *kimonos*, les *armures de samouraï* et la *Halloween Candlelight* de _/skins_ sont ^en HD^. (Menu > Skins)"),
+                L.t("More details on *Fused Zamasu*.", "Plus de détails sur *Zamasu fusionné*."),
+                L.t("The *Zeno outfits* are open to the _staff_ too.", "Les *tenues Zeno* sont aussi ouvertes au _staff_."),
+                L.t("Belts, sides and legs of the outfits ~match better~ when you walk.", "Ceintures, côtés et jambes des tenues ~se suivent mieux~ quand tu marches."))));
+        all.add(new Section(v, "Keycraft", List.of(
+                L.t("The _/keyforge_ keys are made *by themselves* with your ^nearby chests^. (/zmpukeys)",
+                        "Les clés de _/keyforge_ se fabriquent *toutes seules* avec tes ^coffres proches^. (/zmpukeys)"),
+                L.t("It can also sell them *one by one* in _/ah_, at your price. (Off by default)",
+                        "Il peut aussi les vendre *une par une* à l'_/ah_, à ton prix. (Désactivé par défaut)"))));
+    }
+
+    private static String dungeonCommands() {
+        return L.t("*Dungeons*: the mod no longer sends a command when you enter.", "*Donjons* : le mod n'envoie plus de commande quand tu entres.");
+    }
+
+    private static String farmWindow() {
+        return L.t("*Farm*: the Money Tournament window waits for the end of your auto click.",
+                "*Farm* : la fenêtre du Money Tournament attend la fin de ton autoclick.");
+    }
+
+    private static String riftWalk() {
+        return L.t("*Time rifts*: if you move, the return waits until you stand still.", "*Timerifts* : si tu bouges, le retour attend que tu t'arrêtes.");
+    }
+
+    private static String tabHistory() {
+        return L.t("*Chat tabs*: private messages, clan and your name stay longer in the history.",
+                "*Onglets du chat* : messages privés, clan et ton pseudo restent plus longtemps dans l'historique.");
     }
 
     private static void skins(List<Section> all) {
@@ -210,7 +254,7 @@ final class NewsNotes {
                         "Maintiens _MB4_, le premier bouton sur le côté, et un geste vers un sort : *il part*. (Touche modifiable)"),
                 L.t("^Release mode^: point at a spell, then *walk and aim freely*. Let go to cast.",
                         "^Mode relâcher^ : pointe un sort, puis *marche et vise librement*. Relâche pour lancer."),
-                L.t("*Size*, *three styles* and a color for each spell. (Menu > Wheel)",
-                        "*Taille*, *trois styles* et une couleur par sort. (Menu > Roue)"))));
+                L.t("*Size*, *three styles* and a color for each spell. (Menu > Combat)",
+                        "*Taille*, *trois styles* et une couleur par sort. (Menu > Combat)"))));
     }
 }

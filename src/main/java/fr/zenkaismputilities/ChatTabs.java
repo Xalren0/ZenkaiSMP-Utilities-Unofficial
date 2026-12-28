@@ -1,6 +1,7 @@
 package fr.zenkaismputilities;
 
 import fr.zenkaismputilities.mixin.ChatScreenAccess;
+import net.minecraft.client.GuiMessage;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.ChatComponent;
@@ -59,6 +60,12 @@ public final class ChatTabs {
     public static void replay() {
         reader = new AdLogic.Reader();
         ChatSelect.clear();
+    }
+
+    /** Historique du jeu : sans onglets, les plus récents seulement ; avec eux, les messages rares restent plus longtemps. */
+    public static void trim(List<GuiMessage> messages) {
+        String name = Minecraft.getInstance().getUser().getName();
+        TabLogic.trim(messages, Settings.get().chatHistory, message -> on() && TabLogic.rare(message.content().getString(), name));
     }
 
     /** Vrai si ce message va dans l'onglet affiché. again : la liste est refaite, ce n'est pas un nouveau message. */

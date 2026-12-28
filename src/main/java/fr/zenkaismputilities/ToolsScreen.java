@@ -14,7 +14,7 @@ import java.util.function.Supplier;
 
 /** Toutes les interfaces automatisées au même endroit : vente, atelier et planètes. */
 public final class ToolsScreen extends ZScreen {
-    private static final int HEAD = 22, FOOT = 24, GAP = 5, COLUMNS = 4, ROWS = 2;
+    private static final int HEAD = 22, FOOT = 24, GAP = 5, COLUMNS = 5, ROWS = 2;
     private int x, y, w, h;
 
     public ToolsScreen() {
@@ -23,7 +23,7 @@ public final class ToolsScreen extends ZScreen {
 
     @Override
     protected void init() {
-        w = Math.min(470, width - 16);
+        w = Math.min(560, width - 16);
         int room = height - Market.ABOVE - Market.BELOW - 2;
         int cardW = (w - 16 - (COLUMNS - 1) * GAP) / COLUMNS, cardH = Math.min(84, (room - HEAD - FOOT - 8 - GAP) / ROWS);
         h = HEAD + FOOT + 8 + GAP + ROWS * cardH;
@@ -43,7 +43,11 @@ public final class ToolsScreen extends ZScreen {
                 new Card(cardW, cardH, "minecraft:ender_eye", L.t("Planets", "Planètes"), L.t("What you destroyed, and the loot", "Ce que tu as détruit, et les loots"),
                         () -> false, PlanetScreen::new),
                 new Card(cardW, cardH, "minecraft:hopper", L.t("Auto drop", "Jeter tout seul"), L.t("The items you never want to keep", "Les objets que tu ne veux jamais garder"),
-                        () -> Settings.get().dropOn, DropScreen::new)};
+                        () -> Settings.get().dropOn, () -> new DropScreen()),
+                new Card(cardW, cardH, "minecraft:nether_star", L.t("Favorite items", "Objets favoris"), L.t("The items you can no longer drop", "Les objets que tu ne peux plus jeter"),
+                        () -> false, () -> new DropScreen(true)),
+                new Card(cardW, cardH, "minecraft:tripwire_hook", "Keycraft", L.t("The /keyforge keys, made from nearby chests", "Les clés de /keyforge, depuis les coffres proches"),
+                        KeyForge::running, KeyForgeScreen::new)};
         for (int i = 0; i < cards.length; i++) {
             cards[i].setPosition(x + 8 + i % COLUMNS * (cardW + GAP), y + HEAD + 4 + i / COLUMNS * (cardH + GAP));
             addRenderableWidget(cards[i]);
