@@ -20,7 +20,7 @@ public final class Announce {
     static void tick(Minecraft mc) {
         // Un coup reste visible dix ticks : inutile de regarder à chacun.
         if (++ticks % 4 != 0 || mc.player == null || mc.level == null) return;
-        if (untouched() && !MoneyTrip.watching()) return;
+        if (untouched() && !MoneyTrip.watching() && !RiftCall.watching()) return;
         if (mc.player.hurtTime > 0 || hitting(mc)) lastHit = System.currentTimeMillis();
     }
 

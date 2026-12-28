@@ -168,8 +168,10 @@ final class CraftBook {
     /** Plus grand lot faisable d'un coup sans que le serveur jette quoi que ce soit au sol. */
     static int batch(Inventory inventory, Saved saved, int wanted) {
         int most = Math.min(Math.min(wanted, saved.batch), crafts(inventory, saved)), free = 0, room = 0, stack = saved.result.getMaxStackSize();
+        boolean reserved = FirstSlot.reserved();
         for (int i = 0; i < STORAGE; i++) {
             ItemStack item = inventory.getItem(i);
+            if (item.isEmpty() && i == 0 && reserved) continue;
             if (item.isEmpty()) free++;
             else if (same(item, saved.result)) room += item.getMaxStackSize() - item.getCount();
         }

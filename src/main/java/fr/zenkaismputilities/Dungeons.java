@@ -1,6 +1,7 @@
 package fr.zenkaismputilities;
 
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.world.entity.player.Inventory;
@@ -8,7 +9,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.client.event.ClientChatReceivedEvent;
 import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
 import net.minecraftforge.client.event.ScreenEvent;
-import net.minecraftforge.common.capabilities.Capability;
 import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 
@@ -40,7 +40,6 @@ public final class Dungeons {
     private static long exitAt = -1;
 
     private static boolean searched, broken;
-    private static Capability<?> capability;
     private static Method quests, inParty, partyIds, keyOf, send, clanSync;
     private static Field clanHas, clanMembers;
     private static Constructor<?> action;
@@ -50,6 +49,10 @@ public final class Dungeons {
     private static final Map<UUID, String> NAMES = new HashMap<>();
     private static Set<String> friends = Set.of(), keys = Set.of(), near = Set.of();
     private static final Set<String> DONE = new HashSet<>();
+    /** Donjons privés tentés avec le mot de passe actuel. */
+    private static final Set<String> CODED = new HashSet<>();
+    private static final String CODE = EXTRA + "client.zenkai.gui.DungeonCodeScreen";
+    private static Screen filled;
     private static boolean wanted, asked, sending, clanAsked;
     private static long askedAt, nextAt;
     private static int silent, ticks;
@@ -66,7 +69,6 @@ public final class Dungeons {
             keyOf = method(Class.forName(EXTRA + "common.zenkai.items.DungeonKeyItem"), "dungeonId", 1);
             send = method(Class.forName(net + "ZenkaiNet"), "sendToServer", 1);
             action = Class.forName(net + "DungeonActionC2S").getConstructor(byte.class, String.class, int.class, boolean.class, String.class);
-            capability = (Capability<?>) Class.forName(DMZ + "stats.StatsCapability").getField("INSTANCE").get(null);
             quests = method(Class.forName(DMZ + "stats.StatsData"), "getPlayerQuestData", 0);
             inParty = method(quests.getReturnType(), "isInParty", 0);
             partyIds = method(quests.getReturnType(), "getPartyMemberIds", 0);
@@ -105,7 +107,7 @@ public final class Dungeons {
         else if (end == DungeonLogic.End.WON) exitAt = now + UNPAID_MS + Settings.get().dungeonExitDelayMs;
         else if (DungeonLogic.left(line)) exitAt = -1;
 
-        DungeonLogic.Party party = DungeonLogic.party(line);
+        DungeonLogic.Party party = DungeonLogic.party(PartyKeep.english(event.getMessage()));
         if (party != null) {
             if (party.name() == null) TOLD.clear();
             else if (party.exists()) TOLD.add(party.name());
@@ -139,7 +141,7 @@ public final class Dungeons {
 
     static void tick(Minecraft mc) {
         long now = System.currentTimeMillis();
-        if (exitAt >= 0 && now >= exitAt && mc.player != null) {
+        if (exitAt >= 0 && now >= exitAt && mc.player != null && Busy.settled()) {
             exitAt = -1;
             if (Settings.get().dungeonExit) {
                 mc.player.connection.sendCommand("exit");
@@ -202,7 +204,7 @@ public final class Dungeons {
     }
 
     private static void party(Minecraft mc, Set<String> names) throws ReflectiveOperationException {
-        Object data = mc.player.getCapability(capability).resolve().orElse(null);
+        Object data = Reflect.stats(mc.player);
         if (data == null) return;
         Object mine = quests.invoke(data);
         if (!(boolean) inParty.invoke(mine)) return;
@@ -213,11 +215,13 @@ public final class Dungeons {
             if (name != null) names.add(DungeonLogic.key(name));
         }
         for (String name : TOLD) names.add(DungeonLogic.key(name));
+        // Chaque lobby garde ses vieux groupes : sans ce tri, le joueur suivait dans un donjon quelqu'un qu'il avait quitté depuis longtemps.
+        names.removeIf(name -> !PartyKeep.knows(name));
     }
 
     /** Aucun menu ouvert, sauf le résultat du donjon que le joueur vient de finir. */
     private static boolean free(Minecraft mc) {
-        return (mc.screen == null || mc.screen.getClass().getName().equals(VICTORY)) && !Busy.now(mc);
+        return (mc.screen == null || mc.screen.getClass().getName().equals(VICTORY)) && !Busy.now(mc) && Busy.settled();
     }
 
     private static void ask(Minecraft mc, long now) {
@@ -242,39 +246,62 @@ public final class Dungeons {
         asked = false;
         silent = 0;
         event.setCanceled(true);
+        // Options coupées pendant que la liste arrivait : on ne rejoint plus rien.
+        if (!joins()) return;
         try {
             List<DungeonLogic.Run> runs = read(screen);
             // Une partie finie n'est plus dans la liste : sa salle pourra resservir.
             DONE.removeIf(id -> runs.stream().noneMatch(run -> run.id().equals(id)));
             Minecraft mc = Minecraft.getInstance();
-            DungeonLogic.Run run = free(mc) ? DungeonLogic.pick(runs, friends, keys, DONE) : null;
-            wanted = DungeonLogic.worth(runs, keys, DONE);
+            String code = Settings.get().dungeonCode;
+            DungeonLogic.Run run = free(mc) ? DungeonLogic.pick(runs, friends, keys, DONE, !code.isEmpty()) : null;
+            wanted = DungeonLogic.worth(runs, keys, DONE, !code.isEmpty());
             if (run == null) return;
+            // Un seul essai : un mauvais mot de passe n'est jamais renvoyé en boucle.
             DONE.add(run.id());
-            send.invoke(null, action.newInstance((byte) 1, run.dungeon(), run.room(), false, run.local() ? "" : run.server()));
-            Quick.say(L.t("%s is in %s: joining with your key.", "%s est dans %s : tu y vas avec ta clé.")
+            String server = run.local() ? "" : run.server();
+            if (run.closed()) {
+                CODED.add(run.id());
+                // Comme DungeonCodeScreen : le mot de passe suit le nom du serveur.
+                server += "|" + code;
+            }
+            send.invoke(null, action.newInstance((byte) 1, run.dungeon(), run.room(), false, server));
+            Quick.say((run.closed() ? L.t("%s is in %s: joining with your key and your password.", "%s est dans %s : tu y vas avec ta clé et ton mot de passe.")
+                    : L.t("%s is in %s: joining with your key.", "%s est dans %s : tu y vas avec ta clé."))
                     .formatted(run.friend(friends), ChatLogic.plain(run.name())), Quick.JOIN);
         } catch (ReflectiveOperationException | RuntimeException e) {
             fail(e);
         }
     }
 
-    private static List<DungeonLogic.Run> read(Screen screen) throws ReflectiveOperationException {
-        Field field = screen.getClass().getDeclaredField("entries");
-        field.setAccessible(true);
-        List<DungeonLogic.Run> runs = new ArrayList<>();
-        for (Object entry : (List<?>) field.get(screen)) {
-            List<String> members = new ArrayList<>();
-            Object inside = get(entry, "members");
-            if (inside != null) for (Object name : (List<?>) inside) members.add(String.valueOf(name));
-            runs.add(new DungeonLogic.Run((String) get(entry, "server"), (boolean) get(entry, "local"), (String) get(entry, "dungeonId"),
-                    (int) get(entry, "sala"), (String) get(entry, "name"), (byte) get(entry, "status"), (String) get(entry, "difficulty"),
-                    String.valueOf(get(entry, "opener")), members));
-        }
-        return runs;
+    /** Mot de passe changé dans les réglages : les donjons privés refusés avec l'ancien peuvent être retentés. */
+    static void codeChanged() {
+        DONE.removeAll(CODED);
+        CODED.clear();
+        wanted = true;
     }
 
-    private static Object get(Object entry, String name) throws ReflectiveOperationException {
-        return entry.getClass().getMethod(name).invoke(entry);
+    /** Fenêtre du mot de passe ouverte par le joueur, pour entrer ou pour créer : déjà remplie, il n'a plus qu'à valider. */
+    @SubscribeEvent
+    public static void onCode(ScreenEvent.Init.Post event) {
+        Screen screen = event.getScreen();
+        String code = Settings.get().dungeonCode;
+        // Une fois par ouverture : redimensionner la fenêtre ne doit pas effacer ce que le joueur a écrit.
+        if (code.isEmpty() || screen == filled || !screen.getClass().getName().equals(CODE)) return;
+        filled = screen;
+        for (var child : screen.children()) if (child instanceof EditBox box) box.setValue(code);
+    }
+
+    private static List<DungeonLogic.Run> read(Screen screen) throws ReflectiveOperationException {
+        List<DungeonLogic.Run> runs = new ArrayList<>();
+        for (Object entry : (List<?>) Reflect.get(screen, "entries")) {
+            List<String> members = new ArrayList<>();
+            Object inside = Reflect.call(entry, "members");
+            if (inside != null) for (Object name : (List<?>) inside) members.add(String.valueOf(name));
+            runs.add(new DungeonLogic.Run((String) Reflect.call(entry, "server"), (boolean) Reflect.call(entry, "local"), (String) Reflect.call(entry, "dungeonId"),
+                    (int) Reflect.call(entry, "sala"), (String) Reflect.call(entry, "name"), (byte) Reflect.call(entry, "status"), (String) Reflect.call(entry, "difficulty"),
+                    String.valueOf(Reflect.call(entry, "opener")), members));
+        }
+        return runs;
     }
 }

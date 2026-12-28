@@ -2,6 +2,7 @@ package fr.zenkaismputilities;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.screens.DeathScreen;
 import net.minecraft.client.gui.screens.DisconnectedScreen;
 import net.minecraft.client.gui.screens.PauseScreen;
 import net.minecraft.client.gui.screens.ReceivingLevelScreen;
@@ -29,9 +30,32 @@ public final class Rift {
     @SubscribeEvent(priority = EventPriority.HIGHEST, receiveCanceled = true)
     public static void onChat(ClientChatReceivedEvent event) {
         Settings s = Settings.get();
+        String open = s.riftPopup ? RiftLogic.opened(event.getMessage().getString()) : null;
+        if (open != null) RiftCall.opened(open);
+        RiftLogic.Travel travel = RiftLogic.travel(event.getMessage().getString());
+        if (travel != null) {
+            LOGIC.answer(travel, now());
+            MoneyTrip.answer(travel);
+        }
         if (!s.riftReturn || !RiftLogic.isCleared(event.getMessage().getString())) return;
         if (s.riftAutoExit) LOGIC.cleared(now(), s.riftExitDelayMs);
         else LOGIC.cleared(now());
+    }
+
+    /** Commande envoyée par le joueur ou par nous. */
+    public static void sent(String command) {
+        if (command.equals("exit")) LOGIC.left();
+    }
+
+    /** Seules les /warp répondent par « Teleporting to... » : une autre commande choisie par le joueur n'est envoyée qu'une fois. */
+    private static boolean answers() {
+        String command = Settings.get().riftCommand.trim();
+        return command.startsWith("/warp ") || command.startsWith("warp ");
+    }
+
+    /** L'écran est masqué et le serveur compte : une touche encore tenue après le combat annulerait tout. */
+    static boolean still() {
+        return Settings.get().riftBlack && answers() && LOGIC.still(now());
     }
 
     private static boolean far(ClientLevel a, Vec3 from, ClientLevel b, Vec3 to) {
@@ -53,22 +77,37 @@ public final class Rift {
         level = mc.level;
         position = here;
 
-        if (mc.player.isDeadOrDying() || !s.riftReturn) LOGIC.cancel();
+        boolean dead = mc.player.isDeadOrDying();
+        // À zéro au moment même de la victoire : le retour attend que le joueur soit debout, il n'est plus oublié.
+        if (dead && !LOGIC.fresh(now) || !s.riftReturn) LOGIC.cancel();
         if (moved) {
             if (!LOGIC.waiting(now)) LOGIC.teleport(now, s.riftDelay());
-            else if (far(spawnLevel, spawn, mc.level, here)) LOGIC.arrived(now);
+            else if (far(spawnLevel, spawn, mc.level, here)) {
+                if (answers() && LOGIC.unanswered()) {
+                    // /exit a mis plus longtemps que notre demande, faite depuis la timerift : on redemande d'ici.
+                    spawnLevel = mc.level;
+                    spawn = here;
+                    LOGIC.askSoon(now);
+                } else LOGIC.arrived(now);
+            }
         }
+        if (dead) return;
 
         if (LOGIC.shouldExit(now)) mc.player.connection.sendCommand("exit");
+        if (answers() && Busy.quick() && LOGIC.shouldRetry(now)) warp(mc);
 
         // On attend seulement que le terrain soit chargé, sinon la position n'est pas encore la bonne.
-        if (LOGIC.shouldFire(now, !(mc.screen instanceof ReceivingLevelScreen))) {
+        if (LOGIC.shouldFire(now, !(mc.screen instanceof ReceivingLevelScreen) && Busy.quick())) {
             spawnLevel = mc.level;
             spawn = here;
-            String command = s.riftCommand.trim();
-            if (command.startsWith("/")) command = command.substring(1);
-            mc.player.connection.sendCommand(command);
+            warp(mc);
         }
+    }
+
+    static void warp(Minecraft mc) {
+        String command = Settings.get().riftCommand.trim();
+        if (command.startsWith("/")) command = command.substring(1);
+        mc.player.connection.sendCommand(command);
     }
 
     private static void cover(GuiGraphics g) {
@@ -85,8 +124,8 @@ public final class Rift {
 
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void onScreen(ScreenEvent.Render.Post event) {
-        // Échap et les messages de déconnexion restent utilisables.
-        if (event.getScreen() instanceof PauseScreen || event.getScreen() instanceof DisconnectedScreen) return;
+        // Échap, la mort et les messages de déconnexion restent utilisables.
+        if (event.getScreen() instanceof PauseScreen || event.getScreen() instanceof DeathScreen || event.getScreen() instanceof DisconnectedScreen) return;
         cover(event.getGuiGraphics());
     }
 }

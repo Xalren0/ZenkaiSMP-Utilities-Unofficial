@@ -108,7 +108,7 @@ public final class Ui {
     }
 
     private static final int UTILITIES = 0xFF5BE4F0;
-    private static final String BRAND = "UTILITIES (UNOFFICIAL)";
+    static final String BRAND = "UTILITIES (UNOFFICIAL)";
 
     /** Logo du serveur avec UTILITIES (UNOFFICIAL) dessous : ce mod n'est pas le mod officiel. */
     public static void logo(GuiGraphics g, int centerX, int y, int height) {

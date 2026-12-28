@@ -7,7 +7,7 @@ import java.util.regex.Pattern;
 
 /** Décisions pures, sans Minecraft : quand un combat du serveur redevient disponible. */
 public final class FightLogic {
-    public static final String MONEY = "moneytournament", CHRISTMAS = "christmas";
+    public static final String MONEY = "moneytournament", CHRISTMAS = "christmas", MENTAL = "mentaltraining";
     /** Fini depuis plus longtemps (jeu fermé entre-temps) : l'annonce n'aurait plus de sens. */
     public static final long LATE_MS = 10 * 60_000L;
     /** Au-delà, l'heure enregistrée est fausse. */

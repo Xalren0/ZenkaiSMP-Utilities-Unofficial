@@ -33,6 +33,29 @@ public final class Borderless {
             apply(window, s.borderlessHdr);
         } else if (!s.borderless && applied) {
             restore(window);
+        } else if (applied && ++ticks >= 20) {
+            ticks = 0;
+            check(window);
+        }
+    }
+
+    private static int ticks, tries, wantX, wantY, wantW, wantH;
+
+    /**
+     * Windows peut changer la fenêtre dans notre dos (zoom de l'écran, réveil, autre résolution). À la taille exacte de l'écran, le
+     * pilote passe en plein écran exclusif : écran noir au retour et couleurs faussées. On la remet, trois essais au plus.
+     */
+    private static void check(long window) {
+        if (GLFW.glfwGetWindowAttrib(window, GLFW.GLFW_ICONIFIED) == GLFW.GLFW_TRUE) return;
+        int[] x = new int[1], y = new int[1], w = new int[1], h = new int[1];
+        GLFW.glfwGetWindowPos(window, x, y);
+        GLFW.glfwGetWindowSize(window, w, h);
+        place(x[0], y[0], w[0], h[0], appliedHdr);
+        if (x[0] == wantX && y[0] == wantY && w[0] == wantW && h[0] == wantH) {
+            tries = 0;
+        } else if (++tries <= 3) {
+            if (GLFW.glfwGetWindowAttrib(window, GLFW.GLFW_MAXIMIZED) == GLFW.GLFW_TRUE) GLFW.glfwRestoreWindow(window);
+            put(window);
         }
     }
 
@@ -66,9 +89,23 @@ public final class Borderless {
             oldH = h[0];
         }
 
-        // Écran qui contient la plus grande partie de la fenêtre.
+        if (!place(oldX, oldY, oldW, oldH, hdr)) return;
+        put(window);
+        applied = true;
+        appliedHdr = hdr;
+        tries = 0;
+    }
+
+    private static void put(long window) {
+        GLFW.glfwSetWindowAttrib(window, GLFW.GLFW_DECORATED, GLFW.GLFW_FALSE);
+        GLFW.glfwSetWindowPos(window, wantX, wantY);
+        GLFW.glfwSetWindowSize(window, wantW, wantH);
+    }
+
+    /** Place voulue : l'écran qui contient la plus grande partie de ce rectangle. Faux si aucun écran n'est lisible. */
+    private static boolean place(int x, int y, int w, int h, boolean hdr) {
         PointerBuffer monitors = GLFW.glfwGetMonitors();
-        if (monitors == null) return;
+        if (monitors == null) return false;
         int bx = 0, by = 0, bw = 0, bh = 0;
         long best = -1;
         for (int i = 0; i < monitors.limit(); i++) {
@@ -77,8 +114,8 @@ public final class Borderless {
             if (mode == null) continue;
             int[] mx = new int[1], my = new int[1];
             GLFW.glfwGetMonitorPos(monitor, mx, my);
-            long overlapW = Math.max(0, Math.min(oldX + oldW, mx[0] + mode.width()) - Math.max(oldX, mx[0]));
-            long overlapH = Math.max(0, Math.min(oldY + oldH, my[0] + mode.height()) - Math.max(oldY, my[0]));
+            long overlapW = Math.max(0, Math.min(x + w, mx[0] + mode.width()) - Math.max(x, mx[0]));
+            long overlapH = Math.max(0, Math.min(y + h, my[0] + mode.height()) - Math.max(y, my[0]));
             if (overlapW * overlapH > best) {
                 best = overlapW * overlapH;
                 bx = mx[0];
@@ -87,12 +124,12 @@ public final class Borderless {
                 bh = mode.height();
             }
         }
-        if (bw == 0) return;
-        GLFW.glfwSetWindowAttrib(window, GLFW.GLFW_DECORATED, GLFW.GLFW_FALSE);
-        GLFW.glfwSetWindowPos(window, bx, by);
-        GLFW.glfwSetWindowSize(window, bw, bh + (hdr ? 1 : 0));
-        applied = true;
-        appliedHdr = hdr;
+        if (bw == 0) return false;
+        wantX = bx;
+        wantY = by;
+        wantW = bw;
+        wantH = bh + (hdr ? 1 : 0);
+        return true;
     }
 
     private static void restore(long window) {

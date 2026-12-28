@@ -60,6 +60,16 @@ public final class DungeonLogic {
                 || text.startsWith("[Clan] You joined clan ") || text.contains(" was disbanded"));
     }
 
+    /** Ce que la fenêtre du serveur accepte de taper. */
+    static boolean allowed(String text) {
+        return text.matches("[A-Za-z0-9]*");
+    }
+
+    /** Mot de passe tel que le serveur l'attend, ou vide. */
+    static String code(String text) {
+        return text == null || !allowed(text) || text.length() > Settings.MAX_CODE ? "" : text.toUpperCase(Locale.ROOT);
+    }
+
     static String key(String player) {
         return player.toLowerCase(Locale.ROOT);
     }
@@ -70,9 +80,13 @@ public final class DungeonLogic {
             return server + '|' + dungeon + '|' + room;
         }
 
-        /** Un donjon privé demande un code : jamais rejoint tout seul. */
-        boolean open() {
-            return status == 0 && !"PRIVATE".equals(difficulty);
+        boolean closed() {
+            return "PRIVATE".equals(difficulty);
+        }
+
+        /** Un donjon privé demande un mot de passe : rejoint seulement si le joueur en a écrit un. */
+        boolean open(boolean code) {
+            return status == 0 && (code || !closed());
         }
 
         /** Le premier des amis déjà dedans, ou null. */
@@ -83,16 +97,16 @@ public final class DungeonLogic {
     }
 
     /** Partie à rejoindre : ouverte, avec un ami dedans, dont on a la clé, et pas déjà tentée. */
-    static Run pick(List<Run> runs, Set<String> friends, Set<String> keys, Set<String> done) {
+    static Run pick(List<Run> runs, Set<String> friends, Set<String> keys, Set<String> done, boolean code) {
         for (Run run : runs) {
-            if (run.open() && keys.contains(run.dungeon()) && !done.contains(run.id()) && run.friend(friends) != null) return run;
+            if (run.open(code) && keys.contains(run.dungeon()) && !done.contains(run.id()) && run.friend(friends) != null) return run;
         }
         return null;
     }
 
     /** Vrai si un ami peut encore entrer dans une partie dont on a la clé : la liste vaut la peine d'être relue. */
-    static boolean worth(List<Run> runs, Set<String> keys, Set<String> done) {
-        for (Run run : runs) if (run.open() && keys.contains(run.dungeon()) && !done.contains(run.id())) return true;
+    static boolean worth(List<Run> runs, Set<String> keys, Set<String> done, boolean code) {
+        for (Run run : runs) if (run.open(code) && keys.contains(run.dungeon()) && !done.contains(run.id())) return true;
         return false;
     }
 }

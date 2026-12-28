@@ -13,6 +13,8 @@ minecraft { mappings channel: 'official', version: '1.20.2' }
 dependencies {
     minecraft 'net.minecraftforge:forge:1.20.2-48.1.0'
     annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
+    // JUnit est fourni avec Gradle : rien à télécharger, la compilation hors ligne marche toujours.
+    testImplementation fileTree(new File(gradle.gradleHomeDir, 'lib')) { include 'junit-4*.jar', 'hamcrest-core-*.jar' }
 }
 mixin {
     add sourceSets.main, 'zenkaismp_utilities.refmap.json'
@@ -35,3 +37,9 @@ processResources {
 }
 jar.finalizedBy 'reobfJar'
 apply from: 'gradle/checkTexts.gradle'
+
+test {
+    // Le journal des essais va avec le reste de la compilation, pas dans le dossier du projet.
+    workingDir = file("$buildDir/tmp/test")
+    doFirst { workingDir.mkdirs() }
+}

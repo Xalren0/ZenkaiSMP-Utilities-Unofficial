@@ -236,6 +236,8 @@ Sends /exit for you when a time rift is cleared. Needs Back to time rifts.	Enví
 Sell	Venta	Venda
 Sold 	Vendidos 	Vendidos 
 Stopped: disconnected	Detenido: desconexión	Parado: desconectado
+Stopped: unexpected error	Detenido: error inesperado	Parado: erro inesperado
+One feature stopped after an error (%s). The rest still works. It comes back at the next launch.	Una función se detuvo tras un error (%s). El resto sigue funcionando. Vuelve en el próximo inicio.	Uma função parou após um erro (%s). O resto continua funcionando. Ela volta na próxima inicialização.
 Stopped: menu closed	Detenido: menú cerrado	Parado: menu fechado
 Stopped: inventory unavailable	Detenido: inventario no disponible	Parado: inventário indisponível
 Stopped: not enough items left	Detenido: no quedan objetos suficientes	Parado: não há itens suficientes
@@ -256,7 +258,6 @@ Confirm %s lots	Confirmar %s lotes	Confirmar %s lotes
 Sell ALL (%s)	Vender TODO (%s)	Vender TUDO (%s)
 Last wheel: it stays	Última rueda: se queda	Última roda: ela fica
 Press again to delete this wheel	Pulsa otra vez para borrar la rueda	Aperte de novo para excluir a roda
-Right click: next wheel	Clic derecho: rueda siguiente	Clique direito: próxima roda
 %s: add	%s: añadir	%s: adicionar
 %s: delete	%s: borrar	%s: excluir
 Edit the next wheel.	Editar la rueda siguiente.	Editar a próxima roda.
@@ -301,7 +302,6 @@ Click an item, choose the lot size, type the price.	Clic en un objeto, elige el 
 Description: identical	Descripción: idéntica	Descrição: idêntica
 Description: ignored	Descripción: ignorada	Descrição: ignorada
 Each	Unidad	Unidade
-Enabled	Activado	Ativado
 Forget this item	Olvidar este objeto	Esquecer este item
 Full screen, and fast Alt+Tab	Pantalla completa y Alt+Tab rápido	Tela cheia e Alt+Tab rápido
 Hides all the messages of this player.	Oculta todos los mensajes de este jugador.	Esconde todas as mensagens deste jogador.
@@ -394,7 +394,6 @@ Removes the book and its key (O) from the bottom right of the screen. The key st
 No more book, the O key still works	Sin libro, la tecla O sigue funcionando	Sem livro, a tecla O continua funcionando
 The book stays at the bottom right	El libro se queda abajo a la derecha	O livro fica embaixo à direita
 Interface tab: hide the book and its key (O).	Pestaña Interfaz: oculta el libro y su tecla (O).	Aba Interface: oculte o livro e sua tecla (O).
-Version %s, made by a player	Versión %s, mod hecho por un jugador	Versão %s, mod feito por um jogador
 View	Vista	Visão
 Framing	Encuadre	Enquadramento
 Free view and photo	Vista libre y foto	Visão livre e foto
@@ -471,14 +470,13 @@ Sound	Sonido	Som
 The server's wheel sound when it opens or changes.	El sonido de la rueda del servidor al abrir o cambiar.	O som da roda do servidor ao abrir ou trocar.
 Choose, one by one, the repeated server messages you no longer want in the chat.	Elige, uno por uno, los mensajes repetidos del servidor que ya no quieres en el chat.	Escolha, uma por uma, as mensagens repetidas do servidor que você não quer mais no chat.
 OptiFine zoom	Zoom OptiFine	Zoom OptiFine
-Key to hold	Tecla a mantener	Tecla para segurar
 Zooms on what you aim at while held, like OptiFine. No key at first. Delete: removes the key.	Acerca lo que apuntas mientras la mantienes, como OptiFine. Sin tecla al principio. Supr: quita la tecla.	Aproxima o que você mira enquanto segura, como o OptiFine. Sem tecla no início. Delete: remove a tecla.
 Strength	Potencia	Força
 How much closer it looks. OptiFine: 4.	Cuánto se acerca la imagen. OptiFine: 4.	Quanto a imagem se aproxima. OptiFine: 4.
 Choose	Elegir...	Escolher...
 The server's wheel	La rueda del servidor	A roda do servidor
 Your wheels now look and sound like the server's (X key), and you can have 20 of them. The switch: left click shows the previous wheel.	Tus ruedas ahora se ven y suenan como la del servidor (tecla X), y puedes tener 20. El interruptor: el clic izquierdo muestra la rueda anterior.	Suas rodas agora têm o visual e o som da roda do servidor (tecla X), e você pode ter 20. O botão: o clique esquerdo mostra a roda anterior.
-Hold a key to see far away. It has no key yet: choose yours. Strength: Camera tab.	Mantén una tecla para ver a lo lejos. Aún no tiene tecla: elige la tuya. Potencia: pestaña Cámara.	Segure uma tecla para ver longe. Ainda não tem tecla: escolha a sua. Força: aba Câmera.
+Hold a key to see far away. It has no key yet: choose yours (Keybinds tab). Strength: Camera tab.	Mantén una tecla para ver a lo lejos. Aún no tiene tecla: elige la tuya (pestaña Teclas). Potencia: pestaña Cámara.	Segure uma tecla para ver longe. Ainda não tem tecla: escolha a sua (aba Teclas). Potência: aba Câmera.
 Hold your key to see far away	Mantén tu tecla para ver a lo lejos	Segure sua tecla para ver longe
 Choose a key, or leave it off	Elige una tecla, o déjalo sin tecla	Escolha uma tecla, ou deixe sem
 Choose the key. While held, what you aim at comes closer.	Elige la tecla. Mientras la mantienes, lo que apuntas se acerca.	Escolha a tecla. Enquanto segura, o que você mira se aproxima.
@@ -493,10 +491,8 @@ Hide the repeated server messages, each with its own switch: clans, gem shop, du
 The announcements you chose are hidden	Los anuncios elegidos están ocultos	Os anúncios escolhidos estão ocultos
 Choose what you no longer want to see	Elige lo que ya no quieres ver	Escolha o que não quer mais ver
 Choose a key	Elegir tecla	Escolher tecla
-Next wheel. Left click: previous. + adds one, - deletes it, up to 20 wheels.	Rueda siguiente. Clic izquierdo: anterior. + añade una, - la borra, hasta 20 ruedas.	Próxima roda. Clique esquerdo: anterior. + adiciona, - exclui, até 20 rodas.
 %s wheels maximum	Máximo %s ruedas	Máximo de %s rodas
 Empty: left click a slot to fill it	Vacía: clic izquierdo en un hueco para llenarlo	Vazia: clique esquerdo em um espaço para preencher
-Left click: previous wheel. Right click: next.	Clic izquierdo: rueda anterior. Clic derecho: siguiente.	Clique esquerdo: roda anterior. Clique direito: próxima.
 Customize	Personalizar	Personalizar
 Themes	Temas	Temas
 Sounds	Sonidos	Sons
@@ -554,9 +550,7 @@ Volume	Volumen	Volume
 Volume of the mod's sounds only. Release to hear it.	Volumen solo de los sonidos del mod. Suelta para escucharlo.	Volume só dos sons do mod. Solte para ouvir.
 Asks the server for your trophies again. If it does not answer, a second click opens /trophies.	Vuelve a pedir tus trofeos al servidor. Si no responde, un segundo clic abre /trophies.	Pede seus troféus ao servidor de novo. Se ele não responder, um segundo clique abre /trophies.
 Saga quests in a row	Misiones de saga seguidas	Missões de saga em sequência
-Start a saga quest: rewards, next chapter and next quest follow by themselves until the saga ends. /zmpusaga stops or resumes.	Empieza una misión de saga: recompensas, capítulo y misión siguientes van solos hasta el final. /zmpusaga detiene o reanuda.	Comece uma missão de saga: recompensas, capítulo e missão seguintes vêm sozinhos até o fim. /zmpusaga para ou retoma.
 Pause before a quest	Pausa antes de la misión	Pausa antes da missão
-Time to heal before the next saga quest starts.	Tiempo para curarte antes de que empiece la siguiente misión de saga.	Tempo para se curar antes de a próxima missão de saga começar.
 Auto smelt	Fundición auto	Fundição auto
 Once per launch, asks the server for your trophies without opening /trophies: your themes are ready.	Una vez por inicio, pide tus trofeos al servidor sin abrir /trophies: tus temas están listos.	Uma vez por inicialização, pede seus troféus ao servidor sem abrir /trophies: seus temas ficam prontos.
 Each Legendary trophy of /trophies unlocks a theme for all the mod's menus: same background, same frame. The mod reads yours by itself when you join.	Cada trofeo Legendary de /trophies desbloquea un tema para todos los menús del mod: mismo fondo, mismo marco. El mod lee los tuyos solo al conectarte.	Cada troféu Legendary de /trophies desbloqueia um tema para todos os menus do mod: mesmo fundo, mesma moldura. O mod lê os seus sozinho quando você entra.
@@ -565,18 +559,12 @@ Choose the sounds of the wheel, the clicks and the fight alert, with a preview a
 Start a saga quest once. The mod then claims the rewards and starts the next quest for you, until the end of the saga. You only fight.	Empieza una misión de saga una vez. Luego el mod reclama las recompensas y empieza la siguiente misión por ti, hasta el final de la saga. Tú solo peleas.	Comece uma missão de saga uma vez. Depois o mod resgata as recompensas e começa a próxima missão por você, até o fim da saga. Você só luta.
 The next quest starts by itself	La siguiente misión empieza sola	A próxima missão começa sozinha
 You open the quest menu each time	Abres el menú de misiones cada vez	Você abre o menu de missões toda vez
-Turn it on, start a saga quest, and play. The pause between quests is adjustable.	Actívalo, empieza una misión de saga y juega. La pausa entre misiones se ajusta.	Ative, comece uma missão de saga e jogue. A pausa entre missões é ajustável.
 Stops the saga, or resumes it.	Detiene la saga, o la reanuda.	Para a saga, ou a retoma.
 /zmpuautosmelt opens a menu with everything you can smelt. Choose stacks or exact quantities: each item is taken in hand and smelted with /smelt. Needs a rank with /smelt.	/zmpuautosmelt abre un menú con todo lo que puedes fundir. Elige stacks o cantidades exactas: cada objeto se toma en la mano y se funde con /smelt. Requiere un rango con /smelt.	/zmpuautosmelt abre um menu com tudo o que você pode fundir. Escolha stacks ou quantidades exatas: cada item vai para a mão e é fundido com /smelt. Precisa de um rank com /smelt.
 - and + choose how much, a click on a card gives the exact quantity.	- y + eligen cuánto, un clic en una carta da la cantidad exacta.	- e + escolhem quanto, um clique em um cartão dá a quantidade exata.
-Saga stopped: the server did not answer. Continue from the quest menu.	Saga detenida: el servidor no respondió. Continúa desde el menú de misiones.	Saga parada: o servidor não respondeu. Continue pelo menu de missões.
 Rewards claimed: %s	Recompensas reclamadas: %s	Recompensas resgatadas: %s
 Next quest: %s. It starts by itself as soon as you can do it.	Siguiente misión: %s. Empieza sola en cuanto puedas hacerla.	Próxima missão: %s. Ela começa sozinha assim que você puder fazê-la.
 Saga finished, well done!	¡Saga terminada, bien hecho!	Saga concluída, muito bem!
-Quest failed: the saga stops here. Start the quest again to resume.	Misión fallida: la saga se detiene aquí. Empieza la misión otra vez para reanudar.	Missão falhou: a saga para aqui. Comece a missão de novo para retomar.
-Quest cancelled: the saga stops here.	Misión cancelada: la saga se detiene aquí.	Missão cancelada: a saga para aqui.
-Quest started: %s	Misión empezada: %s	Missão iniciada: %s
-Saga in a row from: %s. Type /%s to stop.	Saga seguida desde: %s. Escribe /%s para detener.	Saga em sequência a partir de: %s. Digite /%s para parar.
 Saga stopped. Type /%s to resume.	Saga detenida. Escribe /%s para reanudar.	Saga parada. Digite /%s para retomar.
 Saga quests cannot be read with this modpack.	Las misiones de saga no se pueden leer con este modpack.	As missões de saga não podem ser lidas com este modpack.
 Ready: the quests of the saga you play follow one another.	Listo: las misiones de la saga que juegas se encadenan.	Pronto: as missões da saga que você joga seguem em sequência.
@@ -610,11 +598,9 @@ Automations	Automatismos	Automações
 Info	Info	Infos
 Visual	Visual	Visual
 Tools	Herramientas	Ferramentas
-Social and info	Social e info	Social e infos
 More view options	Más opciones de vista	Mais opções de visão
 Mouse wheel zoom	Zoom con la rueda	Zoom com a roda
 Hotbar and chat position	Posición de barra y chat	Posição da barra e do chat
-Add and delete wheels	Añadir y borrar ruedas	Adicionar e apagar rodas
 Delays and loading screen	Retrasos y pantalla de carga	Atrasos e tela de carregamento
 Ignored list	Lista de ignorados	Lista de ignorados
 Add or unblock a player, and write a note to remember why.	Añade o desbloquea a un jugador, y escribe una nota para recordar el motivo.	Adicione ou desbloqueie um jogador, e escreva uma nota para lembrar o motivo.
@@ -646,7 +632,6 @@ Setup guide	Guía de configuración	Guia de configuração
 An animated guide at the first launch, to choose your options.	Una guía animada en el primer inicio, para elegir tus opciones.	Um guia animado na primeira inicialização, para escolher suas opções.
 Spanish and Portuguese	Español y portugués	Espanhol e português
 The mod speaks two more languages.	El mod habla dos idiomas más.	O mod fala mais dois idiomas.
-Scroll for the previous updates. Again: Info > What's new.	Baja para ver las actualizaciones anteriores. Volver a verlo: Info > Novedades.	Desça para ver as atualizações anteriores. Ver de novo: Infos > Novidades.
 Version %s	Versión %s	Versão %s
 Click a line with an arrow	Haz clic en una línea con flecha	Clique em uma linha com seta
 It opens the advanced settings.	Abre los ajustes avanzados.	Abre os ajustes avançados.
@@ -826,7 +811,6 @@ From first person	Desde la primera persona	A partir da primeira pessoa
 %s + wheel goes out to third person, and back in when you zoom all the way.	%s + rueda pasa a tercera persona, y vuelve si acercas del todo.	%s + roda passa para a terceira pessoa, e volta quando você aproxima tudo.
 Home: push further out	Home: empuja más lejos	Home: empurre mais longe
 Your homes open next to it. Release on one to go there.	Tus homes se abren al lado. Suelta sobre una para ir.	Suas homes abrem ao lado. Solte sobre uma para ir.
-Wheel tab: shortcuts, three styles, colors.	Pestaña Rueda: atajos, tres estilos, colores.	Aba Roda: atalhos, três estilos, cores.
 The panel is in the way?	¿El panel estorba?	O painel atrapalha?
 Drag its title, pull its corner, or fold it with -.	Arrastra su título, tira de su esquina o pliégalo con -.	Arraste o título, puxe o canto ou recolha com -.
 Element not on screen?	¿El elemento no está?	O elemento não está na tela?
@@ -864,7 +848,7 @@ Last time	Última vez	Última vez
 Sagas	Sagas	Sagas
 Workshop	Taller	Oficina
 Automatic blocks	Bloques automáticos	Blocos automáticos
-Inventory full, with more than two slots of items that fit into blocks (ingots, raw ores, gems, coal...): they become blocks by themselves. Needs /craft (Patroller rank or higher).	Inventario lleno, con más de dos casillas de objetos que caben en bloques (lingotes, minerales en bruto, gemas, carbón...): se convierten solos en bloques. Requiere /craft (rango Patroller o superior).	Inventário cheio, com mais de dois espaços de itens que cabem em blocos (lingotes, minérios brutos, gemas, carvão...): viram blocos sozinhos. Precisa de /craft (rank Patroller ou superior).
+Inventory full, with more than two slots of items that fit into blocks (ingots, raw ores, gems, coal...): they become blocks by themselves. The first slot kept empty by the server option counts as full. Needs /craft (Patroller rank or higher).	Inventario lleno, con más de dos casillas de objetos que caben en bloques (lingotes, minerales en bruto, gemas, carbón...): se convierten solos en bloques. La primera casilla que la opción del servidor deja vacía cuenta como llena. Requiere /craft (rango Patroller o superior).	Inventário cheio, com mais de dois espaços de itens que cabem em blocos (lingotes, minérios brutos, gemas, carvão...): viram blocos sozinhos. O primeiro espaço que a opção do servidor deixa vazio conta como cheio. Precisa de /craft (rank Patroller ou superior).
 Everything into blocks	Todo en bloques	Tudo em blocos
 Ingots, gems, coal... in your inventory become blocks. Added by %s.	Los lingotes, gemas, carbón... de tu inventario se convierten en bloques. Añadido por %s.	Os lingotes, gemas, carvão... do seu inventário viram blocos. Adicionado por %s.
 Ingots into blocks	Lingotes en bloques	Lingotes em blocos
@@ -1156,3 +1140,343 @@ Time of the messages	Hora de los mensajes	Hora das mensagens
 Shows your local time in front of each message, like [21:45].	Muestra tu hora local delante de cada mensaje, como [21:45].	Mostra sua hora local antes de cada mensagem, como [21:45].
 Time in the chat	La hora en el chat	A hora no chat
 Your local time in front of each message. Off by default, Chat tab.	Tu hora local delante de cada mensaje. Desactivado al principio, pestaña Chat.	Sua hora local antes de cada mensagem. Desativado no início, aba Chat.
+Auras fixed with shaders	Auras arregladas con shaders	Auras corrigidas com shaders
+With any shader, your aura and its flight trail stay on your character, auras no longer flash white, and the wings, discs and other effects of /profile no longer turn into black or solid shapes.	Con cualquier shader, tu aura y su estela de vuelo se quedan en tu personaje, las auras ya no parpadean en blanco, y las alas, discos y demás efectos de /profile ya no se vuelven formas negras o sólidas.	Com qualquer shader, sua aura e o rastro de voo ficam no seu personagem, as auras não piscam mais em branco, e as asas, discos e outros efeitos do /profile não viram mais formas pretas ou sólidas.
+Lighter flight trails	Estelas de vuelo más discretas	Rastros de voo mais discretos
+Auras leave a colored trail in fast flight. Choose how much of it you see, down to none. Menu > Interface > Flight trails.	Las auras dejan una estela de color en vuelo rápido. Elige cuánto ves de ella, hasta nada. Menú > Interfaz > Estelas de vuelo.	As auras deixam um rastro colorido no voo rápido. Escolha quanto você vê dele, até nada. Menu > Interface > Rastros de voo.
+Flight trails	Estelas de vuelo	Rastros de voo
+The colored trail that auras leave behind in fast flight, yours and those of others. 0 removes it, 100 is normal.	La estela de color que las auras dejan en vuelo rápido, la tuya y las de los demás. 0 la quita, 100 normal.	O rastro colorido que as auras deixam no voo rápido, o seu e os dos outros. 0 remove, 100 normal.
+Goes to the time rifts. Your keys are held until you arrive.	Va a los timerifts. Tus teclas quedan bloqueadas hasta que llegues.	Vai aos timerifts. Suas teclas ficam travadas até você chegar.
+This window no longer opens. To bring it back: search rift in the mod menu.	Esta ventana ya no se abre. Para recuperarla: busca timerift en el menú del mod.	Esta janela não abre mais. Para trazê-la de volta: procure timerift no menu do mod.
+Time rift window	Ventana de los timerifts	Janela dos timerifts
+When a time rift opens, a window says which one and offers to take you there. Never during a fight, a dungeon or the farm auto click.	Cuando se abre un timerift, una ventana te dice cuál y te ofrece llevarte. Nunca durante un combate, una mazmorra o el autoclick de la granja.	Quando um timerift abre, uma janela diz qual é e oferece levar você. Nunca durante uma luta, uma masmorra ou o autoclick da fazenda.
+Galaxy planets with shaders	Planetas de la galaxia con shaders	Planetas da galáxia com shaders
+In the galaxy, shaders hid, cut or washed out the planets. They now keep their real colors and shape with any shader.	En la galaxia, los shaders ocultaban, cortaban o aclaraban los planetas. Ahora conservan sus colores reales y su forma con cualquier shader.	Na galáxia, os shaders escondiam, cortavam ou desbotavam os planetas. Agora eles mantêm as cores reais e a forma com qualquer shader.
+%s is in %s: joining with your key and your password.	%s está en %s: entras con tu llave y tu contraseña.	%s está em %s: você entra com sua chave e sua senha.
+Dungeon password	Contraseña de mazmorra	Senha da dungeon
+None	Ninguna	Nenhuma
+Used to join the private dungeons of your party or clan by yourself, and already typed when you open or join one. Letters and numbers, up to 16. Empty: private dungeons are left alone.	Sirve para entrar solo en las mazmorras privadas de tu party o de tu clan, y ya está escrita cuando abres o entras en una. Letras y números, 16 como máximo. Vacía: las mazmorras privadas se ignoran.	Serve para entrar sozinho nas dungeons privadas da sua party ou do seu clã, e já vem escrita quando você abre ou entra em uma. Letras e números, até 16. Vazia: as dungeons privadas são ignoradas.
+Private dungeons too, once you wrote their password in the same place.	También las mazmorras privadas, si escribiste su contraseña en el mismo sitio.	As dungeons privadas também, se você escreveu a senha no mesmo lugar.
+Reliable lock-on	Lock-on fiable	Lock-on confiável
+One press of the lock-on key locks and stays locked, even if you aim just beside the target. Hold the key a little longer to unlock. Off: the key works as in DragonMineZ.	Una pulsación de la tecla de lock-on fija el objetivo y lo mantiene, aunque apuntes justo al lado. Mantén la tecla un poco más para soltarlo. Desactivado: la tecla funciona como en DragonMineZ.	Um toque na tecla de lock-on trava no alvo e continua travado, mesmo mirando logo ao lado. Segure a tecla um pouco mais para destravar. Desativado: a tecla funciona como no DragonMineZ.
+One press locks the target and keeps it. A slightly longer press unlocks. Aiming beside the enemy is enough, and it stays locked when it moves or hides for a moment. Menu > Automations > Fights.	Una pulsación fija el objetivo y lo mantiene. Una pulsación un poco más larga lo suelta. Basta con apuntar cerca del enemigo, y sigue fijado cuando se mueve o se esconde un momento. Menú > Automatismos > Combates.	Um toque trava no alvo e o mantém. Um toque um pouco mais longo destrava. Basta mirar perto do inimigo, e ele continua travado quando se move ou se esconde por um momento. Menu > Automações > Lutas.
+Boss effects with shaders	Efectos de los jefes con shaders	Efeitos dos chefes com shaders
+With Photon, the energy balls and halos of bosses, like Super 17, were solid shapes. They are see-through again.	Con Photon, las bolas de energía y los halos de los jefes, como Super 17, eran formas sólidas. Vuelven a ser transparentes.	Com Photon, as bolas de energia e os halos dos chefes, como o Super 17, eram formas sólidas. Voltam a ser transparentes.
+Private dungeons	Mazmorras privadas	Dungeons privadas
+Write the dungeon password once: Join my party and Join my clan then work with private dungeons, and it is already typed when you open one. Menu > Automations > Dungeons.	Escribe la contraseña una vez: unirte a tu party o a tu clan funciona entonces con las mazmorras privadas, y ya está escrita cuando abres una. Menú > Automatismos > Mazmorras.	Escreva a senha uma vez: entrar com sua party ou seu clã funciona então com dungeons privadas, e ela já vem preenchida quando você abre uma. Menu > Automações > Dungeons.
+Blocks with a reserved slot	Bloques con una casilla reservada	Blocos com um espaço reservado
+Automatic blocks now also start when Reserve First Hotbar Slot keeps your first slot empty, and that slot stays empty.	Los bloques automáticos también empiezan cuando Reserve First Hotbar Slot deja vacía tu primera casilla, y esa casilla sigue vacía.	Os blocos automáticos também começam quando Reserve First Hotbar Slot deixa seu primeiro espaço vazio, e esse espaço continua vazio.
+Farm and Alt+Tab	Farm y Alt+Tab	Farm e Alt+Tab
+With the wheel on Alt, switching to another window no longer stops the farm auto click.	Con la rueda en Alt, cambiar de ventana ya no detiene el autoclic del farm.	Com a roda no Alt, mudar de janela não para mais o autoclique do farm.
+Hold to unlock	Mantener para soltar	Segurar para soltar
+On: only a longer press unlocks, so a short press never loses your target. Off: a simple press unlocks. Needs the reliable lock-on.	Activado: solo una pulsación más larga suelta el objetivo, así una corta nunca lo pierde. Desactivado: basta una pulsación simple. Necesita el lock-on fiable.	Ativado: só um toque mais longo solta o alvo, então um toque curto nunca o perde. Desativado: um toque simples solta. Precisa do lock-on confiável.
+Hold time	Tiempo de pulsación	Tempo do toque
+How long to hold the lock-on key to unlock. Only used with Hold to unlock.	Cuánto tiempo mantener la tecla de lock-on para soltar el objetivo. Solo se usa con Mantener para soltar.	Por quanto tempo segurar a tecla de lock-on para soltar o alvo. Só é usado com Segurar para soltar.
+Rewards are claimed and the next quest of your saga starts the moment its conditions are met: right biome, right place. Also: the big button in the quest menu, and /zmpusaga.	Las recompensas se reclaman y la siguiente misión de tu saga empieza en cuanto se cumplen sus condiciones: bioma correcto, lugar correcto. También: el botón grande del menú de misiones, y /zmpusaga.	As recompensas são resgatadas e a próxima missão da sua saga começa assim que as condições são cumpridas: bioma certo, lugar certo. Também: o botão grande do menu de missões, e /zmpusaga.
+Button in the quest menu	Botón en el menú de misiones	Botão no menu de missões
+A big ON / OFF button at the top left of the quest menu, for the saga it shows.	Un botón grande ON / OFF arriba a la izquierda del menú de misiones, para la saga que muestra.	Um botão grande ON / OFF no canto superior esquerdo do menu de missões, para a saga mostrada.
+Optional. Time to heal before the next saga quest starts. 0: no wait at all.	Opcional. Tiempo para curarte antes de que empiece la siguiente misión de saga. 0: sin espera.	Opcional. Tempo para se curar antes de a próxima missão de saga começar. 0: sem espera.
+Quest stopped or failed: %s. Start it again from the quest menu, or press the saga button, to go on.	Misión detenida o fallida: %s. Empiézala otra vez desde el menú de misiones, o pulsa el botón de saga, para continuar.	Missão parada ou falhada: %s. Comece-a de novo pelo menu de missões, ou aperte o botão de saga, para continuar.
+The server has closed the saga menu for now.	El servidor ha cerrado el menú de sagas por ahora.	O servidor fechou o menu de sagas por enquanto.
+Saga in a row: %s. Type /%s to stop.	Saga seguida: %s. Escribe /%s para detener.	Saga em sequência: %s. Digite /%s para parar.
+Auto saga: ON	Saga auto: ON	Saga auto: ON
+Auto saga: OFF	Saga auto: OFF	Saga auto: OFF
+This saga plays by itself: each quest starts the moment its conditions are met, once this menu is closed. Click to stop.	Esta saga sigue sola: cada misión empieza en cuanto se cumplen sus condiciones, con este menú cerrado. Haz clic para detener.	Esta saga segue sozinha: cada missão começa assim que as condições são cumpridas, com este menu fechado. Clique para parar.
+Click, close the menu and play: rewards are claimed and each quest of this saga starts the moment you reach the right place.	Haz clic, cierra el menú y juega: las recompensas se reclaman y cada misión de esta saga empieza en cuanto llegas al lugar correcto.	Clique, feche o menu e jogue: as recompensas são resgatadas e cada missão desta saga começa assim que você chega ao lugar certo.
+Chat sound alert	Alerta sonora del chat	Alerta sonoro do chat
+Sound alert	Alerta sonora	Alerta sonoro
+A sound when another player writes your name or one of your words in the chat.	Un sonido cuando otro jugador escribe tu nombre o una de tus palabras en el chat.	Um som quando outro jogador escreve seu nome ou uma das suas palavras no chat.
+My name	Mi nombre	Meu nome
+Click: next sound. The whole list is in Customize > Sounds.	Clic: siguiente sonido. La lista completa está en Personalización > Sonidos.	Clique: próximo som. A lista completa está em Personalização > Sons.
+Listen	Escuchar	Ouvir
+New word	Nueva palabra	Nova palavra
+A word, a name, a boss...	Una palabra, un nombre, un boss...	Uma palavra, um nome, um boss...
+My words	Mis palabras	Minhas palavras
+None yet. Whole words only, capitals and accents do not matter.	Ninguna por ahora. Palabras completas, sin importar mayúsculas ni acentos.	Nenhuma por enquanto. Palavras inteiras, sem importar maiúsculas nem acentos.
+Remove	Quitar	Remover
+Chat alert	Alerta del chat	Alerta do chat
+Words and sound of the alert	Palabras y sonido de la alerta	Palavras e som do alerta
+Your name, up to 30 words of your choice, and the sound to play.	Tu nombre, hasta 30 palabras a tu elección y el sonido que suena.	Seu nome, até 30 palavras à sua escolha e o som a tocar.
+No technique in your slots	Ninguna técnica en tus casillas	Nenhuma técnica nos seus espaços
+Empty your main hand	Vacía tu mano principal	Esvazie sua mão principal
+DragonMineZ changed: the spell wheel cannot cast.	DragonMineZ ha cambiado: la rueda de técnicas ya no puede lanzar.	O DragonMineZ mudou: a roda de técnicas não pode mais lançar.
+%s: %s s left	%s: quedan %s s	%s: faltam %s s
+Fast spells	Técnicas rápidas	Técnicas rápidas
+Fast spell key	Tecla de la rueda de técnicas	Tecla da roda de técnicas
+Flick and opacity	Gesto y opacidad	Gesto e opacidade
+At 150%, the wheel takes the whole height of the screen.	Al 150 %, la rueda ocupa toda la altura de la pantalla.	Em 150%, a roda ocupa toda a altura da tela.
+Fast spell style	Estilo del fast spell	Estilo do fast spell
+The same three looks as the shortcut wheel. Click to see the next one on the left.	Los mismos tres estilos que la rueda de atajos. Haz clic para ver el siguiente a la izquierda.	Os mesmos três estilos da roda de atalhos. Clique para ver o próximo à esquerda.
+Fast spell colors	Colores del fast spell	Cores do fast spell
+Each spell	Cada técnica	Cada técnica
+The color of each spell in DragonMineZ, the theme chosen for the menus, or your own colors.	El color de cada técnica en DragonMineZ, el tema elegido para los menús o tus propios colores.	A cor de cada técnica no DragonMineZ, o tema escolhido para os menus ou suas próprias cores.
+Color of each spell	Color de cada técnica	Cor de cada técnica
+Give any of your spells the color you want on the wheel. The attack itself does not change.	Da a cada técnica el color que quieras en la rueda. El ataque en sí no cambia.	Dê a cada técnica a cor que quiser na roda. O ataque em si não muda.
+Its own color	Su color original	Sua cor original
+This spell follows the colors of the wheel again.	Esta técnica vuelve a seguir los colores de la rueda.	Esta técnica volta a seguir as cores da roda.
+Reset every spell	Restablecer todas	Redefinir todas
+Only the spells of this list.	Solo las técnicas de esta lista.	Só as técnicas desta lista.
+Join the server with techniques in your DragonMineZ slots.	Entra al servidor con técnicas en tus espacios de DragonMineZ.	Entre no servidor com técnicas nos seus espaços do DragonMineZ.
+Aim, then click	Apunta y haz clic	Mire e clique
+Aim, then let go	Apunta y suelta	Mire e solte
+Release: move and aim	Soltar: muévete y apunta	Soltar: mova-se e mire
+Point at a spell and stop for an instant. The camera is yours again: walk, aim, let go to cast. Right click: choose again.	Señala una técnica y párate un instante. La cámara vuelve a ser tuya: camina, apunta y suelta para lanzar. Clic derecho: elegir de nuevo.	Aponte uma técnica e pare um instante. A câmera volta a ser sua: ande, mire e solte para lançar. Clique direito: escolher de novo.
+Your colors	Tus colores	Suas cores
+Three styles, the colors of the wheel, and a color for each spell.	Tres estilos, los colores de la rueda y un color para cada técnica.	Três estilos, as cores da roda e uma cor para cada técnica.
+Restart mental training	Repetir el mental training	Repetir o mental training
+As soon as the wait is over, starts it again with the opponents and the difficulty of your last one. Never in a fight, a dungeon, a time rift or a teleport. A message warns you 5 seconds before, with a button to stop.	En cuanto acaba la espera, lo empieza de nuevo con los rivales y la dificultad del último. Nunca en un combate, una mazmorra, una timerift o un teletransporte. Un mensaje te avisa 5 segundos antes, con un botón para pararlo.	Assim que a espera acaba, começa de novo com os adversários e a dificuldade do último. Nunca em uma luta, uma dungeon, uma timerift ou um teleporte. Uma mensagem avisa 5 segundos antes, com um botão para parar.
+Mental training again	Mental training otra vez	Mental training de novo
+As soon as the wait is over, it can start again by itself, with the same opponents and the same difficulty. Never in a fight, a dungeon, a time rift or a teleport. Off by default.	En cuanto acaba la espera, puede empezar solo otra vez, con los mismos rivales y la misma dificultad. Nunca en un combate, una mazmorra, una timerift o un teletransporte. Desactivado por defecto.	Assim que a espera acaba, ele pode recomeçar sozinho, com os mesmos adversários e a mesma dificuldade. Nunca em uma luta, uma dungeon, uma timerift ou um teleporte. Desativado por padrão.
+Mental training is ready: it starts again in 5 seconds.	El mental training está listo: empieza de nuevo en 5 segundos.	O mental training está pronto: recomeça em 5 segundos.
+The server refused a command dated too early. Set the clock of your PC: Windows Settings > Time and language > Sync now.	El servidor rechazó un comando con una hora demasiado temprana. Ajusta el reloj de tu PC: Configuración de Windows > Hora e idioma > Sincronizar ahora.	O servidor recusou um comando com um horário atrasado demais. Acerte o relógio do seu PC: Configurações do Windows > Hora e idioma > Sincronizar agora.
+Flick length	Longitud del gesto	Comprimento do gesto
+How far the mouse moves to reach a spell. Short: faster. Long: a bigger zone, fewer mistakes.	Cuánto se mueve el ratón para alcanzar una técnica. Corto: más rápido. Largo: zona más grande, menos errores.	Quanto o mouse se move para alcançar uma técnica. Curto: mais rápido. Longo: zona maior, menos erros.
+Fast spell wheel size	Tamaño de la rueda de técnicas	Tamanho da roda de técnicas
+Fast spell wheel opacity	Opacidad de la rueda de técnicas	Opacidade da roda de técnicas
+Spell wheel	Rueda de técnicas	Roda de técnicas
+One key instead of eight: hold it, flick the mouse towards a technique, and it is cast. The wheel shows by itself the techniques of your 8 DragonMineZ slots, their colors and their cooldowns.	Una tecla en lugar de ocho: mantenla, haz un gesto corto con el ratón hacia una técnica y se lanza. La rueda muestra sola las técnicas de tus 8 casillas de DragonMineZ, sus colores y sus tiempos de recarga.	Uma tecla em vez de oito: segure, faça um gesto curto com o mouse em direção a uma técnica e ela é lançada. A roda mostra sozinha as técnicas dos seus 8 espaços do DragonMineZ, suas cores e seus tempos de recarga.
+Your key, to hold in a fight	Tu tecla, para mantener en combate	Sua tecla, para segurar em combate
+Hold, flick	Mantén, un gesto	Segure, um gesto
+The technique starts during the flick. Keep holding to charge it: the camera is yours again to aim.	La técnica empieza durante el gesto. Sigue manteniendo para cargarla: la cámara vuelve a ser tuya para apuntar.	A técnica começa durante o gesto. Continue segurando para carregá-la: a câmera volta a ser sua para mirar.
+Release without moving	Suelta sin mover	Solte sem mover
+Nothing is cast.	No se lanza nada.	Nada é lançado.
+Wheel tab > Fast spells	Pestaña Rueda > Técnicas rápidas	Aba Roda > Técnicas rápidas
+Sagas without waiting	Sagas sin esperar	Sagas sem esperar
+A big ON / OFF button in the quest menu. Once on, each quest of the saga starts the moment you enter the right biome or place, and a refusal of the server no longer stops anything.	Un botón grande ON / OFF en el menú de misiones. Una vez activado, cada misión de la saga empieza en cuanto entras en el bioma o lugar correcto, y un rechazo del servidor ya no detiene nada.	Um botão grande ON / OFF no menu de missões. Uma vez ativado, cada missão da saga começa assim que você entra no bioma ou lugar certo, e uma recusa do servidor não para mais nada.
+Quest menu, top left	Menú de misiones, arriba a la izquierda	Menu de missões, canto superior esquerdo
+Show the saga you want, click Auto saga, close the menu and go.	Muestra la saga que quieres, haz clic en Saga auto, cierra el menú y adelante.	Mostre a saga que você quer, clique em Saga auto, feche o menu e vá.
+Quest failed or cancelled	Misión fallida o cancelada	Missão falhada ou cancelada
+It does not start again by itself: restart it, or press the button again.	No vuelve a empezar sola: reiníciala o pulsa el botón otra vez.	Ela não recomeça sozinha: reinicie-a ou aperte o botão de novo.
+A sound when another player writes your name in the chat, or one of the words you choose.	Un sonido cuando otro jugador escribe tu nombre en el chat, o una de las palabras que elijas.	Um som quando outro jogador escreve seu nome no chat, ou uma das palavras que você escolher.
+Chat tab > Words and sound of the alert	Pestaña Chat > Palabras y sonido de la alerta	Aba Chat > Palavras e som do alerta
+Up to 30 words, and the sound of your choice.	Hasta 30 palabras, y el sonido que elijas.	Até 30 palavras, e o som que você escolher.
+Turn it on, start a saga quest, and play. Also in the quest menu: the big Auto saga button.	Actívalo, empieza una misión de saga y juega. También en el menú de misiones: el botón grande Saga auto.	Ative, comece uma missão de saga e jogue. Também no menu de missões: o botão grande Saga auto.
+Your party is back together: invitation of %s accepted.	Tu party vuelve a formarse: invitación de %s aceptada.	Sua party se reuniu de novo: convite de %s aceito.
+Party lost in the change: %s is invited again.	Party perdida en el cambio: %s vuelve a ser invitado.	Party perdida na mudança: %s foi convidado de novo.
+%s did not come back to your party: an old party of this lobby may hold them. They can type /dmzparty leave.	%s no volvió a tu party: quizá lo retiene una party antigua de este lobby. Puede escribir /dmzparty leave.	%s não voltou para sua party: talvez uma party antiga deste lobby o prenda. Ele pode digitar /dmzparty leave.
+Use a ticket?	¿Usar un ticket?	Usar um ticket?
+No, keep my ticket	No, guardar mi ticket	Não, guardar meu ticket
+Read first...	Lee primero...	Leia primeiro...
+Yes, use 1 ticket	Sí, usar 1 ticket	Sim, usar 1 ticket
+Do not ask for tickets anymore	No volver a preguntar por los tickets	Não perguntar mais sobre tickets
+One click will then use a ticket, as on the server. To bring this window back: search ticket in the mod menu.	Un clic usará entonces un ticket, como en el servidor. Para recuperar esta ventana: busca ticket en el menú del mod.	Um clique usará então um ticket, como no servidor. Para trazer esta janela de volta: procure ticket no menu do mod.
+You already cleared this time rift. Going back in costs 1 ticket.	Ya completaste esta timerift. Volver a entrar cuesta 1 ticket.	Você já concluiu esta timerift. Entrar de novo custa 1 ticket.
+Tickets: %s now, %s after.	Tickets: %s ahora, %s después.	Tickets: %s agora, %s depois.
+Left click: use. Scroll: change wheel.	Clic izquierdo: usar. Rueda del ratón: cambiar de rueda.	Clique esquerdo: usar. Roda do mouse: trocar de roda.
+Release: use. Scroll: change wheel.	Suelta: usar. Rueda del ratón: cambiar de rueda.	Solte: usar. Roda do mouse: trocar de roda.
+Wheel control	Control de la rueda	Controle da roda
+Click	Clic	Clique
+Release	Soltar	Soltar
+Flick	Gesto	Gesto
+Release: hold the key, aim, let go. Click: hold the key and left click, like the server's wheel; letting go only closes it. The mouse wheel changes wheel in both cases.	Soltar: mantén la tecla, apunta y suelta. Clic: mantén la tecla y haz clic izquierdo, como en la rueda del servidor; soltar solo la cierra. La rueda del ratón cambia de rueda en ambos casos.	Soltar: segure a tecla, mire e solte. Clique: segure a tecla e clique com o botão esquerdo, como na roda do servidor; soltar apenas a fecha. A roda do mouse troca de roda nos dois casos.
+Fast spell control	Control del fast spell	Controle do fast spell
+Flick: the technique starts during the flick, and charges for as long as you hold the key. Release: point at it, stop for an instant, the camera is yours again: walk, aim, and let go of the key to cast. Click: the same, but a left click casts, and holding it charges. Right click: choose again.	Gesto: la técnica sale durante el gesto y se carga mientras mantienes la tecla. Soltar: señálala, párate un instante y la cámara vuelve a ser tuya: camina, apunta y suelta la tecla para lanzar. Clic: igual, pero lanza el clic izquierdo, y mantenerlo carga. Clic derecho: elegir de nuevo.	Gesto: a técnica sai durante o gesto e carrega enquanto você segura a tecla. Soltar: aponte-a, pare um instante e a câmera volta a ser sua: ande, mire e solte a tecla para lançar. Clique: igual, mas o clique esquerdo lança, e segurá-lo carrega. Clique direito: escolher de novo.
+Confirm rift tickets	Confirmar los tickets	Confirmar os tickets
+In the time rift menu, Use ticket opens a big window first. No ticket is spent until you click Yes.	En el menú de las timerifts, Use ticket abre primero una ventana grande. No se gasta ningún ticket hasta que hagas clic en Sí.	No menu das timerifts, Use ticket abre primeiro uma janela grande. Nenhum ticket é gasto até você clicar em Sim.
+Keep my party	Conservar mi party	Manter minha party
+Each lobby has its own parties, so yours can vanish after a dungeon or a lobby change. When your teammates are on your lobby again, they are invited back, or their invitation is accepted. Never after someone leaves or is kicked.	Cada lobby tiene sus propias partys, por eso la tuya puede desaparecer tras una mazmorra o un cambio de lobby. Cuando tus compañeros vuelven a estar en tu lobby, se les invita de nuevo o se acepta su invitación. Nunca después de una salida o una expulsión.	Cada lobby tem suas próprias partys, então a sua pode sumir depois de uma masmorra ou de uma troca de lobby. Quando seus companheiros estão de novo no seu lobby, eles são convidados de volta, ou o convite deles é aceito. Nunca depois de uma saída ou expulsão.
+No more wasted tickets	No más tickets desperdiciados	Chega de tickets desperdiçados
+Using a ticket to force a time rift now opens a big window first. No ticket is spent until you click Yes.	Usar un ticket para forzar una timerift ahora abre primero una ventana grande. No se gasta ningún ticket hasta que hagas clic en Sí.	Usar um ticket para forçar uma timerift agora abre primeiro uma janela grande. Nenhum ticket é gasto até você clicar em Sim.
+Your DMZ party stays	Tu DMZ party se queda	Sua DMZ party fica
+Party lost after a dungeon or a lobby change? As soon as your teammates are on your lobby, the mod invites them back, or accepts their invitation. Best if they have the mod too.	¿Party perdida tras una mazmorra o un cambio de lobby? En cuanto tus compañeros están en tu lobby, el mod los invita de nuevo o acepta su invitación. Mejor aún si ellos también tienen el mod.	Party perdida depois de uma masmorra ou de uma troca de lobby? Assim que seus companheiros estão no seu lobby, o mod os convida de volta, ou aceita o convite deles. Melhor ainda se eles também tiverem o mod.
+Release or click	Soltar o hacer clic	Soltar ou clicar
+Choose how your wheels work: let go of the key, or click like on the server's wheel. The mouse wheel goes from one wheel to the next, spell wheel included.	Elige cómo funcionan tus ruedas: soltando la tecla, o con un clic como la rueda del servidor. La rueda del ratón pasa de una rueda a otra, incluida la de las técnicas.	Escolha como suas rodas funcionam: soltando a tecla, ou com um clique como a roda do servidor. A roda do mouse passa de uma roda para outra, incluindo a das técnicas.
+Flick, release or click, size and opacity. Its key: Keybinds tab.	Gesto, soltar o clic, tamaño y opacidad. Su tecla: pestaña Teclas.	Gesto, soltar ou clique, tamanho e opacidade. Sua tecla: aba Teclas.
+Next wheel, like the mouse wheel. + adds one, - deletes it, up to 20 wheels.	Rueda siguiente, como la rueda del ratón. + añade una, - la elimina, hasta 20 ruedas.	Próxima roda, como a roda do mouse. + adiciona uma, - a remove, até 20 rodas.
+Wheel tab: shortcuts, release or click, three styles, colors, and the spell wheel.	Pestaña Rueda: atajos, soltar o clic, tres estilos, colores y la rueda de técnicas.	Aba Roda: atalhos, soltar ou clique, três estilos, cores e a roda das técnicas.
+AZERTY keys	Teclas AZERTY	Teclas AZERTY
+The keys to press in fights, counters, time rifts, the fusion and training show the letter of your own keyboard: Z instead of W on AZERTY. Only the letter shown changes. On by itself in French (France).	Las teclas que hay que pulsar en los combates, los contraataques, las timerifts, la fusión y el entrenamiento muestran la letra de tu propio teclado: Z en lugar de W en AZERTY. Solo cambia la letra que se ve. Se activa solo en francés (Francia).	As teclas para apertar nas lutas, nos contra-ataques, nas timerifts, na fusão e no treino mostram a letra do seu próprio teclado: Z em vez de W no AZERTY. Só a letra mostrada muda. Ativa sozinho em francês (França).
+When a fight, a counter, a time rift or the fusion asks for keys, the letters now match your keyboard: Z Q S D instead of W A S D. Menu > Automations > Fights. On by itself in French (France), off otherwise.	Cuando un combate, un contraataque, una timerift o la fusión pide teclas, las letras ahora son las de tu teclado: Z Q S D en lugar de W A S D. Menú > Automatismos > Combates. Se activa solo en francés (Francia), desactivado en los demás casos.	Quando uma luta, um contra-ataque, uma timerift ou a fusão pede teclas, as letras agora são as do seu teclado: Z Q S D em vez de W A S D. Menu > Automatismos > Lutas. Ativa sozinho em francês (França), desativado nos outros casos.
+Mental training alert	Alerta de mental training	Alerta de mental training
+You can train again!	¡Puedes volver a entrenar!	Você já pode treinar de novo!
+The same banner and sound when mental training is available again, about 5 minutes after you enter the black void. If the wait ends while you are still inside, it shows once you are out.	El mismo aviso y sonido cuando el mental training vuelve a estar disponible, unos 5 minutos después de entrar en el vacío negro. Si la espera termina mientras sigues dentro, aparece al salir.	O mesmo aviso e som quando o mental training fica disponível de novo, cerca de 5 minutos depois de entrar no vazio preto. Se a espera acabar enquanto você ainda está dentro, ele aparece na saída.
+No more watching the clock: a banner and a sound tell you when mental training is available again, like for the Money Tournament. On by default.	Ya no hace falta mirar el reloj: un aviso y un sonido te dicen cuándo el mental training vuelve a estar disponible, como con el Money Tournament. Activado por defecto.	Não precisa mais olhar o relógio: um aviso e um som dizem quando o mental training está disponível de novo, como no Money Tournament. Ativado por padrão.
+Auto drop	Tirar solo	Jogar fora sozinho
+Drop by itself	Tirar solo	Jogar fora sozinho
+When no menu is open, the items of your list are thrown on the ground, one stack every half second. Anyone can pick them up.	Cuando no hay ningún menú abierto, los objetos de tu lista se tiran al suelo, un stack cada medio segundo. Cualquiera puede recogerlos.	Quando nenhum menu está aberto, os itens da sua lista são jogados no chão, um stack a cada meio segundo. Qualquer um pode pegá-los.
+Hotbar too (1-9)	También la barra 1-9	Barra 1-9 também
+OFF: nothing leaves your hotbar. The item you hold is never dropped.	NO: nada sale de tu barra 1-9. El objeto que sostienes nunca se tira.	NÃO: nada sai da sua barra 1-9. O item que você segura nunca é jogado fora.
+Click what you want to throw away	Haz clic en lo que quieres tirar	Clique no que quer jogar fora
+Thrown away	Tirados	Jogados fora
+Nothing for now	Nada por ahora	Nada por enquanto
+The items you never want to keep	Los objetos que nunca quieres guardar	Os itens que você nunca quer guardar
+Server menus	Menús del servidor	Menus do servidor
+Wheel changes the page	Rueda para las páginas	Roda para as páginas
+In the server menus with pages (time rifts, shops, fusion...), the mouse wheel goes to the next or previous page.	En los menús del servidor con páginas (timerifts, tiendas, fusión...), la rueda del ratón pasa a la página siguiente o anterior.	Nos menus do servidor com páginas (timerifts, lojas, fusão...), a roda do mouse vai para a página seguinte ou anterior.
+Pick the items you never want to keep: they are thrown on the ground by themselves. Same name, same look, same enchantments: a renamed or enchanted item stays with you. Menu > Auto menus. Off by default.	Elige los objetos que nunca quieres guardar: se tiran al suelo solos. Mismo nombre, mismo aspecto, mismos encantamientos: un objeto renombrado o encantado se queda contigo. Menú > Menús auto. Desactivado por defecto.	Escolha os itens que você nunca quer guardar: eles são jogados no chão sozinhos. Mesmo nome, mesma aparência, mesmos encantamentos: um item renomeado ou encantado fica com você. Menu > Menus auto. Desativado por padrão.
+Keybinds	Teclas	Teclas
+Keys, chat, info	Teclas, chat, info	Teclas, chat, info
+Menus and wheels	Menús y ruedas	Menus e rodas
+Key of this menu	Tecla de este menú	Tecla deste menu
+Opens and closes this menu.	Abre y cierra este menú.	Abre e fecha este menu.
+Shortcut wheel key	Tecla de la rueda	Tecla da roda
+Hold it, flick the mouse towards a technique: it is cast. Shows the techniques of your 8 DragonMineZ slots. At first, the first side button of the mouse. Delete: no key, wheel off.	Mantenla, un pequeño gesto del ratón hacia una técnica: se lanza. Muestra las técnicas de tus 8 espacios de DragonMineZ. Al principio, el primer botón lateral del ratón. Supr: sin tecla, rueda desactivada.	Segure-a, um pequeno gesto do mouse até uma técnica: ela é lançada. Mostra as técnicas dos seus 8 espaços do DragonMineZ. No começo, o primeiro botão lateral do mouse. Delete: sem tecla, roda desativada.
+Camera mode key	Tecla del modo de cámara	Tecla do modo de câmera
+Next camera mode: Cinematic, Combat, Custom. No key at first. Delete: removes the key.	Siguiente modo de cámara: Cinemática, Combate, Personalizado. Sin tecla al principio. Supr: quita la tecla.	Próximo modo de câmera: Cinemática, Combate, Personalizado. Sem tecla no começo. Delete: remove a tecla.
+OptiFine zoom key	Tecla del zoom OptiFine	Tecla do zoom OptiFine
+Reset keys	Restablecer las teclas	Redefinir as teclas
+Only the keys of this mod go back to default.	Solo las teclas de este mod vuelven a su valor original.	Só as teclas deste mod voltam ao padrão.
+All the keys together	Todas las teclas juntas	Todas as teclas juntas
+Every key of the mod is now in one place: Menu > Keybinds. The fast spell wheel now opens with the first side button of the mouse.	Todas las teclas del mod están en un solo sitio: Menú > Teclas. La rueda de técnicas se abre ahora con el primer botón lateral del ratón.	Todas as teclas do mod estão em um só lugar: Menu > Teclas. A roda de técnicas agora abre com o primeiro botão lateral do mouse.
+*%s*: %s	*%s*: %s	*%s*: %s
+Fast spell update	Actualización fast spell	Atualização fast spell
+The *fast spell wheel* is here, with ^auto drop^, *pages with the mouse wheel* and many ~fixes~.	Ya está aquí la *rueda fast spell*, con ^tirar solo^, *páginas con la rueda del ratón* y muchas ~correcciones~.	A *roda fast spell* chegou, com ^jogar fora sozinho^, *páginas com a rolagem do mouse* e muitas ~correções~.
+Fast spell wheel	Rueda fast spell	Roda fast spell
+Hold _MB4_, the first side button, and flick towards a spell: *it is cast*. (You can change the key)	Mantén _MB4_, el primer botón lateral, y un gesto hacia un hechizo: *se lanza*. (Puedes cambiar la tecla)	Segure _MB4_, o primeiro botão lateral, e um gesto até uma magia: *ela é lançada*. (Dá para trocar a tecla)
+^Release mode^: point at a spell, then *walk and aim freely*. Let go to cast.	^Modo soltar^: apunta a un hechizo, luego *camina y apunta con libertad*. Suelta para lanzar.	^Modo soltar^: aponte para uma magia, depois *ande e mire livremente*. Solte para lançar.
+*Size*, *three styles* and a color for each spell. (Menu > Wheel)	*Tamaño*, *tres estilos* y un color por hechizo. (Menú > Rueda)	*Tamanho*, *três estilos* e uma cor por magia. (Menu > Roda)
+Choose the items you never keep: they are *thrown away by themselves*. (Off by default, Menu > Auto menus)	Elige los objetos que nunca guardas: *se tiran solos*. (Desactivado por defecto, Menú > Menús auto)	Escolha os itens que você nunca guarda: eles são *jogados fora sozinhos*. (Desativado por padrão, Menu > Menus auto)
+An item that is _renamed_ or _enchanted_ stays with you.	Un objeto _renombrado_ o _encantado_ se queda contigo.	Um item _renomeado_ ou _encantado_ fica com você.
+Less waiting	Menos esperas	Menos espera
+*Server menus*: the mouse wheel changes the page.	*Menús del servidor*: la rueda del ratón cambia de página.	*Menus do servidor*: a rolagem do mouse troca de página.
+*Sagas*: one _ON / OFF_ button in the quest menu, and each quest starts by itself.	*Sagas*: un botón _ON / OFF_ en el menú de misiones, y cada misión empieza sola.	*Sagas*: um botão _ON / OFF_ no menu de missões, e cada missão começa sozinha.
+*Mental training*: an alert when it is ready. It can also start again by itself. (Off by default)	*Mental training*: una alerta cuando está listo. También puede volver a empezar solo. (Desactivado por defecto)	*Mental training*: um alerta quando está pronto. Também pode recomeçar sozinho. (Desativado por padrão)
+*DMZ party*: your teammates are invited back after a lobby change.	*DMZ party*: tus compañeros vuelven a ser invitados tras un cambio de lobby.	*DMZ party*: seus companheiros são convidados de novo após uma troca de lobby.
+*Time rift tickets*: nothing is spent until you click _Yes_.	*Tickets de time rift*: no se gasta nada hasta que pulses _Sí_.	*Tickets de time rift*: nada é gasto até você clicar em _Sim_.
+Keys and chat	Teclas y chat	Teclas e chat
+*Keybinds*: every key of the mod is in one tab. (Menu > Keybinds)	*Teclas*: todas las del mod en una sola pestaña. (Menú > Teclas)	*Teclas*: todas as do mod em uma só aba. (Menu > Teclas)
+*AZERTY*: the letters shown in fights match your keyboard.	*AZERTY*: las letras mostradas en combate son las de tu teclado.	*AZERTY*: as letras mostradas em combate são as do seu teclado.
+*Chat alert*: a sound when someone writes your name. (Off by default)	*Alerta del chat*: un sonido cuando alguien escribe tu nombre. (Desactivada por defecto)	*Alerta do chat*: um som quando alguém escreve seu nome. (Desativado por padrão)
+~Skills~ stop at the walls: *Neo Tri-Beam*, *Double Kienzan* and all the others.	Las ~skills~ se detienen en los muros: *Neo Tri-Beam*, *Double Kienzan* y todas las demás.	As ~skills~ param nas paredes: *Neo Tri-Beam*, *Double Kienzan* e todas as outras.
+~Auras~ are no longer cut out behind text panels.	Las ~auras~ ya no se cortan detrás de los paneles de texto.	As ~auras~ não são mais cortadas atrás dos painéis de texto.
+No more *unwanted party invitations*, or dungeons joined by mistake.	Se acabaron las *invitaciones de party no deseadas* y las mazmorras a las que entrabas por error.	Chega de *convites de party indesejados* ou de masmorras em que você entrava por engano.
+No automatic command right after a *teleport* or a *lobby change*.	Ningún comando automático justo después de un *teletransporte* o un *cambio de lobby*.	Nenhum comando automático logo após um *teleporte* ou uma *troca de lobby*.
+*Time rifts*: you are no longer stuck after the teleport.	*Time rifts*: ya no te quedas bloqueado después del teletransporte.	*Time rifts*: você não fica mais preso depois do teleporte.
+Type _/zmputils_ to open the menu. To read this again: *Info > What's new*.	Escribe _/zmputils_ para abrir el menú. Para volver a leerlo: *Info > Novedades*.	Digite _/zmputils_ para abrir o menu. Para reler: *Infos > Novidades*.
+Fixes	Correcciones	Correções
+Update	Actualización	Atualização
+2. Night	2. Noche	2. Noite
+3. Divine	3. Divino	3. Divino
+4. Emperor	4. Emperador	4. Imperador
+5. Gladiator	5. Gladiador	5. Gladiador
+6. Fighter	6. Luchador	6. Lutador
+7. Olympian	7. Olímpico	7. Olímpico
+8. Pharaoh	8. Faraón	8. Faraó
+9. Guardian	9. Guardián	9. Guardião
+Other armors	Otras armaduras	Outras armaduras
+All armors in HD	Todas las armaduras en HD	Todas as armaduras em HD
+The server armors that were still blurry, redrawn in the style of the others. Only you see it.	Las armaduras del servidor que aún se veían borrosas, redibujadas en el estilo de las demás. Solo tú las ves.	As armaduras do servidor que ainda estavam borradas, redesenhadas no estilo das outras. Só você vê.
+Zenoh rank	Rango Zenoh	Rank Zenoh
+Zeno outfit	Traje de Zeno	Traje do Zeno
+Drawn over your armor, with a chestplate and leggings on. Your real armor does not change. Players with the mod see it.	Se dibuja sobre tu armadura, con peto y pantalones puestos. Tu armadura real no cambia. Los jugadores con el mod lo ven.	Desenhado por cima da sua armadura, com peitoral e calças. Sua armadura real não muda. Os jogadores com o mod veem.
+Wear the Zenoh tag once (/tags)	Usa una vez el tag Zenoh (/tags)	Use a tag Zenoh uma vez (/tags)
+Gods of destruction	Dioses de la destrucción	Deuses da destruição
+Beerus in HD	Beerus en HD	Beerus em HD
+The Beerus armor redrawn in HD, on every player. Only you see it.	La armadura de Beerus redibujada en HD, en todos los jugadores. Solo tú la ves.	A armadura do Beerus redesenhada em HD, em todos os jogadores. Só você vê.
+Champa instead of Beerus	Champa en vez de Beerus	Champa no lugar do Beerus
+When you wear the Beerus armor, with a chestplate and leggings on. Players with the mod see it.	Cuando llevas la armadura de Beerus, con peto y pantalones puestos. Los jugadores con el mod la ven.	Quando você usa a armadura do Beerus, com peitoral e calças. Os jogadores com o mod veem.
+Hide my mask	Ocultar mi máscara	Esconder minha máscara
+With a Doom cape: only the cape and the hood stay. Players with the mod see you without the mask too.	Con una capa de Doom: solo quedan la capa y la capucha. Los jugadores con el mod también te ven sin la máscara.	Com uma capa do Doom: só ficam a capa e o capuz. Os jogadores com o mod também veem você sem a máscara.
+Reset skins	Restablecer los skins	Redefinir as skins
+No outfit, and the Doom mask comes back.	Sin traje, y la máscara de Doom vuelve.	Sem traje, e a máscara do Doom volta.
+Armors in HD	Armaduras en HD	Armaduras em HD
+41 armors of the server that were still blurry, and Beerus, are redrawn in the style of the others. Menu > Skins.	41 armaduras del servidor que aún se veían borrosas, y la de Beerus, están redibujadas en el estilo de las demás. Menú > Skins.	41 armaduras do servidor que ainda estavam borradas, e a do Beerus, foram redesenhadas no estilo das outras. Menu > Skins.
+Zeno outfits	Trajes de Zeno	Trajes do Zeno
+Nine outfits for the players with the Zenoh rank, seen by everyone who has the mod. Menu > Skins.	Nueve trajes para los jugadores con el rango Zenoh, visibles para todos los que tienen el mod. Menú > Skins.	Nove trajes para os jogadores com o rank Zenoh, vistos por todos que têm o mod. Menu > Skins.
+Skins update	Actualización de skins	Atualização de skins
+*41 armors* of the server, and *Beerus*, are now in ^HD^. (Menu > Skins)	*41 armaduras* del servidor, y *Beerus*, ahora están en ^HD^. (Menú > Skins)	*41 armaduras* do servidor, e *Beerus*, agora estão em ^HD^. (Menu > Skins)
+_Zenoh rank_: *nine outfits* to choose from. Players with the mod see yours.	_Rango Zenoh_: *nueve trajes* a elegir. Los jugadores con el mod ven el tuyo.	_Rank Zenoh_: *nove trajes* para escolher. Os jogadores com o mod veem o seu.
+*Champa* instead of Beerus, when you wear his armor.	*Champa* en vez de Beerus, cuando llevas su armadura.	*Champa* no lugar do Beerus, quando você usa a armadura dele.
+*Doom capes*: you can hide the mask and keep the hood.	*Capas de Doom*: puedes ocultar la máscara y conservar la capucha.	*Capas do Doom*: você pode esconder a máscara e manter o capuz.
+~Capes~ no longer go through the *Gambler's Coat*.	Las ~capas~ ya no atraviesan el *Gambler's Coat*.	As ~capas~ não atravessam mais o *Gambler's Coat*.
+The *mouse wheel* also changes the page in _/farms_, the dialogues and the lessons.	La *rueda del ratón* también cambia de página en _/farms_, los diálogos y las lecciones.	A *roda do mouse* também muda de página em _/farms_, nos diálogos e nas lições.
+The game no longer *closes* when one function of the mod meets an error.	El juego ya no se *cierra* cuando una función del mod encuentra un error.	O jogo não *fecha* mais quando uma função do mod encontra um erro.
+Next skins preset	Siguiente ajuste de skins	Próximo conjunto de skins
+Applies your next preset, in order. No key at first. Delete: removes the key.	Aplica tu siguiente ajuste, en orden. Sin tecla al principio. Supr: quita la tecla.	Aplica seu próximo conjunto, em ordem. Sem tecla no início. Delete: remove a tecla.
+Preview and presets	Vista previa y ajustes	Prévia e conjuntos
+Wardrobe	Vestuario	Guarda-roupa
+Try every armor of the server and every halo, cape, aura and /skins on your character, even without owning them. Also: /zmpuskins.	Prueba todas las armaduras del servidor y todos los halos, capas, auras y /skins en tu personaje, aunque no los tengas. También: /zmpuskins.	Experimente todas as armaduras do servidor e todos os halos, capas, auras e /skins no seu personagem, mesmo sem ter. Também: /zmpuskins.
+My presets	Mis ajustes	Meus conjuntos
+Your outfits, saved. One click changes /skins, halo, cape and aura together. Also in the wheel, or with a key.	Tus conjuntos guardados. Un clic cambia /skins, halo, capa y aura a la vez. También en la rueda o con una tecla.	Suas roupas salvas. Um clique troca /skins, halo, capa e aura juntos. Também na roda ou com uma tecla.
+Preview outfit in photo mode	Ropa de prueba en modo foto	Roupa de prévia no modo foto
+Your character wears what you tried on, in the world. Press C to walk with it. Only you see it.	Tu personaje lleva lo que probaste, en el mundo. Pulsa C para caminar con ello. Solo tú lo ves.	Seu personagem usa o que você experimentou, no mundo. Aperte C para andar com ela. Só você vê.
+Preview outfit	Ropa de prueba	Roupa de prévia
+Worn	Puesto	Em uso
+Off	No	Não
+Your character wears the outfit you tried on. Only you see it, until you leave this mode.	Tu personaje lleva la ropa que probaste. Solo tú la ves, hasta salir de este modo.	Seu personagem usa a roupa que você experimentou. Só você vê, até sair deste modo.
+Choose the outfit	Elegir la ropa	Escolher a roupa
+Instead of Beerus	En vez de Beerus	No lugar do Beerus
+Normal aura	Aura normal	Aura normal
+Smooth 3D aura	Aura 3D suave	Aura 3D suave
+Sparking 3D aura	Aura 3D chispeante	Aura 3D faiscante
+Free	Gratis	Grátis
+Nothing	Nada	Nada
+No preset named %s	Ningún ajuste llamado %s	Nenhum conjunto chamado %s
+No preset yet: Menu > Skins	Aún sin ajustes: Menú > Skins	Nenhum conjunto ainda: Menu > Skins
+Changing: %s	Cambiando: %s	Trocando: %s
+The server did not answer. Try again.	El servidor no respondió. Inténtalo de nuevo.	O servidor não respondeu. Tente de novo.
+Skins of the server not readable	Skins del servidor ilegibles	Skins do servidor ilegíveis
+Refused by the server: %s	Rechazado por el servidor: %s	Recusado pelo servidor: %s
+Not yours yet: %s	Aún no son tuyos: %s	Ainda não são seus: %s
+Done: %s	Listo: %s	Pronto: %s
+Armors	Armaduras	Armaduras
+Head	Cabeza	Cabeça
+On the back	Espalda	Costas
+Shoulder	Hombro	Ombro
+Halos	Halos	Halos
+Capes	Capas	Capas
+Weapons	Armas	Armas
+Presets	Ajustes	Conjuntos
+Search...	Buscar...	Buscar...
+Mine	Los míos	Os meus
+Only what you own.	Solo lo que tienes.	Só o que você tem.
+Take off	Quitar todo	Tirar tudo
+Stops trying: back to what you really wear.	Termina la prueba: vuelve a lo que llevas de verdad.	Encerra a prévia: volta ao que você usa de verdade.
+Save as preset	Guardar ajuste	Salvar conjunto
+Keeps the accessories, halo, cape and aura shown on the character. Not the armor: it is a real item.	Guarda los accesorios, el halo, la capa y el aura que muestra el personaje. La armadura no: es un objeto real.	Guarda os acessórios, o halo, a capa e a aura mostrados no personagem. A armadura não: é um item real.
+Put on	Poner	Usar
+Take it off	Quitar	Tirar
+Really changes it on the server.	Lo cambia de verdad en el servidor.	Troca de verdade no servidor.
+Move (F6)	Mover (F6)	Mover (F6)
+Opens photo mode with this outfit on: press C there to walk with it. Only you see it.	Abre el modo foto con esta ropa: pulsa C para caminar con ella. Solo tú la ves.	Abre o modo foto com esta roupa: aperte C para andar com ela. Só você vê.
+Choose a preset	Elige un ajuste	Escolha um conjunto
+New preset	Nuevo ajuste	Novo conjunto
+With what the character shows now.	Con lo que muestra el personaje ahora.	Com o que o personagem mostra agora.
+Adds a shortcut to your wheel, to change in one move.	Añade un atajo a tu rueda, para cambiar con un solo gesto.	Adiciona um atalho à sua roda, para trocar com um gesto.
+Overwrite	Reemplazar	Substituir
+Replaces its content with what the character shows now.	Reemplaza su contenido por lo que muestra el personaje ahora.	Substitui o conteúdo pelo que o personagem mostra agora.
+Apply	Aplicar	Aplicar
+Preset	Ajuste	Conjunto
+A preset changes everything at once	Un ajuste lo cambia todo a la vez	Um conjunto troca tudo de uma vez
+Click to try. Only you see it.	Haz clic para probar. Solo tú lo ves.	Clique para experimentar. Só você vê.
+No preset yet	Aún sin ajustes	Nenhum conjunto ainda
+Waiting for the server	Esperando al servidor	Esperando o servidor
+Try things on, then save.	Prueba cosas y guárdalas.	Experimente e depois salve.
+This list comes from /skins.	Esta lista viene de /skins.	Esta lista vem de /skins.
+Not owned	No lo tienes	Você não tem
+Yours	Tuyo	Seu
+Cosmetics: %s	Cosméticos: %s	Cosméticos: %s
+Try every armor of the server, and every halo, cape, aura and /skins, on your own character, even without owning them. Menu > Skins.	Prueba todas las armaduras del servidor, y todos los halos, capas, auras y /skins, en tu personaje, aunque no los tengas. Menú > Skins.	Experimente todas as armaduras do servidor, e todos os halos, capas, auras e /skins, no seu personagem, mesmo sem ter. Menu > Skins.
+Skins tab > Wardrobe	Pestaña Skins > Vestuario	Aba Skins > Guarda-roupa
+Click to try, drag the character to turn it, scroll on it to zoom. Only you see it.	Haz clic para probar, arrastra el personaje para girarlo, rueda para acercar. Solo tú lo ves.	Clique para experimentar, arraste o personagem para girar, use a roda para aproximar. Só você vê.
+Walk with it	Camina con ella	Ande com ela
+Move (F6) opens photo mode with the outfit on. Press C to control your character.	Mover (F6) abre el modo foto con la ropa. Pulsa C para controlar tu personaje.	Mover (F6) abre o modo foto com a roupa. Aperte C para controlar seu personagem.
+Save the accessories, halo, cape and aura together, and put them back in one click, with a key, or from the wheel.	Guarda juntos los accesorios, el halo, la capa y el aura, y póntelos con un clic, una tecla o la rueda.	Salve juntos os acessórios, o halo, a capa e a aura, e volte a usá-los com um clique, uma tecla ou pela roda.
+Skins presets	Ajustes de skins	Conjuntos de skins
+Save your outfits and change everything at once: /skins, halo, cape and aura. Menu > Skins > My presets.	Guarda tus conjuntos y cámbialo todo a la vez: /skins, halo, capa y aura. Menú > Skins > Mis ajustes.	Salve suas roupas e troque tudo de uma vez: /skins, halo, capa e aura. Menu > Skins > Meus conjuntos.
+Try *every armor*, _halo_, _cape_, _aura_ and */skins* of the server on your character. (Menu > Skins)	Prueba *todas las armaduras*, _halos_, _capas_, _auras_ y */skins* del servidor en tu personaje. (Menú > Skins)	Experimente *todas as armaduras*, _halos_, _capas_, _auras_ e */skins* do servidor no seu personagem. (Menu > Skins)
+^Move with it^: photo mode (F6) keeps the outfit on while you walk. Only you see it.	^Muévete con ella^: el modo foto (F6) mantiene la ropa mientras caminas. Solo tú la ves.	^Ande com ela^: o modo foto (F6) mantém a roupa enquanto você anda. Só você vê.
+Save */skins*, _halo_, _cape_ and _aura_ together, and change them all in ^one click^.	Guarda */skins*, _halo_, _capa_ y _aura_ juntos, y cámbialo todo con ^un clic^.	Salve */skins*, _halo_, _capa_ e _aura_ juntos, e troque tudo em ^um clique^.
+Even faster: a *key*, the *wheel*, or _/zmpupreset_ and the name.	Aún más rápido: una *tecla*, la *rueda*, o _/zmpupreset_ y el nombre.	Ainda mais rápido: uma *tecla*, a *roda*, ou _/zmpupreset_ e o nome.
+The big update	La gran actualización	A grande atualização
+A *wardrobe*, ^skins presets^, a *fast spell wheel*, _HD armors_ and many ~fixes~.	Un *vestuario*, ^ajustes de skins^, una *rueda fast spell*, _armaduras HD_ y muchas ~correcciones~.	Um *guarda-roupa*, ^conjuntos de skins^, uma *roda fast spell*, _armaduras HD_ e muitas ~correções~.
+Armors and outfits	Armaduras y ropa	Armaduras e roupas
+*Lock-on*: one press locks _and stays locked_. A longer press unlocks.	*Lock-on*: una pulsación fija _y se queda fijado_. Una más larga lo suelta.	*Lock-on*: um toque trava _e continua travado_. Um toque mais longo solta.
+Quests, dungeons, time rifts	Misiones, mazmorras, time rifts	Missões, masmorras, time rifts
+*Time rift open*: a window takes you there in _one click_.	*Time rift abierta*: una ventana te lleva allí con _un clic_.	*Time rift aberta*: uma janela leva você até lá com _um clique_.
+*Private dungeons*: write the password only once. (Menu > Automations)	*Mazmorras privadas*: escribe la contraseña una sola vez. (Menú > Automatismos)	*Masmorras privadas*: escreva a senha uma só vez. (Menu > Automações)
+Comfort	Comodidad	Conforto
+*Mouse wheel*: it changes the page in the server menus, _/farms_ and the dialogues.	*Rueda del ratón*: cambia de página en los menús del servidor, _/farms_ y los diálogos.	*Roda do mouse*: muda de página nos menus do servidor, em _/farms_ e nos diálogos.
+*Wheels*: choose by letting go of the key, or with a _click_. (Menu > Wheel)	*Ruedas*: elige soltando la tecla o con un _clic_. (Menú > Rueda)	*Rodas*: escolha soltando a tecla ou com um _clique_. (Menu > Roda)
+*Flight trails*: see them less, or not at all. (Menu > Interface)	*Estelas de vuelo*: menos visibles, o ninguna. (Menú > Interfaz)	*Rastros de voo*: menos visíveis, ou nenhum. (Menu > Interface)
+With *shaders*: ~auras~, _/profile_ effects, boss energy balls and galaxy planets look right.	Con *shaders*: las ~auras~, los efectos de _/profile_, las bolas de los jefes y los planetas de la galaxia se ven bien.	Com *shaders*: as ~auras~, os efeitos de _/profile_, as bolas dos chefes e os planetas da galáxia aparecem certos.
+*Farm*: Alt+Tab no longer stops the auto click, even with the wheel on Alt.	*Farm*: Alt+Tab ya no para el autoclic, ni con la rueda en Alt.	*Farm*: Alt+Tab não para mais o autoclique, nem com a roda no Alt.
+*Automatic blocks* also work with a reserved first slot.	Los *bloques automáticos* también funcionan con la primera casilla reservada.	Os *blocos automáticos* também funcionam com o primeiro espaço reservado.
+*Borderless*: the window goes back to its place by itself.	*Sin bordes*: la ventana vuelve sola a su sitio.	*Sem bordas*: a janela volta sozinha para o lugar.
+Dungeon Shop	Tienda mazmorra	Loja masmorra
+Gem Shop	Tienda de gemas	Loja de gemas
+All outfits	Todas	Todas
+Only the outfits sold in /dungeonshop, then in /gemshop.	Solo la ropa que se vende en /dungeonshop, luego en /gemshop.	Só as roupas vendidas em /dungeonshop, depois em /gemshop.
+Open /%s once	Abre /%s una vez	Abra /%s uma vez
+Its outfits then show here, with their price.	Su ropa aparece luego aquí, con su precio.	As roupas aparecem aqui depois, com o preço.
+The outfits of _/dungeonshop_ and _/gemshop_ have their own filter, with their *price*. (Open each shop once)	La ropa de _/dungeonshop_ y _/gemshop_ tiene su filtro, con su *precio*. (Abre cada tienda una vez)	As roupas de _/dungeonshop_ e _/gemshop_ têm seu filtro, com o *preço*. (Abra cada loja uma vez)

@@ -5,6 +5,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -44,13 +45,13 @@ final class MarketLogic {
 
     // ------------------------------------------------------------------ couleurs
 
-private static final String DUNGEON_KEY = " Dungeon Key";
-/** Couleurs des donjons, celles de l'annonce « opened the ... Dungeon » du serveur. */
-private static final Map<String, String> DUNGEONS = Map.of("Red Ribbon", "\u00a7c\u00a7l", "Saiyan", "\u00a7c\u00a7l", "Namek", "\u00a7d\u00a7l",
-        "Movies", "\u00a76\u00a7l", "Buu", "\u00a75\u00a7l", "Android+Cell", "\u00a72\u00a7l", "Nostalgia", "\u00a7e\u00a7l", "GT", "\u00a74\u00a7l",
-        "Daima", "\u00a75\u00a7l");
+    private static final String DUNGEON_KEY = " Dungeon Key";
+    /** Couleurs des donjons, celles de l'annonce « opened the ... Dungeon » du serveur. */
+    private static final Map<String, String> DUNGEONS = Map.of("Red Ribbon", "\u00a7c\u00a7l", "Saiyan", "\u00a7c\u00a7l", "Namek", "\u00a7d\u00a7l",
+            "Movies", "\u00a76\u00a7l", "Buu", "\u00a75\u00a7l", "Android+Cell", "\u00a72\u00a7l", "Nostalgia", "\u00a7e\u00a7l", "GT", "\u00a74\u00a7l",
+            "Daima", "\u00a75\u00a7l");
 
-/** Noms du jeu écrits avec des couleurs : le nom tel que le serveur l'annonce (sans le signe §), et le vrai. */
+    /** Noms du jeu écrits avec des couleurs : le nom tel que le serveur l'annonce (sans le signe §), et le vrai. */
     static final class Names {
         private final Map<String, String> full = new HashMap<>();
         /** Noms assez longs pour être coupés par le serveur : sans couleurs, puis le vrai. */
@@ -78,24 +79,24 @@ private static final Map<String, String> DUNGEONS = Map.of("Red Ribbon", "\u00a7
             if (name.indexOf('\u00a7') >= 0) full.putIfAbsent(name.replace("\u00a7", ""), name);
         }
 
-/** Nom sans aucun code, et le même avec les couleurs que le joueur voit sur l'objet. */
-private final Map<String, String> tints = new java.util.concurrent.ConcurrentHashMap<>();
+        /** Nom sans aucun code, et le même avec les couleurs que le joueur voit sur l'objet. */
+        private final Map<String, String> tints = new ConcurrentHashMap<>();
 
-/** colored : le nom avec ses couleurs. Vrai s'il n'était pas connu. */
-boolean tint(String colored) {
-    String plain = ChatLogic.plain(colored);
-    return !plain.isBlank() && !plain.equals(colored) && tints.putIfAbsent(plain, colored) == null;
-}
+        /** colored : le nom avec ses couleurs. Vrai s'il n'était pas connu. */
+        boolean tint(String colored) {
+            String plain = ChatLogic.plain(colored);
+            return !plain.isBlank() && !plain.equals(colored) && tints.putIfAbsent(plain, colored) == null;
+        }
 
-/** Le serveur envoie souvent le nom sans aucune couleur, surtout celui des clés de donjon ; sinon le nom reçu. */
-private String tinted(String item) {
-    String known = tints.get(item);
-    if (known != null) return known;
-    String dungeon = item.endsWith(DUNGEON_KEY) ? DUNGEONS.get(item.substring(0, item.length() - DUNGEON_KEY.length())) : null;
-    return dungeon == null ? item : dungeon + item;
-}
+        /** Le serveur envoie souvent le nom sans aucune couleur, surtout celui des clés de donjon ; sinon le nom reçu. */
+        private String tinted(String item) {
+            String known = tints.get(item);
+            if (known != null) return known;
+            String dungeon = item.endsWith(DUNGEON_KEY) ? DUNGEONS.get(item.substring(0, item.length() - DUNGEON_KEY.length())) : null;
+            return dungeon == null ? item : dungeon + item;
+        }
 
-/** Le vrai nom, coupé au même endroit que l'annonce si elle l'était ; null s'il n'est pas connu. */
+        /** Le vrai nom, coupé au même endroit que l'annonce si elle l'était ; null s'il n'est pas connu. */
         private String find(String item) {
             String exact = full.get(item);
             if (exact != null || !item.endsWith("\u2026")) return exact;

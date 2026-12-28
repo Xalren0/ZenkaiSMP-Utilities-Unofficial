@@ -5,8 +5,10 @@
   "key.zenkaismp_utilities.mode": "Changer de mode caméra",
   "key.zenkaismp_utilities.zoom": "Zoom (maintenir + molette)",
   "key.zenkaismp_utilities.look": "Zoom OptiFine (maintenir)",
+  "key.zenkaismp_utilities.spells": "Roue des sorts (maintenir)",
   "key.zenkaismp_utilities.freeview": "Vue libre (regarder autour)",
   "key.zenkaismp_utilities.photo": "Mode photo",
+  "key.zenkaismp_utilities.preset": "Préset de skins suivant",
   "key.zenkaismp_utilities.wheeladd": "Ajouter une roue",
   "key.zenkaismp_utilities.wheelremove": "Supprimer une roue"
 }

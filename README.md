@@ -23,15 +23,25 @@ A client-side companion for players of the ZenkaiSMP server. It adds a smooth th
 - Vertical hotbar, borderless window, opacity.
 - Menu themes, and your own colors or gradient.
 
+**Skins**
+- Wardrobe: try the armors of the server, and its halos, capes, auras and `/skins` accessories, on your own character, even the ones you do not own. A filter shows the outfits of `/dungeonshop` and `/gemshop` with their price. In photo mode you can walk around with the outfit on. Only you see it.
+- Presets: save your accessories, halo, cape and aura together, and put them back in one click, with a key, from the wheel or with a command.
+- The server armors that were still blurry, redrawn in HD in the style of the others. Only you see them; on/off in the menu.
+- Nine extra outfits for the Zenoh rank, Champa instead of Beerus, and the Doom capes without their mask: other players see them if they have the mod. Your real armor never changes.
+- A cape no longer goes through a long coat worn under it.
+
 **Shortcut wheel**
-- Up to 20 wheels of commands, in three styles.
+- Up to 20 wheels of commands, in three styles. Release the key or click to choose, scroll to change wheel.
 - A list of your own homes opens from the Home shortcut.
+- Optional fast spell wheel: hold one key, flick the mouse, and a technique of your 8 slots is cast.
+- Spell presets: save the spells of your 8 DragonMineZ slots and equip them all again in one click, with a key or from the wheel.
 
 **Chat**
 - Tabs, longer history, text selection and copy, emote bar.
 - The chat is kept when you change lobby.
 - Your local time in front of each message, off by default.
 - A swear word filter and an ignore list, both only on your PC.
+- Optional sound when someone writes your name or a word you chose.
 - Market listings with their real item colors. The same listing repeated within 30 seconds stays on one line with a counter.
 - Choose which listed items show in your chat, and get a sound when one is listed at your price or less. The mod only reads the chat: it buys nothing.
 
@@ -52,6 +62,9 @@ They only use the normal commands and clicks a player has.
 - **Smelt helper:** smelts the items *you* chose with the server's `/smelt` command, after you press the button. It stops when you close its menu.
 - **Crafting helper:** makes blocks and the recipes *you* saved, with the server's `/craft` command, after you press the button. An option, off by default, makes blocks by itself when your inventory is full, and also the saved recipes you marked "Auto".
 - **Time rift return:** sends the warp command after you leave a cleared rift. On by default, on/off in the menu.
+- **Time rift tickets:** asks you to confirm before a ticket is used. On by default, on/off in the menu.
+- **DMZ party:** when a dungeon or a lobby change made you lose your party, invites back the teammates who were in it, or accepts their invitation, and leaves an old empty party that blocks it. Never after someone leaves or is kicked. On by default, on/off in the menu.
+- **Skins presets:** when *you* apply a preset, changes your `/skins` accessories, halo, cape and aura one after the other, waiting for the answer of the server each time. Only things you own.
 - **Trophy list:** asked once when you join, to unlock the menu themes. On/off in the menu.
 - **Home list:** sends `/homes` when you join and after `/sethome` or `/delhome`, for the wheel. On/off in the menu.
 - **Hand refill:** when the stack you are using runs out, in either hand, swaps in another stack of the same item from your inventory. On by default, on/off in the menu.
@@ -59,7 +72,12 @@ They only use the normal commands and clicks a player has.
 - **Vaults:** Escape in a vault sends `/vault` to go back to the list. On by default, on/off in the menu.
 - **Money Tournament:** when your next fight is ready, a window offers to take you to its character on the lobby map; it only goes there if you click. On by default, on/off in the menu. An option, off by default, goes there without asking and holds your movement keys until you arrive.
 - **Dungeons:** three options, all off by default. One sends `/exit` when the dungeon is won, after a delay you choose (0 to 5 seconds). The others read `/dungeon` in the background, only while a dungeon you have the key of is open, and join the one a member of your party, or of your clan, is in. Your key is used.
-- **Automatic `/exit`, auto join and chained saga quests:** off by default.
+- **Mental training alert:** a banner and a sound when mental training is available again.
+- **AZERTY keys:** the keys to press in fights, time rifts, the fusion and training show the letter of your own keyboard. On by itself in French (France), off otherwise.
+- **Chained saga quests:** while its button in the quest menu is on, takes the rewards and starts the next quest of the saga as soon as you meet its conditions. Off by default.
+- **Auto drop:** throws on the ground the items *you* chose, never a renamed or enchanted one. Off by default.
+- **Mental training again:** starts it again when the wait is over, with the same choices. Off by default.
+- **Automatic `/exit` and auto join:** off by default.
 
 `/zmpuoff` turns off the automatic teleport and the dungeon options at once.
 

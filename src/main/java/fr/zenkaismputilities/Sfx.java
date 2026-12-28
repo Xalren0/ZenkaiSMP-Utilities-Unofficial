@@ -19,7 +19,8 @@ final class Sfx {
         PICK("pick", CLICK_ID, CLICK_ID),
         CLICK("click", CLICK_ID, CLICK_ID),
         ALERT("alert", "zenkaismp:trofeu.legendary", "minecraft:ui.toast.challenge_complete"),
-        MARKET("market", "minecraft:block.note_block.bell", "minecraft:block.note_block.bell");
+        MARKET("market", "minecraft:block.note_block.bell", "minecraft:block.note_block.bell"),
+        MENTION("mention", "zenkaismp:social.receive", "minecraft:block.note_block.bell");
 
         final String key, original, spare;
 
@@ -36,6 +37,7 @@ final class Sfx {
                 case CLICK -> L.t("Menu clicks", "Clics des menus");
                 case ALERT -> L.t("Fight alert", "Alerte de combat");
                 case MARKET -> L.t("Price alert", "Alerte de prix");
+                case MENTION -> L.t("Chat alert", "Alerte du chat");
             };
         }
     }

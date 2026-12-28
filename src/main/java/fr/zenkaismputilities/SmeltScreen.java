@@ -143,8 +143,8 @@ public final class SmeltScreen extends ZScreen {
                 s.autoBlocks = !s.autoBlocks;
                 BlockEngine.retry();
             }).check().lit(() -> s.autoBlocks).tip(L.t(
-                    "Inventory full, with more than two slots of items that fit into blocks (ingots, raw ores, gems, coal...): they become blocks by themselves. Needs /craft (Patroller rank or higher).",
-                    "Inventaire plein, avec plus de deux cases d'objets qui se rangent en blocs (lingots, minerais bruts, gemmes, charbon...) : ils deviennent des blocs tout seuls. Il faut /craft (grade Patroller ou plus)."));
+                    "Inventory full, with more than two slots of items that fit into blocks (ingots, raw ores, gems, coal...): they become blocks by themselves. The first slot kept empty by the server option counts as full. Needs /craft (Patroller rank or higher).",
+                    "Inventaire plein, avec plus de deux cases d'objets qui se rangent en blocs (lingots, minerais bruts, gemmes, charbon...) : ils deviennent des blocs tout seuls. La première case gardée vide par l'option du serveur compte comme pleine. Il faut /craft (grade Patroller ou plus)."));
         }
         if (tab == RECIPES) {
             button(gridX, top + 20, gridW, () -> L.t("New recipe: open /craft", "Nouvelle recette : ouvrir /craft"), () -> {

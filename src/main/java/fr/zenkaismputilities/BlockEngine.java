@@ -3,6 +3,7 @@ package fr.zenkaismputilities;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.ChatScreen;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.CraftingScreen;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.protocol.game.ServerboundContainerClosePacket;
@@ -10,6 +11,7 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.inventory.CraftingMenu;
+import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.CraftingRecipe;
@@ -25,8 +27,10 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Deque;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * Lingots et autres en blocs : envoie /craft, garde l'établi hors de l'écran, demande la recette comme le livre de
@@ -37,7 +41,8 @@ public final class BlockEngine {
     private BlockEngine() {}
 
     private static final int STORAGE = 36, TIMEOUT = 100, SPAM_LIMIT = 40;
-    private static final int RESULT = 0, GRID = 9;
+    /** FIRST : première case de la barre, dans l'établi. AFTER : ticks où le serveur peut encore rendre la grille après la fermeture. */
+    private static final int RESULT = 0, GRID = 9, FIRST = 37, AFTER = 40;
 
     private record Recipe(RecipeHolder<CraftingRecipe> holder, ItemStack block) {}
 
@@ -72,6 +77,11 @@ public final class BlockEngine {
     private static boolean saved;
     private static int ticks, pause, spam, done, planned, wanted, before;
     private static String status = "", answer = "";
+    /** Première case réservée et vide : elle doit le rester (FirstSlot). */
+    private static boolean vacant;
+    private static int settle, moves, after;
+    /** Objets de ce travail : les seuls qu'on enlève de la première case. */
+    private static final Set<Item> touched = new HashSet<>();
 
     static boolean running() {
         return running;
@@ -175,7 +185,7 @@ public final class BlockEngine {
 
     private static int free(Inventory inventory) {
         int free = 0;
-        for (int i = 0; i < STORAGE; i++) if (inventory.getItem(i).isEmpty()) free++;
+        for (int i = FirstSlot.reserved() ? 1 : 0; i < STORAGE; i++) if (inventory.getItem(i).isEmpty()) free++;
         return free;
     }
 
@@ -242,7 +252,9 @@ public final class BlockEngine {
         skipped = false;
         menu = null;
         own = false;
-        done = pause = ticks = calm = 0;
+        done = pause = ticks = calm = settle = moves = after = 0;
+        vacant = false;
+        touched.clear();
         state = State.SEND;
         status = progress();
     }
@@ -257,7 +269,8 @@ public final class BlockEngine {
         if (!Settings.get().autoBlocks || player == null || player == refused || mc.gameMode == null || player.isCreative()) return;
         if (mc.screen != null && !(mc.screen instanceof SmeltScreen) || PhotoMode.active()) return;
         Inventory inventory = player.getInventory();
-        if (inventory.getFreeSlot() >= 0 || busy() || !allowed()) return;
+        // La première case réservée reste toujours vide : l'inventaire est plein sans elle.
+        if (free(inventory) > 0 || busy() || !allowed()) return;
         if (player != known) {
             // Nouveau serveur : ses recettes peuvent changer.
             known = player;
@@ -309,8 +322,69 @@ public final class BlockEngine {
         if (!own && menu != null && Minecraft.getInstance().player == owner && owner.containerMenu == menu) {
             owner.connection.send(new ServerboundContainerClosePacket(menu.containerId));
             owner.containerMenu = owner.inventoryMenu;
+            after = vacant ? AFTER : 0;
+            settle = 0;
         }
         menu = null;
+    }
+
+    /** Attente avant de croire une case : le jeu devine le résultat d'un clic avant la réponse du serveur. */
+    private static int settled() {
+        var info = owner.connection.getPlayerInfo(owner.getUUID());
+        return 6 + (info == null ? 0 : Math.min(1000, Math.max(0, info.getLatency())) / 25);
+    }
+
+    /** Garde vide la première case réservée : Maj + clic et la grille rendue y rangent des objets. Vrai quand c'est en ordre. */
+    private static boolean tidy() {
+        if (!vacant || cell(FIRST).isEmpty() || moves >= 3) {
+            vacant = FirstSlot.reserved() && cell(FIRST).isEmpty();
+            settle = moves = 0;
+            return true;
+        }
+        if (++settle < settled()) return false;
+        settle = 0;
+        moves++;
+        empty(menu, FIRST, GRID + 1, GRID + STORAGE);
+        return false;
+    }
+
+    /** Déplace une case ailleurs dans l'inventaire, ou la remet s'il n'y a pas de place. */
+    private static void empty(AbstractContainerMenu open, int slot, int from, int to) {
+        click(open, slot);
+        put(open, slot, from, to);
+        if (!open.getCarried().isEmpty()) click(open, slot);
+    }
+
+    /** Pose ce qui est tenu : même stack d'abord, puis une case vide, jamais dans la case évitée. */
+    private static void put(AbstractContainerMenu open, int avoided, int from, int to) {
+        for (int pass = 0; pass < 2 && !open.getCarried().isEmpty(); pass++) {
+            for (int i = from; i <= to && !open.getCarried().isEmpty(); i++) {
+                if (i == avoided) continue;
+                ItemStack stack = open.getSlot(i).getItem();
+                if (pass == 0 ? CraftBook.same(stack, open.getCarried()) && stack.getCount() < stack.getMaxStackSize() : stack.isEmpty()) click(open, i);
+            }
+        }
+    }
+
+    private static void click(AbstractContainerMenu open, int slot) {
+        Minecraft.getInstance().gameMode.handleInventoryMouseClick(open.containerId, slot, 0, ClickType.PICKUP, owner);
+    }
+
+    /** Établi fermé : le serveur a pu rendre la grille dans la première case. */
+    private static void afterwards(Minecraft mc) {
+        after--;
+        if (mc.player != owner || mc.gameMode == null || owner.containerMenu != owner.inventoryMenu || !owner.containerMenu.getCarried().isEmpty()
+                || mc.screen instanceof AbstractContainerScreen || SmeltEngine.running() || SellEngine.running() || !FirstSlot.reserved()) {
+            after = 0;
+            return;
+        }
+        ItemStack first = owner.getInventory().getItem(0);
+        if (first.isEmpty()) return;
+        if (!touched.contains(first.getItem())) after = 0;
+        else if (++settle >= settled()) {
+            after = 0;
+            empty(owner.inventoryMenu, InventoryMenu.USE_ROW_SLOT_START, InventoryMenu.INV_SLOT_START, InventoryMenu.USE_ROW_SLOT_END - 1);
+        }
     }
 
     /** L'établi demandé reste hors de l'écran. */
@@ -355,6 +429,10 @@ public final class BlockEngine {
     static void tick(Minecraft mc) {
         if (spam > 0) spam--;
         if (!running) {
+            if (after > 0) {
+                afterwards(mc);
+                if (after > 0) return;
+            }
             if (mc.screen instanceof CraftingScreen screen) {
                 refresh();
                 saved = CraftBook.known(screen.getMenu());
@@ -405,7 +483,7 @@ public final class BlockEngine {
             pause--;
             return;
         }
-        if (spam + 20 > SPAM_LIMIT) return;
+        if (spam + 20 > SPAM_LIMIT || !Busy.settled()) return;
         answer = "";
         owner.connection.sendCommand("craft");
         spam += 20;
@@ -444,12 +522,16 @@ public final class BlockEngine {
 
     /** Remplit la grille au maximum, comme Maj + clic dans le livre de recettes. */
     private static void place() {
+        if (!tidy()) return;
         Job job = queue.peek();
         if (job == null) {
             stop(skipped ? L.t("Done, except what had no room", "Terminé, sauf ce qui n'avait pas de place") : L.t("Done", "Terminé"));
             return;
         }
+        touched.add(job.entry.stack.getItem());
+        touched.add(job.entry.result.getItem());
         if (job.entry instanceof CraftBook.Saved recipe) {
+            for (CraftBook.Part part : recipe.parts) touched.add(part.stack().getItem());
             batch = CraftBook.batch(owner.getInventory(), recipe, job.left);
             if (batch == 0) skip();
             else next(State.LAY);
@@ -613,14 +695,7 @@ public final class BlockEngine {
     private static void pick() {
         ItemStack held = menu.getCarried();
         if (held.getCount() >= wanted) {
-            Item block = queue.peek().entry.result.getItem();
-            // Même stack d'abord, puis une case vide.
-            for (int pass = 0; pass < 2 && !menu.getCarried().isEmpty(); pass++) {
-                for (int i = GRID + 1; i <= GRID + STORAGE && !menu.getCarried().isEmpty(); i++) {
-                    ItemStack stack = cell(i);
-                    if (pass == 0 ? stack.is(block) && !stack.hasTag() && stack.getCount() < stack.getMaxStackSize() : stack.isEmpty()) click(i, ClickType.PICKUP);
-                }
-            }
+            put(menu, vacant ? FIRST : -1, GRID + 1, GRID + STORAGE);
             next(State.DROP);
         } else if (cell(RESULT).is(queue.peek().entry.result.getItem())) {
             click(RESULT, ClickType.PICKUP);

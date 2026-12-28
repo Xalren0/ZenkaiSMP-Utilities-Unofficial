@@ -9,7 +9,8 @@ import java.awt.Color;
 
 /** « Mes couleurs » : le thème du mod avec la couleur ou le dégradé du joueur, pour les menus et les roues. */
 final class ColorScreen extends ZScreen {
-    private static final int W = 330, H = 226, SQUARE = 90, BAR = 10;
+    private static final int W = 330, H = 226;
+    static final int SQUARE = 90, BAR = 10;
     /** Dégradés tout prêts : haut, bas. */
     private static final int[][] READY = {{0xFF9C08, 0xFF3D6E}, {0x36C5F0, 0x7A3BFF}, {0x57E389, 0x0B8F8F}, {0xFFD84A, 0xE0501B},
             {0xFF6FD8, 0x6A5BFF}, {0xE8323C, 0x5A0F2E}, {0xCFDBE6, 0x4F6BB5}, {0x9BE15D, 0xFFD84A}};
@@ -35,7 +36,7 @@ final class ColorScreen extends ZScreen {
         hsv[1] = toHsv(s.customB);
     }
 
-    private static float[] toHsv(int rgb) {
+    static float[] toHsv(int rgb) {
         return Color.RGBtoHSB(rgb >> 16 & 255, rgb >> 8 & 255, rgb & 255, null);
     }
 
@@ -186,7 +187,15 @@ final class ColorScreen extends ZScreen {
 
     private void picker(GuiGraphics g, int which, int x, int y, boolean on) {
         Ui.draw(g, which == 0 ? L.t("Color", "Couleur") : L.t("Second color", "Deuxième couleur"), x, y - 12, on ? Ui.SECTION : Ui.MUTED);
-        float[] c = hsv[which];
+        square(g, hsv[which], x, y);
+        int bx = x + SQUARE + 4;
+        g.fill(x, y + SQUARE + 5, x + 9, y + SQUARE + 17, 0xFF000000);
+        g.fill(x + 1, y + SQUARE + 6, x + 8, y + SQUARE + 16, 0xFF000000 | color(which));
+        if (!on) g.fill(x - 1, y - 1, bx + BAR + 2, y + SQUARE + 1, 0xC0000000 | Ui.INNER & 0xFFFFFF);
+    }
+
+    /** Carré des nuances et barre des teintes ; sert aussi aux couleurs des sorts. */
+    static void square(GuiGraphics g, float[] c, int x, int y) {
         g.fill(x - 1, y - 1, x + SQUARE + 1, y + SQUARE + 1, 0xFF000000);
         for (int i = 0; i < SQUARE; i += 2) {
             g.fillGradient(x + i, y, x + i + 2, y + SQUARE, 0xFF000000 | Mth.hsvToRgb(c[0], i / (float) SQUARE, 1f), 0xFF000000);
@@ -202,8 +211,5 @@ final class ColorScreen extends ZScreen {
         g.renderOutline(px - 2, py - 2, 5, 5, 0xFFFFFFFF);
         g.fill(bx - 2, hue - 1, bx + BAR + 2, hue + 2, 0xFF000000);
         g.fill(bx - 1, hue, bx + BAR + 1, hue + 1, 0xFFFFFFFF);
-        g.fill(x, y + SQUARE + 5, x + 9, y + SQUARE + 17, 0xFF000000);
-        g.fill(x + 1, y + SQUARE + 6, x + 8, y + SQUARE + 16, 0xFF000000 | color(which));
-        if (!on) g.fill(x - 1, y - 1, bx + BAR + 2, y + SQUARE + 1, 0xC0000000 | Ui.INNER & 0xFFFFFF);
     }
 }

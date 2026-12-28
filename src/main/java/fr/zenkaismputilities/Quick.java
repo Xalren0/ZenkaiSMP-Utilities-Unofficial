@@ -15,7 +15,7 @@ import java.util.List;
 public final class Quick {
     private Quick() {}
 
-    static final String TRAVEL = "travel", EXIT = "exit", JOIN = "join";
+    static final String TRAVEL = "travel", EXIT = "exit", JOIN = "join", PARTY = "party", MENTAL = "mental";
 
     static void say(String text, String what) {
         Minecraft mc = Minecraft.getInstance();
@@ -55,6 +55,15 @@ public final class Quick {
         if (s.dungeonClan && (what == null || what.equals(JOIN))) {
             s.dungeonClan = false;
             done.add(L.t("Join my clan", "Rejoindre mon clan"));
+        }
+        if (s.partyKeep && (what == null || what.equals(PARTY))) {
+            s.partyKeep = false;
+            done.add(L.t("Keep my party", "Garder ma party"));
+        }
+        if (s.mentalAgain && (what == null || what.equals(MENTAL))) {
+            s.mentalAgain = false;
+            MentalTimer.stop();
+            done.add(L.t("Restart mental training", "Relancer le mental training"));
         }
         s.save();
         Minecraft mc = Minecraft.getInstance();

@@ -1,6 +1,5 @@
 package fr.zenkaismputilities;
 
-import java.text.Normalizer;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -17,17 +16,17 @@ final class SellSort {
 
     /** Les consignes à montrer, dans l'ordre. La liste reçue n'est pas modifiée. */
     static List<Item> view(List<Item> all, String search, boolean stockOnly, int mode, boolean reversed) {
-        String[] words = fold(search).trim().split("\\s+");
+        String[] words = SearchLogic.fold(search).trim().split("\\s+");
         List<Item> found = new ArrayList<>();
         for (Item item : all) {
             if (stockOnly && item.available() < 1) continue;
-            String name = fold(item.name());
+            String name = SearchLogic.fold(item.name());
             boolean match = true;
             for (String word : words) match &= name.contains(word);
             if (match) found.add(item);
         }
         Comparator<Item> order = switch (mode) {
-            case NAME -> Comparator.comparing(item -> fold(item.name()));
+            case NAME -> Comparator.comparing(item -> SearchLogic.fold(item.name()));
             case PRICE -> Comparator.comparingLong(Item::price);
             // Produit en croix : pas d'arrondi. 10^15 x 64 tient dans un long.
             case UNIT -> (a, b) -> Long.compare(a.price() * b.lot(), b.price() * a.lot());
@@ -36,7 +35,7 @@ final class SellSort {
         };
         if (reversed) order = order.reversed();
         // À égalité, l'ordre reste le même dans les deux sens.
-        found.sort(order.thenComparing(item -> fold(item.name())).thenComparingInt(Item::lot)
+        found.sort(order.thenComparing(item -> SearchLogic.fold(item.name())).thenComparingInt(Item::lot)
                 .thenComparingInt(Item::index));
         return found;
     }
@@ -47,10 +46,6 @@ final class SellSort {
     }
 
     /** Sans accents ni majuscules : "epee" trouve "Épée". */
-    private static String fold(String text) {
-        return Normalizer.normalize(text, Normalizer.Form.NFD).replaceAll("\\p{M}", "").toLowerCase(Locale.ROOT);
-    }
-
     /** "8.00M", "11.50M" comme au marché, si c'est exact, sinon le prix entier : jamais d'arrondi sur un prix. */
     static String brief(long price) {
         long unit = 1_000_000_000_000L;

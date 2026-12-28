@@ -6,8 +6,14 @@
   "plugin": "fr.zenkaismputilities.compat.CompatPlugin",
   "refmap": "zenkaismp_utilities.refmap.json",
   "client": ["KiHandMixin", "KiQueueMixin", "TrackerMixin", "RegionMixin", "InvasionMixin", "TrophyMixin", "LobbyMapMixin", "HitShakeMixin", "KiShakeMixin",
-    "OwnAuraMixin", "LegendaryAuraMixin", "AuraRocksMixin", "AuraParticleMixin",
+    "OwnAuraMixin", "LegendaryAuraMixin", "EffectViewMixin", "CapeLightMixin", "ProfileLightMixin", "BossLightMixin", "GalaxyViewMixin", "TrailMixin", "EffectDepthMixin", "SparkDepthMixin", "SparkTypeMixin", "EffectStageMixin", "BorderViewMixin", "LegendaryViewMixin", "AuraRocksMixin", "AuraParticleMixin",
     "FastVertexMixin", "LayerSortMixin", "HairMixin",
-    "CrowdBufferMixin", "CrowdBoneMixin", "CrowdCubesMixin", "CrowdWorldMixin", "TwinMixin", "MaskMixin",
-    "SpareStatsMixin", "HairLayerMixin", "HairStateMixin", "CapeDrawMixin", "CapeStateMixin", "StackMixin", "ItemDrawMixin", "HatDrawMixin", "DepthSortMixin", "DepthOrderMixin", "SkinFilesMixin", "ArmorNameMixin"]
+    "CrowdBufferMixin", "CrowdBoneMixin", "CrowdCubesMixin", "CrowdWorldMixin", "TwinMixin", "MaskMixin", "LockOnMixin",
+    "SpareStatsMixin", "HairLayerMixin", "HairStateMixin", "CapeDrawMixin", "CapeStateMixin", "StackMixin", "ItemDrawMixin", "HatDrawMixin", "DepthSortMixin", "DepthOrderMixin", "SkinFilesMixin", "ArmorNameMixin",
+    "SagaAnswerMixin", "SpellKeyMixin", "RiftTicketMixin",
+    "RiftKeyMixin", "CounterKeyMixin", "FusionKeyMixin", "TrainingKeyMixin", "TrainingTipMixin", "ChamberKeyMixin", "MentalEntryMixin", "MentalWaitMixin",
+    "CosmeticStackMixin", "ArmorSkinMixin", "DoomHoodMixin",
+    "WearTryMixin", "HaloTryMixin", "CapeTryMixin", "AuraTryMixin", "AuraModeTryMixin", "SkinsAnswerMixin",
+    "ShopReadMixin",
+    "CoatPoseMixin", "CoatClothMixin", "CoatShapeMixin", "CoatDrawMixin", "CoatCapeMixin", "CoatStateMixin"]
 }

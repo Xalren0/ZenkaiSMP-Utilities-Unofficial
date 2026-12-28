@@ -4,7 +4,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.locale.Language;
-import net.minecraftforge.common.capabilities.Capability;
 
 import java.lang.reflect.Method;
 import java.util.ArrayList;
@@ -34,7 +33,6 @@ public final class MasteryBar {
     }
 
     private static boolean searched, broken;
-    private static Capability<?> capability;
     private static Method character, race, group, form, data, masteries, stackGroup, stack, stackData, stackMasteries, mastery, max, limit, fullLimit;
     private static List<Form> forms = List.of();
     private static int ticks;
@@ -43,7 +41,6 @@ public final class MasteryBar {
         searched = true;
         try {
             Class<?> stats = Class.forName(DMZ + "stats.StatsData");
-            capability = (Capability<?>) Class.forName(DMZ + "stats.StatsCapability").getField("INSTANCE").get(null);
             character = stats.getMethod("getCharacter");
             Class<?> mine = character.getReturnType();
             race = mine.getMethod("getRaceName");
@@ -89,7 +86,7 @@ public final class MasteryBar {
     }
 
     private static List<Form> read(LocalPlayer player) throws ReflectiveOperationException {
-        Object stats = player.getCapability(capability).resolve().orElse(null);
+        Object stats = Reflect.stats(player);
         if (stats == null) return List.of();
         Object mine = character.invoke(stats);
         List<Form> list = new ArrayList<>(2);

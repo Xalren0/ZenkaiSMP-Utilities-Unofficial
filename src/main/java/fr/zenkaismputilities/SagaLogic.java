@@ -18,22 +18,30 @@ final class SagaLogic {
         }
     }
 
-    /** PLAY : au joueur de jouer. WAIT : la suivante existe, mais ses conditions manquent. LOST : quête annulée. */
-    enum Step { PLAY, CLAIM, START, WAIT, NEXT, END, LOST, FAILED }
+    /** Le serveur répond bien avant ; au-delà, l'essai est perdu. */
+    static final int ANSWER_MS = 3000;
+    /** Au plus vite entre deux essais quand le joueur avance : lui seul sait s'il est entré dans une structure. */
+    static final int MOVED_MS = 500, MOVED_BLOCKS = 8;
+    private static final int[] RETRY = {150, 300, 600, 1000, 2000};
+
+    /** Première quête pas encore finie, -1 si la saga est terminée. */
+    static int front(Status[] quests) {
+        for (int i = 0; i < quests.length; i++) if (quests[i] != Status.DONE) return i;
+        return -1;
+    }
 
     /**
-     * @param reward  il reste une récompense à réclamer depuis le menu
-     * @param next    état de la quête suivante, null s'il n'y en a plus
-     * @param allowed le menu proposerait de démarrer la suivante maintenant
+     * Attente après le nième refus du serveur. Les premiers sont presque toujours dus au décalage de position en entrant
+     * dans un biome : on réessaie tout de suite, puis de moins en moins souvent.
      */
-    static Step step(Status now, boolean reward, Status next, boolean allowed) {
-        if (now == Status.ACTIVE) return Step.PLAY;
-        if (now == Status.FAILED) return Step.FAILED;
-        if (now == Status.NONE) return Step.LOST;
-        if (reward) return Step.CLAIM;
-        if (next == null) return Step.END;
-        if (next == Status.ACTIVE || next == Status.DONE) return Step.NEXT;
-        return allowed ? Step.START : Step.WAIT;
+    static int retry(int refusals) {
+        return refusals < 1 ? 0 : refusals <= RETRY.length ? RETRY[refusals - 1] : 3000;
+    }
+
+    /** Une quête abandonnée ou ratée ne repart pas toute seule : ce serait relancer le combat sans fin. */
+    static boolean holds(boolean held, boolean asked, Status before, Status now) {
+        if (now == Status.ACTIVE || now == Status.DONE || asked) return false;
+        return held || now == Status.FAILED || before == Status.ACTIVE;
     }
 
     /** "saiyan_saga:3" donne "saiyan_saga" ; null pour une quête secondaire. */

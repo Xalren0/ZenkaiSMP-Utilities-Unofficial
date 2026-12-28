@@ -45,18 +45,32 @@ public final class FightAlert {
         return LOGIC.fighting(System.currentTimeMillis());
     }
 
+    private static boolean wanted(Settings s, String key) {
+        return FightLogic.MENTAL.equals(key) ? s.mentalAlert : s.fightAlert;
+    }
+
+    /** Déjà reparti : son annonce ne sert plus. */
+    static void forget(String key) {
+        if (key.equals(QUEUE.peek())) elapsed = 0;
+        QUEUE.remove(key);
+    }
+
     static void tick(Minecraft mc) {
         // Hors du jeu, l'annonce attend le retour.
         if (mc.player == null) return;
         Settings s = Settings.get();
-        if (!s.fightAlert) {
-            QUEUE.clear();
-            elapsed = 0;
-        }
+        String first = QUEUE.peek();
+        QUEUE.removeIf(k -> !wanted(s, k));
+        if (first != null && !first.equals(QUEUE.peek())) elapsed = 0;
         if (s.fightReady.isEmpty()) return;
-        String key = FightLogic.due(s.fightReady, System.currentTimeMillis());
+        long now = System.currentTimeMillis();
+        Long mental = s.fightReady.get(FightLogic.MENTAL);
+        // Le délai peut finir pendant l'entraînement : l'annonce attend la sortie.
+        if (mental != null && mental <= now && now - mental <= FightLogic.LATE_MS && MentalTimer.inside()) s.fightReady.put(FightLogic.MENTAL, now + 1000);
+        String key = FightLogic.due(s.fightReady, now);
         if (FightLogic.MONEY.equals(key)) MoneyTrip.due();
-        if (key == null || !s.fightAlert) return;
+        if (FightLogic.MENTAL.equals(key)) MentalTimer.due();
+        if (key == null || !wanted(s, key)) return;
         QUEUE.remove(key);
         if (QUEUE.isEmpty()) elapsed = 0;
         QUEUE.add(key);
@@ -131,6 +145,7 @@ public final class FightAlert {
     private static String title(String key) {
         if (FightLogic.MONEY.equals(key)) return "Money Tournament";
         if (FightLogic.CHRISTMAS.equals(key)) return "Christmas";
+        if (FightLogic.MENTAL.equals(key)) return "Mental Training";
         return L.t("Event fight", "Combat d'événement");
     }
 
@@ -140,7 +155,7 @@ public final class FightAlert {
             moneyArt = art(MONEY);
             christmasArt = art(CHRISTMAS);
         }
-        boolean money = FightLogic.MONEY.equals(key), christmas = FightLogic.CHRISTMAS.equals(key);
+        boolean money = FightLogic.MONEY.equals(key), christmas = FightLogic.CHRISTMAS.equals(key), mental = FightLogic.MENTAL.equals(key);
         int accent = 0xFF000000 | color(key);
         g.pose().pushPose();
         g.pose().translate(cx, y, 0);
@@ -158,9 +173,9 @@ public final class FightAlert {
         g.pose().pushPose();
         g.pose().translate(0, 45, 0);
         g.pose().scale(beat, beat, 1f);
-        Ui.center(g, L.t("You can fight again!", "Tu peux recombattre !"), 0, -4, 130, Ui.VALUE);
+        Ui.center(g, mental ? L.t("You can train again!", "Tu peux t'y remettre !") : L.t("You can fight again!", "Tu peux recombattre !"), 0, -4, 130, Ui.VALUE);
         g.pose().popPose();
-        String icon = christmas ? "minecraft:snowball" : money ? "minecraft:gold_ingot" : "minecraft:iron_sword";
+        String icon = christmas ? "minecraft:snowball" : money ? "minecraft:gold_ingot" : mental ? "minecraft:ender_eye" : "minecraft:iron_sword";
         g.renderItem(Ui.icon(icon), -106, 37);
         g.renderItem(Ui.icon(icon), 90, 37);
         g.pose().popPose();

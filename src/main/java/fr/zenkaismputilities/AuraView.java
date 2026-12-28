@@ -2,7 +2,6 @@ package fr.zenkaismputilities;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.player.Player;
-import net.minecraftforge.common.capabilities.Capability;
 
 import java.lang.reflect.Method;
 
@@ -15,7 +14,6 @@ public final class AuraView {
     public static boolean makingRocks;
 
     private static boolean searched;
-    private static Capability<?> capability;
     private static Method skills, active;
     /** Le vol est relu une fois par tick, pas à chaque dessin. */
     private static int readAt = -1;
@@ -40,7 +38,6 @@ public final class AuraView {
             Class<?> stats = Class.forName("com.dragonminez.common.stats.StatsData");
             skills = stats.getMethod("getSkills");
             active = skills.getReturnType().getMethod("isSkillActive", String.class);
-            capability = (Capability<?>) Class.forName("com.dragonminez.common.stats.StatsCapability").getField("INSTANCE").get(null);
         } catch (ReflectiveOperationException | LinkageError e) {
             ZenkaiSMPUtilities.LOGGER.info("DragonMineZ flight not found", e);
         }
@@ -52,12 +49,12 @@ public final class AuraView {
         flying = player.getAbilities().flying || player.isFallFlying();
         if (flying) return true;
         if (!searched) search();
-        if (capability == null) return false;
+        if (active == null) return false;
         try {
-            Object data = player.getCapability(capability).resolve().orElse(null);
+            Object data = Reflect.stats(player);
             flying = data != null && (boolean) active.invoke(skills.invoke(data), "fly");
         } catch (ReflectiveOperationException | RuntimeException e) {
-            capability = null;
+            active = null;
         }
         return flying;
     }

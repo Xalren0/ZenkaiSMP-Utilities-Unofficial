@@ -44,6 +44,8 @@ public final class ChatFilter {
             event.setCanceled(true);
             return;
         }
+        // Avant la censure : un mot choisi peut être un mot masqué.
+        if (s.mentionAlert) alert(event.getMessage().getString(), s);
         Emotes.learn(event.getMessage().getString());
         if (s.chatFilter) event.setMessage(censor(event.getMessage()));
     }
@@ -79,6 +81,16 @@ public final class ChatFilter {
 
     static void tick() {
         if (held != null && System.currentTimeMillis() - heldAt > 250) release();
+    }
+
+    private static long alertedAt;
+
+    private static void alert(String line, Settings s) {
+        long now = System.currentTimeMillis();
+        if (now - alertedAt < MentionLogic.QUIET_MS) return;
+        if (!MentionLogic.alerts(line, Minecraft.getInstance().getUser().getName(), s.mentionName, s.mentionWords)) return;
+        alertedAt = now;
+        Sfx.play(Sfx.Slot.MENTION);
     }
 
     private static boolean fromIgnored(ClientChatReceivedEvent event) {

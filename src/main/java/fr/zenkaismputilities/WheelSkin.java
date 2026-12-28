@@ -35,7 +35,11 @@ final class WheelSkin {
 
     /** Couleurs du thème demandées pour les roues, ou null pour celles d'origine. */
     private static Theme.Look look() {
-        return switch (Settings.get().wheelColors) {
+        return look(Settings.get().wheelColors);
+    }
+
+    static Theme.Look look(int mode) {
+        return switch (mode) {
             case 1 -> Theme.current();
             case 2 -> Theme.painted();
             default -> null;
@@ -43,7 +47,7 @@ final class WheelSkin {
     }
 
     /** Couleur de la part visée ; le dégradé descend du haut vers le bas de la roue. */
-    private static int bright(int style, Theme.Look look, double angle) {
+    static int bright(int style, Theme.Look look, double angle) {
         if (look == null) return style == SERVER ? 0x3385F5 : 0xFF9C08;
         return Theme.mix(look.main(), look.end(), (1 - Math.cos(angle)) / 2) & 0xFFFFFF;
     }
@@ -150,7 +154,7 @@ final class WheelSkin {
     }
 
     /** Rayon du cercle des boules, et d'une boule. */
-    private static final int RING = 66, BALL = 17;
+    static final int RING = 66, BALL = 17;
 
     private static void balls(VertexConsumer buffer, Matrix4f matrix, int used, float[] lit, float open, double solid, Theme.Look look) {
         int ink = (look == null ? 0x161412 : look.ink()) & 0xFFFFFF;
@@ -180,7 +184,7 @@ final class WheelSkin {
     }
 
     /** Disque dégradé du centre vers le bord. */
-    private static void disc(VertexConsumer buffer, Matrix4f matrix, float cx, float cy, float radius, int center, int edge) {
+    static void disc(VertexConsumer buffer, Matrix4f matrix, float cx, float cy, float radius, int center, int edge) {
         for (int i = 0; i < 24; i++) {
             double a0 = Math.PI * i / 12, a1 = Math.PI * (i + 1) / 12;
             float x0 = cx + (float) Math.cos(a0) * radius, y0 = cy + (float) Math.sin(a0) * radius;
@@ -196,7 +200,7 @@ final class WheelSkin {
         buffer.vertex(matrix, x, y, 0).color(color >> 16 & 255, color >> 8 & 255, color & 255, color >>> 24).endVertex();
     }
 
-    private static void sector(VertexConsumer buffer, Matrix4f matrix, float inner, float outer, double from, double to, int color) {
+    static void sector(VertexConsumer buffer, Matrix4f matrix, float inner, float outer, double from, double to, int color) {
         int steps = Math.max(2, (int) ((to - from) / 4));
         for (int i = 0; i < steps; i++) {
             double a0 = Math.toRadians(from + (to - from) * i / steps);

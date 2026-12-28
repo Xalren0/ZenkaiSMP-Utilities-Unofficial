@@ -5,8 +5,10 @@
   "key.zenkaismp_utilities.mode": "Cambiar modo de cámara",
   "key.zenkaismp_utilities.zoom": "Zoom (mantener + rueda)",
   "key.zenkaismp_utilities.look": "Zoom OptiFine (mantener)",
+  "key.zenkaismp_utilities.spells": "Rueda de técnicas (mantener)",
   "key.zenkaismp_utilities.freeview": "Vista libre (mirar alrededor)",
   "key.zenkaismp_utilities.photo": "Modo foto",
+  "key.zenkaismp_utilities.preset": "Siguiente ajuste de skins",
   "key.zenkaismp_utilities.wheeladd": "Añadir rueda",
   "key.zenkaismp_utilities.wheelremove": "Borrar rueda"
 }

@@ -10,11 +10,20 @@ public final class RiftLogic {
     public static final long MIN_COVER_MS = 1_500, FADE_MS = 250;
     /** /exit automatique : attente maximale de l'arrivée au spawn, le serveur mettant quelques secondes. */
     public static final long EXIT_TIMEOUT_MS = 12_000;
+    /** Arrivée au spawn pas vue après notre /exit : la warp est demandée quand même. */
+    public static final long EXIT_BLIND_MS = 4_000;
+    /** Le serveur répond « Teleporting to warp » tout de suite : sans réponse, ou s'il annule, la demande est refaite. */
+    public static final long ANSWER_MS = 2_500, AGAIN_MS = 500;
+    public static final int MAX_TRIES = 5;
+    /** Une victoire aussi récente n'est pas oubliée si le joueur tombe à zéro en même temps que le boss. */
+    public static final long FRESH_MS = 20_000;
     private static final long NEVER = -1_000_000_000L;
 
     private long armedAt = NEVER, fireAt = NEVER, coverUntil = NEVER;
     private long coverStart = NEVER, arrivedAt = NEVER, exitAt = NEVER;
-    private boolean waiting, exiting;
+    private long clearedAt = NEVER, exitedAt = NEVER, askedAt = NEVER, stillUntil = NEVER;
+    private int tries;
+    private boolean waiting, exiting, counting;
     /** Vitesse de la barre : plus lente quand on attend aussi le /exit. */
     private double pace = 800.0;
 
@@ -26,8 +35,95 @@ public final class RiftLogic {
         return ChatLogic.plain(line).trim().startsWith("[Rift] You cleared the Time Rift:");
     }
 
+    /** Ouverture encore bonne à annoncer pendant ce temps, si le joueur était occupé. */
+    public static final long CALL_MS = 10 * 60_000L;
+    private static final java.util.regex.Pattern OPEN = java.util.regex.Pattern.compile("The Time Rift: ([^\u00bb]{1,40}?) is now OPEN! Head to /warp timerift.*");
+
+    /** Nom de la timerift que le serveur annonce ouverte, ou null. La ligne entière est comparée : un joueur ne peut pas l'imiter. */
+    public static String opened(String line) {
+        var found = OPEN.matcher(ChatLogic.plain(line).trim());
+        return found.matches() ? found.group(1) : null;
+    }
+
+    /** Ce que le serveur dit d'une téléportation. seconds : le décompte annoncé. */
+    public enum Trip { COUNT, DONE, CANCELLED }
+    public record Travel(Trip trip, int seconds) {}
+    private static final java.util.regex.Pattern COUNT = java.util.regex.Pattern.compile("Teleporting to [^\u00bb]{1,60} in (\\d{1,2})s\\. Don't move\\.");
+
+    /** Ligne exacte du serveur, ou null : celle d'un joueur commence par son grade ou son pseudo, et contient un \u00bb. */
+    public static Travel travel(String line) {
+        if (!line.contains("Telepor")) return null;
+        String text = ChatLogic.plain(line).trim();
+        if (text.startsWith("Teleport cancelled")) return new Travel(Trip.CANCELLED, 0);
+        if (text.startsWith("Teleported to ") && text.indexOf('\u00bb') < 0) return new Travel(Trip.DONE, 0);
+        var found = COUNT.matcher(text);
+        return found.matches() ? new Travel(Trip.COUNT, Integer.parseInt(found.group(1))) : null;
+    }
+
     public void cleared(long now) {
-        armedAt = now;
+        armedAt = clearedAt = now;
+        exitedAt = NEVER;
+    }
+
+    public boolean fresh(long now) {
+        return now - clearedAt < FRESH_MS;
+    }
+
+    /** Le joueur a envoyé /exit lui-même : le nôtre ne sert plus. */
+    public void left() {
+        exitAt = NEVER;
+    }
+
+    /** Réponse du serveur à notre demande. */
+    public void answer(Travel travel, long now) {
+        if (!waiting) return;
+        switch (travel.trip()) {
+            case COUNT -> {
+                counting = true;
+                stillUntil = now + travel.seconds() * 1000L + 700;
+                coverUntil = Math.max(coverUntil, now + travel.seconds() * 1000L + 3_000);
+            }
+            case DONE -> arrived(now);
+            case CANCELLED -> {
+                counting = false;
+                stillUntil = now + AGAIN_MS + ANSWER_MS;
+                askedAt = now + AGAIN_MS - ANSWER_MS;
+            }
+        }
+    }
+
+    /** Vrai quand la demande est à refaire : pas de réponse, ou annulée. */
+    public boolean shouldRetry(long now) {
+        if (!waiting || counting || now - askedAt < ANSWER_MS) return false;
+        if (tries >= MAX_TRIES) {
+            cancel();
+            return false;
+        }
+        ask(now);
+        return true;
+    }
+
+    /** Déplacé alors que le serveur n'a pas encore répondu : c'est l'arrivée au spawn, plus tardive que prévu. */
+    public boolean unanswered() {
+        return waiting && !counting;
+    }
+
+    public void askSoon(long now) {
+        askedAt = now + AGAIN_MS - ANSWER_MS;
+    }
+
+    private void ask(long now) {
+        waiting = true;
+        counting = false;
+        tries++;
+        askedAt = now;
+        stillUntil = now + ANSWER_MS;
+        coverUntil = now + TIMEOUT_MS;
+    }
+
+    /** Bouger annulerait la téléportation : vrai le temps du décompte, jamais après l'arrivée. */
+    public boolean still(long now) {
+        return waiting && now < stillUntil;
     }
 
     /** Victoire avec /exit automatique : la commande partira après ce délai. */
@@ -40,6 +136,7 @@ public final class RiftLogic {
     public boolean shouldExit(long now) {
         if (exitAt == NEVER || now < exitAt) return false;
         exitAt = NEVER;
+        exitedAt = now;
         exiting = true;
         pace = 2_000.0;
         coverStart = now;
@@ -50,8 +147,11 @@ public final class RiftLogic {
 
     /** Changement de monde ou grande téléportation : c'est le départ vers le spawn. */
     public void teleport(long now, long delay) {
+        // Notre /exit n'est pas encore parti : le boss ou la timerift a déplacé le joueur, il est toujours dedans.
+        if (exitAt != NEVER) return;
         if (now - armedAt < ARMED_MS) {
-            armedAt = NEVER;
+            armedAt = exitedAt = NEVER;
+            tries = 0;
             fireAt = now + delay;
             // Après un /exit automatique le chargement continue, sans repartir de zéro.
             if (!(exiting && covering(now))) {
@@ -108,16 +208,22 @@ public final class RiftLogic {
         coverUntil = NEVER;
         arrivedAt = NEVER;
         exitAt = NEVER;
+        clearedAt = exitedAt = NEVER;
         exiting = false;
         waiting = false;
     }
 
     /** Vrai une seule fois, au moment d'envoyer la commande. */
     public boolean shouldFire(long now, boolean ready) {
-        if (fireAt == NEVER || now < fireAt || !ready) return false;
+        if (!ready) return false;
+        boolean blind = exitedAt != NEVER && now - exitedAt > EXIT_BLIND_MS;
+        if (blind) {
+            armedAt = exitedAt = NEVER;
+            exiting = false;
+            tries = 0;
+        } else if (fireAt == NEVER || now < fireAt) return false;
         fireAt = NEVER;
-        waiting = true;
-        coverUntil = now + TIMEOUT_MS;
+        ask(now);
         return true;
     }
 }

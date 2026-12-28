@@ -115,6 +115,8 @@ public final class CapeWork extends LateWork {
                                 boolean paused, boolean free, long nanos) throws Throwable {
         next = null;
         settle(state);
+        Coat.handed = true;
+        if (state instanceof Coat.Holder holder) holder.zenkaismp$coat(Coat.current);
         if (!usable() || !(state instanceof State)) return (float[]) frame.invokeExact(state, pose, detail, x, y, z, ground, windX, windY, windZ, paused, free, nanos);
         CapeWork work = SPARE.isEmpty() ? new CapeWork() : SPARE.pop();
         work.state = state;

@@ -5,8 +5,10 @@
   "key.zenkaismp_utilities.mode": "Cycle camera mode",
   "key.zenkaismp_utilities.zoom": "Zoom (hold + mouse wheel)",
   "key.zenkaismp_utilities.look": "OptiFine zoom (hold)",
+  "key.zenkaismp_utilities.spells": "Spell wheel (hold)",
   "key.zenkaismp_utilities.freeview": "Free view (look around)",
   "key.zenkaismp_utilities.photo": "Photo mode",
+  "key.zenkaismp_utilities.preset": "Next skins preset",
   "key.zenkaismp_utilities.wheeladd": "Add a wheel",
   "key.zenkaismp_utilities.wheelremove": "Delete a wheel"
 }

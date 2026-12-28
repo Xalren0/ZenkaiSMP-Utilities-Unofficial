@@ -5,6 +5,7 @@ import com.mojang.brigadier.arguments.StringArgumentType;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.commands.Commands;
 import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
 import net.minecraftforge.client.event.InputEvent;
@@ -22,6 +23,7 @@ import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import org.lwjgl.glfw.GLFW;
 
+import java.util.function.Consumer;
 import java.util.function.Supplier;
 
 public final class ClientEvents {
@@ -31,23 +33,81 @@ public final class ClientEvents {
     static final String COMMAND = "zmputils";
     /** Onglets de l'atelier, planètes détruites, arrêt ou reprise de la saga enchaînée, et PNJ de la roue. */
     static final String SMELT = "zmpuautosmelt", BLOCKS = "zmpublocks", CRAFT = "zmpuautocraft",
-            PLANETS = "zmpuplanets", SAGA = "zmpusaga", NPC = "zmpunpc", OFF = "zmpuoff";
+            PLANETS = "zmpuplanets", SAGA = "zmpusaga", NPC = "zmpunpc", OFF = "zmpuoff",
+            SKINS = "zmpuskins", PRESET = "zmpupreset";
     private static Supplier<Screen> asked;
 
     private static final String CATEGORY = "key.categories.zenkaismp_utilities";
 
     static final KeyMapping MENU = key("menu", GLFW.GLFW_KEY_KP_9);
     static final KeyMapping WHEEL = key("wheel", GLFW.GLFW_KEY_LEFT_ALT);
-    private static final KeyMapping MODE = key("mode", InputConstants.UNKNOWN.getValue());
+    static final KeyMapping MODE = key("mode", InputConstants.UNKNOWN.getValue());
     /** À tenir pour changer la distance de la caméra à la molette. */
     static final KeyMapping ZOOM = key("zoom", GLFW.GLFW_KEY_LEFT_CONTROL);
     /** Zoom façon OptiFine : sans touche au départ. */
     static final KeyMapping LOOK = key("look", InputConstants.UNKNOWN.getValue());
+    /** Roue des techniques : premier bouton sur le côté de la souris, demandé par l'auteur. */
+    static final KeyMapping SPELLS = new KeyMapping("key." + ZenkaiSMPUtilities.ID + ".spells", KeyConflictContext.IN_GAME,
+            InputConstants.Type.MOUSE, GLFW.GLFW_MOUSE_BUTTON_4, CATEGORY);
     static final KeyMapping FREE = key("freeview", GLFW.GLFW_KEY_RIGHT_ALT);
     static final KeyMapping PHOTO = key("photo", GLFW.GLFW_KEY_F6);
     static final KeyMapping WHEEL_ADD = key("wheeladd", GLFW.GLFW_KEY_KP_ADD);
     static final KeyMapping WHEEL_REMOVE = key("wheelremove", GLFW.GLFW_KEY_KP_SUBTRACT);
-    private static final KeyMapping[] KEYS = {MENU, WHEEL, MODE, ZOOM, FREE, PHOTO, WHEEL_ADD, WHEEL_REMOVE, LOOK};
+    /** Préset de skins suivant : sans touche au départ. */
+    static final KeyMapping NEXT_PRESET = key("preset", InputConstants.UNKNOWN.getValue());
+    private static final KeyMapping[] KEYS = {MENU, WHEEL, MODE, ZOOM, FREE, PHOTO, WHEEL_ADD, WHEEL_REMOVE, LOOK, SPELLS, NEXT_PRESET};
+
+    private static Guard guard(String name, Consumer<Minecraft> work) {
+        return new Guard(name, () -> work.accept(Minecraft.getInstance()));
+    }
+
+    private static String failed() {
+        return L.t("Stopped: unexpected error", "Arrêt : erreur imprévue");
+    }
+
+    /** À chaque tick, dans cet ordre. Une erreur dans l'une n'arrête ni les autres, ni le jeu. */
+    private static final Guard[] TICKS = {
+            guard("Trophies", Trophies::tick), guard("Skins", Skins::tick), guard("Wardrobe", Wardrobe::tick), new Guard("ViewLock", ViewLock::tick), new Guard("Borderless", Borderless::update),
+            new Guard("Keys", ClientEvents::firstKeys), guard("ServerPack", ServerPack::tick), new Guard("AutoJoin", AutoJoin::tick),
+            new Guard("SellEngine", SellEngine::tick, () -> SellEngine.stop(failed())), new Guard("SmeltEngine", SmeltEngine::tick, () -> SmeltEngine.stop(failed())),
+            new Guard("BlockEngine", () -> BlockEngine.tick(Minecraft.getInstance()), () -> BlockEngine.stop(failed())),
+            new Guard("LobbyMap", LobbyMap::tick), guard("MasteryBar", MasteryBar::tick), guard("SagaChain", SagaChain::tick), guard("SpellWheel", SpellWheel::tick),
+            guard("Planets", Planets::tick), guard("PhotoMode", PhotoMode::tick), guard("Busy", Busy::tick), guard("FightAlert", FightAlert::tick),
+            new Guard("MoneyTrip", () -> MoneyTrip.tick(Minecraft.getInstance()), MoneyTrip::stop),
+            new Guard("MentalTimer", () -> MentalTimer.tick(Minecraft.getInstance()), MentalTimer::stop),
+            guard("RiftCall", RiftCall::tick), guard("Dungeons", Dungeons::tick), guard("PartyKeep", PartyKeep::tick), guard("RiftTicket", RiftTicket::tick),
+            guard("LockKey", LockKey::tick), guard("Announce", Announce::tick), new Guard("ChatFilter", ChatFilter::tick), guard("Homes", Homes::tick),
+            guard("HandRefill", HandRefill::tick), guard("DropRules", DropRules::tick), new Guard("Settings", ClientEvents::remember)
+    };
+    /** Avant chaque image. */
+    private static final Guard[] FRAMES = {
+            new Guard("Preview.giveBack", Preview::giveBack),
+            new Guard("ViewLock.restore", ViewLock::restore), new Guard("CameraController", CameraController::frame), new Guard("Rift", Rift::frame),
+            guard("Zoom", Zoom::frame), guard("SpellWheel.frame", SpellWheel::frame)
+    };
+
+    private static void run(Guard[] guards) {
+        for (Guard guard : guards) {
+            if (!guard.run()) continue;
+            LocalPlayer player = Minecraft.getInstance().player;
+            if (player != null) player.displayClientMessage(Ui.text("[Zenkai] " + L.t(
+                    "One feature stopped after an error (%s). The rest still works. It comes back at the next launch.",
+                    "Une fonction s'est arrêtée après une erreur (%s). Le reste marche toujours. Elle revient au prochain lancement.").formatted(guard.name)), false);
+        }
+    }
+
+    private static void firstKeys() {
+        if (keysRestored) return;
+        keysRestored = true;
+        restoreKeys();
+        rememberKeys();
+    }
+
+    private static void remember() {
+        if (++ticks % 10 != 0) return;
+        rememberKeys();
+        Settings.get().save();
+    }
 
     private static boolean keysRestored;
     private static int ticks, setupWait;
@@ -66,10 +126,29 @@ public final class ClientEvents {
                 ZenkaiSMPUtilities.LOGGER.warn("Bad saved key {}", saved, e);
             }
         }
+        if (giveSpells()) changed = true;
         if (changed) {
             KeyMapping.resetMapping();
             Minecraft.getInstance().options.save();
         }
+    }
+
+    /** Une seule fois : la roue des techniques était sans touche avant. Une touche déjà choisie, ou un bouton déjà pris, ne change pas. */
+    private static boolean giveSpells() {
+        Settings s = Settings.get();
+        if (s.spellKeyGiven) return false;
+        s.spellKeyGiven = true;
+        if (!SPELLS.isUnbound()) return false;
+        for (KeyMapping other : Minecraft.getInstance().options.keyMappings) {
+            if (other != SPELLS && other.getKey().equals(SPELLS.getDefaultKey())) return false;
+        }
+        SPELLS.setKeyModifierAndCode(KeyModifier.NONE, SPELLS.getDefaultKey());
+        return true;
+    }
+
+    /** Touches facultatives : Suppr les enlève. */
+    static boolean optional(KeyMapping key) {
+        return key == LOOK || key == SPELLS || key == MODE || key == NEXT_PRESET;
     }
 
     private static void rememberKeys() {
@@ -87,6 +166,7 @@ public final class ClientEvents {
     static void init(IEventBus modBus) {
         modBus.addListener(ClientEvents::registerKeys);
         modBus.addListener(ClientEvents::onReload);
+        modBus.addListener(Skins::onModels);
         MinecraftForge.EVENT_BUS.register(ClientEvents.class);
         MinecraftForge.EVENT_BUS.register(HudLayout.class);
         MinecraftForge.EVENT_BUS.register(Rift.class);
@@ -98,6 +178,8 @@ public final class ClientEvents {
         MinecraftForge.EVENT_BUS.register(ChatKeep.class);
         MinecraftForge.EVENT_BUS.register(HandRefill.class);
         MinecraftForge.EVENT_BUS.register(MarketButton.class);
+        MinecraftForge.EVENT_BUS.register(SagaButton.class);
+        MinecraftForge.EVENT_BUS.register(SpellWheel.class);
         MinecraftForge.EVENT_BUS.register(Notices.class);
         MinecraftForge.EVENT_BUS.register(FightAlert.class);
         MinecraftForge.EVENT_BUS.register(SmeltEngine.class);
@@ -106,8 +188,12 @@ public final class ClientEvents {
         MinecraftForge.EVENT_BUS.register(ChestBook.class);
         MinecraftForge.EVENT_BUS.register(LobbyMap.class);
         MinecraftForge.EVENT_BUS.register(ListingBook.class);
+        MinecraftForge.EVENT_BUS.register(Busy.class);
         MinecraftForge.EVENT_BUS.register(MoneyTrip.class);
         MinecraftForge.EVENT_BUS.register(Dungeons.class);
+        MinecraftForge.EVENT_BUS.register(PartyKeep.class);
+        MinecraftForge.EVENT_BUS.register(LockKey.class);
+        MinecraftForge.EVENT_BUS.register(PageWheel.class);
     }
 
     @SubscribeEvent
@@ -136,6 +222,21 @@ public final class ClientEvents {
         // Les PNJ de la roue passent par ici.
         event.getDispatcher().register(Commands.literal(NPC).then(Commands.argument("id", StringArgumentType.greedyString()).executes(context -> {
             LobbyMap.ask(StringArgumentType.getString(context, "id"));
+            return 1;
+        })));
+        event.getDispatcher().register(Commands.literal(SKINS).executes(context -> {
+            asked = () -> new WardrobeScreen(null);
+            return 1;
+        }));
+        // Sans nom : le préset suivant.
+        event.getDispatcher().register(Commands.literal(PRESET).executes(context -> {
+            Wardrobe.next();
+            return 1;
+        }).then(Commands.argument("name", StringArgumentType.greedyString()).suggests((context, builder) -> {
+            Wardrobe.names().forEach(builder::suggest);
+            return builder.buildFuture();
+        }).executes(context -> {
+            Wardrobe.apply(StringArgumentType.getString(context, "name"));
             return 1;
         })));
         event.getDispatcher().register(Commands.literal(OFF).executes(context -> {
@@ -223,10 +324,7 @@ public final class ClientEvents {
         Minecraft mc = Minecraft.getInstance();
         if (FreeLook.active() && (mc.player == null || mc.player.isDeadOrDying()
                 || (!Settings.get().freeViewToggle && (mc.screen != null || !held(FREE))))) FreeLook.stop();
-        ViewLock.restore();
-        CameraController.frame();
-        Rift.frame();
-        Zoom.frame(mc);
+        run(FRAMES);
     }
 
     @SubscribeEvent
@@ -235,39 +333,11 @@ public final class ClientEvents {
         if (event.phase == TickEvent.Phase.START) {
             // Filet de sécurité : passe avant que le jeu ne lise F5.
             viewKeys();
+            FarmFocus.back(mc);
             MoneyTrip.hold(mc);
             return;
         }
-        Trophies.tick(mc);
-        ViewLock.tick();
-        Borderless.update();
-        if (!keysRestored) {
-            keysRestored = true;
-            restoreKeys();
-            rememberKeys();
-        }
-        ServerPack.tick(mc);
-        AutoJoin.tick();
-        SellEngine.tick();
-        SmeltEngine.tick();
-        BlockEngine.tick(mc);
-        LobbyMap.tick();
-        MasteryBar.tick(mc);
-        SagaChain.tick(mc);
-        Planets.tick(mc);
-        PhotoMode.tick(mc);
-        Busy.tick(mc);
-        FightAlert.tick(mc);
-        MoneyTrip.tick(mc);
-        Dungeons.tick(mc);
-        Announce.tick(mc);
-        ChatFilter.tick();
-        Homes.tick(mc);
-        HandRefill.tick(mc);
-        if (++ticks % 10 == 0) {
-            rememberKeys();
-            Settings.get().save();
-        }
+        run(TICKS);
         offerSetup(mc);
         offerNews(mc);
         if (mc.player == null) return;
@@ -278,9 +348,12 @@ public final class ClientEvents {
         while (MENU.consumeClick()) {
             if (mc.screen == null) mc.setScreen(new ConfigScreen());
         }
+        if (!held(WHEEL)) WheelScreen.spent = false;
         while (WHEEL.consumeClick()) {
-            if (mc.screen == null) mc.setScreen(new WheelScreen());
+            // Fenêtre déjà derrière : cet Alt était celui d'un Alt+Tab.
+            if (mc.screen == null && mc.isWindowActive() && !WheelScreen.spent) mc.setScreen(new WheelScreen(WHEEL, 0));
         }
+        while (NEXT_PRESET.consumeClick()) Wardrobe.next();
         while (MODE.consumeClick()) {
             Settings s = Settings.get();
             if (s.cameraModule) s.mode = (s.mode + 1) % 3;
@@ -313,14 +386,16 @@ public final class ClientEvents {
     private static void offerNews(Minecraft mc) {
         Settings s = Settings.get();
         String current = Features.current();
-        if (!s.setupDone || current.equals(s.seenVersion)) return;
+        boolean again = current.equals(s.seenVersion) && !Features.edition().equals(current) && !Features.edition().equals(s.seenNews);
+        if (!s.setupDone || current.equals(s.seenVersion) && !again) return;
         // Dès la première image du monde, avant que le joueur ne bouge. Si un chargement, un changement de lobby ou
         // un menu du serveur remplace l'écran, il revient ensuite : seul le joueur le marque comme vu.
         if (mc.player == null || mc.screen != null || mc.getOverlay() != null || PhotoMode.active()) return;
-        String seen = s.seenVersion == null ? NewsLogic.FIRST : s.seenVersion;
+        // La version d'essai de la 2.3.7 a pu être vue : la définitive s'annonce quand même.
+        String seen = again ? "2.3.6" : s.seenVersion == null ? NewsLogic.FIRST : NewsLogic.from(s.seenVersion, current);
         // L'écran note lui-même la version une fois fermé par le joueur.
-        if (Features.news(seen, current).isEmpty()) s.seenVersion = current;
-        else mc.setScreen(new NewsScreen(null, current));
+        if (Features.news(seen, current).isEmpty()) Features.markSeen();
+        else mc.setScreen(new NewsScreen(null, current, seen));
     }
 
     /** Lecture directe de la touche : fonctionne même si elle sert aussi à autre chose. */
@@ -338,6 +413,10 @@ public final class ClientEvents {
     @SubscribeEvent(priority = EventPriority.HIGH)
     public static void onScroll(InputEvent.MouseScrollingEvent event) {
         if (Minecraft.getInstance().screen != null || event.getDeltaY() == 0 || PhotoMode.active()) return;
+        if (SpellWheel.scrolled(event.getDeltaY())) {
+            event.setCanceled(true);
+            return;
+        }
         Settings s = Settings.get();
         double steps = s.invertZoom ? -event.getDeltaY() : event.getDeltaY();
         if (FreeLook.active()) {

@@ -23,12 +23,20 @@ public final class MoneyTrip {
     private static final long CALM_MS = 3_000;
     /** Durées maximales : au-delà, le joueur retrouve ses touches quoi qu'il arrive. */
     private static final long STILL_MS = 4_000, ANSWER_MS = 5_000, TRAVEL_MS = 20_000, BLIND_MS = 5_000;
+    /** Marge après le décompte annoncé par le serveur, si son message d'arrivée se perd. */
+    private static final long LATE_MS = 1_200;
+    /** Une téléportation annulée est redemandée, sans insister. */
+    private static final int AGAIN = 2;
     /** Ticks d'immobilité avant la demande. */
     private static final int STILL = 10;
 
     private static Step step = Step.NONE;
     private static long since;
     private static int still;
+    private static boolean rift, held;
+    /** Fin du décompte du serveur, 0 s'il n'a rien annoncé. */
+    private static long arrival;
+    private static int again;
     private static Vec3 last, from;
     private static ClientLevel level;
 
@@ -58,11 +66,50 @@ public final class MoneyTrip {
         since = System.currentTimeMillis();
     }
 
+    static boolean idle() {
+        return step == Step.NONE;
+    }
+
+    /** Vers les timerifts, depuis RiftScreen. */
+    static void goRift() {
+        go();
+        rift = true;
+    }
+
     /** Depuis la question, ou tout seul. */
     static void go() {
+        rift = false;
+        again = 0;
+        begin();
+    }
+
+    private static void begin() {
         next(Step.STILL);
+        arrival = 0;
         still = 0;
         last = null;
+    }
+
+    /** Le serveur dit lui-même quand la téléportation commence, finit ou s'annule : les touches suivent. */
+    static void answer(RiftLogic.Travel travel) {
+        if (!frozen()) return;
+        switch (travel.trip()) {
+            case COUNT -> {
+                // Le joueur a pu la lancer lui-même pendant l'attente : on n'en demande pas une deuxième.
+                if (step == Step.STILL) {
+                    Minecraft mc = Minecraft.getInstance();
+                    from = mc.player.position();
+                    level = mc.level;
+                }
+                next(Step.TRAVEL);
+                arrival = since + travel.seconds() * 1000L + LATE_MS;
+            }
+            case DONE -> step = Step.NONE;
+            case CANCELLED -> {
+                if (step != Step.STILL && again++ < AGAIN) begin();
+                else step = Step.NONE;
+            }
+        }
     }
 
     static void tick(Minecraft mc) {
@@ -78,7 +125,7 @@ public final class MoneyTrip {
         switch (step) {
             case WAIT -> {
                 if (spent > FightLogic.LATE_MS || !s.fightPopup && !s.fightTravel) step = Step.NONE;
-                else if (mc.screen == null && mc.getOverlay() == null && !Busy.now(mc) && Announce.sinceHit() > CALM_MS) {
+                else if (mc.screen == null && mc.getOverlay() == null && !Busy.now(mc) && Busy.settled() && Announce.sinceHit() > CALM_MS) {
                     if (s.fightTravel) {
                         Quick.say(L.t("Teleporting to the Money Tournament, do not move.", "Téléportation au Money Tournament, ne bouge pas."), Quick.TRAVEL);
                         go();
@@ -96,27 +143,32 @@ public final class MoneyTrip {
                 from = here;
                 level = mc.level;
                 next(Step.ASKED);
-                LobbyMap.askNamed(NPC);
+                if (rift) Rift.warp(mc);
+                else LobbyMap.askNamed(NPC);
             }
             case ASKED -> {
                 if (Busy.travelling() || !Busy.knowsTravel()) next(Step.TRAVEL);
                 else if (spent > ANSWER_MS) step = Step.NONE;
             }
             case TRAVEL -> {
-                boolean known = Busy.knowsTravel(), arrived = !known && (mc.level != level || here.distanceToSqr(from) > 64);
-                if (arrived || known && !Busy.travelling() || spent > (known ? TRAVEL_MS : BLIND_MS)) step = Step.NONE;
+                boolean known = Busy.knowsTravel() && arrival == 0, arrived = !known && (mc.level != level || here.distanceToSqr(from) > 64);
+                if (arrived || arrival > 0 && now > arrival || known && !Busy.travelling() || spent > (known ? TRAVEL_MS : BLIND_MS)) step = Step.NONE;
             }
             default -> { }
         }
     }
 
     private static boolean frozen() {
-        return step == Step.STILL || step == Step.ASKED || step == Step.TRAVEL;
+        return step == Step.STILL || step == Step.ASKED || step == Step.TRAVEL || Rift.still();
     }
 
     /** Avant que le jeu et DragonMineZ (vol) ne lisent les touches. */
     static void hold(Minecraft mc) {
-        if (!frozen() || mc.player == null) return;
+        boolean now = frozen();
+        // Touches rendues : celles que le joueur tient encore comptent tout de suite, sans les relâcher d'abord.
+        if (held && !now && mc.player != null && mc.screen == null) KeyMapping.setAll();
+        held = now;
+        if (!now || mc.player == null) return;
         for (KeyMapping key : new KeyMapping[]{mc.options.keyUp, mc.options.keyDown, mc.options.keyLeft, mc.options.keyRight,
                 mc.options.keyJump, mc.options.keyShift, mc.options.keySprint}) key.setDown(false);
     }

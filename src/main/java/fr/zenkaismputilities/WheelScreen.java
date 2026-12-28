@@ -9,10 +9,16 @@ import org.lwjgl.glfw.GLFW;
 import java.util.List;
 
 /**
- * Maintenir la touche, viser une part, relâcher. Au centre : annuler. Dessin au choix : voir WheelSkin.
+ * Maintenir la touche, viser une part, puis relâcher ou cliquer, au choix (Settings.wheelClick). Au centre : annuler.
+ * La molette passe d'une roue à l'autre, roue des techniques comprise si elle a une touche. Dessin au choix : voir WheelSkin.
  * Sur le raccourci /home, pousser le curseur hors de la roue ouvre la liste des homes du joueur.
  */
 public final class WheelScreen extends ZScreen {
+    /** Roue fermée alors que sa touche est encore tenue : elle ne se rouvre qu'après un nouvel appui. */
+    static boolean spent;
+
+    /** Touche tenue : celle de la roue, ou celle des techniques si le joueur vient de là avec la molette. */
+    private final KeyMapping key;
     private long opened = System.nanoTime();
     /** Roue affichée, à partir de 0. */
     private int page;
@@ -37,8 +43,10 @@ public final class WheelScreen extends ZScreen {
     private int home = -1, homeScroll, homeX, homeY, homeW, homeRows, homeColumns = 1;
     private long homesAt;
 
-    public WheelScreen() {
+    public WheelScreen(KeyMapping key, int page) {
         super(L.t("Wheel", "Roue"));
+        this.key = key;
+        this.page = page;
     }
 
     private List<Settings.Shortcut> list() {
@@ -47,9 +55,9 @@ public final class WheelScreen extends ZScreen {
         return wheels.get(page);
     }
 
-    private static boolean isWheelKey(int button) {
-        InputConstants.Key key = ClientEvents.WHEEL.getKey();
-        return key.getType() == InputConstants.Type.MOUSE && key.getValue() == button;
+    private boolean isWheelKey(int button) {
+        InputConstants.Key held = key.getKey();
+        return held.getType() == InputConstants.Type.MOUSE && held.getValue() == button;
     }
 
     @Override
@@ -65,6 +73,7 @@ public final class WheelScreen extends ZScreen {
     @Override
     public void removed() {
         WheelLook.sharp();
+        spent = ClientEvents.held(ClientEvents.WHEEL);
         super.removed();
     }
 
@@ -178,8 +187,22 @@ public final class WheelScreen extends ZScreen {
 
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
-        if (homesOpen) homeScroll = Math.max(0, Math.min(homeScroll - (int) Math.signum(scrollY), Homes.list().size() - homeRows * homeColumns));
+        int step = -(int) Math.signum(scrollY), hidden = homesOpen ? Homes.list().size() - homeRows * homeColumns : 0;
+        // Une liste de homes trop longue défile d'abord.
+        if (hidden > 0) homeScroll = Math.max(0, Math.min(homeScroll + step, hidden));
+        else if (step != 0 && !done) scroll(step);
         return true;
+    }
+
+    /** Roues de raccourcis, puis celle des techniques, puis de nouveau la première. */
+    private void scroll(int step) {
+        int count = Settings.get().wheels.size(), next = page + step;
+        if (next >= 0 && next < count) show(next);
+        else if (SpellWheel.available()) {
+            done = true;
+            onClose();
+            SpellWheel.take(key);
+        } else if (count > 1) show(Math.floorMod(next, count));
     }
 
     private void choose() {
@@ -197,6 +220,13 @@ public final class WheelScreen extends ZScreen {
 
     @Override
     public void tick() {
+        // Alt+Tab avec la roue sur Alt : on la ferme sans rien envoyer, le joueur est parti sur une autre fenêtre.
+        if (!minecraft.isWindowActive()) {
+            done = true;
+            onClose();
+            FarmFocus.left(minecraft);
+            return;
+        }
         // Le personnage continue d'avancer pendant que la roue est ouverte.
         long window = minecraft.getWindow().getWindow();
         KeyMapping[] moves = {minecraft.options.keyUp, minecraft.options.keyDown, minecraft.options.keyLeft,
@@ -208,7 +238,11 @@ public final class WheelScreen extends ZScreen {
                 move.setDown(InputConstants.isKeyDown(window, key.getValue()));
             }
         }
-        if (!ClientEvents.held(ClientEvents.WHEEL)) choose();
+        if (done || ClientEvents.held(key)) return;
+        if (Settings.get().wheelClick) {
+            done = true;
+            onClose();
+        } else choose();
     }
 
     @Override
@@ -218,7 +252,8 @@ public final class WheelScreen extends ZScreen {
         else if (isWheelKey(button)) return true;
         else if (button == GLFW.GLFW_MOUSE_BUTTON_RIGHT) turn(1);
         else if (button == GLFW.GLFW_MOUSE_BUTTON_LEFT) {
-            boolean back = Settings.get().wheelLeftBack;
+            boolean click = Settings.get().wheelClick, back = Settings.get().wheelLeftBack && !click;
+            SpellWheel.muteClick();
             update(mouseX, mouseY);
             // Sur une roue vide, cliquer une part la remplit ; au centre, on revient.
             if (list().isEmpty() && (!back || hovered >= 0)) {
@@ -226,8 +261,10 @@ public final class WheelScreen extends ZScreen {
                 WheelEditor.page = page;
                 open(new WheelEditor());
             } else if (back) turn(-1);
+            // Une part sans raccourci ne ferme pas la roue, le centre oui.
+            else if (click && (homesOpen ? home >= 0 : hovered < list().size())) choose();
         }
-        return true; // la sélection se fait en relâchant la touche
+        return true;
     }
 
     private void turn(int step) {
@@ -271,8 +308,8 @@ public final class WheelScreen extends ZScreen {
         String hint = !message.isEmpty() ? message : list.isEmpty()
                 ? L.t("Empty: left click a slot to fill it", "Vide : clic gauche sur une part pour la remplir")
                 : !homesOpen && hasHomes(hovered) ? L.t("Push the cursor further out: your homes", "Pousse le curseur vers l'extérieur : tes homes")
-                : s.wheelLeftBack ? L.t("Left click: previous wheel. Right click: next.", "Clic gauche : roue précédente. Clic droit : suivante.")
-                : L.t("Right click: next wheel", "Clic droit : roue suivante");
+                : s.wheelClick ? L.t("Left click: use. Scroll: change wheel.", "Clic gauche : utiliser. Molette : changer de roue.")
+                : L.t("Release: use. Scroll: change wheel.", "Relâche : utiliser. Molette : changer de roue.");
         Ui.center(g, hint, cx, below + 22, Ui.TEXT);
         Ui.center(g, L.t("%s: add", "%s : ajouter").formatted(ClientEvents.WHEEL_ADD.getTranslatedKeyMessage().getString())
                 + "   " + L.t("%s: delete", "%s : supprimer")

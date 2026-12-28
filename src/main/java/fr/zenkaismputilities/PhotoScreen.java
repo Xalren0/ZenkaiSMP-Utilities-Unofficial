@@ -9,8 +9,8 @@ import org.lwjgl.glfw.GLFW;
 
 /** Réglages du mode photo. Le décor reste net : aucun voile n'est dessiné derrière. */
 public final class PhotoScreen extends Screen {
-    private static final int W = 130, H = 200;
-    private boolean looking;
+    private static final int W = 130, H = 236;
+    private boolean looking, dressing;
     private long last = System.nanoTime();
 
     public PhotoScreen() {
@@ -47,12 +47,28 @@ public final class PhotoScreen extends Screen {
             Settings.get().save();
             rebuildWidgets();
         }).tip(L.t("The small stones that auras tear from the ground.", "Les petites pierres que les auras arrachent du sol.")));
-        addRenderableWidget(new Ui.Btn(x, y + 114, w, L.t("Take photo", "Prendre la photo"), "", () -> {
+        addRenderableWidget(new Ui.Btn(x, y + 108, w, L.t("Preview outfit", "Tenue d'aperçu"), Preview.inWorld() ? L.t("Worn", "Porté") : L.t("Off", "Non"), () -> {
+            // Rien d'essayé : il faut d'abord choisir.
+            if (!Preview.inWorld() && Preview.empty()) dress();
+            else {
+                Preview.inWorld(!Preview.inWorld());
+                rebuildWidgets();
+            }
+        }).tip(L.t("Your character wears the outfit you tried on. Only you see it, until you leave this mode.",
+                "Ton personnage porte la tenue que tu as essayée. Toi seul la vois, jusqu'à la sortie de ce mode.")));
+        addRenderableWidget(new Ui.Btn(x, y + 126, w, L.t("Choose the outfit", "Choisir la tenue"), "", this::dress));
+        addRenderableWidget(new Ui.Btn(x, y + 150, w, L.t("Take photo", "Prendre la photo"), "", () -> {
             PhotoMode.capture();
             rebuildWidgets();
         }));
-        addRenderableWidget(new Ui.Btn(x, y + 132, w, L.t("Hide panel (H)", "Cacher (H)"), "", this::togglePanel));
-        addRenderableWidget(new Ui.Btn(x, y + 150, w, L.t("Quit", "Quitter"), "", this::onClose));
+        addRenderableWidget(new Ui.Btn(x, y + 168, w, L.t("Hide panel (H)", "Cacher (H)"), "", this::togglePanel));
+        addRenderableWidget(new Ui.Btn(x, y + 186, w, L.t("Quit", "Quitter"), "", this::onClose));
+    }
+
+    /** La garde-robe s'ouvre par-dessus : le mode photo attend derrière. */
+    private void dress() {
+        dressing = true;
+        minecraft.setScreen(new WardrobeScreen(null));
     }
 
     private void togglePanel() {
@@ -160,6 +176,6 @@ public final class PhotoScreen extends Screen {
     @Override
     public void removed() {
         // Fermé pour contrôler le personnage : le mode photo continue sans panneau.
-        if (!PhotoMode.playing()) PhotoMode.stop();
+        if (!PhotoMode.playing() && !dressing) PhotoMode.stop();
     }
 }

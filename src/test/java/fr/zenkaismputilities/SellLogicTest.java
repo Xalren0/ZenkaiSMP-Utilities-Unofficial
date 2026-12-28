@@ -1,0 +1,36 @@
+package fr.zenkaismputilities;
+
+import org.junit.Test;
+
+import static org.junit.Assert.*;
+
+/** Un prix mal lu vend un objet pour presque rien : au moindre doute, -1. */
+public class SellLogicTest {
+    @Test
+    public void readsPrices() {
+        assertEquals(8_000_000, SellLogic.parsePrice("8M"));
+        assertEquals(11_500_000, SellLogic.parsePrice("11,5m"));
+        assertEquals(500_000, SellLogic.parsePrice(" 500k "));
+        assertEquals(8_000_000, SellLogic.parsePrice("8 000 000"));
+        assertEquals(8_000_000, SellLogic.parsePrice("$8,000,000"));
+        assertEquals(8_000_000, SellLogic.parsePrice("8.000.000"));
+        assertEquals(SellLogic.MAX_PRICE, SellLogic.parsePrice("1000t"));
+    }
+
+    @Test
+    public void refusesDoubt() {
+        for (String text : new String[]{null, "", "0", "-5", "8,000", "8.000", "abc", "8mm", "8m5", "0.0001k", "1001t", "1e9", "99999999999999999999999999"})
+            assertEquals(text, -1, SellLogic.parsePrice(text));
+    }
+
+    @Test
+    public void writtenPricesReadBack() {
+        for (long price : new long[]{1, 999, 1000, 12_345, 8_000_000, 11_500_000, 123_456_789, SellLogic.MAX_PRICE}) {
+            assertEquals(price, SellLogic.parsePrice(SellLogic.format(price)));
+            // Le menu montre aussi cette forme courte : elle ne doit jamais arrondir.
+            String brief = SellSort.brief(price);
+            if (!brief.matches("\\d+\\.\\d{2}[KMBT]")) assertEquals(SellLogic.format(price), brief);
+            else assertEquals(price, SellLogic.parsePrice(brief));
+        }
+    }
+}

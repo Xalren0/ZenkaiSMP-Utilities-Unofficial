@@ -1,19 +1,8 @@
 package fr.zenkaismputilities;
 
-import net.minecraft.ChatFormatting;
-import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.components.EditBox;
-import net.minecraft.locale.Language;
-import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.FormattedText;
-import net.minecraft.network.chat.Style;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.TooltipFlag;
 import org.lwjgl.glfw.GLFW;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Optional;
 import java.util.function.Supplier;
 
 /**
@@ -21,34 +10,10 @@ import java.util.function.Supplier;
  * quand on la choisit, et une page pour consigner un objet de l'inventaire. Vendre reste le travail
  * de SellEngine.
  */
-public final class SellScreen extends ZScreen {
+public final class SellScreen extends SellView {
     private static final int[] LOTS = {1, 8, 16, 32, 64};
-    private static final int HEAD = 20, FOOT = 24, CARD_H = 70, GAP = 5, SIDE = 146, SLOT = 18;
 
-    private static String price = "", search = "";
-    private static int lot = 1;
-
-    /** Toutes les consignes, puis celles à montrer dans l'ordre choisi. */
-    private List<SellSort.Item> all = new ArrayList<>(), items = new ArrayList<>();
-    private SellRules.Rule selected;
-    /** Page "Ajouter un objet", et la case de l'inventaire choisie (-1 : aucune). */
-    private boolean adding;
-    private int picked = -1;
-    private final boolean[] known = new boolean[36];
-    private String message = "", seen = "", newPrice = "";
-    private boolean good, confirmAll, confirmForget, wasRunning;
-    private int chosenLots, allLots;
-    private long chosenSum, allSum;
-
-    private int x, y, w, h, gridX, gridY, gridW, gridH, columns, cardW, countRight, slotsX, slotsY, formX, formW;
-    private float scroll, target;
     private boolean dragging;
-    private long last = System.nanoTime();
-    private EditBox searchBox, priceBox;
-
-    private SellRules.Rule hovered;
-    private List<Component> tooltip = List.of();
-
     /** Vrai si l'écran vient de l'hôtel des ventes : Retour y ramène. */
     private final boolean fromMarket;
 
@@ -57,73 +22,8 @@ public final class SellScreen extends ZScreen {
     }
 
     SellScreen(boolean fromMarket) {
-        super(L.t("Sell", "Vente"));
         this.fromMarket = fromMarket;
     }
-
-    // ------------------------------------------------------------------ données
-
-    private static SellRules.Rule rule(SellSort.Item item) {
-        return SellRules.get().get(item.index());
-    }
-
-    private ItemStack inventory(int slot) {
-        return minecraft.player == null || slot < 0 ? ItemStack.EMPTY : minecraft.player.getInventory().getItem(slot);
-    }
-
-    private static long sum(List<SellRules.Rule> plan) {
-        long total = 0;
-        for (SellRules.Rule r : plan) total += r.price;
-        return total;
-    }
-
-    /** Relit les stocks. Appelé à chaque tick et après chaque action, jamais à chaque image. */
-    private void refresh() {
-        List<SellRules.Rule> rules = SellRules.get();
-        List<SellSort.Item> fresh = new ArrayList<>();
-        StringBuilder state = new StringBuilder();
-        for (int i = 0; i < rules.size(); i++) {
-            SellRules.Rule r = rules.get(i);
-            int available = SellEngine.available(r);
-            // Pendant la vente, c'est SellEngine qui décompte les lots choisis.
-            if (!SellEngine.running()) r.chosen = Math.max(0, Math.min(r.chosen, available));
-            String name = ChatFormatting.stripFormatting(r.stack().getHoverName().getString());
-            fresh.add(new SellSort.Item(i, name, r.lot, r.price, available));
-            state.append(available).append('/').append(r.price).append(';');
-        }
-        all = fresh;
-        if (!rules.contains(selected)) selected = null;
-        List<SellRules.Rule> chosen = SellEngine.plan(false), everything = SellEngine.plan(true);
-        chosenLots = chosen.size();
-        chosenSum = sum(chosen);
-        allLots = everything.size();
-        allSum = sum(everything);
-        // Un changement d'inventaire annule la confirmation en attente.
-        if (!seen.contentEquals(state)) confirmAll = false;
-        seen = state.toString();
-        if (adding) {
-            for (int i = 0; i < known.length; i++) {
-                ItemStack stack = inventory(i);
-                known[i] = false;
-                if (stack.isEmpty()) continue;
-                for (SellRules.Rule r : rules) known[i] |= r.matches(SellRules.Look.of(stack));
-            }
-        }
-        sort();
-    }
-
-    private void sort() {
-        Settings s = Settings.get();
-        items = SellSort.view(all, search, s.sellStockOnly, s.sellSort, s.sellReversed);
-        target = Math.max(0, Math.min(target, maxScroll()));
-    }
-
-    private void say(boolean good, String text) {
-        this.good = good;
-        message = text;
-    }
-
-    // ------------------------------------------------------------------ boutons
 
     private Market.Button button(int bx, int by, int bw, int bh, Supplier<String> label,
                                  Runnable action) {
@@ -131,11 +31,6 @@ public final class SellScreen extends ZScreen {
             action.run();
             refresh();
         }));
-    }
-
-    /** Modifie une consigne : impossible pendant une vente. */
-    private static boolean idle() {
-        return !SellEngine.running();
     }
 
     @Override
@@ -210,11 +105,6 @@ public final class SellScreen extends ZScreen {
                 .tip(L.t("Pick an item from your inventory and set its price.",
                         "Choisis un objet de ton inventaire et fixe son prix."));
         if (selected != null) initSide(x + w - 8 - SIDE, top);
-    }
-
-    /** Vrai si la colonne de droite a la place d'une grande icône. */
-    private boolean tall() {
-        return h - HEAD - FOOT - 8 >= 166;
     }
 
     private void initSide(int sx, int top) {
@@ -327,8 +217,6 @@ public final class SellScreen extends ZScreen {
         button(bx - 2 * bw - 62, by, 54, 16, () -> L.t("Back", "Retour"), this::back);
     }
 
-    // ------------------------------------------------------------------ actions
-
     private void back() {
         if (!fromMarket || minecraft.player == null) {
             open(new ToolsScreen());
@@ -337,52 +225,6 @@ public final class SellScreen extends ZScreen {
         // C'est le serveur qui ouvre son marché, avec les ventes à jour.
         onClose();
         minecraft.player.connection.sendCommand("ah");
-    }
-
-    private void page(boolean add) {
-        adding = add;
-        picked = -1;
-        message = "";
-        rebuildWidgets();
-    }
-
-    private void select(SellRules.Rule rule) {
-        selected = rule;
-        newPrice = rule == null ? "" : SellLogic.format(rule.price);
-        message = "";
-        rebuildWidgets();
-    }
-
-    private static void choose(SellRules.Rule rule, int lots) {
-        if (idle()) rule.chosen = Math.max(0, Math.min(lots, SellEngine.available(rule)));
-    }
-
-    private void changePrice() {
-        long value = SellLogic.parsePrice(newPrice);
-        if (selected == null || !idle()) return;
-        if (value < 0) {
-            say(false, L.t("Invalid price", "Prix invalide"));
-            return;
-        }
-        selected.price = value;
-        SellRules.store();
-        priceBox.setValue(SellLogic.format(value));
-        say(true, L.t("New price: %s $", "Nouveau prix : %s $").formatted(SellLogic.format(value)));
-    }
-
-    private void save() {
-        ItemStack stack = inventory(picked);
-        long value = SellLogic.parsePrice(price);
-        if (!idle()) return;
-        if (stack.isEmpty()) say(false, L.t("Pick an item first", "Choisis d'abord un objet"));
-        else if (value < 0) say(false, L.t("Invalid price", "Prix invalide"));
-        else if (!SellRules.define(stack.copy(), lot, value)) {
-            say(false, L.t("This item cannot stack that high", "Cet objet ne s'empile pas autant"));
-        } else {
-            say(true, L.t("Saved: lot of %s = %s $", "Consigné : lot de %s = %s $")
-                    .formatted(lot, SellLogic.format(value)));
-            priceBox.setValue("");
-        }
     }
 
     @Override
@@ -406,53 +248,6 @@ public final class SellScreen extends ZScreen {
             return true;
         }
         return super.keyPressed(keyCode, scanCode, modifiers);
-    }
-
-    // ------------------------------------------------------------------ souris
-
-    private int maxScroll() {
-        if (adding || columns < 1) return 0;
-        int rows = (items.size() + columns - 1) / columns;
-        return Math.max(0, rows * (CARD_H + GAP) - GAP - gridH);
-    }
-
-    private int cardX(int i) {
-        return gridX + i % columns * (cardW + GAP);
-    }
-
-    private int cardY(int i) {
-        return gridY + i / columns * (CARD_H + GAP) - Math.round(scroll);
-    }
-
-    /** Carte sous la souris, ou -1. */
-    private int cardAt(double mx, double my) {
-        if (adding || mx < gridX || my < gridY || my >= gridY + gridH) return -1;
-        int column = (int) (mx - gridX) / (cardW + GAP), row = (int) (my - gridY + scroll) / (CARD_H + GAP);
-        int i = row * columns + column;
-        if (column >= columns || i >= items.size()) return -1;
-        return mx < cardX(i) + cardW && my < cardY(i) + CARD_H ? i : -1;
-    }
-
-    /** -1 sur le bouton -, 1 sur le bouton +, 0 ailleurs sur la carte. */
-    private int stepAt(int i, double mx, double my) {
-        if (items.get(i).available() < 1 || my < cardY(i) + CARD_H - 17) return 0;
-        return mx < cardX(i) + 18 ? -1 : mx >= cardX(i) + cardW - 18 ? 1 : 0;
-    }
-
-    private int slotX(int slot) {
-        return slotsX + slot % 9 * SLOT;
-    }
-
-    /** Comme dans l'inventaire : la barre 1-9 est en bas, un peu à part. */
-    private int slotY(int slot) {
-        return slot < 9 ? slotsY + 3 * SLOT + 4 : slotsY + (slot / 9 - 1) * SLOT;
-    }
-
-    private int slotAt(double mx, double my) {
-        for (int i = 0; adding && i < 36; i++) {
-            if (mx >= slotX(i) && mx < slotX(i) + SLOT && my >= slotY(i) && my < slotY(i) + SLOT) return i;
-        }
-        return -1;
     }
 
     private boolean overScrollbar(double mx, double my) {
@@ -527,229 +322,5 @@ public final class SellScreen extends ZScreen {
     public boolean mouseScrolled(double mx, double my, double scrollX, double scrollY) {
         target = Math.max(0, Math.min(maxScroll(), target - (float) scrollY * 38));
         return true;
-    }
-
-    // ------------------------------------------------------------------ dessin
-
-    @Override
-    public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
-        super.render(g, mouseX, mouseY, partialTick);
-        // Infobulle de l'objet, par-dessus tout le reste ; relue seulement quand l'objet change.
-        int i = cardAt(mouseX, mouseY), slot = slotAt(mouseX, mouseY);
-        if (i >= 0 && stepAt(i, mouseX, mouseY) == 0) {
-            SellRules.Rule rule = rule(items.get(i));
-            if (rule != hovered) {
-                hovered = rule;
-                tooltip = rule.stack().isEmpty() ? List.of()
-                        : rule.stack().getTooltipLines(minecraft.player, TooltipFlag.Default.NORMAL);
-            }
-            if (!tooltip.isEmpty()) g.renderComponentTooltip(Ui.font(), tooltip, mouseX, mouseY);
-        } else if (slot >= 0 && !inventory(slot).isEmpty()) {
-            g.renderTooltip(Ui.font(), inventory(slot), mouseX, mouseY);
-        }
-    }
-
-    @Override
-    public void renderBackground(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
-        long now = System.nanoTime();
-        float dt = Math.min(0.1f, (now - last) / 1.0e9f);
-        last = now;
-        scroll += (target - scroll) * Math.min(1f, dt * 18f);
-        if (Math.abs(target - scroll) < 0.5f) scroll = target;
-
-        g.fill(0, 0, width, height, 0x78000000);
-        Market.frame(g, x, y, w, h, L.t("Sell", "Vente"));
-        g.fill(x + 8, y + HEAD, x + w - 8, y + HEAD + 1, Market.LINE);
-        g.fill(x + 8, y + h - FOOT, x + w - 8, y + h - FOOT + 1, Market.LINE);
-        header(g);
-        if (adding) addPage(g, mouseX, mouseY);
-        else list(g, mouseX, mouseY);
-    }
-
-    private void header(GuiGraphics g) {
-        String status = SellEngine.status(), text = message;
-        int color = good ? Market.GREEN : Market.RED;
-        if (SellEngine.running() || text.isEmpty() && !status.isEmpty()) {
-            text = status;
-            color = Market.GOLD;
-        }
-        if (text.isEmpty()) {
-            text = adding ? L.t("Add an item", "Ajouter un objet") : L.t("My saved items", "Mes objets consignés");
-            color = Market.SOFT;
-        }
-        String total = SellLogic.format(chosenSum) + " $";
-        int right = x + w - 30 - (adding ? 0 : 2 * (ListingScreen.TAB + 2)), totalW = adding || chosenSum == 0 ? 0 : Ui.width(total) + 8, room = right - x - 10 - totalW;
-        Market.center(g, text, x + 10 + Math.min(room, Ui.width(text)) / 2, y + 8, room, color);
-        if (totalW > 0) Market.draw(g, total, right + 8 - totalW, y + 8, Market.GOLD);
-    }
-
-    private void list(GuiGraphics g, int mouseX, int mouseY) {
-        int countRoom = countRight - x - 10;
-        String count = L.t("Items: %s", "Objets : %s").formatted(items.size());
-        int countW = Math.min(countRoom, Ui.width(count));
-        if (countRoom > 30) Market.center(g, count, x + 10 + countW / 2, y + h - FOOT + 8, countRoom, Market.DIM);
-        Market.field(g, searchBox);
-        if (items.isEmpty()) {
-            boolean none = all.isEmpty();
-            int cx = gridX + gridW / 2, cy = gridY + gridH / 2;
-            Market.center(g, none ? L.t("Nothing saved yet", "Rien de consigné pour l'instant")
-                    : L.t("No item found", "Aucun objet trouvé"), cx, cy - 10, gridW - 10, Market.TEXT);
-            Market.center(g, none ? L.t("Click + Add an item to start.", "Clique + Ajouter un objet pour commencer.")
-                    : L.t("Try another search or filter.", "Essaie une autre recherche ou un autre filtre."),
-                    cx, cy + 4, gridW - 10, Market.DIM);
-        } else {
-            int hover = cardAt(mouseX, mouseY);
-            g.enableScissor(gridX, gridY, gridX + gridW, gridY + gridH);
-            for (int i = 0; i < items.size(); i++) {
-                int cy = cardY(i);
-                if (cy + CARD_H > gridY && cy < gridY + gridH) card(g, i, cardX(i), cy, i == hover, mouseX, mouseY);
-            }
-            g.disableScissor();
-            int max = maxScroll();
-            if (max > 0) {
-                int thumb = Math.max(12, gridH * gridH / (gridH + max)), bx = gridX + gridW - 6;
-                int ty = gridY + Math.round((gridH - thumb) * Math.min(1f, scroll / max));
-                g.fill(bx, gridY, bx + 6, gridY + gridH, 0x78000000 | Market.LINE & 0xFFFFFF);
-                g.fill(bx, ty, bx + 6, ty + thumb, Market.THUMB);
-            }
-        }
-        if (selected != null) side(g, x + w - 8 - SIDE, y + HEAD + 4);
-    }
-
-    private void card(GuiGraphics g, int i, int cx, int cy, boolean hover, int mouseX, int mouseY) {
-        SellSort.Item item = items.get(i);
-        SellRules.Rule rule = rule(item);
-        boolean stocked = item.available() > 0, on = rule == selected;
-        int fill = on ? Market.PICKED : hover ? Market.HOVER : Market.CARD;
-        // Pas de bordure au repos, comme au marché : elle signale la carte ouverte, survolée ou choisie.
-        Market.box(g, cx, cy, cardW, CARD_H, fill,
-                on ? Market.GOLD : hover ? Market.DIM : rule.chosen > 0 ? Market.GOLD_DARK : fill);
-        int middle = cx + cardW / 2;
-        g.renderItem(rule.stack(), middle - 8, cy + 4);
-        if (rule.lot > 1) g.renderItemDecorations(Ui.font(), rule.stack(), middle - 8, cy + 4, "" + rule.lot);
-        name(g, rule.stack(), middle, cy + 23, cardW - 6, 1f);
-        g.fill(cx + 3, cy + 34, cx + cardW - 3, cy + 35, Market.LINE);
-        Market.center(g, SellSort.brief(rule.price) + " $", middle, cy + 39, cardW - 6, Market.GOLD);
-        if (!stocked) {
-            // Voile sombre : consigné, mais rien à vendre pour l'instant.
-            g.pose().pushPose();
-            g.pose().translate(0, 0, 200);
-            g.fill(cx + 1, cy + 1, cx + cardW - 1, cy + 48, 0x90000000 | Market.PANEL & 0xFFFFFF);
-            g.pose().popPose();
-            Market.center(g, L.t("Out of stock", "Pas en stock"), middle, cy + 55, cardW - 6, Market.DIM);
-            return;
-        }
-        int step = hover ? stepAt(i, mouseX, mouseY) : 0;
-        step(g, "-", cx + 3, cy + CARD_H - 17, step < 0, rule.chosen > 0);
-        step(g, "+", cx + cardW - 17, cy + CARD_H - 17, step > 0, rule.chosen < item.available());
-        Market.center(g, rule.chosen + "/" + item.available(), middle, cy + CARD_H - 14, cardW - 38,
-                rule.chosen > 0 ? Market.TEXT : Market.DIM);
-    }
-
-    private static void step(GuiGraphics g, String sign, int bx, int by, boolean hover, boolean usable) {
-        boolean lit = usable && hover && idle();
-        Market.box(g, bx, by, 14, 14, lit ? Market.GOLD : Market.PANEL, lit ? Market.GOLD_DARK : Market.LINE);
-        Market.center(g, sign, bx + 7, by + 3, 14, usable && idle() ? Market.TEXT : 0xFF6E6658);
-    }
-
-    /** Nom de l'objet avec ses couleurs, dans la police du serveur : réduit jusqu'à "smallest", puis coupé par "..". */
-    private static void name(GuiGraphics g, ItemStack stack, int cx, int cy, int room, float smallest) {
-        Component name = stack.getHoverName();
-        int full = Math.max(1, Ui.font().width(name));
-        float scale = Math.max(smallest, Math.min(1f, room / (float) full));
-        int most = (int) (room / scale);
-        FormattedText shown = name;
-        if (full > most) {
-            FormattedText start = Ui.font().substrByWidth(name, most - Ui.font().width(".."));
-            Style[] end = {Style.EMPTY};
-            start.visit((style, part) -> {
-                end[0] = style;
-                return Optional.empty();
-            }, Style.EMPTY);
-            shown = FormattedText.composite(start, FormattedText.of("..", end[0]));
-        }
-        g.pose().pushPose();
-        g.pose().translate(cx, cy + 4, 0);
-        g.pose().scale(scale, scale, 1f);
-        g.drawString(Ui.font(), Language.getInstance().getVisualOrder(shown), -Ui.font().width(shown) / 2, -4, Market.TEXT, true);
-        g.pose().popPose();
-    }
-
-    private void side(GuiGraphics g, int sx, int top) {
-        SellRules.Rule r = selected;
-        int sh = y + h - FOOT - 4 - top, middle = sx + SIDE / 2, bx = sx + 6, bw = SIDE - 12;
-        Market.box(g, sx, top, SIDE, sh, Market.PANEL, Market.LINE);
-        g.fill(sx + 1, top, sx + SIDE - 1, top + 2, Market.GOLD);
-        int line;
-        if (tall()) {
-            g.pose().pushPose();
-            g.pose().translate(middle - 16, top + 6, 0);
-            g.pose().scale(2f, 2f, 1f);
-            g.renderItem(r.stack(), 0, 0);
-            g.pose().popPose();
-            name(g, r.stack(), middle, top + 41, bw, 0.7f);
-            Market.pair(g, L.t("Lot of %s", "Lot de %s").formatted(r.lot), SellLogic.format(r.price) + " $", bx, top + 52, bw, Market.GOLD);
-            Market.pair(g, L.t("Each", "L'unité"), unit(r), bx, top + 63, bw, Market.SOFT);
-            line = top + 74;
-        } else {
-            g.renderItem(r.stack(), bx, top + 3);
-            name(g, r.stack(), bx + 19 + (bw - 19) / 2, top + 7, bw - 19, 0.7f);
-            Market.pair(g, L.t("Lot of %s", "Lot de %s").formatted(r.lot), SellLogic.format(r.price) + " $", bx, top + 21, bw, Market.GOLD);
-            line = top + 32;
-        }
-        Market.field(g, priceBox);
-        Market.pair(g, L.t("Lots to sell", "Lots à vendre"), r.chosen + " / " + available(r), bx, line + 21, bw,
-                r.chosen > 0 ? Market.TEXT : Market.DIM);
-    }
-
-    private int available(SellRules.Rule rule) {
-        for (SellSort.Item item : all) if (rule(item) == rule) return item.available();
-        return 0;
-    }
-
-    /** Prix d'un seul objet, avec "~" s'il ne tombe pas juste. */
-    private static String unit(SellRules.Rule r) {
-        return (r.price % r.lot == 0 ? "" : "~") + SellLogic.format(r.price / r.lot) + " $";
-    }
-
-    private void addPage(GuiGraphics g, int mouseX, int mouseY) {
-        int top = y + HEAD + 4;
-        Market.draw(g, L.t("1. Pick an item", "1. Choisis un objet"), slotsX, top + 1, Market.SOFT);
-        int over = slotAt(mouseX, mouseY);
-        for (int i = 0; i < 36; i++) {
-            ItemStack stack = inventory(i);
-            int sx = slotX(i), sy = slotY(i);
-            Market.box(g, sx, sy, SLOT - 1, SLOT - 1, i == picked ? Market.GOLD_DARK : i == over ? Market.HOVER : Market.CARD,
-                    i == picked ? Market.GOLD : Market.LINE);
-            if (stack.isEmpty()) continue;
-            g.pose().pushPose();
-            g.pose().translate(sx + 0.5f, sy + 0.5f, 0);
-            g.renderItem(stack, 0, 0);
-            g.renderItemDecorations(Ui.font(), stack, 0, 0);
-            g.pose().popPose();
-            // Point vert : déjà consigné.
-            if (known[i]) g.fill(sx + 1, sy + 1, sx + 4, sy + 4, Market.GREEN);
-        }
-        int legend = slotsY + 4 * SLOT + 9;
-        g.fill(slotsX, legend + 2, slotsX + 3, legend + 5, Market.GREEN);
-        Market.draw(g, L.t("Already saved", "Déjà consigné"), slotsX + 7, legend, Market.DIM);
-
-        ItemStack stack = inventory(picked);
-        Market.box(g, formX, top, formW, 28, Market.CARD, Market.LINE);
-        if (stack.isEmpty()) {
-            Market.center(g, L.t("Click an item on the left", "Clique un objet à gauche"), formX + formW / 2,
-                    top + 10, formW - 8, Market.DIM);
-        } else {
-            g.renderItem(stack, formX + 6, top + 6);
-            name(g, stack, formX + 26 + (formW - 32) / 2, top + 10, formW - 32, 0.7f);
-        }
-        Market.draw(g, L.t("2. Items per lot: %s", "2. Objets par lot : %s").formatted(lot), formX, top + 36, Market.SOFT);
-        int under = top + 48 + 38;
-        Market.draw(g, L.t("3. Price of one lot", "3. Prix d'un lot"), formX, under, Market.SOFT);
-        Market.field(g, priceBox);
-        if (price.isBlank()) return;
-        long value = SellLogic.parsePrice(price);
-        Market.center(g, value < 0 ? L.t("Invalid price", "Prix invalide") : "= " + SellLogic.format(value) + " $",
-                formX + formW / 2, top + 48 + 70, formW, value < 0 ? Market.RED : Market.GOLD);
     }
 }

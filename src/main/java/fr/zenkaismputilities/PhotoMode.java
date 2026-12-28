@@ -2,6 +2,9 @@ package fr.zenkaismputilities;
 
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.client.Camera;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
@@ -86,6 +89,7 @@ public final class PhotoMode {
         panel = true;
         captureIn = 0;
         active = true;
+        Preview.inWorld(false);
         playing = false;
         level = mc.level;
         mc.options.hideGui = true;
@@ -94,10 +98,34 @@ public final class PhotoMode {
         mc.setScreen(new PhotoScreen());
     }
 
+    /** Depuis la garde-robe : le personnage porte la tenue essayée, à ton écran seulement. */
+    static void startDressed() {
+        Minecraft mc = Minecraft.getInstance();
+        if (!active) {
+            mc.setScreen(null);
+            start();
+            if (active) face(mc);
+        } else mc.setScreen(new PhotoScreen());
+        if (!active) return;
+        Preview.inWorld(true);
+        // Le bouton du panneau, déjà dessiné, doit dire que la tenue est portée.
+        if (mc.screen != null) mc.screen.resize(mc, mc.screen.width, mc.screen.height);
+    }
+
+    /** Caméra devant le personnage, qui la regarde : en première personne, elle partait de ses yeux. S'arrête aux murs. */
+    private static void face(Minecraft mc) {
+        Vec3 eyes = mc.player.getEyePosition(), wanted = eyes.add(Vec3.directionFromRotation(0, mc.player.getYRot()).scale(3.6)).add(0, 0.2, 0);
+        BlockHitResult wall = mc.level.clip(new ClipContext(eyes, wanted, ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, mc.player));
+        pos = wall.getType() == HitResult.Type.MISS ? wanted : wall.getLocation().lerp(eyes, 0.15);
+        yaw = mc.player.getYRot() + 180;
+        pitch = 10;
+    }
+
     /** Remet tout comme avant ; sans effet si le mode est déjà fermé. */
     public static void stop() {
         if (!active) return;
         active = false;
+        Preview.inWorld(false);
         playing = false;
         level = null;
         captureIn = 0;

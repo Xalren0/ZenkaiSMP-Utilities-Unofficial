@@ -11,7 +11,12 @@ final class SearchLogic {
     private static final Pattern ACCENTS = Pattern.compile("\\p{M}+");
 
     static String plain(String text) {
-        return ACCENTS.matcher(Normalizer.normalize(text, Normalizer.Form.NFD)).replaceAll("").toLowerCase(Locale.ROOT).replace('\u2019', '\'').trim();
+        return fold(text).replace('\u2019', '\'').trim();
+    }
+
+    /** Sans majuscule ni accent : « épée » se trouve aussi dans « EPEE ». */
+    static String fold(String text) {
+        return ACCENTS.matcher(Normalizer.normalize(text, Normalizer.Form.NFD)).replaceAll("").toLowerCase(Locale.ROOT);
     }
 
     /** 0 : rien. 1 : dans la description. 2 : dans le nom. 3 : le nom commence par la recherche. Chaque mot doit s'y trouver. */

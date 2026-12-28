@@ -15,9 +15,11 @@ import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 
 public final class Settings {
     public static final double MIN_DISTANCE = 0.8, MAX_DISTANCE = 60.0;
@@ -90,6 +92,18 @@ public final class Settings {
         }
     }
 
+    /** Préset de skins : emplacement de PresetLogic, puis identifiant ; vide pour ne rien porter. */
+    public static final class SkinPreset {
+        public String name;
+        public Map<String, String> slots = new HashMap<>();
+
+        public SkinPreset() {}
+
+        SkinPreset(String name) {
+            this.name = name;
+        }
+    }
+
     /** Recette enregistrée par le joueur (CraftBook) : neuf cases et un résultat, écrits comme le jeu écrit un objet. */
     public static final class SavedRecipe {
         public String result = "";
@@ -145,6 +159,10 @@ public final class Settings {
     public boolean announceCombat = true;
     // timerift
     public boolean riftReturn = true;
+    /** Fenêtre à l'ouverture d'une timerift (RiftCall). */
+    public boolean riftPopup = true;
+    /** Confirmation avant de dépenser un ticket de timerift. */
+    public boolean riftTicketAsk = true;
     public String riftCommand = "/warp timerifts";
     public boolean riftBlack = true;
     /** /exit envoyé tout seul après une victoire, avec son délai. */
@@ -180,18 +198,40 @@ public final class Settings {
     /** Interrupteur de la liste des ignorés : false réaffiche leurs messages sans vider la liste. */
     public boolean ignoreOn = true;
     public List<Ignored> ignored = new ArrayList<>();
+    // combats
+    /** Lettres des touches demandées en combat, selon le clavier : -1 tant que le joueur n'a rien choisi (KeyLogic.on), 0 non, 1 oui. */
+    public int azertyKeys = -1;
     // alertes
     /** Annonce quand un combat redevient disponible. */
     public boolean fightAlert = true;
+    /** Même annonce quand le mental training redevient disponible (MentalTimer). */
+    public boolean mentalAlert = true;
+    /** Mental training relancé tout seul, avec les adversaires et la difficulté de la dernière fois. */
+    public boolean mentalAgain;
+    public List<String> mentalFoes = new ArrayList<>();
+    public String mentalLevel = "";
     /** Money Tournament prêt : question au milieu de l'écran, ou téléportation sans rien demander (MoneyTrip). */
     public boolean fightPopup = true, fightTravel;
     // donjons
     /** /exit après la récompense, et entrée derrière un membre du groupe ou du clan (Dungeons). */
     public boolean dungeonExit, dungeonParty, dungeonClan;
+    /** DMZ party reformée quand un changement de lobby ou un donjon l'a perdue. */
+    public boolean partyKeep = true;
     public int dungeonExitDelayMs = 1000;
+    /** Un appui verrouille, un appui plus long déverrouille (LockKey). */
+    public boolean lockKey = true;
+    /** Appui long pour déverrouiller, et sa durée ; désactivé, un simple appui déverrouille. */
+    public boolean lockHold = true;
+    public int lockHoldMs = 300;
+    /** Mot de passe des donjons privés, en majuscules comme le serveur ; vide : ils ne sont jamais rejoints. Jamais affiché dans le chat ni exporté. */
+    public String dungeonCode = "";
+    static final int MAX_CODE = 16;
     // menu
     /** Réglages de l'onglet Favoris : « onglet:nom anglais » (ConfigScreen). Au départ, les actions automatiques récentes. */
     public List<String> favorites = defaultFavorites();
+    private static final Map<String, String> MOVED = Map.of("0:Free view key", "11:Free view key", "0:Photo mode key", "11:Photo mode key",
+            "0:Zoom key", "11:Zoom key", "0:Key to hold", "11:OptiFine zoom key", "2:Key", "11:Shortcut wheel key",
+            "2:Fast spell key", "11:Fast spell key", "2:Add a wheel", "11:Add a wheel", "2:Delete a wheel", "11:Delete a wheel");
     /** Heure de fin de chaque attente, gardée si le jeu est relancé. */
     public Map<String, Long> fightReady = new HashMap<>();
     // personnalisation
@@ -214,10 +254,30 @@ public final class Settings {
     public String packHash = "", packFile = "";
     /** Vrai pendant un lancement avec le pack : s'il le reste, le jeu n'est pas allé au bout. */
     public boolean packLoading;
+    // alerte du chat
+    /** Son quand un autre joueur écrit le pseudo du joueur (mentionName) ou un des mots choisis. */
+    public boolean mentionAlert, mentionName = true;
+    public List<String> mentionWords = new ArrayList<>();
+    // roue des techniques
+    /** Taille, opacité et distance du geste de la roue des techniques (SpellWheel). */
+    public double spellSize = 1.0, spellOpacity = 0.85;
+    /** Dessin (WheelSkin), et couleurs : 0 celle de chaque sort, 1 thème des menus, 2 mes couleurs. */
+    public int spellStyle = WheelSkin.CLASSIC, spellPaint;
+    /** Couleur choisie par le joueur pour un sort, par identifiant DragonMineZ : elle passe avant spellPaint. */
+    public Map<String, Integer> spellColors = new HashMap<>();
+    public int spellFlick = 60;
+    /** Le lancement part pendant le geste ; sinon, en relâchant la touche. */
+    public boolean spellInstant = true;
+    /** Le lancement part au clic gauche, la touche tenue. Passe avant spellInstant. */
+    public boolean spellClick;
     // quêtes
-    /** Enchaîne les quêtes de la saga commencée par le joueur, après une pause en secondes. */
-    public boolean sagaChain;
-    public int sagaDelay = 3;
+    /** Enchaîne les quêtes de la saga choisie, après une pause facultative en secondes. Bouton dans le menu des quêtes. */
+    public boolean sagaChain, sagaButton = true;
+    public int sagaPause;
+    /** Ancienne pause (3 s d'office) : reprise une fois dans sagaPause si le joueur l'avait changée, puis vide. */
+    public Integer sagaDelay;
+    /** Saga suivie par compte, vide une fois finie. Jamais réinitialisée. */
+    public Map<String, String> sagaFollow = new HashMap<>();
     // blocs
     /** Lingots en blocs dès que l'inventaire est plein (BlockEngine), et bouton au-dessus de l'établi. */
     public boolean autoBlocks, blockButton = true;
@@ -258,11 +318,28 @@ public final class Settings {
     public boolean autoJoin;
     public String lastView;
     public int lastTab;
+    /** Onglet Skins : tenue Zeno (0 : aucune), et comptes dont le rang Zenoh a été vu. */
+    public int zenoSkin;
+    /** Numérotation de zenoSkin : 1 depuis la 2.3.8 (tenue 2 supprimée, cinq ajoutées). */
+    public int zenoList;
+    public Set<String> zenohAccounts = new HashSet<>();
+    /** Présets de skins par compte (jamais réinitialisés), et le dernier utilisé. */
+    public Map<String, List<SkinPreset>> skinPresets = new HashMap<>();
+    /** Tenues vues dans les boutiques du serveur : boutique, puis tenue et prix. Jamais effacé par une remise à zéro. */
+    public Map<String, Map<String, String>> shopOutfits = new HashMap<>();
+    public String lastPreset = "";
+    public boolean beerusHd = true, armorsHd = true, champaSkin, doomNoMask;
     /** La première configuration n'est proposée qu'une fois. */
     public boolean setupDone;
     /** Dernière version dont les nouveautés ont été montrées. Comme setupDone, jamais réinitialisé. */
     public String seenVersion;
+    /** Annonce exacte déjà vue (Features.edition), pour deux jars du même numéro. */
+    public String seenNews;
+    /** La roue des techniques a reçu sa touche d'origine, une seule fois. */
+    public boolean spellKeyGiven;
     public int kiWeaponView = 100;
+    /** Traînée des auras en vol rapide (TrailMixin) : 0 aucune, 100 normale. */
+    public int flightTrail = 100;
     /** Auras (AuraView) : pierres du sol cachées, et la sienne en première personne, tout le temps ou seulement en vol. */
     public boolean hideAuraRocks, hideOwnAura, hideFlightAura;
     public double hudOpacity = 1.0;
@@ -301,6 +378,10 @@ public final class Settings {
     public boolean marketButton = true;
     /** Item en main : total affiché, et stack fini remplacé. */
     public boolean handRefill = true;
+    /** Objets jetés tout seuls (liste dans DropRules), et barre 1-9 comprise. */
+    public boolean dropOn, dropBar;
+    /** Molette dans les menus à pages du serveur. */
+    public boolean pageWheel = true;
     public Map<String, Element> layout = new HashMap<>();
     public List<Zone> zones = new ArrayList<>();
     public List<HudProfile> hudProfiles = new ArrayList<>();
@@ -324,6 +405,8 @@ public final class Settings {
     public boolean wheelSound = true;
     /** Clic gauche : roue précédente. */
     public boolean wheelLeftBack = true;
+    /** Un raccourci se choisit au clic gauche, comme sur la roue du serveur ; sinon en relâchant la touche. */
+    public boolean wheelClick;
     /** Le raccourci du menu a déjà été ajouté aux roues : supprimé par le joueur, il ne revient pas. */
     public boolean menuShortcut;
     /** Pareil pour la cuisson auto. */
@@ -351,60 +434,6 @@ public final class Settings {
         };
     }
 
-    private static Shortcut menuShortcut() {
-        return new Shortcut("ZMP Utils", "/" + ClientEvents.COMMAND, "minecraft:nether_star");
-    }
-
-    private static Shortcut smeltShortcut() {
-        return new Shortcut("Auto smelt", "/" + ClientEvents.SMELT, "minecraft:blast_furnace");
-    }
-
-    private static Shortcut lobbyShortcut() {
-        return new Shortcut("Lobby map", "/" + LobbyMap.COMMAND, "zenkaiextra:textures/gui/esc/icon-lobbymap.png");
-    }
-
-    private static Shortcut craftShortcut() {
-        return new Shortcut("Auto craft", "/" + ClientEvents.CRAFT, "minecraft:iron_block");
-    }
-
-    private static Shortcut planetShortcut() {
-        return new Shortcut("Planets", "/" + ClientEvents.PLANETS, "minecraft:ender_eye");
-    }
-
-    static List<Shortcut> defaultShortcuts() {
-        List<Shortcut> list = new ArrayList<>();
-        list.add(new Shortcut("Vault", "/vault", "minecraft:ender_chest"));
-        list.add(new Shortcut("Home", "/home", "minecraft:red_bed"));
-        list.add(new Shortcut("Spawn", "/spawn", "minecraft:compass"));
-        list.add(new Shortcut("Dungeon", "/dungeon", "minecraft:iron_sword"));
-        list.add(new Shortcut("Auction", "/ah", "minecraft:gold_ingot"));
-        list.add(new Shortcut("Warps", "/warps", "minecraft:ender_pearl"));
-        list.add(menuShortcut());
-        list.add(lobbyShortcut());
-        return list;
-    }
-
-    /** Commandes de grade relevées sur store.zenkaismp.net, plus /rtp. */
-    static List<Shortcut> defaultShortcuts2() {
-        List<Shortcut> list = new ArrayList<>();
-        list.add(new Shortcut("Craft", "/craft", "minecraft:crafting_table"));
-        list.add(new Shortcut("Smelt", "/smelt", "minecraft:furnace"));
-        list.add(new Shortcut("Enchanter", "/enchanter", "minecraft:enchanting_table"));
-        list.add(new Shortcut("Auto orb", "/autoorb", "minecraft:experience_bottle"));
-        list.add(new Shortcut("RTP", "/rtp", "minecraft:grass_block"));
-        list.add(smeltShortcut());
-        list.add(craftShortcut());
-        list.add(planetShortcut());
-        return list;
-    }
-
-    static List<List<Shortcut>> defaultWheels() {
-        List<List<Shortcut>> list = new ArrayList<>();
-        list.add(defaultShortcuts());
-        list.add(defaultShortcuts2());
-        return list;
-    }
-
     /** Ajoute une roue vide à la fin. Faux si la limite est atteinte. */
     boolean addWheel() {
         if (wheels.size() >= MAX_WHEELS) return false;
@@ -419,77 +448,9 @@ public final class Settings {
         return true;
     }
 
-    void sanitizeWheels() {
-        if (wheels == null) {
-            wheels = new ArrayList<>();
-            wheels.add(shortcuts != null ? shortcuts : defaultShortcuts());
-            wheels.add(shortcuts2 != null ? shortcuts2 : defaultShortcuts2());
-        }
-        shortcuts = null;
-        shortcuts2 = null;
-        wheels.removeIf(Objects::isNull);
-        while (wheels.size() > MAX_WHEELS) wheels.remove(wheels.size() - 1);
-        if (wheels.isEmpty()) wheels.add(defaultShortcuts());
-        for (List<Shortcut> wheel : wheels) wheel.removeIf(s -> s == null || s.label == null || s.command == null);
-        if (!menuShortcut) addMenuShortcut();
-        if (!smeltShortcut) addSmeltShortcut();
-        if (!lobbyShortcut) {
-            lobbyShortcut = true;
-            placeOnce(lobbyShortcut());
-        }
-        // Le raccourci déjà posé ouvrait les blocs : il passe aux recettes, sans doublon.
-        for (List<Shortcut> wheel : wheels) for (Shortcut s : wheel) {
-            if ("Auto craft".equals(s.label) && ("/" + ClientEvents.BLOCKS).equals(s.command.trim())) s.command = "/" + ClientEvents.CRAFT;
-        }
-        if (!toolShortcuts) {
-            toolShortcuts = true;
-            placeOnce(craftShortcut());
-            placeOnce(planetShortcut());
-        }
-    }
-
-    private void placeOnce(Shortcut added) {
-        for (List<Shortcut> wheel : wheels) for (Shortcut s : wheel) if (added.command.equals(s.command.trim())) return;
-        place(added);
-    }
-
     /** Première roue qui a de la place, sinon une nouvelle. */
     void place(Shortcut added) {
-        for (List<Shortcut> wheel : wheels) {
-            if (wheel.size() >= MAX_SHORTCUTS) continue;
-            wheel.add(added);
-            return;
-        }
-        if (addWheel()) wheels.get(wheels.size() - 1).add(added);
-    }
-
-    /** Une seule fois : deuxième roue, sinon une autre qui a de la place, sinon une nouvelle. Rien n'est remplacé. */
-    private void addSmeltShortcut() {
-        smeltShortcut = true;
-        Shortcut added = smeltShortcut();
-        for (List<Shortcut> wheel : wheels) for (Shortcut s : wheel) if (added.command.equals(s.command.trim())) return;
-        if (wheels.size() > 1 && wheels.get(1).size() < MAX_SHORTCUTS) {
-            wheels.get(1).add(added);
-            return;
-        }
-        for (List<Shortcut> wheel : wheels) {
-            if (wheel.size() >= MAX_SHORTCUTS) continue;
-            wheel.add(added);
-            return;
-        }
-        if (addWheel()) wheels.get(wheels.size() - 1).add(added);
-    }
-
-    /** Une seule fois, dans la première roue qui a de la place. Rien n'est remplacé. */
-    private void addMenuShortcut() {
-        menuShortcut = true;
-        String command = menuShortcut().command;
-        for (List<Shortcut> wheel : wheels) for (Shortcut s : wheel) if (command.equals(s.command.trim())) return;
-        for (List<Shortcut> wheel : wheels) {
-            if (wheel.size() >= MAX_SHORTCUTS) continue;
-            wheel.add(menuShortcut());
-            return;
-        }
+        if (!Wheels.room(this, added) && addWheel()) wheels.get(wheels.size() - 1).add(added);
     }
 
     /** Distance de caméra après quelques crans de molette, dans les limites. */
@@ -497,7 +458,9 @@ public final class Settings {
         return clamp(distance * Math.pow(1.0 - zoomStep, steps), MIN_DISTANCE, MAX_DISTANCE);
     }
 
+    /** Un nombre impossible (NaN) passerait entre les bornes et empêcherait d'enregistrer les réglages : 1, la taille et l'opacité normales. */
     private static double clamp(double value, double min, double max) {
+        if (Double.isNaN(value)) value = 1;
         return Math.max(min, Math.min(max, value));
     }
 
@@ -541,8 +504,17 @@ public final class Settings {
         wheelAnimation = d.wheelAnimation;
         wheelSound = d.wheelSound;
         wheelLeftBack = d.wheelLeftBack;
-        wheels = defaultWheels();
+        wheelClick = d.wheelClick;
+        wheels = Wheels.defaults();
         wheelAllOpacity = d.wheelAllOpacity;
+        spellStyle = d.spellStyle;
+        spellPaint = d.spellPaint;
+        spellColors.clear();
+        spellSize = d.spellSize;
+        spellOpacity = d.spellOpacity;
+        spellFlick = d.spellFlick;
+        spellInstant = d.spellInstant;
+        spellClick = d.spellClick;
     }
 
     public void resetDisplay() {
@@ -550,6 +522,7 @@ public final class Settings {
         borderless = d.borderless;
         borderlessHdr = d.borderlessHdr;
         kiWeaponView = d.kiWeaponView;
+        flightTrail = d.flightTrail;
         hideAuraRocks = d.hideAuraRocks;
         hideOwnAura = d.hideOwnAura;
         hideFlightAura = d.hideFlightAura;
@@ -559,6 +532,8 @@ public final class Settings {
     public void resetGeneral() {
         Settings d = new Settings();
         riftReturn = d.riftReturn;
+        riftPopup = d.riftPopup;
+        riftTicketAsk = d.riftTicketAsk;
         riftBlack = d.riftBlack;
         riftAutoExit = d.riftAutoExit;
         riftExitDelayMs = d.riftExitDelayMs;
@@ -567,15 +542,24 @@ public final class Settings {
         autoJoin = d.autoJoin;
         vaultBack = d.vaultBack;
         farmFocus = d.farmFocus;
+        azertyKeys = d.azertyKeys;
         fightAlert = d.fightAlert;
+        mentalAlert = d.mentalAlert;
+        mentalAgain = d.mentalAgain;
         fightPopup = d.fightPopup;
         fightTravel = d.fightTravel;
         dungeonExit = d.dungeonExit;
         dungeonExitDelayMs = d.dungeonExitDelayMs;
+        dungeonCode = d.dungeonCode;
+        lockKey = d.lockKey;
+        lockHold = d.lockHold;
+        lockHoldMs = d.lockHoldMs;
         dungeonParty = d.dungeonParty;
+        partyKeep = d.partyKeep;
         dungeonClan = d.dungeonClan;
         sagaChain = d.sagaChain;
-        sagaDelay = d.sagaDelay;
+        sagaButton = d.sagaButton;
+        sagaPause = d.sagaPause;
         planetTracker = d.planetTracker;
         autoBlocks = d.autoBlocks;
         blockButton = d.blockButton;
@@ -587,6 +571,9 @@ public final class Settings {
         keepPack = d.keepPack;
         marketButton = d.marketButton;
         handRefill = d.handRefill;
+        dropOn = d.dropOn;
+        dropBar = d.dropBar;
+        pageWheel = d.pageWheel;
     }
 
     public void resetFavorites() {
@@ -606,6 +593,8 @@ public final class Settings {
         listingRepeats = d.listingRepeats;
         chatTabs = d.chatTabs;
         emoteBar = d.emoteBar;
+        mentionAlert = d.mentionAlert;
+        mentionName = d.mentionName;
         tabs = defaultTabs();
         emotes.clear();
         emotePick = null;
@@ -621,6 +610,16 @@ public final class Settings {
         listingItems.clear();
         listingAlert = d.listingAlert;
         priceAlerts.clear();
+    }
+
+    /** Le rang Zenoh déjà reconnu et les présets sont gardés. */
+    public void resetSkins() {
+        Settings d = new Settings();
+        zenoSkin = d.zenoSkin;
+        beerusHd = d.beerusHd;
+        armorsHd = d.armorsHd;
+        champaSkin = d.champaSkin;
+        doomNoMask = d.doomNoMask;
     }
 
     public void resetLook() {
@@ -730,6 +729,7 @@ public final class Settings {
                 if (copy != null && copy.setupDone) instance.setupDone = true;
                 if (copy != null && instance.seenVersion == null && NewsLogic.valid(copy.seenVersion)) {
                     instance.seenVersion = copy.seenVersion;
+                    instance.seenNews = copy.seenNews;
                 }
             }
         }
@@ -769,6 +769,15 @@ public final class Settings {
         emoteOpacity = clamp(emoteOpacity, MIN_EMOTE_OPACITY, 1);
         if (!Arrays.asList(L.CODES).contains(language)) language = "en";
         kiWeaponView = clamp(kiWeaponView, 0, 100);
+        flightTrail = clamp(flightTrail, 0, 100);
+        azertyKeys = clamp(azertyKeys, -1, 1);
+        if (zenoList < 1) {
+            zenoList = 1;
+            if (zenoSkin == 2) zenoSkin = 4;
+            else if (zenoSkin > 2) zenoSkin--;
+        }
+        zenoSkin = clamp(zenoSkin, 0, Skins.ZENOS);
+        if (zenohAccounts == null) zenohAccounts = new HashSet<>();
         hudOpacity = clamp(hudOpacity, 0.1, 1.0);
         hudScale = clamp(hudScale, 0.5, 2.0);
         if (layout == null) layout = new HashMap<>();
@@ -786,7 +795,7 @@ public final class Settings {
         if (hudProfiles == null) hudProfiles = new ArrayList<>();
         hudProfiles.removeIf(p -> p == null || p.name == null || p.code == null);
         while (hudProfiles.size() > HudProfiles.MAX) hudProfiles.remove(hudProfiles.size() - 1);
-        sanitizeWheels();
+        Wheels.sanitize(this);
         wheelStyle = clamp(wheelStyle, 0, WheelSkin.COUNT - 1);
         wheelColors = clamp(wheelColors, 0, 2);
         if (recipes == null) recipes = new HashMap<>();
@@ -801,6 +810,19 @@ public final class Settings {
         npcRecent.removeIf(Objects::isNull);
         while (npcFavorites.size() > LobbyMap.MAX_FAVORITES) npcFavorites.remove(npcFavorites.size() - 1);
         while (npcRecent.size() > LobbyMap.MAX_RECENT) npcRecent.remove(npcRecent.size() - 1);
+        if (lastPreset == null) lastPreset = "";
+        if (skinPresets == null) skinPresets = new HashMap<>();
+        if (shopOutfits == null) shopOutfits = new HashMap<>();
+        shopOutfits.values().removeIf(Objects::isNull);
+        skinPresets.values().removeIf(Objects::isNull);
+        for (List<SkinPreset> presets : skinPresets.values()) {
+            presets.removeIf(p -> p == null || p.slots == null || PresetLogic.clean(p.name).isEmpty());
+            for (SkinPreset p : presets) {
+                p.name = PresetLogic.clean(p.name);
+                p.slots.entrySet().removeIf(e -> !PresetLogic.slot(e.getKey()) || e.getValue() == null || e.getValue().length() > PresetLogic.MAX_ID);
+            }
+            while (presets.size() > PresetLogic.MAX) presets.remove(presets.size() - 1);
+        }
         if (homes == null) homes = new HashMap<>();
         homes.values().removeIf(Objects::isNull);
         for (List<String> names : homes.values()) names.removeIf(name -> !HomeLogic.valid(name));
@@ -827,7 +849,24 @@ public final class Settings {
         if (sounds == null) sounds = new HashMap<>();
         sounds.values().removeIf(id -> id == null || !Sfx.known(id));
         soundVolume = clamp(soundVolume, 0, 1.0);
-        sagaDelay = clamp(sagaDelay, 0, 30);
+        mentionWords = MentionLogic.clean(mentionWords);
+        spellStyle = clamp(spellStyle, 0, WheelSkin.COUNT - 1);
+        spellPaint = clamp(spellPaint, 0, 2);
+        if (spellColors == null) spellColors = new HashMap<>();
+        spellColors.entrySet().removeIf(e -> e.getKey() == null || e.getValue() == null || e.getKey().length() > 200);
+        spellColors.replaceAll((id, rgb) -> rgb & 0xFFFFFF);
+        if (mentalFoes == null) mentalFoes = new ArrayList<>();
+        mentalFoes.removeIf(Objects::isNull);
+        while (mentalFoes.size() > 32) mentalFoes.remove(mentalFoes.size() - 1);
+        if (mentalLevel == null) mentalLevel = "";
+        spellSize = clamp(spellSize, 0.6, 1.5);
+        spellOpacity = clamp(spellOpacity, 0.3, 1.0);
+        spellFlick = clamp(spellFlick, SpellLogic.MIN_FLICK, SpellLogic.MAX_FLICK);
+        if (sagaDelay != null && sagaDelay != 3) sagaPause = sagaDelay;
+        sagaDelay = null;
+        sagaPause = clamp(sagaPause, 0, 30);
+        if (sagaFollow == null) sagaFollow = new HashMap<>();
+        sagaFollow.values().removeIf(Objects::isNull);
         if (planetStyles == null) planetStyles = new HashMap<>();
         planetStyles.values().removeIf(Objects::isNull);
         while (planetStyles.size() > 500) planetStyles.remove(planetStyles.keySet().iterator().next());
@@ -847,6 +886,8 @@ public final class Settings {
         listingItems = names(listingItems, MAX_LISTINGS);
         if (favorites == null) favorites = defaultFavorites();
         favorites.removeIf(id -> id == null || id.isBlank() || id.length() > 100);
+        // Réglages des touches réunis dans leur propre onglet : les favoris suivent.
+        favorites.replaceAll(id -> MOVED.getOrDefault(id, id));
         if (itemColors == null) itemColors = new ArrayList<>();
         itemColors.removeIf(name -> name == null || name.isBlank() || name.length() > MarketLogic.MAX_NAME);
         while (itemColors.size() > ListingBook.MAX_SEEN) itemColors.remove(0);
@@ -858,13 +899,16 @@ public final class Settings {
                 || a.price < 1 || a.price > SellLogic.MAX_PRICE);
         while (priceAlerts.size() > MAX_LISTINGS) priceAlerts.remove(priceAlerts.size() - 1);
         if (!NewsLogic.valid(seenVersion)) seenVersion = null;
+        if (seenNews != null && seenNews.length() > 40) seenNews = null;
         riftExitDelayMs = clamp(riftExitDelayMs, 0, 5000);
         dungeonExitDelayMs = clamp(dungeonExitDelayMs, 0, 5000);
+        lockHoldMs = clamp(lockHoldMs, 100, 1000);
+        dungeonCode = DungeonLogic.code(dungeonCode);
         if (riftCommand == null || riftCommand.trim().isEmpty()) riftCommand = new Settings().riftCommand;
         // Affichage est maintenant dans Interface, et l'onglet Tutoriel dans Infos ; Menus auto et Personnalisation ont leur écran.
         if (lastTab == 3) lastTab = 1;
         else if (lastTab == 8) lastTab = 5;
-        else if (lastTab < 0 || lastTab == 6 || lastTab > 7 && lastTab != ConfigScreen.FAVORITES) lastTab = 0;
+        else if (lastTab < 0 || lastTab == 6 || lastTab > 7 && lastTab != ConfigScreen.FAVORITES && lastTab != ConfigScreen.KEYS && lastTab != ConfigScreen.SKINS) lastTab = 0;
     }
 
     private static List<String> names(List<String> list, int most) {

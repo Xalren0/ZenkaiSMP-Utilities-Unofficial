@@ -3,6 +3,8 @@ package fr.zenkaismputilities.mixin;
 import fr.zenkaismputilities.Dungeons;
 import fr.zenkaismputilities.Homes;
 import fr.zenkaismputilities.Quick;
+import fr.zenkaismputilities.Rift;
+import fr.zenkaismputilities.Wardrobe;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -16,7 +18,9 @@ public abstract class ClientPacketListenerMixin {
     @Inject(method = "sendCommand", at = @At("HEAD"), require = 0)
     private void zenkaismp$command(String command, CallbackInfo ci) {
         Homes.sent(command);
+        Wardrobe.sent(command);
         Dungeons.sent(command);
+        Rift.sent(command);
     }
 
     @Inject(method = "sendUnsignedCommand", at = @At("HEAD"), require = 0, cancellable = true)
@@ -26,6 +30,8 @@ public abstract class ClientPacketListenerMixin {
             return;
         }
         Homes.sent(command);
+        Wardrobe.sent(command);
         Dungeons.sent(command);
+        Rift.sent(command);
     }
 }

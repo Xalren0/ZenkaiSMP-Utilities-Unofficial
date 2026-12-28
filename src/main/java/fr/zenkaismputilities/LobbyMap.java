@@ -7,11 +7,13 @@ import net.minecraftforge.client.event.ScreenEvent;
 import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 
-import java.lang.reflect.Field;
-import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+
+import static fr.zenkaismputilities.Reflect.call;
+import static fr.zenkaismputilities.Reflect.get;
+import static fr.zenkaismputilities.Reflect.set;
 
 /**
  * Carte du lobby (/lobbymap de ZenkaiExtra) : PNJ favoris et derniers visités dans son bandeau du bas, étoile dans sa
@@ -55,24 +57,6 @@ public final class LobbyMap {
     }
 
     // ------------------------------------------------------------------ réflexion
-
-    private static Object get(Object from, String name) throws ReflectiveOperationException {
-        Field field = from.getClass().getDeclaredField(name);
-        field.setAccessible(true);
-        return field.get(from);
-    }
-
-    private static void set(Object to, String name, Object value) throws ReflectiveOperationException {
-        Field field = to.getClass().getDeclaredField(name);
-        field.setAccessible(true);
-        field.set(to, value);
-    }
-
-    private static Object call(Object on, String name) throws ReflectiveOperationException {
-        Method method = on.getClass().getDeclaredMethod(name);
-        method.setAccessible(true);
-        return method.invoke(on);
-    }
 
     private static Box box(Object rect) throws ReflectiveOperationException {
         return new Box((int) call(rect, "x"), (int) call(rect, "y"), (int) call(rect, "w"), (int) call(rect, "h"));

@@ -43,6 +43,10 @@ public final class Visuals {
     }
 
     public static void draw(GuiGraphics g, int tab, int x, int w, int top, int bottom, double time) {
+        if (tab == ConfigScreen.SKINS) {
+            skins(g, x, w, top, bottom, time);
+            return;
+        }
         int cx = x + w / 2;
         int y = top;
         if (bottom - top > 170) {
@@ -50,7 +54,7 @@ public final class Visuals {
             g.pose().pushPose();
             g.pose().translate(cx, y + 24 + Math.sin(time * 2.2) * 3, 0);
             g.pose().scale(2.4f, 2.4f, 1f);
-            g.renderItem(orb(tab == 7 ? 4 : tab == ConfigScreen.FAVORITES ? 7 : tab + 1), -8, -8);
+            g.renderItem(orb(tab == 7 ? 4 : tab == ConfigScreen.FAVORITES ? 7 : tab == ConfigScreen.KEYS ? 2 : tab + 1), -8, -8);
             g.pose().popPose();
             y += 56;
         }
@@ -61,7 +65,25 @@ public final class Visuals {
         else if (tab == 4) general(g, cx, y);
         else if (tab == 7) chat(g, x, w, y, s);
         else if (tab == ConfigScreen.FAVORITES) favorites(g, x, w, y, time);
+        else if (tab == ConfigScreen.KEYS) keys(g, cx, y, time);
         else about(g, cx, y, time);
+    }
+
+    /** Le joueur lui-même, avec la tenue choisie, qui se tourne d'un côté à l'autre. */
+    private static void skins(GuiGraphics g, int x, int w, int top, int bottom, double time) {
+        var player = net.minecraft.client.Minecraft.getInstance().player;
+        if (player == null) return;
+        float look = x + w / 2f + (float) Math.sin(time * 0.8) * 90;
+        net.minecraft.client.gui.screens.inventory.InventoryScreen.renderEntityInInventoryFollowsMouse(g, x, top, x + w, bottom,
+                Math.min((bottom - top) / 3, w / 2), 0.0625f, look, (top + bottom) / 2f, player);
+    }
+
+    /** Les trois touches les plus utiles, appuyées l'une après l'autre. */
+    private static void keys(GuiGraphics g, int cx, int y, double time) {
+        int down = (int) (time * 1.2) % 3;
+        Sketch.keycap(g, Sketch.key(ClientEvents.MENU), cx, y + 14, down == 0);
+        Sketch.keycap(g, Sketch.key(ClientEvents.WHEEL), cx, y + 42, down == 1);
+        Sketch.keycap(g, Sketch.key(ClientEvents.SPELLS), cx, y + 70, down == 2);
     }
 
     private static final String[] STAR = {"....#....", "....#....", "...###...", "#########", ".#######.", "..#####..", "..#####..", ".###.###.", ".#.....#."};
@@ -166,6 +188,11 @@ public final class Visuals {
     private static final float[] LIT = new float[Settings.MAX_SHORTCUTS];
 
     private static void wheel(GuiGraphics g, int cx, int y, Settings s, double time) {
+        // Les deux roues à tour de rôle, si celle des sorts sert.
+        if (SpellWheel.available() && time % 8 > 4) {
+            SetupArt.wheel(g, cx, y + 46, time);
+            return;
+        }
         List<Settings.Shortcut> list = s.wheels.get(0);
         int count = Math.min(list.size(), Settings.MAX_SHORTCUTS);
         int cy = y + 42;

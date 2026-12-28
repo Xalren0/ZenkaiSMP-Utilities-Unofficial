@@ -43,6 +43,10 @@ public final class Homes {
 
     static void tick(Minecraft mc) {
         if (wait < 0 || mc.player == null || --wait > 0) return;
+        if (!Busy.settled()) {
+            wait = 1;
+            return;
+        }
         wait = -1;
         if (!Settings.get().wheelHomes || !here(mc)) return;
         // Les commandes arrivent juste après le joueur : la demande part dès que le serveur annonce les homes.

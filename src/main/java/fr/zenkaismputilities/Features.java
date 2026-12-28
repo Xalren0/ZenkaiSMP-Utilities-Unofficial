@@ -105,37 +105,160 @@ final class Features {
         List<Feature> list = new ArrayList<>();
         String talk = L.t("Chat tabs and emotes", "Onglets et émotes du chat");
         String steady = L.t("Steady camera", "Caméra sans tremblement"), dungeons = L.t("Dungeons", "Donjons"), find = L.t("Find a setting", "Trouver un réglage");
-        list.add(new Feature("2.4", "minecraft:nether_star", L.t("Search and favorites", "Recherche et favoris"),
+        list.add(new Feature("2.4.1", "minecraft:leather_chestplate", L.t("Wardrobe", "Garde-robe"),
+                L.t("Try every armor of the server, and every halo, cape, aura and /skins, on your own character, even without owning them. Menu > Skins.",
+                        "Essaie toutes les armures du serveur, et tous les halos, capes, auras et /skins, sur ton personnage, même sans les avoir. Menu > Skins."),
+                L.t("Wardrobe", "Garde-robe"), null,
+                new Tip(L.t("Skins tab > Wardrobe", "Onglet Skins > Garde-robe"), L.t("Click to try, drag the character to turn it, scroll on it to zoom. Only you see it.",
+                        "Clique pour essayer, glisse sur le personnage pour le tourner, molette pour zoomer. Toi seul le vois.")),
+                new Tip(L.t("Walk with it", "Marche avec"), L.t("Move (F6) opens photo mode with the outfit on. Press C to control your character.",
+                        "Bouger (F6) ouvre le mode photo avec la tenue. Appuie sur C pour contrôler ton personnage.")),
+                new Tip(L.t("Presets", "Présets"), L.t("Save the accessories, halo, cape and aura together, and put them back in one click, with a key, or from the wheel.",
+                        "Garde ensemble les accessoires, le halo, la cape et l'aura, et remets-les en un clic, avec une touche, ou depuis la roue."))));
+        list.add(new Feature("2.4.1", "minecraft:chest", L.t("Skins presets", "Présets de skins"),
+                L.t("Save your outfits and change everything at once: /skins, halo, cape and aura. Menu > Skins > My presets.",
+                        "Garde tes tenues et change tout d'un coup : /skins, halo, cape et aura. Menu > Skins > Mes présets."),
+                null, null));
+        list.add(new Feature("2.3.8", "minecraft:armor_stand", L.t("Armors in HD", "Armures en HD"),
+                L.t("41 armors of the server that were still blurry, and Beerus, are redrawn in the style of the others. Menu > Skins.",
+                        "41 armures du serveur encore floues, et celle de Beerus, sont redessinées dans le style des autres. Menu > Skins."),
+                null, new Choice(() -> s.armorsHd, v -> s.armorsHd = v)));
+        list.add(new Feature("2.3.8", "minecraft:nether_star", L.t("Zeno outfits", "Tenues Zeno"),
+                L.t("Nine outfits for the players with the Zenoh rank, seen by everyone who has the mod. Menu > Skins.",
+                        "Neuf tenues pour les joueurs du rang Zenoh, visibles par tous ceux qui ont le mod. Menu > Skins."),
+                null, null));
+        list.add(new Feature("2.3.7", "minecraft:fire_charge", L.t("Spell wheel", "Roue des sorts"),
+                L.t("One key instead of eight: hold it, flick the mouse towards a technique, and it is cast. The wheel shows by itself the techniques of your 8 DragonMineZ slots, their colors and their cooldowns.",
+                        "Une touche au lieu de huit : maintiens-la, un petit geste de souris vers un sort, et il part. La roue montre toute seule les sorts de tes 8 emplacements DragonMineZ, leurs couleurs et leur temps de recharge."),
+                L.t("Fast spells", "Fast spell"), new Choice(() -> !ClientEvents.SPELLS.isUnbound(), v -> { },
+                L.t("Your key, to hold in a fight", "Ta touche, à maintenir en combat"),
+                L.t("Choose a key, or leave it off", "Choisis une touche, ou laisse sans"), SetupArt::spells, ClientEvents.SPELLS, null),
+                new Tip(L.t("Hold, flick", "Maintiens, un geste"), L.t("The technique starts during the flick. Keep holding to charge it: the camera is yours again to aim.",
+                        "Le sort part pendant le geste. Garde la touche tenue pour le charger : la caméra est de nouveau à toi pour viser.")),
+                new Tip(L.t("Release without moving", "Relâche sans bouger"), L.t("Nothing is cast.", "Rien ne part.")),
+                new Tip(L.t("Wheel tab > Fast spells", "Onglet Roue > Fast spell"), L.t("Flick, release or click, size and opacity. Its key: Keybinds tab.", "Geste, relâcher ou clic, taille et opacité. Sa touche : onglet Touches.")),
+                new Tip(L.t("Release: move and aim", "Relâcher : bouge et vise"), L.t("Point at a spell and stop for an instant. The camera is yours again: walk, aim, let go to cast. Right click: choose again.",
+                        "Pointe un sort et arrête-toi un instant. La caméra est de nouveau à toi : marche, vise, relâche pour lancer. Clic droit : choisir de nouveau.")),
+                new Tip(L.t("Your colors", "Tes couleurs"), L.t("Three styles, the colors of the wheel, and a color for each spell.", "Trois styles, les couleurs de la roue, et une couleur pour chaque sort."))));
+        list.add(new Feature("2.3.7", "minecraft:paper", L.t("No more wasted tickets", "Plus de tickets gâchés"),
+                L.t("Using a ticket to force a time rift now opens a big window first. No ticket is spent until you click Yes.",
+                        "Utiliser un ticket pour forcer une timerift ouvre maintenant une grande fenêtre. Aucun ticket n'est dépensé tant que tu ne cliques pas sur Oui."),
+                null, new Choice(() -> s.riftTicketAsk, v -> s.riftTicketAsk = v)));
+        list.add(new Feature("2.3.7", "minecraft:player_head", L.t("Your DMZ party stays", "Ta DMZ party reste"),
+                L.t("Party lost after a dungeon or a lobby change? As soon as your teammates are on your lobby, the mod invites them back, or accepts their invitation. Best if they have the mod too.",
+                        "Party perdue après un donjon ou un changement de lobby ? Dès que tes coéquipiers sont sur ton lobby, le mod les réinvite, ou accepte leur invitation. Encore mieux s'ils ont le mod aussi."),
+                null, new Choice(() -> s.partyKeep, v -> s.partyKeep = v)));
+        list.add(new Feature("2.3.7", "minecraft:compass", L.t("Release or click", "Relâcher ou cliquer"),
+                L.t("Choose how your wheels work: let go of the key, or click like on the server's wheel. The mouse wheel goes from one wheel to the next, spell wheel included.",
+                        "Choisis comment tes roues marchent : en relâchant la touche, ou au clic comme la roue du serveur. La molette passe d'une roue à l'autre, roue des sorts comprise."),
+                null, new Choice(new Cycle(() -> s.wheelClick ? L.t("Click", "Clic") : L.t("Release", "Relâcher"), () -> s.wheelClick = !s.wheelClick))));
+        list.add(new Feature("2.3.7", "minecraft:golden_sword", L.t("Sagas without waiting", "Sagas sans attendre"),
+                L.t("A big ON / OFF button in the quest menu. Once on, each quest of the saga starts the moment you enter the right biome or place, and a refusal of the server no longer stops anything.",
+                        "Un gros bouton ON / OFF dans le menu des quêtes. Une fois activé, chaque quête de la saga démarre dès que tu entres dans le bon biome ou au bon endroit, et un refus du serveur n'arrête plus rien."),
+                L.t("Sagas", "Sagas"), new Choice(() -> s.sagaChain, v -> s.sagaChain = v),
+                new Tip(L.t("Quest menu, top left", "Menu des quêtes, en haut à gauche"), L.t("Show the saga you want, click Auto saga, close the menu and go.",
+                        "Affiche la saga voulue, clique sur Saga auto, ferme le menu et pars.")),
+                new Tip(L.t("Quest failed or cancelled", "Quête ratée ou annulée"), L.t("It does not start again by itself: restart it, or press the button again.",
+                        "Elle ne repart pas toute seule : relance-la, ou appuie de nouveau sur le bouton."))));
+        list.add(new Feature("2.3.7", "minecraft:ender_eye", L.t("Mental training alert", "Alerte mental training"),
+                L.t("No more watching the clock: a banner and a sound tell you when mental training is available again, like for the Money Tournament. On by default.",
+                        "Plus besoin de surveiller l'heure : une annonce et un son te disent quand le mental training est de nouveau disponible, comme pour le Money Tournament. Activé par défaut."),
+                null, new Choice(() -> s.mentalAlert, v -> s.mentalAlert = v)));
+        list.add(new Feature("2.3.7", "minecraft:clock", L.t("Mental training again", "Mental training relancé"),
+                L.t("As soon as the wait is over, it can start again by itself, with the same opponents and the same difficulty. Never in a fight, a dungeon, a time rift or a teleport. Off by default.",
+                        "Dès que l'attente est finie, il peut repartir tout seul, avec les mêmes adversaires et la même difficulté. Jamais pendant un combat, un donjon, une timerift ou une téléportation. Désactivé par défaut."),
+                null, new Choice(() -> s.mentalAgain, v -> s.mentalAgain = v)));
+        list.add(new Feature("2.3.7", "minecraft:tripwire_hook", L.t("All the keys together", "Toutes les touches ensemble"),
+                L.t("Every key of the mod is now in one place: Menu > Keybinds. The fast spell wheel now opens with the first side button of the mouse.",
+                        "Toutes les touches du mod sont au même endroit : Menu > Touches. La roue des sorts s'ouvre maintenant avec le premier bouton sur le côté de la souris."),
+                null, null));
+        list.add(new Feature("2.3.7", "minecraft:hopper", L.t("Auto drop", "Jeter tout seul"),
+                L.t("Pick the items you never want to keep: they are thrown on the ground by themselves. Same name, same look, same enchantments: a renamed or enchanted item stays with you. Menu > Auto menus. Off by default.",
+                        "Choisis les objets que tu ne veux jamais garder : ils sont jetés au sol tout seuls. Même nom, même apparence, mêmes enchantements : un objet renommé ou enchanté reste chez toi. Menu > Menus auto. Désactivé par défaut."),
+                null, new Choice(() -> s.dropOn, v -> s.dropOn = v)));
+        list.add(new Feature("2.3.7", "minecraft:book", L.t("Wheel changes the page", "Molette pour les pages"),
+                L.t("In the server menus with pages (time rifts, shops, fusion...), the mouse wheel goes to the next or previous page.",
+                        "Dans les menus du serveur à pages (timerifts, boutiques, fusion...), la molette passe à la page suivante ou précédente."),
+                null, new Choice(() -> s.pageWheel, v -> s.pageWheel = v)));
+        list.add(new Feature("2.3.7", "minecraft:lever", L.t("AZERTY keys", "Touches AZERTY"),
+                L.t("When a fight, a counter, a time rift or the fusion asks for keys, the letters now match your keyboard: Z Q S D instead of W A S D. Menu > Automations > Fights. On by itself in French (France), off otherwise.",
+                        "Quand un combat, un contre, une timerift ou la fusion demande des touches, les lettres sont maintenant celles de ton clavier : Z Q S D au lieu de W A S D. Menu > Automatismes > Combats. Activé tout seul en français (France), désactivé sinon."),
+                null, new Choice(KeyLabels::on, KeyLabels::set)));
+        list.add(new Feature("2.3.7", "minecraft:bell", L.t("Chat sound alert", "Alerte sonore du chat"),
+                L.t("A sound when another player writes your name in the chat, or one of the words you choose.",
+                        "Un son quand un autre joueur écrit ton pseudo dans le chat, ou un des mots que tu choisis."),
+                "Chat", new Choice(() -> s.mentionAlert, v -> s.mentionAlert = v),
+                new Tip(L.t("Chat tab > Words and sound of the alert", "Onglet Chat > Mots et son de l'alerte"), L.t("Up to 30 words, and the sound of your choice.",
+                        "Jusqu'à 30 mots, et le son de ton choix."))));
+        list.add(new Feature("2.3.6", "minecraft:target", L.t("Reliable lock-on", "Lock-on fiable"),
+                L.t("One press locks the target and keeps it. A slightly longer press unlocks. Aiming beside the enemy is enough, and it stays locked when it moves or hides for a moment. Menu > Automations > Fights.",
+                        "Un appui verrouille la cible et la garde. Un appui un peu plus long déverrouille. Viser à côté de l'ennemi suffit, et il reste verrouillé quand il bouge ou se cache un instant. Menu > Automatismes > Combats."),
+                null, new Choice(() -> s.lockKey, v -> s.lockKey = v)));
+        list.add(new Feature("2.3.6", "minecraft:amethyst_shard", L.t("Boss effects with shaders", "Effets des boss avec les shaders"),
+                L.t("With Photon, the energy balls and halos of bosses, like Super 17, were solid shapes. They are see-through again.",
+                        "Avec Photon, les boules d'énergie et les halos des boss, comme Super 17, étaient des formes pleines. Ils redeviennent transparents."),
+                null, null));
+        list.add(new Feature("2.3.6", "minecraft:name_tag", L.t("Private dungeons", "Donjons privés"),
+                L.t("Write the dungeon password once: Join my party and Join my clan then work with private dungeons, and it is already typed when you open one. Menu > Automations > Dungeons.",
+                        "Écris le mot de passe une fois : Rejoindre ma party et Rejoindre mon clan marchent alors avec les donjons privés, et il est déjà rempli quand tu en ouvres un. Menu > Automatismes > Donjons."),
+                null, null));
+        list.add(new Feature("2.3.6", "minecraft:gold_block", L.t("Blocks with a reserved slot", "Blocs avec une case réservée"),
+                L.t("Automatic blocks now also start when Reserve First Hotbar Slot keeps your first slot empty, and that slot stays empty.",
+                        "Les blocs automatiques démarrent aussi quand Reserve First Hotbar Slot garde ta première case vide, et cette case reste vide."),
+                null, null));
+        list.add(new Feature("2.3.6", "minecraft:wheat", L.t("Farm and Alt+Tab", "Farm et Alt+Tab"),
+                L.t("With the wheel on Alt, switching to another window no longer stops the farm auto click.",
+                        "Avec la roue sur Alt, passer sur une autre fenêtre n'arrête plus l'autoclick du farm."),
+                null, null));
+        list.add(new Feature("2.3.5", "minecraft:blaze_powder", L.t("Auras fixed with shaders", "Auras réparées avec les shaders"),
+                L.t("With any shader, your aura and its flight trail stay on your character, auras no longer flash white, and the wings, discs and other effects of /profile no longer turn into black or solid shapes.",
+                        "Avec tous les shaders, ton aura et sa traînée de vol restent sur ton personnage, les auras ne clignotent plus en blanc, et les ailes, disques et autres effets de /profile ne deviennent plus des formes noires ou pleines."),
+                null, null));
+
+        list.add(new Feature("2.3.5", "minecraft:firework_rocket", L.t("Lighter flight trails", "Traînées de vol plus discrètes"),
+                L.t("Auras leave a colored trail in fast flight. Choose how much of it you see, down to none. Menu > Interface > Flight trails.",
+                        "Les auras laissent une traînée de couleur en vol rapide. Choisis ce que tu en vois, jusqu'à rien. Menu > Interface > Traînées de vol."),
+                null, new Choice(new Range(L.t("Opacity", "Opacité"), 0, 100, 1, "%", () -> s.flightTrail, v -> s.flightTrail = v))));
+        list.add(new Feature("2.3.5", "minecraft:spyglass", L.t("Galaxy planets with shaders", "Planètes de la galaxie avec les shaders"),
+                L.t("In the galaxy, shaders hid, cut or washed out the planets. They now keep their real colors and shape with any shader.",
+                        "Dans la galaxie, les shaders cachaient, coupaient ou délavaient les planètes. Elles gardent maintenant leurs vraies couleurs et leur forme avec tous les shaders."),
+                null, null));
+        list.add(new Feature("2.3.5", "minecraft:clock", L.t("Time rift open", "Timerift ouverte"),
+                L.t("When a time rift opens, a window says which one and offers to take you there. Never during a fight, a dungeon or the farm auto click.",
+                        "Quand une timerift ouvre, une fenêtre te dit laquelle et propose de t'y emmener. Jamais pendant un combat, un donjon ou l'autoclick du farm."),
+                null, new Choice(() -> s.riftPopup, v -> s.riftPopup = v)));
+        list.add(new Feature("2.3.5", "minecraft:nether_star", L.t("Search and favorites", "Recherche et favoris"),
                 L.t("A search bar at the top of the settings finds any of them, in every tab. The star in front of a setting puts it in the new Favorites tab, with a button that stops every automatic trip at once.",
                         "Une barre de recherche en haut des réglages les trouve tous, dans tous les onglets. L'étoile devant un réglage le met dans le nouvel onglet Favoris, avec un bouton qui coupe d'un coup tous les trajets automatiques."),
                 find, null,
                 new Tip(L.t("Search a setting...", "Chercher un réglage..."), L.t("Type a word: the settings found can be changed right there.", "Écris un mot : les réglages trouvés se changent sur place.")),
                 new Tip(L.t("Click a star", "Clique une étoile"), L.t("Adds the setting to Favorites, or removes it.", "Ajoute le réglage aux Favoris, ou le retire.")),
                 new Tip("/zmpuoff", L.t("Stops every automatic trip, even in a hurry.", "Coupe tous les trajets automatiques, même dans l'urgence."))));
-        list.add(new Feature("2.4", "minecraft:item_frame", L.t("Interface profiles", "Profils d'interface"),
+        list.add(new Feature("2.3.5", "minecraft:item_frame", L.t("Interface profiles", "Profils d'interface"),
                 L.t("Save your interface, send it to a friend as a text, or import one. It fits your screen by itself.",
                         "Enregistre ton interface, envoie-la à un ami en texte, ou importe la sienne. Elle s'adapte à ton écran."),
                 L.t("Profiles", "Profils"), null,
                 new Tip(L.t("Export mine", "Exporter le mien"), L.t("Copies a text: paste it on Discord.", "Copie un texte : colle-le sur Discord.")),
                 new Tip(L.t("Import", "Importer"), L.t("Copy a friend's text, then click Import.", "Copie le texte d'un ami, puis clique Importer.")),
                 new Tip(L.t("Undo last change", "Annuler le changement"), L.t("Your previous interface comes back.", "Ton interface d'avant revient."))));
-        list.add(new Feature("2.4", "minecraft:tripwire_hook", L.t("Join the dungeons of your party", "Rejoins les donjons de ta party"),
+        list.add(new Feature("2.3.5", "minecraft:tripwire_hook", L.t("Join the dungeons of your party", "Rejoins les donjons de ta party"),
                 L.t("When a member of your DMZ party enters a dungeon and you have its key, you join too. Another option does it for your clan. Your key is used. Off by default, Automations > Dungeons.",
                         "Quand un membre de ta DMZ party entre dans un donjon et que tu as sa clé, tu le rejoins. Une autre option le fait pour ton clan. Ta clé est utilisée. Désactivé par défaut, Automatismes > Donjons."),
                 dungeons, new Choice(() -> s.dungeonParty, v -> s.dungeonParty = v),
                 new Tip(L.t("Join my party, Join my clan", "Rejoindre ma party, mon clan"), L.t("Only with the key in your inventory, and never during a fight.", "Seulement avec la clé dans ton inventaire, et jamais pendant un combat.")),
+                new Tip(L.t("Dungeon password", "Mot de passe"), L.t("Private dungeons too, once you wrote their password in the same place.", "Les donjons privés aussi, une fois leur mot de passe écrit au même endroit.")),
                 new Tip(L.t("[Turn off]", "[Désactiver]"), L.t("Click it in the chat after an automatic trip.", "Clique-le dans le chat après un trajet automatique."))));
-        list.add(new Feature("2.4", "minecraft:iron_door", L.t("Leave finished dungeons", "Quitter les donjons finis"),
+        list.add(new Feature("2.3.5", "minecraft:iron_door", L.t("Leave finished dungeons", "Quitter les donjons finis"),
                 L.t("Dungeon won, rewards given: /exit is sent for you, and you stay where the server puts you. Off by default.",
                         "Donjon gagné, récompenses données : /exit part à ta place, et tu restes là où le serveur te dépose. Désactivé par défaut."),
                 null, new Choice(() -> s.dungeonExit, v -> s.dungeonExit = v)));
-        list.add(new Feature("2.4", "minecraft:clock", L.t("Time in the chat", "L'heure dans le chat"),
+        list.add(new Feature("2.3.5", "minecraft:clock", L.t("Time in the chat", "L'heure dans le chat"),
                 L.t("Your local time in front of each message. Off by default, Chat tab.", "Ton heure locale devant chaque message. Désactivé par défaut, onglet Chat."),
                 null, new Choice(() -> s.chatTime, v -> {
                     s.chatTime = v;
                     Minecraft.getInstance().gui.getChat().rescaleChat();
                 })));
-        list.add(new Feature("2.4", "minecraft:gold_block", L.t("Back to the Money Tournament", "Retour au Money Tournament"),
+        list.add(new Feature("2.3.5", "minecraft:gold_block", L.t("Back to the Money Tournament", "Retour au Money Tournament"),
                 L.t("When your next fight is ready, a window in the middle of the screen takes you to its NPC in one click. A second option, off by default, goes there without asking.",
                         "Quand ton prochain combat est prêt, une fenêtre au milieu de l'écran t'emmène au PNJ en un clic. Une seconde option, désactivée par défaut, y va sans rien demander."),
                 null, new Choice(() -> s.fightPopup, v -> s.fightPopup = v)));
@@ -144,7 +267,7 @@ final class Features {
                         "La caméra ne bouge plus à chaque pas, ni quand tu prends un coup ou charges ton ki. En première et troisième personne, avec ou sans la caméra du mod. Les cinématiques gardent leurs mouvements."),
                 steady, new Choice(() -> s.steadyCamera, v -> s.steadyCamera = v,
                 L.t("The view stays still when you walk or get hit", "La vue reste fixe quand tu marches ou prends un coup"),
-                L.t("The view moves with your steps and the hits", "La vue bouge avec tes pas et les coups"), SetupScreen::steady),
+                L.t("The view moves with your steps and the hits", "La vue bouge avec tes pas et les coups"), SetupArt::steady),
                 new Tip(steady, L.t("Off by default. Camera tab. Your Minecraft options are not changed.",
                         "Désactivée par défaut. Onglet Caméra. Tes options Minecraft ne changent pas."))));
         String listings = L.t("Auction house listings", "Mises en vente à l'AH");
@@ -192,7 +315,7 @@ final class Features {
                         "Deux stacks de senzus ? Ta main affiche 128. Et dès qu'un stack est fini, le suivant arrive en main. Pas si tu le jettes ou le ranges toi-même."),
                 L.t("Item in hand", "Item en main"), new Choice(() -> s.handRefill, v -> s.handRefill = v,
                 L.t("The next stack comes to your hand", "Le stack suivant arrive dans ta main"),
-                L.t("You take the next stack yourself", "Tu prends le stack suivant toi-même"), SetupScreen::refill),
+                L.t("You take the next stack yourself", "Tu prends le stack suivant toi-même"), SetupArt::refill),
                 new Tip(L.t("Refill my hand", "Recharger ma main"), L.t("On by default. Automations tab.", "Activé par défaut. Onglet Automatismes."))));
         list.add(new Feature("2.2.5", "minecraft:writable_book", L.t("The chat follows you", "Le chat te suit"),
                 L.t("Changing lobby or teleporting no longer empties the chat. It also stays if you leave and come back, until you close the game.",
@@ -208,7 +331,7 @@ final class Features {
                         "Ta forme en cours et sa mastery remplacent la barre d'XP, en direct. Sans forme, la barre d'XP revient."),
                 L.t("Interface", "Interface"), new Choice(() -> s.masteryBar, v -> s.masteryBar = v,
                 L.t("The bar shows your form and its mastery", "La barre montre ta forme et sa mastery"),
-                L.t("The bar shows your experience", "La barre montre ton expérience"), SetupScreen::mastery),
+                L.t("The bar shows your experience", "La barre montre ton expérience"), SetupArt::mastery),
                 new Tip(L.t("Mastery bar", "Barre de mastery"), L.t("Off by default. Interface tab, Game elements. It moves and resizes with the XP bar.",
                         "Désactivée par défaut. Onglet Interface, Éléments du jeu. Elle se déplace et se redimensionne avec la barre d'XP."))));
         list.add(new Feature("2.2", "minecraft:crafting_table", L.t("Your saved recipes", "Tes recettes enregistrées"),
@@ -246,7 +369,7 @@ final class Features {
             s.autoBlocks = v;
             BlockEngine.retry();
         }, L.t("Full inventory: ingots become blocks", "Inventaire plein : les lingots deviennent des blocs"),
-                L.t("You make your blocks yourself", "Tu fais tes blocs toi-même"), SetupScreen::blocks),
+                L.t("You make your blocks yourself", "Tu fais tes blocs toi-même"), SetupArt::blocks),
                 new Tip("/zmpublocks", L.t("Choose how many blocks to make, like for smelting.", "Choisis combien de blocs faire, comme pour la cuisson.")),
                 new Tip(L.t("Automatic blocks", "Blocs automatiques"), L.t("Off by default. Automations tab, or the Blocks tab.", "Désactivé par défaut. Onglet Automatismes, ou onglet Blocs."))));
         list.add(new Feature("2.2", "minecraft:ender_eye", L.t("Destroyed planets", "Planètes détruites"),
@@ -254,7 +377,7 @@ final class Features {
                         "Chaque planète que tu détruis est retenue, avec son loot, d'une session à l'autre. /zmpuplanets les montre par planète, par loot ou dans l'ordre : aujourd'hui, 7 jours, 30 jours ou tout."),
                 L.t("Planets", "Planètes"), new Choice(() -> s.planetTracker, v -> s.planetTracker = v,
                 L.t("Planets and loot are counted for you", "Planètes et loots sont comptés pour toi"),
-                L.t("Nothing is counted", "Rien n'est compté"), SetupScreen::planets),
+                L.t("Nothing is counted", "Rien n'est compté"), SetupArt::planets),
                 new Tip("/zmpuplanets", L.t("Your history. Also: Automations > Destroyed planets.", "Ton historique. Aussi : Automatismes > Planètes détruites.")),
                 new Tip(L.t("Click a planet or a loot", "Clique une planète ou un loot"), L.t("Its totals open on the right.", "Ses totaux s'ouvrent à droite."))));
         list.add(new Feature("2.2", "minecraft:compass", L.t("Three wheels to choose from", "Trois roues au choix"),
@@ -291,7 +414,7 @@ final class Features {
             s.chatTabs = v;
             if (Minecraft.getInstance().level != null) ChatTabs.select(0);
         }, L.t("Click a tab above the open chat", "Clique un onglet au-dessus du chat ouvert"),
-                L.t("A single chat, with everything", "Un seul chat, avec tout"), SetupScreen::tabs),
+                L.t("A single chat, with everything", "Un seul chat, avec tout"), SetupArt::tabs),
                 new Tip(L.t("Open the chat, click a tab", "Ouvre le chat, clique un onglet"), L.t("+ adds one. Right click: its name and its messages.",
                         "+ en ajoute un. Clic droit : son nom et ses messages."))));
         list.add(new Feature("2.2", "minecraft:poppy", L.t("Emote bar", "Barre d'émotes"),
@@ -299,7 +422,7 @@ final class Features {
                         "Les émotes du serveur, juste au-dessus de la zone de saisie : un clic et elle est dans ton message. La barre suit celles que les joueurs utilisent le plus."),
                 talk, new Choice(() -> s.emoteBar, v -> s.emoteBar = v,
                 L.t("One click adds the emote", "Un clic ajoute l'émote"),
-                L.t("You type its code yourself", "Tu écris son code toi-même"), SetupScreen::emotes),
+                L.t("You type its code yourself", "Tu écris son code toi-même"), SetupArt::emotes),
                 new Tip(L.t("Emote bar", "Barre d'émotes"), L.t("Click one to add it. Hover: its code.", "Clique une émote pour l'ajouter. Survole : son code.")),
                 new Tip(L.t("Right click the bar, or +", "Clic droit sur la barre, ou +"), L.t("Choose your emotes, drag them in your order, and set the opacity.",
                         "Choisis tes émotes, glisse-les dans ton ordre, et règle l'opacité."))));
@@ -326,7 +449,7 @@ final class Features {
                         "Chaque trophée Legendary de /trophies débloque un thème pour tous les menus du mod : même fond, même cadre. Le mod lit les tiens tout seul à ta connexion."),
                 L.t("Customize", "Personnalisation"), new Choice(Theme::on, v -> { },
                 L.t("Your theme is on every menu", "Ton thème est sur tous les menus"),
-                L.t("Unlocked by your Legendary trophies", "Débloqués par tes trophées Legendary"), SetupScreen::themes, null, CustomScreen::new),
+                L.t("Unlocked by your Legendary trophies", "Débloqués par tes trophées Legendary"), SetupArt::themes, null, CustomScreen::new),
                 new Tip(L.t("Customize tab > Themes", "Onglet Personnalisation > Thèmes"),
                         L.t("Pick an unlocked theme. A padlock shows what to do to earn it.",
                                 "Choisis un thème débloqué. Un cadenas montre comment le gagner.")),
@@ -345,10 +468,10 @@ final class Features {
                         "Démarre une quête de saga une fois. Le mod réclame ensuite les récompenses et lance la quête suivante, jusqu'à la fin de la saga. Tu n'as plus qu'à combattre."),
                 L.t("Sagas", "Sagas"), new Choice(() -> s.sagaChain, v -> s.sagaChain = v,
                 L.t("The next quest starts by itself", "La quête suivante démarre toute seule"),
-                L.t("You open the quest menu each time", "Tu ouvres le menu des quêtes à chaque fois"), SetupScreen::saga),
+                L.t("You open the quest menu each time", "Tu ouvres le menu des quêtes à chaque fois"), SetupArt::saga),
                 new Tip(L.t("Automations tab > Saga quests in a row", "Onglet Automatismes > Enchaîner les sagas"),
-                        L.t("Turn it on, start a saga quest, and play. The pause between quests is adjustable.",
-                                "Active, démarre une quête de saga, et joue. La pause entre les quêtes se règle.")),
+                        L.t("Turn it on, start a saga quest, and play. Also in the quest menu: the big Auto saga button.",
+                                "Active, démarre une quête de saga, et joue. Aussi dans le menu des quêtes : le gros bouton Saga auto.")),
                 new Tip("/zmpusaga", L.t("Stops the saga, or resumes it.", "Arrête la saga, ou la reprend."))));
         list.add(new Feature("2.1", "minecraft:furnace", L.t("Auto smelt", "Cuisson auto"),
                 L.t("/zmpuautosmelt opens a menu with everything you can smelt. Choose stacks or exact quantities: each item is taken in hand and smelted with /smelt. Needs a rank with /smelt.",
@@ -370,11 +493,11 @@ final class Features {
                         "Tes roues ont maintenant l'allure et le son de celle du serveur (touche X), et tu peux en avoir 20. L'interrupteur : le clic gauche montre la roue précédente."),
                 null, new Choice(() -> s.wheelLeftBack, v -> s.wheelLeftBack = v)));
         list.add(new Feature("2.1", "minecraft:spyglass", L.t("OptiFine zoom", "Zoom OptiFine"),
-                L.t("Hold a key to see far away. It has no key yet: choose yours. Strength: Camera tab.",
-                        "Maintiens une touche pour voir au loin. Elle n'a pas encore de touche : choisis la tienne. Puissance : onglet Caméra."),
+                L.t("Hold a key to see far away. It has no key yet: choose yours (Keybinds tab). Strength: Camera tab.",
+                        "Maintiens une touche pour voir au loin. Elle n'a pas encore de touche : choisis la tienne (onglet Touches). Puissance : onglet Caméra."),
                 L.t("OptiFine zoom", "Zoom OptiFine"), new Choice(() -> !ClientEvents.LOOK.isUnbound(), v -> { },
                 L.t("Hold your key to see far away", "Maintiens ta touche pour voir au loin"),
-                L.t("Choose a key, or leave it off", "Choisis une touche, ou laisse sans"), SetupScreen::zoom, ClientEvents.LOOK, null),
+                L.t("Choose a key, or leave it off", "Choisis une touche, ou laisse sans"), SetupArt::zoom, ClientEvents.LOOK, null),
                 new Tip(L.t("Camera tab > OptiFine zoom", "Onglet Caméra > Zoom OptiFine"),
                         L.t("Choose the key. While held, what you aim at comes closer.",
                                 "Choisis la touche. Tant qu'elle est maintenue, ce que tu vises se rapproche.")),
@@ -389,7 +512,7 @@ final class Features {
             s.announceScale = v ? 0.6 : 1;
             s.announceAlpha = v ? 0.4 : 1;
         }, L.t("Small and see-through in combat", "Petites et transparentes en combat"),
-                L.t("Always big, even in combat", "Toujours grandes, même en combat"), SetupScreen::announce),
+                L.t("Always big, even in combat", "Toujours grandes, même en combat"), SetupArt::announce),
                 new Tip(L.t("On-screen announcements", "Annonces à l'écran"), L.t("Interface tab: size, opacity, only in combat or always.",
                         "Onglet Interface : taille, opacité, en combat ou tout le temps."))));
         list.add(new Feature("2.1", "minecraft:oak_sign", L.t("Clean chat", "Chat propre"),
@@ -397,7 +520,7 @@ final class Features {
                         "Cache les messages répétés du serveur, chacun avec son interrupteur : clans, gem shop, donjons... Rien n'est caché tant que tu ne choisis pas."),
                 "Chat", new Choice(() -> !s.hiddenAds.isEmpty(), v -> { },
                 L.t("The announcements you chose are hidden", "Les annonces choisies sont cachées"),
-                L.t("Choose what you no longer want to see", "Choisis ce que tu ne veux plus voir"), SetupScreen::ads, null, AdScreen::new),
+                L.t("Choose what you no longer want to see", "Choisis ce que tu ne veux plus voir"), SetupArt::ads, null, AdScreen::new),
                 new Tip(L.t("Server announcements", "Annonces du serveur"), L.t("Chat tab: one switch for each kind of message.",
                         "Onglet Chat : un interrupteur par type de message."))));
         list.add(new Feature("0", "minecraft:glass_pane", "Borderless",
@@ -405,13 +528,13 @@ final class Features {
                         "Fenêtre plein écran sans bordure : Alt+Tab rapide."),
                 null, new Choice(() -> s.borderless, Borderless::set,
                 L.t("Full screen, and fast Alt+Tab", "Plein écran, et Alt+Tab rapide"),
-                L.t("The game's normal window", "La fenêtre normale du jeu"), SetupScreen::borderless)));
+                L.t("The game's normal window", "La fenêtre normale du jeu"), SetupArt::borderless)));
         list.add(new Feature("2.0", "minecraft:bell", L.t("Fight alert", "Alerte de combat"),
                 L.t("A big banner and a sound as soon as you can fight again: Money Tournament and Christmas fights.",
                         "Une grande annonce et un son dès que tu peux recombattre : Money Tournament et combats de Noël."),
                 L.t("Alerts", "Alertes"), new Choice(() -> s.fightAlert, v -> s.fightAlert = v,
                 L.t("You are told as soon as the wait is over", "Tu es prévenu dès la fin de l'attente"),
-                L.t("You watch the time yourself", "Tu surveilles l'heure toi-même"), SetupScreen::alert),
+                L.t("You watch the time yourself", "Tu surveilles l'heure toi-même"), SetupArt::alert),
                 new Tip("Money Tournament", L.t("After a fight, the mod counts the wait for you, even in a menu.",
                         "Après un combat, le mod compte l'attente pour toi, même dans un menu.")),
                 new Tip(L.t("No Christmas fight left?", "Plus de combat de Noël ?"), L.t("No alert until your next fight.",
@@ -451,7 +574,7 @@ final class Features {
                         "Remplace les grossièretés et les insultes du chat par des astérisques (*). Anglais, espagnol, portugais, français."),
                 "Chat", new Choice(() -> s.chatFilter, v -> s.chatFilter = v,
                 L.t("Swear words become *****", "Les grossièretés deviennent *****"),
-                L.t("The chat is left as it is", "Le chat reste tel quel"), SetupScreen::chat),
+                L.t("The chat is left as it is", "Le chat reste tel quel"), SetupArt::chat),
                 new Tip(L.t("Chat filter", "Filtre du chat"), L.t("Chat tab: swear words become asterisks.",
                         "Onglet Chat : les grossièretés deviennent des astérisques."))));
         list.add(new Feature("2.0", "minecraft:player_head", L.t("Ignored players", "Joueurs ignorés"),
@@ -490,7 +613,7 @@ final class Features {
                         "Enlève le livre et sa touche (O) en bas à droite de l'écran. La touche ouvre toujours tes missions."),
                 clean, new Choice(() -> s.hideMissionsBook, v -> s.hideMissionsBook = v,
                 L.t("No more book, the O key still works", "Plus de livre, la touche O marche toujours"),
-                L.t("The book stays at the bottom right", "Le livre reste en bas à droite"), SetupScreen::book),
+                L.t("The book stays at the bottom right", "Le livre reste en bas à droite"), SetupArt::book),
                 new Tip(L.t("Missions book", "Livre des missions"), L.t("Interface tab: hide the book and its key (O).",
                         "Onglet Interface : masque le livre et sa touche (O)."))));
         // La 1.3, d'après l'annonce de l'auteur. Pas de trace écrite des versions d'avant.
@@ -559,6 +682,16 @@ final class Features {
         List<Feature> list = news("0", upTo);
         list.sort((a, b) -> NewsLogic.compare(b.since(), a.since()));
         return list;
+    }
+
+    /** Comme current(), sauf pour la 2.3.7 : des joueurs ont déjà vu les nouveautés de son essai, sous le même numéro. */
+    static String edition() {
+        return current().equals("2.3.7") ? "2.3.7 final" : current();
+    }
+
+    static void markSeen() {
+        Settings.get().seenVersion = current();
+        Settings.get().seenNews = edition();
     }
 
     private static String current;

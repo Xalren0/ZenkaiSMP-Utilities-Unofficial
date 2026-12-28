@@ -1,5 +1,96 @@
 # Changelog
 
+## 2.4.1
+
+New since 2.3.8:
+
+- **Wardrobe** (menu > Skins, or `/zmpuskins`): try the armors of the server, and its halos, capes, auras and `/skins` accessories, on your own character, even the ones you do not own. Turn the character with the mouse, zoom, search, and see what is already yours. The outfits sold in `/dungeonshop` and `/gemshop` have their own filter, with their price, once you have opened each shop. Only you see it.
+- **Move with it:** photo mode (`F6`) has a "Preview outfit" option. Your character wears what you tried on, and you can walk, fly and fight with it. Only you see it, and it ends when you leave photo mode.
+- **Skins presets:** save your `/skins` accessories, halo, cape and aura together, give them a name, and put everything back in one click. Even faster: a key (none at first), a shortcut on your wheel, or `/zmpupreset` and the name. The mod changes only what is different, one thing at a time, and tells you what you do not own yet. A preset does not change your real armor.
+
+## 2.3.8
+
+New since 2.3.7:
+
+- **Skins tab** (menu > Skins): only the look changes, never your real armor.
+- **Server armors in HD:** 41 armors that were still blurry, and Beerus, redrawn in the style of the server's other HD armors. Only you see them. On by default, on/off in the menu.
+- **Zeno outfits:** nine outfits for the players with the Zenoh rank, drawn over a chestplate and leggings. Players who have the mod see your choice.
+- **Champa instead of Beerus** (off by default): when you wear the Beerus armor. Players who have the mod see it.
+- **Doom cape without its mask** (off by default): only the cape and the hood stay. Players who have the mod see you without it too.
+- **Capes and the Gambler's Coat:** a cape no longer goes through a long coat worn under it.
+- **Pages with the mouse wheel:** it now works in /farms, the dialogues and the lessons too.
+- **Safer:** the game no longer closes when one function of the mod meets an error.
+
+## 2.3.7
+
+New since 2.3.6:
+
+- **Spell presets** (menu > Combat, or `/zmpuspells`): save the spells of your 8 DragonMineZ slots, name them, and equip them all again in one click, with a key or from the wheel.
+- **Combat tab:** the fast spell wheel has its own tab in the menu.
+- **Fast spell wheel** (first side button of the mouse, MB4, by default; change it in menu > Keybinds): hold one key, flick the mouse towards a technique, and it is cast. The wheel reads the techniques of your 8 DragonMineZ slots by itself, with their colors and the time left before each is ready. Ki attacks charge for as long as you hold the key, and a quick flick works too. You keep moving, and the camera is yours again right after the flick. You can also cast when you release the key or with a left click: point at a technique, then walk and aim freely until you let go. Set the length of the flick, the size, the opacity, one of three styles, and a color for each spell.
+- **Auto drop** (off by default, menu > Auto menus): pick the items you never keep, and they are thrown on the ground by themselves. Renamed or enchanted items stay with you.
+- **Pages with the mouse wheel:** in the server menus that have pages (time rifts, shops, fusion...), the mouse wheel changes the page. On by default.
+- **Mental training again** (off by default): it can start again by itself when the wait is over, with the same opponents and difficulty.
+- **All the keys in one place:** a new Keybinds tab in the menu.
+- **A clearer update panel:** short and colored, like the one of the server.
+- **Sagas without waiting:** a big ON / OFF button in the quest menu. While it is on, each quest of the saga starts the moment you step into the right biome or place, reach the right level or meet its other conditions. When the server refuses, the mod tries again by itself instead of stopping, and the reward of the last quest no longer delays the next one. A quest you give up or fail waits for you.
+- **Chat sound alert** (off by default, menu > Chat): hear a sound when someone writes your name, or one of the words you choose (up to 30). You choose the sound, and ignored players never trigger it.
+- **Release or click:** choose how your wheels work, by letting go of the key as before, or with a left click like the server's own wheel. While any wheel is open, the mouse wheel goes to the next one, spell wheel included.
+- **No more wasted time rift tickets:** using a ticket opens a big window in the middle of the screen first. Nothing is spent until you click Yes. On by default.
+- **Your DMZ party stays:** each lobby has its own parties, so yours could vanish after a dungeon or a lobby change. When your teammates are on your lobby again, the mod invites them back or accepts their invitation, never after someone leaves or is kicked. On by default.
+- **Mental training alert:** a banner and a sound when mental training is available again, like for the Money Tournament. If the wait ends while you are still inside, it shows once you are out. On by default.
+- **AZERTY keys:** when a fight, a counter, a time rift, the fusion or a training minigame asks for keys, the letters shown match your own keyboard (Z Q S D instead of W A S D). Only the letter shown changes, never the key the game expects. On by itself when the mod or the game is in French (France), off otherwise; menu > Automations > Fights.
+- **Skills no longer show through walls:** Neo Tri-Beam, Double Kienzan, Kamehameha, beams, energy balls, explosions, barriers, and the electric sparks of techniques and auras stop at the surface of the blocks, with or without shaders.
+- **Auras behind text panels:** an aura is no longer cut out when it is behind a floating text panel.
+- **No more unwanted party invitations:** the old parties that each lobby remembers are no longer taken for your teammates, so nobody is invited, and no dungeon is joined, by mistake.
+- **Calmer arrivals:** no automatic command is sent in the first seconds after a teleport or a lobby change.
+- **Time rift trips fixed:** you are no longer stuck in place after the teleport of the opening window, and the return after /exit tries again by itself instead of leaving you at spawn.
+
+## 2.3.6
+
+New since 2.3.5:
+
+- **Reliable lock-on:** one press locks and stays locked, a slightly longer press unlocks. Holding the key no longer turns it on and off, aiming just beside the target is enough, an enemy is chosen before a party member, and the target stays locked when it moves or hides for a moment. On by default; the hold time has a slider, and the long press can be turned off.
+- **Boss effects with shaders:** with Photon, the energy balls and halos of bosses, like Super 17, were solid shapes. They are see-through and bright again.
+- **Private dungeons:** write the dungeon password once in the settings. Join my party and Join my clan then work with private dungeons too, and it is already typed when you open one.
+- **Automatic blocks with a reserved slot:** they now also start when `Reserve First Hotbar Slot` keeps your first slot empty, and that slot stays empty.
+- **Farm and Alt+Tab:** with the wheel on Alt, switching to another window no longer stops the farm auto click.
+
+## 2.3.5
+
+Early access before the CurseForge release. New since 2.2.5:
+
+- **Auras fixed with shaders:** your aura and its flight trail stay on your character when the screen tilts in fast flight, with any shader. Ki impacts and the other effects drawn the same way too.
+- **No more white flashes** of auras with Photon.
+- **No more black squares** around players with wings, nor solid discs: the effects of `/profile` and the light of capes keep their transparency with every shader.
+- **Galaxy planets with shaders:** shaders hid, cut or washed out the planets. They now keep their real colors and shape.
+- **Time rift window:** when a time rift opens, a window says which one and takes you there in one click (on by default). Never during a fight, a dungeon or the farm auto click.
+- **Flight trails:** choose how much you see of the colored trail auras leave in fast flight, from 0 to 100%.
+- **Borderless:** the window goes back to its place by itself when Windows changes its size.
+- **New name:** ZenkaiSMP Utilities (Unofficial). It is made by a player, not by the server. Your settings, wheels and keys are kept.
+- **Steady camera** (off by default): the view no longer moves at each step, nor when you take a hit or charge your ki. In first and third person, with or without the mod camera. Scripted scenes keep their movement, and your Minecraft options are not changed.
+- **Smoother in a crowd:** places full of players, like the spawn, take much less work to draw, above all with shaders: characters, hair, capes, worn items, aura particles. No effect is removed or reduced: the picture stays the same.
+- **Market listings you can read:** real item colors in the chat, without the stray letters. The same listing repeated within 30 seconds stays on one line with a counter (x2, x3...).
+- **Your listings, your prices:** the Sell menu has a Listings tab. Choose which items show in the chat when someone lists them, and get a sound when one is listed at your price or less.
+- **Farm in the background:** with the auto click of `/farms` on, the pause menu no longer opens when you switch to another window (on by default).
+- **Auras** (off by default): hide the stones that rise from the ground, also in photo mode, and your own aura in first person, always or only while you fly.
+- **Back to the Money Tournament:** when your next fight is ready, a window takes you to its NPC in one click. Another option, off by default, goes there without asking.
+- **Dungeons** (off by default): leave by itself once the dungeon is won, and join the dungeon a member of your party or of your clan is in, if you have its key. The delay before leaving goes from 0 to 5 seconds.
+- **Time in the chat** (off by default): your local time in front of each message.
+- **Interface profiles:** save your interface, share it as a text, or import one from another player. It fits your screen size by itself, and one click brings the old one back.
+- **Find any setting:** a search bar in the menu, and a Favorites tab: click the star in front of a setting. `/zmpuoff` stops the automatic trips at once.
+- **Hand refill** now works for the off hand too.
+- **Fixed:** the ZenkaiSMP wheel now takes the color you chose, not only in the preview.
+- **Raw ores into blocks:** raw gold, raw iron, raw copper and any other item that turns into a block and back now go into blocks automatically too (off by default). Blocks you have not unlocked yet are now made as well.
+
+- Ki weapons: in first person, choose the size of your ki blade, scythe or claw, down to hidden. Only on your screen.
+- Hand refill: the slot you hold shows your inventory total, and a finished stack is replaced by another one of the same item (on by default).
+- The chat is no longer emptied when you change lobby or teleport (on by default).
+- New command /zmpuautocraft: opens your saved recipes. The Auto craft shortcut of the wheel uses it.
+- Lighter: menus, interface and chat use less memory.
+
+Updating: delete the older jar from your `mods` folder first.
+
 ## 2.4
 
 First release on CurseForge. New since 2.2.5:
