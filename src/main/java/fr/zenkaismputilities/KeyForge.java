@@ -47,6 +47,10 @@ public final class KeyForge {
 
     private static final String EXTRA = "com.nonopichy.yggdrasilremake.";
     private static final int STORAGE = 36, WAIT = 100, REACH = 5, SPARE = 2, CLICKS = 4;
+    /** Le serveur ignore, sans le dire, une clé demandée moins de 250 ms après la précédente (PacketRate.acao de ZenkaiExtra). */
+    private static final long PACE_MS = 600;
+    /** Demande restée sans effet : refaite une seule fois, après ce nombre de ticks. */
+    private static final int AGAIN = 60;
 
     /** Une clé de /keyforge. */
     record Recipe(String id, String name, ItemStack icon, boolean locked, String why, List<ForgeLogic.Need> needs, List<String> labels) {}
@@ -538,19 +542,25 @@ public final class KeyForge {
             finish(L.t("Stopped: inventory full", "Arrêt : inventaire plein"));
             return;
         }
+        if (System.currentTimeMillis() - sentAt < PACE_MS) return;
         held = new ArrayList<>();
         for (int i = 0; i < STORAGE; i++) held.add(owner.getInventory().getItem(i).copy());
         before = total();
-        try {
-            send.invoke(null, forge.newInstance(recipe.id));
-            sentAt = System.currentTimeMillis();
-        } catch (ReflectiveOperationException e) {
-            stop(L.t("Stopped: /keyforge changed", "Arrêt : /keyforge a changé"));
-            return;
-        }
+        if (!request()) return;
         ticks = 0;
         state = State.MADE;
         status = L.t("Making: %s", "Fabrication : %s").formatted(recipe.name) + " (" + made + ")";
+    }
+
+    private static boolean request() {
+        try {
+            send.invoke(null, forge.newInstance(recipe.id));
+            sentAt = System.currentTimeMillis();
+            return true;
+        } catch (ReflectiveOperationException e) {
+            stop(L.t("Stopped: /keyforge changed", "Arrêt : /keyforge a changé"));
+            return false;
+        }
     }
 
     private static int count(List<ItemStack> list, ItemStack like) {
@@ -569,7 +579,8 @@ public final class KeyForge {
             if (count(now, stack) > count(held, stack)) fresh = stack;
         }
         if (total() > before - cost || fresh.isEmpty()) {
-            if (++ticks > WAIT) stop(L.t("Stopped: the server did not make the key", "Arrêt : le serveur n'a pas fait la clé"));
+            if (++ticks == AGAIN && total() == before && fresh.isEmpty()) request();
+            else if (ticks > WAIT + AGAIN) stop(L.t("Stopped: the server did not make the key", "Arrêt : le serveur n'a pas fait la clé"));
             return;
         }
         ItemStack key = null;

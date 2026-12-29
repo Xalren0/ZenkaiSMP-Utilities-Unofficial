@@ -479,6 +479,15 @@ abstract class ConfigTabs extends ConfigRows {
                 "The slot you hold shows how many you have in your whole inventory. When the stack runs out, another stack of the same item takes its place. Both hands.",
                 "La case tenue montre combien tu en as dans tout ton inventaire. Quand le stack est fini, un autre stack du même item prend sa place. Les deux mains."),
                 () -> s.handRefill = !s.handRefill);
+        if (s.handRefill) toggle(L.t("Total on the item", "Total sur l'item"), s.handTotal, L.t(
+                "ON: the slot you hold shows how many you have in your whole inventory. OFF: only the stack in your hand, and it still refills.",
+                "OUI : la case tenue montre combien tu en as dans tout ton inventaire. NON : seulement le stack en main, qui se recharge toujours."),
+                () -> s.handTotal = !s.handTotal);
+        section(L.t("Night vision", "Vision nocturne"));
+        toggle(L.t("Keep /nv after a teleport", "Garder /nv après une téléportation"), s.nightKeep, L.t(
+                "When a teleport or a lobby change makes you lose the night vision, sends /nv again until it is back, twice at most. Never in a dungeon, a time rift or a fight.",
+                "Quand une téléportation ou un changement de lobby te fait perdre la vision nocturne, renvoie /nv jusqu'à ce qu'elle revienne, deux fois au plus. Jamais en donjon, en timerift ou en combat."),
+                () -> s.nightKeep = !s.nightKeep);
         button(L.t("Auto drop", "Jeter tout seul"), "", L.t("The items you never want to keep", "Les objets que tu ne veux jamais garder"), () -> open(new DropScreen()));
         button(L.t("Favorite items", "Objets favoris"), "", L.t("The items you can no longer drop", "Les objets que tu ne peux plus jeter"), () -> open(new DropScreen(true)));
         section("Keycraft");

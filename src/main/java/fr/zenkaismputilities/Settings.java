@@ -391,8 +391,10 @@ public final class Settings {
     public boolean hideMissionsBook;
     /** Bouton Vente auto dans /ah. */
     public boolean marketButton = true;
-    /** Item en main : total affiché, et stack fini remplacé. */
-    public boolean handRefill = true;
+    /** Item en main : stack fini remplacé, et total affiché en même temps. */
+    public boolean handRefill = true, handTotal = true;
+    /** /nv renvoyé quand une téléportation fait perdre la vision nocturne. */
+    public boolean nightKeep;
     /** Objets jetés tout seuls (liste dans DropRules), et barre 1-9 comprise. */
     public boolean dropOn, dropBar;
     /** Favoris impossibles à jeter (liste dans Favorites). */
@@ -598,6 +600,8 @@ public final class Settings {
         keepPack = d.keepPack;
         marketButton = d.marketButton;
         handRefill = d.handRefill;
+        handTotal = d.handTotal;
+        nightKeep = d.nightKeep;
         dropOn = d.dropOn;
         dropBar = d.dropBar;
         favoriteItems = d.favoriteItems;

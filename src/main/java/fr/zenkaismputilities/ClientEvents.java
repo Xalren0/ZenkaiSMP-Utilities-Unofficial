@@ -82,7 +82,7 @@ public final class ClientEvents {
             new Guard("MentalTimer", () -> MentalTimer.tick(Minecraft.getInstance()), MentalTimer::stop),
             guard("RiftCall", RiftCall::tick), guard("Dungeons", Dungeons::tick), guard("PartyKeep", PartyKeep::tick), guard("RiftTicket", RiftTicket::tick),
             guard("LockKey", LockKey::tick), guard("Announce", Announce::tick), new Guard("ChatFilter", ChatFilter::tick), guard("Homes", Homes::tick),
-            guard("HandRefill", HandRefill::tick), guard("DropRules", DropRules::tick), new Guard("Settings", ClientEvents::remember)
+            guard("NightKeep", NightKeep::tick), guard("HandRefill", HandRefill::tick), guard("DropRules", DropRules::tick), new Guard("Settings", ClientEvents::remember)
     };
     /** Avant chaque image. */
     private static final Guard[] FRAMES = {
@@ -342,6 +342,7 @@ public final class ClientEvents {
     @SubscribeEvent
     public static void onFrame(TickEvent.RenderTickEvent event) {
         if (event.phase != TickEvent.Phase.START) return;
+        GlowHoles.clear();
         Minecraft mc = Minecraft.getInstance();
         if (FreeLook.active() && (mc.player == null || mc.player.isDeadOrDying()
                 || (!Settings.get().freeViewToggle && (mc.screen != null || !held(FREE))))) FreeLook.stop();

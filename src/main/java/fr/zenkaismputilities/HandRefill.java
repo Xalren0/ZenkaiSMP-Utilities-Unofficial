@@ -33,7 +33,7 @@ public final class HandRefill {
         boolean busy = !ready || mc.screen != null || SellEngine.running() || SmeltEngine.running() || BlockEngine.running() || KeyForge.running()
                 || player.isSpectator() || player.isDeadOrDying();
         for (Hand hand : HANDS) {
-            hand.total = ready ? hand.sum(player) : 0;
+            hand.total = ready && Settings.get().handTotal ? hand.sum(player) : 0;
             if (busy) hand.forget();
             else hand.tick(mc, player);
         }
@@ -125,7 +125,7 @@ public final class HandRefill {
             filledAt = now;
             // Dans ce menu, la barre 1-9 est rangée à partir de 36 ; les autres cases gardent leur numéro.
             mc.gameMode.handleInventoryMouseClick(player.inventoryMenu.containerId, from < 9 ? 36 + from : from, slot, ClickType.SWAP, player);
-            total = sum(player);
+            if (Settings.get().handTotal) total = sum(player);
         }
 
         private void forget() {

@@ -46,7 +46,8 @@ public final class Rift {
 
     /** Commande envoyée par le joueur ou par nous. */
     public static void sent(String command) {
-        if (command.equals("exit")) LOGIC.left();
+        if (!command.equals("exit")) return;
+        if (Settings.get().riftReturn) LOGIC.left(now());
     }
 
     /** Seules les /warp répondent par « Teleporting to... » : une autre commande choisie par le joueur n'est envoyée qu'une fois. */
@@ -55,9 +56,14 @@ public final class Rift {
         return command.startsWith("/warp ") || command.startsWith("warp ");
     }
 
-    /** L'écran est masqué et le serveur compte : une touche encore tenue après le combat annulerait tout. */
+    /** Du /exit à l'arrivée : une touche encore tenue après le combat annulerait la téléportation. */
     static boolean still() {
-        return Settings.get().riftBlack && answers() && LOGIC.still(now());
+        return LOGIC.still(now());
+    }
+
+    /** Retour en cours, masque compris. */
+    static boolean busy() {
+        return LOGIC.covering(now());
     }
 
     private static boolean far(ClientLevel a, Vec3 from, ClientLevel b, Vec3 to) {
@@ -100,7 +106,7 @@ public final class Rift {
         if (answers() && Busy.quick() && LOGIC.shouldRetry(now, now - movedAt)) warp(mc);
 
         // On attend seulement que le terrain soit chargé, sinon la position n'est pas encore la bonne.
-        if (LOGIC.shouldFire(now, !(mc.screen instanceof ReceivingLevelScreen) && Busy.quick())) {
+        if (LOGIC.shouldFire(now, !(mc.screen instanceof ReceivingLevelScreen) && Busy.quick(), now - movedAt)) {
             spawnLevel = mc.level;
             spawn = here;
             warp(mc);

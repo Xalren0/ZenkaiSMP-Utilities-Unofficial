@@ -172,6 +172,16 @@ public final class MoneyTrip {
         if (!now || mc.player == null) return;
         for (KeyMapping key : new KeyMapping[]{mc.options.keyUp, mc.options.keyDown, mc.options.keyLeft, mc.options.keyRight,
                 mc.options.keyJump, mc.options.keyShift, mc.options.keySprint}) key.setDown(false);
+        if (!Rift.still()) return;
+        // Vol, esquive et élan de DragonMineZ déplacent aussi le joueur.
+        for (KeyMapping key : mc.options.keyMappings) {
+            if (!key.getCategory().equals("key.categories.dragonminez")) continue;
+            key.setDown(false);
+            while (key.consumeClick()) { }
+        }
+        // L'élan qui reste après le combat ; la chute, elle, se termine.
+        Vec3 motion = mc.player.getDeltaMovement();
+        mc.player.setDeltaMovement(0, Math.min(0, motion.y), 0);
     }
 
     @SubscribeEvent

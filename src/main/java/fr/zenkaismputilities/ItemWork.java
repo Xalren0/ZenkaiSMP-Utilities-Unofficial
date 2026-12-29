@@ -95,21 +95,28 @@ public final class ItemWork extends LateWork {
             HAT.invokeExact(shape, swing, pose, buffer, light);
             return;
         }
-        ItemWork work = COLLECTOR.work = next();
+        // Ses effets n'entrent pas dans le contour lumineux (GlowMask).
+        ItemWork work = COLLECTOR.work = next(), effects = COLLECTOR.effects = GlowMask.masked(buffer) ? next() : null;
         try {
             HAT.invokeExact(shape, swing, pose, (VertexConsumer) COLLECTOR, light);
         } finally {
-            COLLECTOR.work = null;
+            COLLECTOR.work = COLLECTOR.effects = null;
         }
         if (LateWork.targets(buffer)) work.submit();
+        if (effects == null) return;
+        VertexConsumer bare = effects.used == 0 ? null : GlowMask.bare(buffer);
+        if (bare != null && LateWork.targets(bare)) effects.submit();
+        else effects.done();
     }
 
     /** Note les faces au lieu de les écrire. */
     private static final class Collector extends Sink {
-        private ItemWork work;
+        private ItemWork work, effects;
 
         @Override
         public void putBulkData(PoseStack.Pose pose, BakedQuad quad, float r, float g, float b, float a, int light, int overlay, boolean own) {
+            ItemWork work = effects != null && GlowMask.effect(quad) ? effects : this.work;
+            if (work == effects) GlowHoles.add(pose.pose(), quad);
             Part part = work.used == 0 ? null : work.parts.get(work.used - 1);
             if (part == null || !part.pose.pose().equals(pose.pose()) || !part.pose.normal().equals(pose.normal()) || part.r != r || part.g != g || part.b != b || part.a != a || part.light != light || part.overlay != overlay || part.own != own) {
                 part = work.part(pose, light, overlay);

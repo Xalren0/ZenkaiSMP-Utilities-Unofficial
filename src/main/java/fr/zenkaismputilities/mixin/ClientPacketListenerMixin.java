@@ -2,6 +2,7 @@ package fr.zenkaismputilities.mixin;
 
 import fr.zenkaismputilities.Dungeons;
 import fr.zenkaismputilities.Homes;
+import fr.zenkaismputilities.NightKeep;
 import fr.zenkaismputilities.Quick;
 import fr.zenkaismputilities.Rift;
 import fr.zenkaismputilities.Wardrobe;
@@ -17,6 +18,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class ClientPacketListenerMixin {
     @Inject(method = "sendCommand", at = @At("HEAD"), require = 0)
     private void zenkaismp$command(String command, CallbackInfo ci) {
+        NightKeep.sent(command);
         Homes.sent(command);
         Wardrobe.sent(command);
         Dungeons.sent(command);
@@ -29,6 +31,7 @@ public abstract class ClientPacketListenerMixin {
             cir.setReturnValue(true);
             return;
         }
+        NightKeep.sent(command);
         Homes.sent(command);
         Wardrobe.sent(command);
         Dungeons.sent(command);

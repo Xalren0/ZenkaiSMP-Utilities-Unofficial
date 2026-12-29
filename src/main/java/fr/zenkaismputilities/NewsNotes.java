@@ -21,8 +21,9 @@ final class NewsNotes {
             if (!f.since().equals(version)) {
                 version = f.since();
                 lines = null;
-                if (version.equals("2.4.2")) {
-                    latest(all);
+                if (version.equals("2.5")) newest(all);
+                else if (version.equals("2.4.2")) {
+                    latest(all, version);
                     all.add(new Section(version, L.t("Fixes", "Corrections"), List.of(dungeonCommands(), farmWindow(), riftWalk(), tabHistory())));
                 }
                 else if (version.equals("2.4.1")) wardrobe(all, version);
@@ -35,14 +36,15 @@ final class NewsNotes {
         return all;
     }
 
-    /** Tout ce qui est arrivé depuis la 2.4 de CurseForge, rangé par sujet. Même liste que les curseforge/CHANGELOG-2.4.1.md et 2.4.2. */
+    /** Tout ce qui est arrivé depuis la 2.4 de CurseForge, rangé par sujet. Même liste que les curseforge/CHANGELOG-2.4.1.md, 2.4.2 et 2.5. */
     static List<Section> sinceCurse() {
-        String v = "2.4.2";
+        String v = "2.5";
         List<Section> all = new ArrayList<>();
         all.add(new Section(v, L.t("The big update", "La grosse mise à jour"), List.of(
                 L.t("A *wardrobe*, ^skins presets^, a *fast spell wheel*, _HD armors_ and many ~fixes~.",
                         "Une *garde-robe*, des ^présets de skins^, une *roue fast spell*, des _armures HD_ et beaucoup de ~corrections~."))));
-        latest(all);
+        newest(all);
+        latest(all, v);
         wardrobe(all, v);
         all.add(new Section(v, L.t("Armors and outfits", "Armures et tenues"), List.of(
                 armors(), zenoh(), champa(), mask())));
@@ -90,8 +92,25 @@ final class NewsNotes {
                         "Encore plus vite : une *touche*, la *roue*, ou _/zmpupreset_ et le nom."))));
     }
 
-    private static void latest(List<Section> all) {
-        String v = "2.4.2";
+    private static void newest(List<Section> all) {
+        String v = "2.5";
+        all.add(new Section(v, L.t("Time rifts", "Timerifts"), List.of(
+                L.t("From _/exit_ until you arrive, you ^stay still^ under a loading screen that _fades in and out_. The teleport is no longer cancelled.",
+                        "Du _/exit_ jusqu'à l'arrivée, tu ^restes immobile^ sous un écran de chargement _en fondu_. La téléportation n'est plus annulée."))));
+        all.add(new Section(v, L.t("Night vision", "Vision nocturne"), List.of(
+                L.t("*/nv* comes back by itself when a teleport removes it. (Menu > Automations, off by default)",
+                        "*/nv* revient tout seul quand une téléportation l'enlève. (Menu > Automatismes, désactivé par défaut)"))));
+        all.add(new Section(v, L.t("Glow and outfits", "Contour lumineux et tenues"), List.of(
+                L.t("Weapons with *effects* no longer make a ~big square~: the glow follows the blade.", "Les armes à *effets* ne font plus de ~grand carré~ : la lumière suit la lame."),
+                L.t("The glow no longer jumps on *collars*, *belts* and *bracelets* when players move.", "La lumière ne saute plus sur les *cols*, *ceintures* et *bracelets* quand on bouge."),
+                L.t("*Champa* and *Beerus*: no more ~bar across the chest~ on big bodies.", "*Champa* et *Beerus* : plus de ~barre en travers du torse~ sur les grands corps."))));
+        all.add(new Section(v, L.t("Also fixed", "Aussi corrigé"), List.of(
+                L.t("*Distant Horizons 3.5.0*: the far terrain shows again, with or without *shaders*.", "*Distant Horizons 3.5.0* : le terrain lointain s'affiche de nouveau, avec ou sans *shaders*."),
+                L.t("*Keycraft* makes all the keys you asked for, not only the ~first one~.", "*Keycraft* fabrique toutes les clés demandées, pas seulement la ~première~."),
+                L.t("*Item in hand*: you can hide the total and keep the refill. (Menu > Automations)", "*Item en main* : tu peux cacher le total et garder la recharge. (Menu > Automatismes)"))));
+    }
+
+    private static void latest(List<Section> all, String v) {
         all.add(new Section(v, L.t("Spell presets", "Présets de sorts"), List.of(
                 L.t("Save your *8 spells* and equip them all again in ^one click^. (Menu > Combat)", "Garde tes *8 sorts* et rééquipe-les tous en ^un clic^. (Menu > Combat)"),
                 L.t("Also with a *key*, the *wheel*, or _/zmpuspells_ and the name.", "Aussi avec une *touche*, la *roue*, ou _/zmpuspells_ et le nom."))));

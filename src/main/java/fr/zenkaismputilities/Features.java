@@ -105,6 +105,18 @@ final class Features {
         List<Feature> list = new ArrayList<>();
         String talk = L.t("Chat tabs and emotes", "Onglets et émotes du chat");
         String steady = L.t("Steady camera", "Caméra sans tremblement"), dungeons = L.t("Dungeons", "Donjons"), find = L.t("Find a setting", "Trouver un réglage");
+        list.add(new Feature("2.5", "minecraft:clock", L.t("A smoother way back to the time rifts", "Un retour aux timerifts plus doux"),
+                L.t("From /exit until you arrive, you stay still under a loading screen that fades in and out, so the teleport is no longer cancelled. Menu > Automations.",
+                        "Du /exit jusqu'à l'arrivée, tu restes immobile sous un écran de chargement en fondu : la téléportation n'est plus annulée. Menu > Automatismes."),
+                null, null));
+        list.add(new Feature("2.5", "minecraft:ender_eye", L.t("Night vision that stays", "Une vision nocturne qui reste"),
+                L.t("When a teleport makes you lose /nv, the mod sends it again. Menu > Automations. Off by default.",
+                        "Quand une téléportation te fait perdre /nv, le mod la renvoie. Menu > Automatismes. Désactivé par défaut."),
+                null, new Choice(() -> s.nightKeep, v -> s.nightKeep = v)));
+        list.add(new Feature("2.5", "minecraft:glow_ink_sac", L.t("A clean glow", "Un contour lumineux propre"),
+                L.t("The light around a transformed player follows the outfit and the blade. No more big square around weapons with effects.",
+                        "La lumière autour d'un joueur transformé suit la tenue et la lame. Plus de grand carré autour des armes à effets."),
+                null, null));
         list.add(new Feature("2.4.2", "minecraft:blaze_powder", L.t("Spell presets", "Présets de sorts"),
                 L.t("Save the spells of your 8 DragonMineZ slots and equip them all again in one click, with a key or from the wheel. Menu > Combat.",
                         "Garde les sorts de tes 8 emplacements DragonMineZ et rééquipe-les tous en un clic, avec une touche ou depuis la roue. Menu > Combat."),

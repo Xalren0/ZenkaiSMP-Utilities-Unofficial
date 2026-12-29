@@ -5,25 +5,32 @@ public final class RiftLogic {
     /** DELAY_MS est la valeur de base du délai : c'est la ligne à changer dans une prochaine version. */
     public static final long ARMED_MS = 120_000, DELAY_MS = 0, MAX_DELAY_MS = 5_000;
     /** Temps laissé après l'arrivée, et durée maximale si l'arrivée ne vient jamais. */
-    public static final long SETTLE_MS = 450, TIMEOUT_MS = 6_000;
+    public static final long SETTLE_MS = 600, TIMEOUT_MS = 6_000;
     /** Un chargement trop bref ressemblerait à un bug : durée minimale, puis fondu de sortie. */
-    public static final long MIN_COVER_MS = 1_500, FADE_MS = 250;
+    public static final long MIN_COVER_MS = 1_500, FADE_MS = 500;
+    /** Fondu d'entrée : au départ de la timerift, ou plus court quand le spawn est déjà là. */
+    public static final long LEAVE_MS = 400, SUDDEN_MS = 120;
     /** /exit automatique : attente maximale de l'arrivée au spawn, le serveur mettant quelques secondes. */
     public static final long EXIT_TIMEOUT_MS = 12_000;
-    /** Arrivée au spawn pas vue après notre /exit : la warp est demandée quand même. */
-    public static final long EXIT_BLIND_MS = 4_000;
+    /** Arrivée au spawn pas vue après notre /exit : la warp est demandée quand même. Trop tôt, le /exit l'annulerait en arrivant. */
+    public static final long EXIT_BLIND_MS = 7_000;
     /** Le serveur répond « Teleporting to warp » tout de suite : sans réponse, ou s'il annule, la demande est refaite. */
-    public static final long ANSWER_MS = 2_500, AGAIN_MS = 500;
-    public static final int MAX_TRIES = 5;
-    /** Annulée parce que le joueur bougeait : on attend qu'il soit resté immobile STAND_MS, pendant MOVING_MS au plus. */
+    public static final long ANSWER_MS = 4_000, AGAIN_MS = 500;
+    public static final int MAX_TRIES = 3;
+    /** Bouger annule la téléportation : on attend que le joueur soit resté immobile STAND_MS, pendant MOVING_MS au plus après une annulation. */
     public static final long STAND_MS = 400, MOVING_MS = 10_000;
+    /** Première demande : au-delà, elle part même si le joueur bouge encore (chute, vol). */
+    public static final long LAND_MS = 2_500;
+    /** Le joueur retrouve ses touches après ce temps, quoi qu'il arrive. */
+    public static final long LOCK_MS = 25_000;
     /** Une victoire aussi récente n'est pas oubliée si le joueur tombe à zéro en même temps que le boss. */
     public static final long FRESH_MS = 20_000;
     private static final long NEVER = -1_000_000_000L;
 
     private long armedAt = NEVER, fireAt = NEVER, coverUntil = NEVER;
     private long coverStart = NEVER, arrivedAt = NEVER, exitAt = NEVER;
-    private long clearedAt = NEVER, exitedAt = NEVER, askedAt = NEVER, stillUntil = NEVER, cancelledAt = NEVER;
+    private long clearedAt = NEVER, exitedAt = NEVER, askedAt = NEVER, cancelledAt = NEVER;
+    private long fadeIn = SUDDEN_MS;
     private int tries;
     private boolean waiting, exiting, counting;
     /** Vitesse de la barre : plus lente quand on attend aussi le /exit. */
@@ -71,9 +78,20 @@ public final class RiftLogic {
         return now - clearedAt < FRESH_MS;
     }
 
-    /** Le joueur a envoyé /exit lui-même : le nôtre ne sert plus. */
-    public void left() {
+    /** /exit envoyé, par le joueur ou par nous. Le nôtre ne sert plus ; après une victoire, le masque et l'arrêt commencent ici. */
+    public void left(long now) {
         exitAt = NEVER;
+        if (exiting && covering(now) || now - armedAt >= ARMED_MS) return;
+        leave(now, TIMEOUT_MS);
+    }
+
+    private void leave(long now, long longest) {
+        exiting = true;
+        pace = 2_000.0;
+        coverStart = now;
+        fadeIn = LEAVE_MS;
+        arrivedAt = NEVER;
+        coverUntil = now + longest;
     }
 
     /** Réponse du serveur à notre demande. */
@@ -82,14 +100,12 @@ public final class RiftLogic {
         switch (travel.trip()) {
             case COUNT -> {
                 counting = true;
-                stillUntil = now + travel.seconds() * 1000L + 700;
                 coverUntil = Math.max(coverUntil, now + travel.seconds() * 1000L + 3_000);
             }
             case DONE -> arrived(now);
             case CANCELLED -> {
                 counting = false;
                 cancelledAt = now;
-                stillUntil = now + AGAIN_MS + ANSWER_MS;
                 askedAt = now + AGAIN_MS - ANSWER_MS;
             }
         }
@@ -126,13 +142,12 @@ public final class RiftLogic {
         cancelledAt = NEVER;
         tries++;
         askedAt = now;
-        stillUntil = now + ANSWER_MS;
         coverUntil = now + TIMEOUT_MS;
     }
 
-    /** Bouger annulerait la téléportation : vrai le temps du décompte, jamais après l'arrivée. */
+    /** Aucun mouvement du /exit jusqu'à l'arrivée : bouger annulerait la téléportation. */
     public boolean still(long now) {
-        return waiting && now < stillUntil;
+        return arrivedAt == NEVER && covering(now) && now - coverStart < LOCK_MS;
     }
 
     /** Victoire avec /exit automatique : la commande partira après ce délai. */
@@ -146,11 +161,7 @@ public final class RiftLogic {
         if (exitAt == NEVER || now < exitAt) return false;
         exitAt = NEVER;
         exitedAt = now;
-        exiting = true;
-        pace = 2_000.0;
-        coverStart = now;
-        arrivedAt = NEVER;
-        coverUntil = now + EXIT_TIMEOUT_MS;
+        leave(now, EXIT_TIMEOUT_MS);
         return true;
     }
 
@@ -165,6 +176,7 @@ public final class RiftLogic {
             // Après un /exit automatique le chargement continue, sans repartir de zéro.
             if (!(exiting && covering(now))) {
                 coverStart = now;
+                fadeIn = SUDDEN_MS;
                 pace = 800.0;
             }
             exiting = false;
@@ -193,10 +205,11 @@ public final class RiftLogic {
         return now < coverUntil;
     }
 
-    /** Opacité du masque : pleine pendant le trajet, puis fondu. */
+    /** Opacité du masque : fondu d'entrée, plein pendant le trajet, puis fondu de sortie. */
     public double alpha(long now) {
-        if (covering(now)) return 1;
-        return Math.max(0, 1 - (now - coverUntil) / (double) FADE_MS);
+        double part = Math.min((now - coverStart) / (double) fadeIn, covering(now) ? 1 : 1 - (now - coverUntil) / (double) FADE_MS);
+        part = Math.max(0, Math.min(1, part));
+        return part * part * (3 - 2 * part);
     }
 
     /** Remplissage de la barre : ralentit tant qu'on n'est pas arrivé, puis va au bout. */
@@ -222,15 +235,15 @@ public final class RiftLogic {
         waiting = false;
     }
 
-    /** Vrai une seule fois, au moment d'envoyer la commande. */
-    public boolean shouldFire(long now, boolean ready) {
+    /** Vrai une seule fois, au moment d'envoyer la commande. stood : depuis combien de temps le joueur est immobile. */
+    public boolean shouldFire(long now, boolean ready, long stood) {
         if (!ready) return false;
         boolean blind = exitedAt != NEVER && now - exitedAt > EXIT_BLIND_MS;
         if (blind) {
             armedAt = exitedAt = NEVER;
             exiting = false;
             tries = 0;
-        } else if (fireAt == NEVER || now < fireAt) return false;
+        } else if (fireAt == NEVER || now < fireAt || stood < STAND_MS && now - fireAt < LAND_MS) return false;
         fireAt = NEVER;
         ask(now);
         return true;

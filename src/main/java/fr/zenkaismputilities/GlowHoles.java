@@ -1,0 +1,111 @@
+package fr.zenkaismputilities;
+
+import com.mojang.blaze3d.pipeline.RenderTarget;
+import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.vertex.BufferBuilder;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexBuffer;
+import com.mojang.blaze3d.vertex.VertexFormat;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.GameRenderer;
+import net.minecraft.client.renderer.ShaderInstance;
+import net.minecraft.client.renderer.block.model.BakedQuad;
+import net.minecraft.world.inventory.InventoryMenu;
+import org.joml.Matrix4f;
+import org.lwjgl.opengl.GL11;
+
+import java.util.List;
+
+/**
+ * Effet d'une arme qui passe devant le corps. Il n'est pas dans le masque du contour (GlowMask), mais sa profondeur y cachait le corps :
+ * un trou, donc une traînée de lumière sur le joueur. Avant le masque, la profondeur de l'effet y est effacée, là où l'effet se voit.
+ */
+public final class GlowHoles {
+    private GlowHoles() {}
+
+    /** Place d'un sommet : x, y, z, u, v. */
+    private static final int SIZE = 5, MAX = SIZE * 4 * 20_000;
+    private static float[] spots = new float[SIZE * 4 * 64];
+    private static int used;
+    private static BufferBuilder builder;
+    private static VertexBuffer buffer;
+
+    /** À chaque nouvelle image. */
+    static void clear() {
+        used = 0;
+    }
+
+    public static void add(PoseStack.Pose pose, List<BakedQuad> quads) {
+        for (int i = 0, n = quads.size(); i < n; i++) add(pose.pose(), quads.get(i));
+    }
+
+    static void add(Matrix4f m, BakedQuad quad) {
+        int[] v = quad.getVertices();
+        if (v.length < 32 || used >= MAX) return;
+        if (used + SIZE * 4 > spots.length) spots = java.util.Arrays.copyOf(spots, spots.length * 2);
+        for (int o = 0; o < 32; o += 8) {
+            float x = Float.intBitsToFloat(v[o]), y = Float.intBitsToFloat(v[o + 1]), z = Float.intBitsToFloat(v[o + 2]);
+            spots[used++] = m.m00() * x + m.m10() * y + m.m20() * z + m.m30();
+            spots[used++] = m.m01() * x + m.m11() * y + m.m21() * z + m.m31();
+            spots[used++] = m.m02() * x + m.m12() * y + m.m22() * z + m.m32();
+            spots[used++] = Float.intBitsToFloat(v[o + 4]);
+            spots[used++] = Float.intBitsToFloat(v[o + 5]);
+        }
+    }
+
+    /** Juste après la copie de la profondeur dans le masque, avant d'y dessiner les joueurs. */
+    public static void open(RenderTarget mask) {
+        ShaderInstance shader = GameRenderer.getPositionTexShader();
+        if (used == 0 || mask == null || shader == null || !mask.isStencilEnabled()) return;
+        if (builder == null) {
+            builder = new BufferBuilder(4096);
+            buffer = new VertexBuffer(VertexBuffer.Usage.DYNAMIC);
+        }
+        builder.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
+        for (int i = 0; i < used; i += SIZE) builder.vertex(spots[i], spots[i + 1], spots[i + 2]).uv(spots[i + 3], spots[i + 4]).endVertex();
+        buffer.bind();
+        buffer.upload(builder.end());
+
+        int keep = GL11.glGetInteger(GL11.GL_STENCIL_WRITEMASK);
+        boolean stencil = GL11.glIsEnabled(GL11.GL_STENCIL_TEST);
+        mask.bindWrite(false);
+        RenderSystem.setShaderTexture(0, InventoryMenu.BLOCK_ATLAS);
+        RenderSystem.setShaderColor(1f, 1f, 1f, 1f);
+        RenderSystem.disableBlend();
+        RenderSystem.disableCull();
+        RenderSystem.enableDepthTest();
+        RenderSystem.colorMask(false, false, false, false);
+        GL11.glEnable(GL11.GL_STENCIL_TEST);
+        RenderSystem.stencilMask(0xFF);
+        RenderSystem.clearStencil(0);
+        RenderSystem.clear(GL11.GL_STENCIL_BUFFER_BIT, Minecraft.ON_OSX);
+
+        // 1. Repérer l'effet là où il se voit : un mur devant lui reste un mur.
+        RenderSystem.depthMask(false);
+        RenderSystem.depthFunc(GL11.GL_LEQUAL);
+        GlowMask.closer();
+        RenderSystem.stencilFunc(GL11.GL_ALWAYS, 1, 0xFF);
+        RenderSystem.stencilOp(GL11.GL_KEEP, GL11.GL_KEEP, GL11.GL_REPLACE);
+        buffer.drawWithShader(RenderSystem.getModelViewMatrix(), RenderSystem.getProjectionMatrix(), shader);
+        GlowMask.normal();
+
+        // 2. À ces endroits seulement, repousser la profondeur au plus loin.
+        RenderSystem.depthMask(true);
+        RenderSystem.depthFunc(GL11.GL_ALWAYS);
+        GL11.glDepthRange(1, 1);
+        RenderSystem.stencilFunc(GL11.GL_EQUAL, 1, 0xFF);
+        RenderSystem.stencilOp(GL11.GL_KEEP, GL11.GL_KEEP, GL11.GL_KEEP);
+        buffer.drawWithShader(RenderSystem.getModelViewMatrix(), RenderSystem.getProjectionMatrix(), shader);
+
+        GL11.glDepthRange(0, 1);
+        VertexBuffer.unbind();
+        RenderSystem.depthFunc(GL11.GL_LEQUAL);
+        RenderSystem.stencilFunc(GL11.GL_ALWAYS, 0, 0xFF);
+        RenderSystem.stencilMask(keep);
+        if (!stencil) GL11.glDisable(GL11.GL_STENCIL_TEST);
+        RenderSystem.colorMask(true, true, true, true);
+        RenderSystem.enableCull();
+        Minecraft.getInstance().getMainRenderTarget().bindWrite(false);
+    }
+}

@@ -1,5 +1,6 @@
 package fr.zenkaismputilities;
 
+import com.google.common.collect.MapMaker;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -8,6 +9,7 @@ import java.lang.invoke.MethodHandles;
 import java.lang.invoke.MethodType;
 import java.lang.reflect.Method;
 import java.util.List;
+import java.util.Map;
 import net.minecraft.world.phys.Vec3;
 import org.apache.logging.log4j.LogManager;
 import org.joml.Quaternionf;
@@ -61,7 +63,7 @@ public final class FastCubes {
     public static boolean done(Object bone, Object renderer, PoseStack stack, VertexConsumer consumer, int light, int overlay, float r, float g, float b, float a) throws Throwable {
         if ((boolean) HIDDEN.invokeExact(bone)) return true;
         if (broken || !(bone instanceof Bone keeper) || !RenderSystem.isOnRenderThread() || !PLAIN.get(renderer.getClass())) return false;
-        CubeShape shape = shape(keeper, (List<?>) CUBES.invokeExact(bone));
+        CubeShape shape = BigBody.trimmed(bone) ? trimmed(bone, (List<?>) CUBES.invokeExact(bone)) : shape(keeper, (List<?>) CUBES.invokeExact(bone));
         if (shape == null) return false;
         if (shape.quads == 0) return true;
         int buffers = CrowdTargets.find(consumer);
@@ -77,6 +79,19 @@ public final class FastCubes {
                     masked ? 0 : light, extended ? FastVertex.ids() : 0, extended ? FastVertex.item() : 0);
         }
         return true;
+    }
+
+    private static final Map<Object, CubeShape> TRIMMED = new MapMaker().weakKeys().makeMap(); // Par identité, comme BigBody.
+
+    /** Copie à part : le même os sert aussi à dessiner la peau et les autres armures, avec toutes ses faces. */
+    private static CubeShape trimmed(Object bone, List<?> cubes) throws ReflectiveOperationException {
+        CubeShape shape = TRIMMED.get(bone);
+        if (shape == null) {
+            CubeShape.Cube[] all = new CubeShape.Cube[cubes.size()];
+            for (int i = 0; i < all.length; i++) all[i] = cube(cubes.get(i));
+            TRIMMED.put(bone, shape = new CubeShape(all));
+        }
+        return shape;
     }
 
     private static CubeShape shape(Bone keeper, List<?> cubes) {

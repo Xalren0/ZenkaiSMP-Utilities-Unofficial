@@ -1,5 +1,23 @@
 # Changelog
 
+## 2.5
+
+New since 2.4.2:
+
+### New
+
+- **Night vision that stays** (menu > Automations > Night vision, off by default): when a teleport or a lobby change removes your `/nv`, the mod sends it again until it is back, twice at most. Never in a dungeon, a time rift or a fight.
+- **Item in hand:** you can now hide the total and keep the automatic refill (menu > Automations > Item in hand).
+
+### Fixes
+
+- **Time rifts:** from `/exit` until you arrive, you stay still under a loading screen that fades in and out. The mod waits until you have landed before it asks for the warp, so the teleport should no longer be cancelled and asked again.
+- **Weapons with effects:** the glow of a transformed player no longer draws a big square around enchanted weapons or weapons with effects. It follows the blade.
+- **Outfits:** the glow no longer jumps on collars, belts and bracelets when players move.
+- **Champa and Beerus:** no more bar of colored pieces across the chest on big bodies.
+- **Distant Horizons 3.5.0 with Oculus:** the far terrain shows again, with or without a shader pack.
+- **Keycraft:** it makes all the keys you asked for. It used to stop after the first one, because the server ignores two keys asked too fast.
+
 ## 2.4.2
 
 New since 2.4.1:

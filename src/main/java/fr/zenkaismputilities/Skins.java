@@ -180,6 +180,12 @@ public final class Skins {
         return ours(skin, slot);
     }
 
+    /** Collier plus court pour un torse en deux cubes (BigBody). Les images qui ne sont pas à nous restent telles quelles. */
+    static ResourceLocation big(ResourceLocation texture) {
+        if (!texture.getNamespace().equals(ZenkaiSMPUtilities.ID)) return texture;
+        return texture.getPath().contains("/champa_") ? ours("champa_big", EquipmentSlot.CHEST) : ours("beerus_big", EquipmentSlot.CHEST);
+    }
+
     /** Version HD de la texture choisie par DragonMineZ (abîmée ou non), ou null. */
     public static ResourceLocation sharper(ResourceLocation chosen, EquipmentSlot slot) {
         if (chosen == null || !Settings.get().armorsHd) return null;
