@@ -3,7 +3,6 @@ package fr.zenkaismputilities;
 import fr.zenkaismputilities.mixin.PlayerPartsAccess;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.model.BakedModel;
-import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
@@ -12,15 +11,12 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.client.event.ModelEvent;
 import net.minecraftforge.registries.ForgeRegistries;
 
-import java.lang.reflect.Method;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.UUID;
 
 /**
- * Tenues au choix : Zeno, Champa, masque de Doom caché. Seul l'affichage change, jamais l'armure.
+ * Tenues au choix : Champa, masque de Doom caché. Seul l'affichage change, jamais l'armure.
  * Le choix est lu par les autres joueurs du mod dans les « parties de skin » du jeu, que le serveur transmet déjà à tous :
  * le bit 7, inutilisé par le jeu, dit que le mod parle ; les bits 1 à 5 (veste, manches, jambes) ne se voient pas sous une
  * armure et portent la tenue ; le bit 0 (cape du jeu) éteint cache le masque. Rien n'est envoyé tant que rien n'est choisi.
@@ -28,14 +24,9 @@ import java.util.UUID;
 public final class Skins {
     private Skins() {}
 
-    static final int ZENOS = 9;
     static final int CHAMPA = 16;
     private static final int SPEAKS = 0x80, OUTFIT = 0x3E;
     private static final String TAG = "ZmpuSkin";
-    /** Les images du tag animé Zenoh dans la police du serveur. */
-    private static final char TAG_FIRST = '\uE0C0', TAG_LAST = '\uE0F1';
-    /** Tags du staff dans la même police : Owner, Admin, Mod, Helper, Creator, puis les anciens (dont Dev, gérant et stagiaire). */
-    private static final String STAFF = "\uE216\uE217\uE218\uE219\uE21A\uE008\uE009\uE00A\uE057\uE05C\uE080\uE065\uB002";
     private static final ResourceLocation HOOD = id("item/doom_hood"), QUARTZ_HOOD = id("item/doom_quartz_hood");
     private static final Map<String, ResourceLocation> TEXTURES = new HashMap<>();
     /** Armures du serveur restées en basse définition dans son pack, redessinées dans son style HD. */
@@ -48,8 +39,6 @@ public final class Skins {
             "japanwarrior", "halloween_candlelight_armor");
     private static final Map<String, String> WORN = new HashMap<>();
     private static final Map<Integer, ItemStack> PIECES = new HashMap<>();
-    private static Method nametag;
-    private static boolean noNametag;
     private static int ticks, sent = -1;
     private static Object link;
 
@@ -60,15 +49,11 @@ public final class Skins {
     static void onModels(ModelEvent.RegisterAdditional event) {
         event.register(HOOD);
         event.register(QUARTZ_HOOD);
+        event.register(CROWN);
+        event.register(KANABO);
     }
 
     // ------------------------------------------------------------------ le choix du joueur
-
-    /** Rang Zenoh ou staff, reconnu au tag affiché ; retenu par compte, pour pouvoir changer de tag ensuite. */
-    static boolean zenoh() {
-        Player me = Minecraft.getInstance().player;
-        return me != null && Settings.get().zenohAccounts.contains(me.getUUID().toString());
-    }
 
     static void tick(Minecraft mc) {
         if (mc.player == null) {
@@ -80,11 +65,8 @@ public final class Skins {
             link = mc.getConnection();
             sent = -1;
         }
-        if (++ticks % 10 != 0) return;
-        if (ticks % 40 == 0 && !zenoh() && wearsTag(mc, mc.player)) {
-            Settings.get().zenohAccounts.add(mc.player.getUUID().toString());
-            Settings.get().save();
-        }
+        if (++ticks % 10 != 0 && !Looks.talking()) return;
+        if (ticks % 40 == 0 && OutfitPack.ADDED != null) OutfitPack.ADDED.tick();
         int parts = parts(plain(mc));
         // Au premier passage, le jeu vient d'envoyer ses propres réglages.
         if (sent < 0) sent = plain(mc);
@@ -105,6 +87,8 @@ public final class Skins {
         Player me = Minecraft.getInstance().player;
         if (me == null) return plain;
         int outfit = chosen(me);
+        // Les pièces choisies disent aussi Champa : leur message passe avant.
+        if (!OutfitPack.known(outfit) && armored(me) && Looks.code() > 0) outfit = Looks.code();
         boolean noMask = Settings.get().doomNoMask;
         if (outfit == 0 && !noMask) return plain;
         int parts = plain | SPEAKS | 1;
@@ -116,12 +100,18 @@ public final class Skins {
     private static int chosen(Player me) {
         Settings s = Settings.get();
         if (!armored(me)) return 0;
-        if (s.zenoSkin > 0 && zenoh()) return s.zenoSkin;
+        int added = OutfitPack.worn();
+        if (added > 0) return added;
         return s.champaSkin ? CHAMPA : 0;
     }
 
+    /** Une tenue entière est réglée : elle passe avant les pièces choisies. */
+    static boolean whole() {
+        return Settings.get().champaSkin || OutfitPack.ADDED != null && OutfitPack.known(chosen(Minecraft.getInstance().player));
+    }
+
     /** Sans plastron ni jambières, les bits de la tenue sont les vrais réglages de skin du joueur. */
-    private static boolean armored(Player player) {
+    static boolean armored(Player player) {
         return !player.getItemBySlot(EquipmentSlot.CHEST).isEmpty() && !player.getItemBySlot(EquipmentSlot.LEGS).isEmpty();
     }
 
@@ -129,20 +119,30 @@ public final class Skins {
         return player.getEntityData().get(PlayerPartsAccess.zenkaismp$parts()) & 0xFF;
     }
 
-    private static int outfit(Player player) {
-        if (player == Minecraft.getInstance().player) return chosen(player);
+    /** Code de tenue dit par un autre joueur, 0 : aucun. */
+    static int said(Player player) {
         int parts = heard(player);
         return (parts & SPEAKS) != 0 && armored(player) ? (parts & OUTFIT) >> 1 : 0;
+    }
+
+    private static int outfit(Player player) {
+        if (player == Minecraft.getInstance().player) return chosen(player);
+        return said(player);
     }
 
     // ------------------------------------------------------------------ le dessin
 
     /** Pièce à dessiner à la place de l'armure portée. shown : armure cosmétique, ou null. */
     public static ItemStack piece(Player player, EquipmentSlot slot, ItemStack shown) {
-        if (slot.isArmor() && Preview.dressed(player)) return Preview.armor(slot);
-        if (player == null || slot != EquipmentSlot.CHEST && slot != EquipmentSlot.LEGS && slot != EquipmentSlot.FEET) return shown;
+        if (slot.isArmor() && Preview.dressed(player) && Preview.armor(slot) != null) return Preview.armor(slot);
+        if (player == null || !slot.isArmor()) return shown;
         int outfit = outfit(player);
-        if (outfit >= 1 && outfit <= ZENOS) return fake(outfit, slot, shown);
+        if (!OutfitPack.known(outfit) && armored(player)) {
+            ItemStack look = Looks.shown(player, slot, outfit);
+            if (look != null) return look;
+        }
+        if (slot == EquipmentSlot.HEAD) return shown;
+        if (OutfitPack.known(outfit)) return fake(outfit, slot, shown);
         if (outfit != CHAMPA) return shown;
         ItemStack worn = shown != null ? shown : player.getItemBySlot(slot);
         return !worn.isEmpty() && worn.getItem() == beerus(slot) ? fake(CHAMPA, slot, shown) : shown;
@@ -164,7 +164,7 @@ public final class Skins {
             Item item = beerus(slot);
             if (item == null) return ItemStack.EMPTY;
             ItemStack stack = new ItemStack(item);
-            stack.getOrCreateTag().putString(TAG, outfit == CHAMPA ? "champa" : "zeno" + outfit);
+            stack.getOrCreateTag().putString(TAG, outfit == CHAMPA ? "champa" : OutfitPack.ADDED.key() + outfit);
             return stack;
         });
         return made.isEmpty() ? otherwise : made;
@@ -211,6 +211,19 @@ public final class Skins {
         return TEXTURES.computeIfAbsent(skin + (slot == EquipmentSlot.LEGS ? "_layer2" : "_layer1"), name -> id("textures/armor/" + name + ".png"));
     }
 
+    /** Couronne ou kanabo redessinés, à la place du modèle du serveur ; sinon null. */
+    public static BakedModel finer(ItemStack stack, BakedModel chosen) {
+        if (!stack.hasTag() || !Settings.get().armorsHd) return null;
+        int cmd = stack.getTag().getInt("CustomModelData");
+        if (cmd != CROWN_CMD && cmd != KANABO_CMD) return null;
+        // Le même numéro peut servir à un autre objet : l'image du modèle dit lequel c'est.
+        String shown = chosen.getParticleIcon().contents().name().getPath();
+        if (!shown.endsWith(cmd == CROWN_CMD ? "/dark_king_crown" : "/thunder_breaker_kanabo")) return null;
+        var models = Minecraft.getInstance().getModelManager();
+        BakedModel model = models.getModel(cmd == CROWN_CMD ? CROWN : KANABO);
+        return model == models.getMissingModel() ? null : model;
+    }
+
     /** Capuche seule, si ce joueur cache son masque de Doom ; sinon null. */
     public static BakedModel hood(Player player, ItemStack hat) {
         int cmd = hat.hasTag() ? hat.getTag().getInt("CustomModelData") : 0;
@@ -224,41 +237,7 @@ public final class Skins {
         return model == models.getMissingModel() ? null : model;
     }
 
+    private static final ResourceLocation CROWN = id("item/dark_king_crown"), KANABO = id("item/thunder_kanabo");
+    private static final int CROWN_CMD = 731252, KANABO_CMD = 731065;
     private static final int DOOM_CMD = 731350, QUARTZ_CMD = 731353;
-
-    // ------------------------------------------------------------------ le tag Zenoh
-
-    private static boolean wearsTag(Minecraft mc, Player player) {
-        if (tagged(player.getDisplayName())) return true;
-        var info = mc.getConnection() == null ? null : mc.getConnection().getPlayerInfo(player.getUUID());
-        if (info != null && tagged(info.getTabListDisplayName())) return true;
-        return aboveHead(player.getUUID());
-    }
-
-    private static boolean tagged(Component name) {
-        if (name == null) return false;
-        String text = name.getString();
-        for (int i = 0; i < text.length(); i++) if (text.charAt(i) >= TAG_FIRST && text.charAt(i) <= TAG_LAST || STAFF.indexOf(text.charAt(i)) >= 0) return true;
-        return false;
-    }
-
-    /** Les lignes que ZenkaiExtra dessine au-dessus de la tête. */
-    private static boolean aboveHead(UUID player) {
-        if (noNametag) return false;
-        try {
-            if (nametag == null) {
-                nametag = Class.forName("com.nonopichy.yggdrasilremake.client.nametags.ClientNametags").getDeclaredMethod("tag", UUID.class);
-                nametag.setAccessible(true);
-            }
-            Object tag = nametag.invoke(null, player);
-            if (tag == null) return false;
-            for (Object row : (List<?>) tag.getClass().getMethod("rows").invoke(tag)) {
-                if (tagged((Component) row.getClass().getMethod("text").invoke(row))) return true;
-            }
-        } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
-            noNametag = true;
-            ZenkaiSMPUtilities.LOGGER.warn("Tags of ZenkaiExtra not readable", e);
-        }
-        return false;
-    }
 }

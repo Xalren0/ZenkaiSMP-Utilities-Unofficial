@@ -316,6 +316,12 @@ public final class ChestBook {
         return shown == null ? null : find(shown.d, shown.x, shown.y, shown.z);
     }
 
+    /** Coffre choisi par le joueur et ouvert en ce moment, ou null. */
+    static String place() {
+        Chest chest = known();
+        return chest == null ? null : chest.d + " " + chest.place();
+    }
+
     /** Bouton au-dessus du coffre, au même endroit que ceux de l'établi. */
     @SubscribeEvent
     public static void onInit(ScreenEvent.Init.Post event) {

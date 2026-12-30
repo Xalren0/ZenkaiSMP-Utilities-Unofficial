@@ -75,16 +75,37 @@ public final class Shops {
         }
     }
 
+    /** Tenues qui portent ce nom de boutique. */
+    static java.util.Set<String> named(String name) {
+        Map<String, String> found = new HashMap<>();
+        add(outfits(), found, "", name, "");
+        return found.keySet();
+    }
+
+    /** Nom écrit par le serveur : en anglais, ou dans la langue du jeu. */
+    static boolean sameItem(ItemStack stack, String name) {
+        String english = english().get(stack.getDescriptionId());
+        return name.equalsIgnoreCase(ChatLogic.plain(stack.getHoverName().getString())) || english != null && name.equalsIgnoreCase(ChatLogic.plain(english));
+    }
+
     /** Sans nos propres tenues : Champa reprend les objets de Beerus. */
     private static List<Wardrobe.Piece> outfits() {
         return Wardrobe.armors().stream().filter(outfit -> outfit.id().contains(":")).toList();
+    }
+
+    private static int number(String text) {
+        try {
+            return Math.max(0, Integer.parseInt(text));
+        } catch (NumberFormatException e) {
+            return 0;
+        }
     }
 
     /** L'icône dit la pièce exacte ; sinon le nom, « Demon GI (Piccolo) », comme dans l'inventaire. */
     private static void add(List<Wardrobe.Piece> outfits, Map<String, String> found, String icon, String name, String price) {
         int hash = icon.indexOf('#');
         ResourceLocation item = ResourceLocation.tryParse(hash > 0 ? icon.substring(0, hash) : icon);
-        int model = hash > 0 ? Wardrobe.number(icon.substring(hash + 1).strip()) : 0;
+        int model = hash > 0 ? number(icon.substring(hash + 1).strip()) : 0;
         String plain = ChatLogic.plain(name);
         for (Wardrobe.Piece outfit : outfits) {
             boolean same = false;

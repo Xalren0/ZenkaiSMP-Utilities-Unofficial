@@ -112,6 +112,11 @@ public final class CameraController {
         eyeHeight += (entity.getEyeHeight() - eyeHeight) * (1.0 - Math.exp(-14 * dt));
     }
 
+    /** Champ de vision choisi : celui de notre caméra quand elle sert, sinon celui du jeu. */
+    public static double chosenFov(double game) {
+        return active() && fovSetting > 0 ? fovSetting : game;
+    }
+
     public static void reset() {
         distance = -1;
         fovSetting = -1;

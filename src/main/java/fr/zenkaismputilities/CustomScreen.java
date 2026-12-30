@@ -74,7 +74,7 @@ public final class CustomScreen extends ZScreen {
         addRenderableWidget(new Ui.Btn(left + w - 90, foot, 80, L.t("Back", "Retour"), "", this::onClose));
         addRenderableWidget(new Ui.Btn(left + w - 90 - 124, foot, 120, confirming ? L.t("Click again to confirm", "Reclique pour confirmer")
                 : tab == THEMES ? L.t("Original theme", "Thème d'origine") : tab == SOUNDS ? L.t("Original sounds", "Sons d'origine")
-                : L.t("Original menu icons", "Icônes du menu d'origine"), "", this::reset));
+                : L.t("Original menu", "Menu d'origine"), "", this::reset));
         if (tab == THEMES) {
             portrait = Math.min(Math.min(92, w / 4), bodyH * 140 / 232);
             gridX = left + 10 + portrait + 9;
@@ -116,7 +116,7 @@ public final class CustomScreen extends ZScreen {
             rows = bodyH / LINE - 1;
             scroll = Math.max(0, Math.min(scroll, lines.size() - rows));
             iconX = left + 74;
-            iconStep = Math.min(28, (w - 90) / ConfigScreen.ORDER.length);
+            iconStep = Math.min(28, (w - 90) / ConfigScreen.order().size());
         }
     }
 
@@ -125,7 +125,7 @@ public final class CustomScreen extends ZScreen {
         Settings s = Settings.get();
         List<Icon> menu = new ArrayList<>();
         String[] names = ConfigScreen.tabNames();
-        for (int index : ConfigScreen.ORDER) {
+        for (int index : ConfigScreen.order()) {
             menu.add(new Icon(names[index], () -> ConfigScreen.icon(index), id -> s.tabIcons.put("" + index, id)));
         }
         lines.add(new Icons("Menu", menu));
@@ -146,7 +146,11 @@ public final class CustomScreen extends ZScreen {
             else if (tab == SOUNDS) {
                 s.sounds.clear();
                 s.soundVolume = new Settings().soundVolume;
-            } else s.tabIcons.clear();
+            } else {
+                s.tabIcons.clear();
+                s.menuOrder.clear();
+                s.toolOrder.clear();
+            }
             Theme.refresh();
         }
         confirming = !confirming;

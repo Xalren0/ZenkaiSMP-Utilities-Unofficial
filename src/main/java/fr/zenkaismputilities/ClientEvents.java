@@ -34,7 +34,7 @@ public final class ClientEvents {
     /** Onglets de l'atelier, planètes détruites, arrêt ou reprise de la saga enchaînée, et PNJ de la roue. */
     static final String SMELT = "zmpuautosmelt", BLOCKS = "zmpublocks", CRAFT = "zmpuautocraft",
             PLANETS = "zmpuplanets", SAGA = "zmpusaga", NPC = "zmpunpc", OFF = "zmpuoff",
-            SKINS = "zmpuskins", PRESET = "zmpupreset", SPELL_PRESET = "zmpuspells", KEYCRAFT = "zmpukeys";
+            SKINS = "zmpuskins", PRESET = "zmpupreset", SPELL_PRESET = "zmpuspells", KEYCRAFT = "zmpukeys", FORM = "zmpuform";
     private static Supplier<Screen> asked;
 
     private static final String CATEGORY = "key.categories.zenkaismp_utilities";
@@ -56,10 +56,13 @@ public final class ClientEvents {
     /** Préset de skins suivant : sans touche au départ. */
     static final KeyMapping NEXT_PRESET = key("preset", InputConstants.UNKNOWN.getValue());
     static final KeyMapping NEXT_SPELLS = key("spellpreset", InputConstants.UNKNOWN.getValue());
+    /** Présets de forme : sans touche au départ. */
+    static final KeyMapping FORMS = key("forms", InputConstants.UNKNOWN.getValue());
+    static final KeyMapping NEXT_FORM = key("nextform", InputConstants.UNKNOWN.getValue());
     /** Objet favori : sans touche au départ. */
     static final KeyMapping FAVORITE = new KeyMapping("key." + ZenkaiSMPUtilities.ID + ".favorite", KeyConflictContext.UNIVERSAL,
             InputConstants.UNKNOWN, CATEGORY);
-    private static final KeyMapping[] KEYS = {MENU, WHEEL, MODE, ZOOM, FREE, PHOTO, WHEEL_ADD, WHEEL_REMOVE, LOOK, SPELLS, NEXT_PRESET, NEXT_SPELLS, FAVORITE};
+    private static final KeyMapping[] KEYS = {MENU, WHEEL, MODE, ZOOM, FREE, PHOTO, WHEEL_ADD, WHEEL_REMOVE, LOOK, SPELLS, NEXT_PRESET, NEXT_SPELLS, FORMS, NEXT_FORM, FAVORITE};
 
     private static Guard guard(String name, Consumer<Minecraft> work) {
         return new Guard(name, () -> work.accept(Minecraft.getInstance()));
@@ -71,7 +74,7 @@ public final class ClientEvents {
 
     /** À chaque tick, dans cet ordre. Une erreur dans l'une n'arrête ni les autres, ni le jeu. */
     private static final Guard[] TICKS = {
-            guard("Trophies", Trophies::tick), guard("Skins", Skins::tick), guard("Wardrobe", Wardrobe::tick), new Guard("ViewLock", ViewLock::tick), new Guard("Borderless", Borderless::update),
+            guard("Trophies", Trophies::tick), guard("Looks", Looks::tick), guard("Skins", Skins::tick), guard("Forms", Forms::tick), guard("Wardrobe", Wardrobe::tick), new Guard("ViewLock", ViewLock::tick), new Guard("Borderless", Borderless::update),
             new Guard("Keys", ClientEvents::firstKeys), guard("ServerPack", ServerPack::tick), new Guard("AutoJoin", AutoJoin::tick),
             new Guard("SellEngine", SellEngine::tick, () -> SellEngine.stop(failed())), new Guard("SmeltEngine", SmeltEngine::tick, () -> SmeltEngine.stop(failed())),
             new Guard("BlockEngine", () -> BlockEngine.tick(Minecraft.getInstance()), () -> BlockEngine.stop(failed())),
@@ -153,7 +156,7 @@ public final class ClientEvents {
 
     /** Touches facultatives : Suppr les enlève. */
     static boolean optional(KeyMapping key) {
-        return key == LOOK || key == SPELLS || key == MODE || key == NEXT_PRESET || key == NEXT_SPELLS || key == FAVORITE;
+        return key == LOOK || key == SPELLS || key == MODE || key == NEXT_PRESET || key == NEXT_SPELLS || key == FORMS || key == NEXT_FORM || key == FAVORITE;
     }
 
     private static void rememberKeys() {
@@ -192,6 +195,7 @@ public final class ClientEvents {
         MinecraftForge.EVENT_BUS.register(BlockEngine.class);
         MinecraftForge.EVENT_BUS.register(ChestBook.class);
         MinecraftForge.EVENT_BUS.register(KeyForge.class);
+        MinecraftForge.EVENT_BUS.register(Forms.class);
         MinecraftForge.EVENT_BUS.register(Favorites.class);
         MinecraftForge.EVENT_BUS.register(LobbyMap.class);
         MinecraftForge.EVENT_BUS.register(ListingBook.class);
@@ -201,6 +205,8 @@ public final class ClientEvents {
         MinecraftForge.EVENT_BUS.register(PartyKeep.class);
         MinecraftForge.EVENT_BUS.register(LockKey.class);
         MinecraftForge.EVENT_BUS.register(PageWheel.class);
+        MinecraftForge.EVENT_BUS.register(KiShot.class);
+        MinecraftForge.EVENT_BUS.register(Looks.class);
     }
 
     @SubscribeEvent
@@ -258,6 +264,17 @@ public final class ClientEvents {
             return builder.buildFuture();
         }).executes(context -> {
             SpellPresets.apply(StringArgumentType.getString(context, "name"));
+            return 1;
+        })));
+        // Sans nom : le menu des formes.
+        event.getDispatcher().register(Commands.literal(FORM).executes(context -> {
+            asked = () -> new FormScreen(null);
+            return 1;
+        }).then(Commands.argument("name", StringArgumentType.greedyString()).suggests((context, builder) -> {
+            Forms.names().forEach(builder::suggest);
+            return builder.buildFuture();
+        }).executes(context -> {
+            Forms.launch(StringArgumentType.getString(context, "name"));
             return 1;
         })));
         event.getDispatcher().register(Commands.literal(OFF).executes(context -> {
@@ -377,6 +394,8 @@ public final class ClientEvents {
         }
         while (NEXT_PRESET.consumeClick()) Wardrobe.next();
         while (FAVORITE.consumeClick()) if (mc.screen == null) Favorites.held();
+        while (NEXT_FORM.consumeClick()) Forms.cycle();
+        while (FORMS.consumeClick()) if (mc.screen == null) mc.setScreen(new FormScreen(null));
         while (NEXT_SPELLS.consumeClick()) SpellPresets.next();
         SpellPresets.tick();
         while (MODE.consumeClick()) {

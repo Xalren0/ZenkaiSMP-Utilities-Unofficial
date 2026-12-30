@@ -15,6 +15,10 @@ import java.util.function.Supplier;
 /** Toutes les interfaces automatisées au même endroit : vente, atelier et planètes. */
 public final class ToolsScreen extends ZScreen {
     private static final int HEAD = 22, FOOT = 24, GAP = 5, COLUMNS = 5, ROWS = 2;
+    /** Numéros des cartes, dans l'ordre d'origine : l'ordre du joueur est enregistré avec, ils ne changent plus. */
+    static final int[][] CARDS = {{0, 1, 2, 3, 4, 5, 6, 7, 8}};
+    private final MenuDrag drag = new MenuDrag();
+    private Card[] cards;
     private int x, y, w, h;
 
     public ToolsScreen() {
@@ -29,7 +33,7 @@ public final class ToolsScreen extends ZScreen {
         h = HEAD + FOOT + 8 + GAP + ROWS * cardH;
         x = (width - w) / 2;
         y = Market.ABOVE + (height - Market.ABOVE - Market.BELOW - h) / 2;
-        Card[] cards = {
+        cards = new Card[]{
                 new Card(cardW, cardH, "minecraft:gold_ingot", L.t("Sell", "Vente"), L.t("Your items to /ah, lot after lot", "Tes objets à l'AH, lot après lot"),
                         SellEngine::running, SellScreen::new),
                 new Card(cardW, cardH, "minecraft:blast_furnace", L.t("Smelt", "Cuisson"), L.t("Several items in a row", "Plusieurs objets à la suite"),
@@ -48,9 +52,13 @@ public final class ToolsScreen extends ZScreen {
                         () -> false, () -> new DropScreen(true)),
                 new Card(cardW, cardH, "minecraft:tripwire_hook", "Keycraft", L.t("The /keyforge keys, made from nearby chests", "Les clés de /keyforge, depuis les coffres proches"),
                         KeyForge::running, KeyForgeScreen::new)};
-        for (int i = 0; i < cards.length; i++) {
-            cards[i].setPosition(x + 8 + i % COLUMNS * (cardW + GAP), y + HEAD + 4 + i / COLUMNS * (cardH + GAP));
-            addRenderableWidget(cards[i]);
+        drag.clear();
+        List<Integer> order = order().get(0);
+        for (int i = 0; i < order.size(); i++) {
+            Card card = cards[order.get(i)];
+            card.setPosition(x + 8 + i % COLUMNS * (cardW + GAP), y + HEAD + 4 + i / COLUMNS * (cardH + GAP));
+            addRenderableWidget(card);
+            drag.add(new MenuDrag.Place(order.get(i), 0, i, card.getX(), card.getY(), cardW, cardH));
         }
         addRenderableWidget(new Market.Button(x + w - 8 - 16, y + 3, 16, 16, () -> L.t("Close", "Fermer"), this::onClose).cross());
         int by = y + h - FOOT + 4;
@@ -65,13 +73,49 @@ public final class ToolsScreen extends ZScreen {
         Market.frame(g, x, y, w, h, getTitle().getString());
         g.fill(x + 8, y + HEAD, x + w - 8, y + HEAD + 1, Market.LINE);
         g.fill(x + 8, y + h - FOOT, x + w - 8, y + h - FOOT + 1, Market.LINE);
-        String text = L.t("Choose what to do", "Choisis quoi faire");
+        String text = L.t("Click to open, drag to move", "Clique pour ouvrir, glisse pour déplacer");
         int room = w - 44;
         Market.center(g, text, x + 10 + Math.min(room, Ui.width(text)) / 2, y + 8, room, Market.SOFT);
     }
 
+    private static List<List<Integer>> order() {
+        return MenuLogic.clean(List.of(Settings.get().toolOrder), CARDS);
+    }
+
+    @Override
+    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        return button == 0 && drag.press(mouseX, mouseY) || super.mouseClicked(mouseX, mouseY, button);
+    }
+
+    @Override
+    public boolean mouseDragged(double mouseX, double mouseY, int button, double dragX, double dragY) {
+        return button == 0 && drag.drag(mouseX, mouseY) || super.mouseDragged(mouseX, mouseY, button, dragX, dragY);
+    }
+
+    @Override
+    public boolean mouseReleased(double mouseX, double mouseY, int button) {
+        if (button != 0 || drag.held() < 0) return super.mouseReleased(mouseX, mouseY, button);
+        int clicked = drag.clicked();
+        List<List<Integer>> next = drag.drop(mouseX, mouseY, order());
+        if (clicked >= 0 || next != null) Sfx.click();
+        if (clicked >= 0) cards[clicked].onPress();
+        else if (next != null) {
+            Settings.get().toolOrder = next.get(0);
+            Settings.get().save();
+            rebuildWidgets();
+        }
+        return true;
+    }
+
+    @Override
+    public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+        super.render(g, mouseX, mouseY, partialTick);
+        if (drag.held() >= 0) drag.draw(g, mouseX, mouseY, cards[drag.held()].id);
+    }
+
     private final class Card extends AbstractButton {
         private final ItemStack icon;
+        private final String id;
         private final String name;
         /** Coupé une seule fois, à l'ouverture. */
         private final List<FormattedCharSequence> lines;
@@ -81,6 +125,7 @@ public final class ToolsScreen extends ZScreen {
         Card(int w, int h, String icon, String name, String text, BooleanSupplier running, Supplier<Screen> screen) {
             super(0, 0, w, h, Ui.text(name));
             this.icon = Ui.icon(icon);
+            this.id = icon;
             this.name = name;
             this.lines = Ui.font().split(Ui.text(text), w - 10);
             this.running = running;

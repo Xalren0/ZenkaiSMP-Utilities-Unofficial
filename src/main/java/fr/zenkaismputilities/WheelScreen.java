@@ -250,7 +250,12 @@ public final class WheelScreen extends ZScreen {
         if (ClientEvents.WHEEL_ADD.matchesMouse(button)) add();
         else if (ClientEvents.WHEEL_REMOVE.matchesMouse(button)) remove();
         else if (isWheelKey(button)) return true;
-        else if (button == GLFW.GLFW_MOUSE_BUTTON_RIGHT) turn(1);
+        else if (button == GLFW.GLFW_MOUSE_BUTTON_RIGHT) {
+            if (KiShot.fromWheel(key, opened)) {
+                done = true;
+                open(null);
+            } else turn(1);
+        }
         else if (button == GLFW.GLFW_MOUSE_BUTTON_LEFT) {
             boolean click = Settings.get().wheelClick, back = Settings.get().wheelLeftBack && !click;
             SpellWheel.muteClick();

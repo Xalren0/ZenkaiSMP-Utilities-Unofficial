@@ -54,12 +54,22 @@ public final class ShaderView {
         }
     }
 
-    private static final MethodHandle PACK = find();
+    /** Le shader est-il en train de dessiner ses ombres ? */
+    public static boolean shadows() {
+        try {
+            return SHADOWS != null && (boolean) SHADOWS.invokeExact();
+        } catch (Throwable e) {
+            return false;
+        }
+    }
 
-    private static MethodHandle find() {
+    private static final MethodHandle PACK = find("isShaderPackInUse");
+    private static final MethodHandle SHADOWS = find("isRenderingShadowPass");
+
+    private static MethodHandle find(String question) {
         try {
             Class<?> api = Class.forName("net.irisshaders.iris.api.v0.IrisApi");
-            return MethodHandles.publicLookup().findVirtual(api, "isShaderPackInUse", MethodType.methodType(boolean.class)).bindTo(api.getMethod("getInstance").invoke(null));
+            return MethodHandles.publicLookup().findVirtual(api, question, MethodType.methodType(boolean.class)).bindTo(api.getMethod("getInstance").invoke(null));
         } catch (ReflectiveOperationException | LinkageError e) {
             return null;
         }

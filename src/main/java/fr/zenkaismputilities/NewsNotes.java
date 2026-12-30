@@ -21,7 +21,8 @@ final class NewsNotes {
             if (!f.since().equals(version)) {
                 version = f.since();
                 lines = null;
-                if (version.equals("2.5")) newest(all);
+                if (version.equals("2.6")) repairs(all, version);
+                else if (version.equals("2.5")) newest(all, version);
                 else if (version.equals("2.4.2")) {
                     latest(all, version);
                     all.add(new Section(version, L.t("Fixes", "Corrections"), List.of(dungeonCommands(), farmWindow(), riftWalk(), tabHistory())));
@@ -36,18 +37,19 @@ final class NewsNotes {
         return all;
     }
 
-    /** Tout ce qui est arrivé depuis la 2.4 de CurseForge, rangé par sujet. Même liste que les curseforge/CHANGELOG-2.4.1.md, 2.4.2 et 2.5. */
+    /** Tout ce qui est arrivé depuis la 2.4 de CurseForge, rangé par sujet. Même liste que les curseforge/CHANGELOG-2.4.1.md, 2.4.2, 2.5 et 2.6. */
     static List<Section> sinceCurse() {
-        String v = "2.5";
+        String v = "2.6";
         List<Section> all = new ArrayList<>();
         all.add(new Section(v, L.t("The big update", "La grosse mise à jour"), List.of(
                 L.t("A *wardrobe*, ^skins presets^, a *fast spell wheel*, _HD armors_ and many ~fixes~.",
                         "Une *garde-robe*, des ^présets de skins^, une *roue fast spell*, des _armures HD_ et beaucoup de ~corrections~."))));
-        newest(all);
+        repairs(all, v);
+        newest(all, v);
         latest(all, v);
         wardrobe(all, v);
         all.add(new Section(v, L.t("Armors and outfits", "Armures et tenues"), List.of(
-                armors(), zenoh(), champa(), mask())));
+                armors(), champa(), mask())));
         spells(all, v);
         all.add(new Section(v, L.t("Fights", "Combats"), List.of(
                 L.t("*Lock-on*: one press locks _and stays locked_. A longer press unlocks.", "*Lock-on* : un appui verrouille _et ça reste_. Un appui plus long déverrouille."),
@@ -92,8 +94,40 @@ final class NewsNotes {
                         "Encore plus vite : une *touche*, la *roue*, ou _/zmpupreset_ et le nom."))));
     }
 
-    private static void newest(List<Section> all) {
-        String v = "2.5";
+    private static void repairs(List<Section> all, String v) {
+        all.add(new Section(v, L.t("Forms", "Formes"), List.of(
+                L.t("*Form presets*: form, Kaioken, Ki and outfit change ^together^, in one click or _one key_. Menu > Combat > Forms.",
+                        "*Présets de forme* : forme, Kaioken, Ki et tenue changent ^ensemble^, en un clic ou _une touche_. Menu > Combat > Formes."))));
+        all.add(new Section(v, L.t("Menu and glow", "Menu et contour lumineux"), List.of(
+                L.t("*Menu*: the icons no longer sit ~on top of each other~ on some screens and GUI scales.",
+                        "*Menu* : les icônes ne sont plus ~l'une sur l'autre~ selon l'écran et l'échelle de l'interface."),
+                L.t("*Your order*: drag an icon of the menu ^where you want^, even in another category. The cards of Auto menus move too.",
+                        "*Ton ordre* : glisse une icône du menu ^où tu veux^, même dans une autre catégorie. Les cartes de Menus auto se déplacent aussi."),
+                L.t("*Glow*: the ~streaks of light~ on outfits seen from the back or the front.",
+                        "*Contour lumineux* : les ~traînées de lumière~ sur les tenues vues de dos ou de face."),
+                L.t("*Angel aura*: capes are part of the outline, and weapon and wing ~particles~ no longer get a halo.",
+                        "*Aura des Angel* : les capes font partie du contour, et les ~particules~ des armes et des ailes n'ont plus de halo."))));
+        all.add(new Section(v, L.t("Wardrobe", "Garde-robe"), List.of(
+                L.t("Choose the look of the *head*, *chest*, *leggings* and *boots* ^one by one^, over the armor you wear. Players with the mod see it.",
+                        "Choisis l'apparence de la *tête*, du *torse*, des *jambières* et des *bottes* ^une par une^, par-dessus l'armure portée. Les joueurs du mod la voient."),
+                L.t("A piece unlocks after ^3 minutes^ worn or stored in your vaults, or at once when bought in _/ah_ or _/gemshop_.",
+                        "Une pièce se débloque après ^3 minutes^ portée ou rangée dans tes vaults, ou tout de suite si tu l'achètes dans _/ah_ ou _/gemshop_."))));
+        all.add(new Section(v, L.t("Ki blast", "Ki blast"), List.of(
+                L.t("A *senzu* in your left hand: a ^right click^ fires a ki blast. Turn it on in _Menu > Combat_.",
+                        "Un *senzu* en main gauche : un ^clic droit^ lance un ki blast. Active-le dans _Menu > Combat_."),
+                L.t("*Alt + right click* works again when the ~wheel~ is on Alt: press both together.",
+                        "*Alt + clic droit* remarche quand la ~roue~ est sur Alt : appuie sur les deux ensemble."))));
+        all.add(new Section(v, "Distant Horizons", List.of(
+                L.t("*Version 3.5.0*: it no longer fills the game log with ~errors~ with the camera of the mod or a *shader*.",
+                        "*Version 3.5.0* : il ne remplit plus le journal du jeu d'~erreurs~ avec la caméra du mod ou un *shader*."))));
+        all.add(new Section(v, L.t("HD skins", "Skins HD"), List.of(
+                L.t("*Weapon on your back*: it now shows its ^skin^, not the base sword.",
+                        "*Arme dans le dos* : elle montre maintenant son ^skin^, plus l'épée de base."),
+                L.t("*Dark King Crown* and *Thunder Kanabo* in _HD_, in the style of the original, with finer lightning. (Menu > Skins > All armors in HD)",
+                        "*Dark King Crown* et *Thunder Kanabo* en _HD_, dans le style d'origine, avec des éclairs plus fins. (Menu > Skins > Toutes les armures en HD)"))));
+    }
+
+    private static void newest(List<Section> all, String v) {
         all.add(new Section(v, L.t("Time rifts", "Timerifts"), List.of(
                 L.t("From _/exit_ until you arrive, you ^stay still^ under a loading screen that _fades in and out_. The teleport is no longer cancelled.",
                         "Du _/exit_ jusqu'à l'arrivée, tu ^restes immobile^ sous un écran de chargement _en fondu_. La téléportation n'est plus annulée."))));
@@ -121,7 +155,6 @@ final class NewsNotes {
                 L.t("The *kimonos*, *samurai armors* and *Halloween Candlelight* of _/skins_ are now ^in HD^. (Menu > Skins)",
                         "Les *kimonos*, les *armures de samouraï* et la *Halloween Candlelight* de _/skins_ sont ^en HD^. (Menu > Skins)"),
                 L.t("More details on *Fused Zamasu*.", "Plus de détails sur *Zamasu fusionné*."),
-                L.t("The *Zeno outfits* are open to the _staff_ too.", "Les *tenues Zeno* sont aussi ouvertes au _staff_."),
                 L.t("Belts, sides and legs of the outfits ~match better~ when you walk.", "Ceintures, côtés et jambes des tenues ~se suivent mieux~ quand tu marches."))));
         all.add(new Section(v, "Keycraft", List.of(
                 L.t("The _/keyforge_ keys are made *by themselves* with your ^nearby chests^. (/zmpukeys)",
@@ -152,7 +185,6 @@ final class NewsNotes {
         String v = "2.3.8";
         all.add(new Section(v, L.t("Skins update", "Mise à jour des skins"), List.of(
                 armors(),
-                zenoh(),
                 champa(),
                 mask())));
         all.add(new Section(v, L.t("Fixes", "Corrections"), List.of(
@@ -193,11 +225,6 @@ final class NewsNotes {
 
     private static String armors() {
         return L.t("*41 armors* of the server, and *Beerus*, are now in ^HD^. (Menu > Skins)", "*41 armures* du serveur, et *Beerus*, sont maintenant en ^HD^. (Menu > Skins)");
-    }
-
-    private static String zenoh() {
-        return L.t("_Zenoh rank_: *nine outfits* to choose from. Players with the mod see yours.",
-                        "_Rang Zenoh_ : *neuf tenues* au choix. Les joueurs du mod voient la tienne.");
     }
 
     private static String champa() {

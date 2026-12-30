@@ -1,6 +1,7 @@
 package fr.zenkaismputilities;
 
 import com.mojang.blaze3d.pipeline.RenderTarget;
+import com.mojang.blaze3d.pipeline.TextureTarget;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
@@ -30,6 +31,30 @@ public final class GlowHoles {
     private static int used;
     private static BufferBuilder builder;
     private static VertexBuffer buffer;
+    /** Copie de la profondeur de l'image, pour un masque qui utilise d'habitude l'originale. */
+    private static TextureTarget copy;
+    private static boolean lent;
+
+    /** Prépare la copie, seulement s'il y a un effet à effacer. */
+    public static void lend() {
+        RenderTarget main = Minecraft.getInstance().getMainRenderTarget();
+        lent = false;
+        if (used == 0 || !main.isStencilEnabled()) return;
+        if (copy == null) copy = new TextureTarget(main.width, main.height, true, Minecraft.ON_OSX);
+        else if (copy.width != main.width || copy.height != main.height) copy.resize(main.width, main.height, Minecraft.ON_OSX);
+        if (!copy.isStencilEnabled()) copy.enableStencil();
+        copy.copyDepthFrom(main);
+        open(copy);
+        lent = true;
+    }
+
+    public static void giveBack() {
+        lent = false;
+    }
+
+    public static int depth(RenderTarget main) {
+        return lent ? copy.getDepthTextureId() : main.getDepthTextureId();
+    }
 
     /** À chaque nouvelle image. */
     static void clear() {

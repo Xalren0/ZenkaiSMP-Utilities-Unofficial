@@ -29,7 +29,7 @@ public class PresetLogicTest {
 
     @Test
     public void leavesOtherSlotsAlone() {
-        assertNull(PresetLogic.next(Map.of("zeno", "3"), Map.of("head", "crown"), Set.of()));
+        assertNull(PresetLogic.next(Map.of("champa", "1"), Map.of("head", "crown"), Set.of()));
         assertFalse(PresetLogic.same(Map.of("head", ""), Map.of("head", "crown")));
     }
 

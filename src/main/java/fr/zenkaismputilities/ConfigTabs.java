@@ -294,7 +294,45 @@ abstract class ConfigTabs extends ConfigRows {
     }
 
     /** La roue de combat et les présets de sorts. */
+    /** Page ouverte dans l'onglet Combat : les sorts, ou les formes. */
+    private static boolean formPage;
+
     private void combat(Settings s) {
+        if (collecting == null) rows.add((x, y, w) -> {
+            int half = (w - 4) / 2;
+            addRenderableWidget(new Ui.Btn(x, y, half, L.t("Spells", "Sorts"), "", () -> page(false)).lit(!formPage));
+            addRenderableWidget(new Ui.Btn(x + half + 4, y, half, L.t("Forms", "Formes"), "", () -> page(true)).lit(formPage));
+        });
+        // La recherche parcourt les deux pages.
+        if (formPage || collecting != null) forms();
+        if (!formPage || collecting != null) fights(s);
+    }
+
+    private void page(boolean forms) {
+        formPage = forms;
+        rebuildWidgets();
+    }
+
+    private void forms() {
+        section(L.t("Form presets", "Présets de forme"));
+        button(L.t("My form presets", "Mes présets de forme"), "", L.t(
+                "A form, a Kaioken, your Ki and a skins preset, together in one click or one key.",
+                "Une forme, un Kaioken, ton Ki et un préset de skins, ensemble en un clic ou une touche."), () -> open(new FormScreen(this)));
+        for (Forms.Power power : java.util.List.copyOf(Forms.all())) button(power.name, L.t("Launch", "Lancer"), "", () -> Forms.launch(power));
+        button(L.t("Base form", "Forme de base"), "", L.t("Leaves the form and the Kaioken. Your Ki does not change.",
+                "Quitte la forme et le Kaioken. Le Ki ne change pas."), Forms::base);
+        keyRow(L.t("Next form preset", "Préset de forme suivant"), L.t("One key to go from one preset to the next, in the order of the list. Delete removes it.",
+                "Une seule touche pour passer d'un préset au suivant, dans l'ordre de la liste. Suppr l'enlève."), ClientEvents.NEXT_FORM);
+        keyRow(L.t("Forms menu key", "Touche du menu des formes"), L.t("Opens your form presets. No key at first. Delete: removes the key.",
+                "Ouvre tes présets de forme. Aucune touche au départ. Suppr : enlève la touche."), ClientEvents.FORMS);
+    }
+
+    private void fights(Settings s) {
+        section(L.t("Ki blast", "Ki blast"));
+        toggle(L.t("Right click with a senzu", "Clic droit avec un senzu"), s.senzuClick, L.t(
+                "A senzu in your left hand: a right click fires a ki blast. Sneak and right click to eat the senzu.",
+                "Un senzu en main gauche : un clic droit lance un ki blast. Accroupis-toi et fais un clic droit pour manger le senzu."),
+                () -> s.senzuClick = !s.senzuClick);
         section(L.t("Spell presets", "Présets de sorts"));
         button(L.t("My spell presets", "Mes présets de sorts"), "", L.t(
                 "Save the spells of your 8 DragonMineZ slots, and equip them all again in one click.",
@@ -714,21 +752,6 @@ abstract class ConfigTabs extends ConfigRows {
         ClientEvents.resetAllKeys();
     }
 
-    private static String zenoName(int skin) {
-        return switch (skin) {
-            case 1 -> "1. Anime";
-            case 2 -> L.t("2. Night", "2. Nuit");
-            case 3 -> L.t("3. Divine", "3. Divin");
-            case 4 -> L.t("4. Emperor", "4. Empereur");
-            case 5 -> L.t("5. Gladiator", "5. Gladiateur");
-            case 6 -> L.t("6. Fighter", "6. Combattant");
-            case 7 -> L.t("7. Olympian", "7. Olympien");
-            case 8 -> L.t("8. Pharaoh", "8. Pharaon");
-            case 9 -> L.t("9. Guardian", "9. Gardien");
-            default -> onOff(false);
-        };
-    }
-
     /** Les tenues : Skins les dessine et les montre aux autres joueurs du mod. */
     private void skins(Settings s) {
         section(L.t("Preview and presets", "Aperçu et présets"));
@@ -746,12 +769,6 @@ abstract class ConfigTabs extends ConfigRows {
             if (minecraft.player == null || Preview.empty()) open(new WardrobeScreen(this));
             else PhotoMode.startDressed();
         });
-        section(L.t("Zenoh rank and staff", "Rang Zenoh et staff"));
-        if (Skins.zenoh() || collecting != null) button(L.t("Zeno outfit", "Tenue Zeno"), zenoName(s.zenoSkin), L.t(
-                "Drawn over your armor, with a chestplate and leggings on. Your real armor does not change. Players with the mod see it.",
-                "Dessinée par-dessus ton armure, avec un plastron et des jambières. Ta vraie armure ne change pas. Les joueurs du mod la voient."),
-                () -> s.zenoSkin = (s.zenoSkin + 1) % (Skins.ZENOS + 1));
-        else note(L.t("Wear your Zenoh or staff tag once (/tags)", "Porte une fois ton tag Zenoh ou staff (/tags)"));
         section(L.t("Gods of destruction", "Dieux de la destruction"));
         toggle(L.t("Beerus in HD", "Beerus en HD"), s.beerusHd, L.t(
                 "The Beerus armor redrawn in HD, on every player. Only you see it.",
@@ -759,6 +776,13 @@ abstract class ConfigTabs extends ConfigRows {
         toggle(L.t("Champa instead of Beerus", "Champa au lieu de Beerus"), s.champaSkin, L.t(
                 "When you wear the Beerus armor, with a chestplate and leggings on. Players with the mod see it.",
                 "Quand tu portes l'armure de Beerus, avec un plastron et des jambières. Les joueurs du mod la voient."), () -> s.champaSkin = !s.champaSkin);
+        OutfitPack pack = OutfitPack.ADDED;
+        if (pack != null) {
+            section(pack.section());
+            if (pack.allowed() || collecting != null) button(pack.title(), pack.chosen() == 0 ? onOff(false) : pack.name(pack.chosen()), pack.help(),
+                    () -> pack.choose((pack.chosen() + 1) % (pack.count() + 1)));
+            else note(pack.locked());
+        }
         section(L.t("Other armors", "Autres armures"));
         toggle(L.t("All armors in HD", "Toutes les armures en HD"), s.armorsHd, L.t(
                 "The server armors and /skins outfits that were still blurry, redrawn in the style of the others. Only you see it.",

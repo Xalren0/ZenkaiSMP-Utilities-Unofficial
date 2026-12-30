@@ -105,6 +105,35 @@ final class Features {
         List<Feature> list = new ArrayList<>();
         String talk = L.t("Chat tabs and emotes", "Onglets et émotes du chat");
         String steady = L.t("Steady camera", "Caméra sans tremblement"), dungeons = L.t("Dungeons", "Donjons"), find = L.t("Find a setting", "Trouver un réglage");
+        list.add(new Feature("2.6", "minecraft:nether_star", L.t("Form presets", "Présets de forme"),
+                L.t("Your form, your Kaioken, your Ki and your outfit change together, in one click or with one key per preset. Menu > Combat > Forms.",
+                        "Ta forme, ton Kaioken, ton Ki et ta tenue changent ensemble, en un clic ou avec une touche par préset. Menu > Combat > Formes."),
+                null, null));
+        list.add(new Feature("2.6", "minecraft:compass", L.t("Move the tabs of the menu", "Déplace les onglets du menu"),
+                L.t("Drag an icon of the menu to put it where you want, even in another category. The cards of Auto menus move too. Your order is kept.",
+                        "Glisse une icône du menu pour la mettre où tu veux, même dans une autre catégorie. Les cartes de Menus auto se déplacent aussi. Ton ordre est gardé."),
+                find, null,
+                new Tip(L.t("Drag an icon", "Glisse une icône"), L.t("Moves the tab. Original order: Customize > Icons.", "Déplace l'onglet. Ordre d'origine : Personnalisation > Icônes."))));
+        list.add(new Feature("2.6", "minecraft:painting", L.t("A menu that fits every screen", "Un menu adapté à tous les écrans"),
+                L.t("The icons of the menu no longer overlap, whatever the size of the window and the GUI scale.",
+                        "Les icônes du menu ne se chevauchent plus, quelle que soit la taille de la fenêtre et l'échelle de l'interface."),
+                null, null));
+        list.add(new Feature("2.6", "minecraft:golden_helmet", L.t("Crown and kanabo in HD", "Couronne et kanabo en HD"),
+                L.t("The Dark King Crown and the Thunder Kanabo in HD, in the style of the original, on every player. The lightning of the kanabo is finer and also on its sides. Menu > Skins > All armors in HD.",
+                        "La Dark King Crown et le Thunder Kanabo en HD, dans le style d'origine, sur tous les joueurs. Les éclairs du kanabo sont plus fins, aussi sur les côtés. Menu > Skins > Toutes les armures en HD."),
+                null, null));
+        list.add(new Feature("2.6", "minecraft:armor_stand", L.t("Wardrobe piece by piece", "Garde-robe pièce par pièce"),
+                L.t("Keep your armor on and choose the look of the head, chest, leggings and boots one by one. Players with the mod see it. A piece unlocks after 3 minutes worn or stored in your vaults and chosen chests, or at once when you buy it in /ah or /gemshop. Menu > Skins > Wardrobe.",
+                        "Garde ton armure et choisis l'apparence de la tête, du torse, des jambières et des bottes une par une. Les joueurs du mod la voient. Une pièce se débloque après 3 minutes portée ou rangée dans tes vaults et tes coffres choisis, ou tout de suite si tu l'achètes dans /ah ou /gemshop. Menu > Skins > Garde-robe."),
+                null, null));
+        list.add(new Feature("2.6", "dragonminez:senzu_bean", L.t("Ki blast in one click", "Ki blast en un clic"),
+                L.t("With a senzu in your left hand, a right click fires a ki blast. Turn it on in Menu > Combat. Alt + right click also works again with the wheel on Alt.",
+                        "Avec un senzu en main gauche, un clic droit lance un ki blast. Active-le dans Menu > Combat. Alt + clic droit remarche aussi avec la roue sur Alt."),
+                null, null));
+        list.add(new Feature("2.6", "dragonminez:brave_sword", L.t("Your weapon skin on your back", "Le skin de ton arme dans le dos"),
+                L.t("Z Sword, Brave Sword and Power Pole: put away, the weapon keeps its skin. For other players, once you have seen it in their hand.",
+                        "Z Sword, Brave Sword et Power Pole : rangée dans le dos, l'arme garde son skin. Pour les autres joueurs, dès que tu l'as vue dans leur main."),
+                null, null));
         list.add(new Feature("2.5", "minecraft:clock", L.t("A smoother way back to the time rifts", "Un retour aux timerifts plus doux"),
                 L.t("From /exit until you arrive, you stay still under a loading screen that fades in and out, so the teleport is no longer cancelled. Menu > Automations.",
                         "Du /exit jusqu'à l'arrivée, tu restes immobile sous un écran de chargement en fondu : la téléportation n'est plus annulée. Menu > Automatismes."),
@@ -130,8 +159,8 @@ final class Features {
                         "Près de tes coffres, fabrique tout seul les clés de /keyforge et, si tu veux, les vend une par une à ton prix. Menu > Menus auto, ou /zmpukeys."),
                 null, null));
         list.add(new Feature("2.4.2", "minecraft:golden_chestplate", L.t("Skins in HD", "Skins en HD"),
-                L.t("Kimonos, samurai armors and Halloween Candlelight from /skins in HD, and Zeno outfits for the staff too. Menu > Skins.",
-                        "Les kimonos, les armures de samouraï et la Halloween Candlelight de /skins en HD, et les tenues Zeno aussi pour le staff. Menu > Skins."),
+                L.t("Kimonos, samurai armors and Halloween Candlelight from /skins in HD. Menu > Skins.",
+                        "Les kimonos, les armures de samouraï et la Halloween Candlelight de /skins en HD. Menu > Skins."),
                 null, null));
         list.add(new Feature("2.4.2", "minecraft:clock", L.t("Fewer interruptions", "Moins d'interruptions"),
                 L.t("No more commands sent when you enter a dungeon, no window over your farm, and a calmer return to the time rifts.",
@@ -155,10 +184,6 @@ final class Features {
                 L.t("41 armors of the server that were still blurry, and Beerus, are redrawn in the style of the others. Menu > Skins.",
                         "41 armures du serveur encore floues, et celle de Beerus, sont redessinées dans le style des autres. Menu > Skins."),
                 null, new Choice(() -> s.armorsHd, v -> s.armorsHd = v)));
-        list.add(new Feature("2.3.8", "minecraft:nether_star", L.t("Zeno outfits", "Tenues Zeno"),
-                L.t("Nine outfits for the players with the Zenoh rank, seen by everyone who has the mod. Menu > Skins.",
-                        "Neuf tenues pour les joueurs du rang Zenoh, visibles par tous ceux qui ont le mod. Menu > Skins."),
-                null, null));
         list.add(new Feature("2.3.7", "minecraft:fire_charge", L.t("Spell wheel", "Roue des sorts"),
                 L.t("One key instead of eight: hold it, flick the mouse towards a technique, and it is cast. The wheel shows by itself the techniques of your 8 DragonMineZ slots, their colors and their cooldowns.",
                         "Une touche au lieu de huit : maintiens-la, un petit geste de souris vers un sort, et il part. La roue montre toute seule les sorts de tes 8 emplacements DragonMineZ, leurs couleurs et leur temps de recharge."),

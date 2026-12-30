@@ -1,5 +1,26 @@
 # Changelog
 
+## 2.6
+
+New since 2.5:
+
+### New
+
+- **Form presets:** your form, your Kaioken, your Ki and a skins preset change together, in one click, from the wheel or with one key per preset. Menu > Combat > Forms.
+- **Wardrobe piece by piece:** keep your armor on and choose the look of the head, chest, leggings and boots one by one, or hide a piece with Wear nothing. Players with the mod see it, the others see your real armor. A piece unlocks after 3 minutes worn or stored in your vaults and chosen chests, or at once when you buy it in /ah or /gemshop. Presets keep it too. Menu > Skins > Wardrobe.
+- **Your own menu order:** drag an icon of the menu (key 9) to put it where you want, even in another category. The cards of Auto menus move too. To go back: Customize > Icons > Original menu.
+- **HD skins:** the Dark King Crown and the Thunder Kanabo are now in HD, in the style of the original, on every player. The lightning of the kanabo is finer and also on its sides. Menu > Skins > All armors in HD.
+- **Ki blast in one click:** with a senzu in your left hand, a right click fires a ki blast. Sneak and right click to eat the senzu. Off by default, turn it on in menu > Combat.
+
+### Fixes
+
+- **Ki blast:** Alt + right click works again when the wheel is on Alt: press both together. The wheel used to block it.
+- **Weapon on the back:** a Z Sword, Brave Sword or Power Pole with a skin now shows that skin on the back, not the base weapon. For other players, it works once you have seen the weapon in their hand.
+- **Menu:** the icons no longer overlap on some screens and GUI scales, for example a Full HD screen with GUI scale 3. In a small window, the picture on the left hides itself so everything fits.
+- **Outfits:** the glow of a transformed player should no longer draw streaks of light on outfits seen from the back or the front.
+- **Angel aura:** armor capes are now part of the outline, and the particles of weapons and wings no longer get their own halo.
+- **Distant Horizons 3.5.0:** it no longer fills the game log with errors when the camera of the mod or a shader pack is on.
+
 ## 2.5
 
 New since 2.4.2:
@@ -29,11 +50,10 @@ New since 2.4.1:
 - **Favorite items** (menu > Auto menus): choose items you can no longer drop, with the drop key, with Ctrl, or by clicking outside a menu. A small star shows them in your inventory. A favorite always wins over Auto drop. You can also set a key that adds or removes the item under the mouse. Dying and server commands are not affected.
 - **Keycraft** (menu > Auto menus, `/zmpukeys`, or the button on `/keyforge`): stand near your chests, choose the keys, and the mod takes the materials it needs and makes the keys by itself. Blocks are used too. It can then sell the keys one by one in `/ah` at your price (off by default). It only starts when you click, and closing the menu stops it.
 - **/skins outfits in HD** (menu > Skins): the four kimonos, the five samurai armors and the Halloween Candlelight are redrawn in the style of the other HD armors. Fused Zamasu has more details too. Only you see it.
-- **Zeno outfits for the staff:** they are no longer only for the Zenoh rank. Wear your staff tag once and they open.
 
 ### Fixes
 
-- **Outfits:** belts, sides and the inside of the legs match better when you walk, on the Zeno outfits, Champa, Beerus and several HD armors.
+- **Outfits:** belts, sides and the inside of the legs match better when you walk, on Champa, Beerus and several HD armors.
 - **Dungeons:** the mod no longer sends a command several times when you enter one.
 - **Farm:** the Money Tournament window waits for the end of your auto click instead of stopping it.
 - **Time rifts:** if you move during the return, the mod waits until you stand still before it asks again.
@@ -53,7 +73,6 @@ New since 2.3.7:
 
 - **Skins tab** (menu > Skins): only the look changes, never your real armor.
 - **Server armors in HD:** 41 armors that were still blurry, and Beerus, redrawn in the style of the server's other HD armors. Only you see them. On by default, on/off in the menu.
-- **Zeno outfits:** nine outfits for the players with the Zenoh rank, drawn over a chestplate and leggings. Players who have the mod see your choice.
 - **Champa instead of Beerus** (off by default): when you wear the Beerus armor. Players who have the mod see it.
 - **Doom cape without its mask** (off by default): only the cape and the hood stay. Players who have the mod see you without it too.
 - **Capes and the Gambler's Coat:** a cape no longer goes through a long coat worn under it.

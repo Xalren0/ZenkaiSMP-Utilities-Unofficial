@@ -499,7 +499,7 @@ Sounds	Sonidos	Sons
 Icons	Iconos	Ícones
 Original theme	Tema original	Tema original
 Original sounds	Sonidos originales	Sons originais
-Original menu icons	Iconos originales del menú	Ícones originais do menu
+Original menu	Menú original	Menu original
 Read my trophies	Leer mis trofeos	Ler meus troféus
 The mod's own theme, for everyone.	El tema del mod, para todos.	O tema do mod, para todos.
 Unlocked with your Legendary trophy.	Desbloqueado con tu trofeo Legendary.	Desbloqueado com seu troféu Legendary.
@@ -958,7 +958,6 @@ Yours, crafted in one click	Las tuyas, fabricadas en un clic	As suas, fabricadas
 Everything your base holds	Todo lo que guarda tu base	Tudo o que sua base guarda
 What you destroyed, and the loot	Lo que destruiste, y el botín	O que você destruiu, e o loot
 Their settings: automatic blocks, buttons, tracker.	Sus ajustes: bloques automáticos, botones, registro.	Os ajustes deles: blocos automáticos, botões, registro.
-Choose what to do	Elige qué hacer	Escolha o que fazer
 All the auto menus in one place	Todos los menús auto en un solo lugar	Todos os menus auto em um só lugar
 The Sell icon of the mod menu becomes Auto menus: sell, smelt, blocks, recipes, chests and planets. Auto craft and Planets also join your wheel.	El icono Venta del menú del mod pasa a ser Menús auto: venta, fundición, bloques, recetas, cofres y planetas. Auto craft y Planets también se unen a tu rueda.	O ícone Venda do menu do mod vira Menus auto: venda, fundição, blocos, receitas, baús e planetas. Auto craft e Planets também entram na sua roda.
 In the mod menu, under Tools. One click opens each menu.	En el menú del mod, en Herramientas. Un clic abre cada menú.	No menu do mod, em Ferramentas. Um clique abre cada menu.
@@ -1345,18 +1344,8 @@ No automatic command right after a *teleport* or a *lobby change*.	Ningún coman
 Type _/zmputils_ to open the menu. To read this again: *Info > What's new*.	Escribe _/zmputils_ para abrir el menú. Para volver a leerlo: *Info > Novedades*.	Digite _/zmputils_ para abrir o menu. Para reler: *Infos > Novidades*.
 Fixes	Correcciones	Correções
 Update	Actualización	Atualização
-2. Night	2. Noche	2. Noite
-3. Divine	3. Divino	3. Divino
-4. Emperor	4. Emperador	4. Imperador
-5. Gladiator	5. Gladiador	5. Gladiador
-6. Fighter	6. Luchador	6. Lutador
-7. Olympian	7. Olímpico	7. Olímpico
-8. Pharaoh	8. Faraón	8. Faraó
-9. Guardian	9. Guardián	9. Guardião
 Other armors	Otras armaduras	Outras armaduras
 All armors in HD	Todas las armaduras en HD	Todas as armaduras em HD
-Zeno outfit	Traje de Zeno	Traje do Zeno
-Drawn over your armor, with a chestplate and leggings on. Your real armor does not change. Players with the mod see it.	Se dibuja sobre tu armadura, con peto y pantalones puestos. Tu armadura real no cambia. Los jugadores con el mod lo ven.	Desenhado por cima da sua armadura, com peitoral e calças. Sua armadura real não muda. Os jogadores com o mod veem.
 Gods of destruction	Dioses de la destrucción	Deuses da destruição
 Beerus in HD	Beerus en HD	Beerus em HD
 The Beerus armor redrawn in HD, on every player. Only you see it.	La armadura de Beerus redibujada en HD, en todos los jugadores. Solo tú la ves.	A armadura do Beerus redesenhada em HD, em todos os jogadores. Só você vê.
@@ -1368,11 +1357,8 @@ Reset skins	Restablecer los skins	Redefinir as skins
 No outfit, and the Doom mask comes back.	Sin traje, y la máscara de Doom vuelve.	Sem traje, e a máscara do Doom volta.
 Armors in HD	Armaduras en HD	Armaduras em HD
 41 armors of the server that were still blurry, and Beerus, are redrawn in the style of the others. Menu > Skins.	41 armaduras del servidor que aún se veían borrosas, y la de Beerus, están redibujadas en el estilo de las demás. Menú > Skins.	41 armaduras do servidor que ainda estavam borradas, e a do Beerus, foram redesenhadas no estilo das outras. Menu > Skins.
-Zeno outfits	Trajes de Zeno	Trajes do Zeno
-Nine outfits for the players with the Zenoh rank, seen by everyone who has the mod. Menu > Skins.	Nueve trajes para los jugadores con el rango Zenoh, visibles para todos los que tienen el mod. Menú > Skins.	Nove trajes para os jogadores com o rank Zenoh, vistos por todos que têm o mod. Menu > Skins.
 Skins update	Actualización de skins	Atualização de skins
 *41 armors* of the server, and *Beerus*, are now in ^HD^. (Menu > Skins)	*41 armaduras* del servidor, y *Beerus*, ahora están en ^HD^. (Menú > Skins)	*41 armaduras* do servidor, e *Beerus*, agora estão em ^HD^. (Menu > Skins)
-_Zenoh rank_: *nine outfits* to choose from. Players with the mod see yours.	_Rango Zenoh_: *nueve trajes* a elegir. Los jugadores con el mod ven el tuyo.	_Rank Zenoh_: *nove trajes* para escolher. Os jogadores com o mod veem o seu.
 *Champa* instead of Beerus, when you wear his armor.	*Champa* en vez de Beerus, cuando llevas su armadura.	*Champa* no lugar do Beerus, quando você usa a armadura dele.
 *Doom capes*: you can hide the mask and keep the hood.	*Capas de Doom*: puedes ocultar la máscara y conservar la capucha.	*Capas do Doom*: você pode esconder a máscara e manter o capuz.
 ~Capes~ no longer go through the *Gambler's Coat*.	Las ~capas~ ya no atraviesan el *Gambler's Coat*.	As ~capas~ não atravessam mais o *Gambler's Coat*.
@@ -1420,7 +1406,6 @@ Only what you own.	Solo lo que tienes.	Só o que você tem.
 Take off	Quitar todo	Tirar tudo
 Stops trying: back to what you really wear.	Termina la prueba: vuelve a lo que llevas de verdad.	Encerra a prévia: volta ao que você usa de verdade.
 Save as preset	Guardar ajuste	Salvar conjunto
-Keeps the accessories, halo, cape and aura shown on the character. Not the armor: it is a real item.	Guarda los accesorios, el halo, la capa y el aura que muestra el personaje. La armadura no: es un objeto real.	Guarda os acessórios, o halo, a capa e a aura mostrados no personagem. A armadura não: é um item real.
 Put on	Poner	Usar
 Take it off	Quitar	Tirar
 Really changes it on the server.	Lo cambia de verdad en el servidor.	Troca de verdade no servidor.
@@ -1473,7 +1458,6 @@ With *shaders*: ~auras~, _/profile_ effects, boss energy balls and galaxy planet
 Dungeon Shop	Tienda mazmorra	Loja masmorra
 Gem Shop	Tienda de gemas	Loja de gemas
 All outfits	Todas	Todas
-Only the outfits sold in /dungeonshop, then in /gemshop.	Solo la ropa que se vende en /dungeonshop, luego en /gemshop.	Só as roupas vendidas em /dungeonshop, depois em /gemshop.
 Open /%s once	Abre /%s una vez	Abra /%s uma vez
 Its outfits then show here, with their price.	Su ropa aparece luego aquí, con su precio.	As roupas aparecem aqui depois, com o preço.
 The outfits of _/dungeonshop_ and _/gemshop_ have their own filter, with their *price*. (Open each shop once)	La ropa de _/dungeonshop_ y _/gemshop_ tiene su filtro, con su *precio*. (Abre cada tienda una vez)	As roupas de _/dungeonshop_ e _/gemshop_ têm seu filtro, com o *preço*. (Abra cada loja uma vez)
@@ -1554,13 +1538,10 @@ No more commands sent when you enter a dungeon, no window over your farm, and a 
 *Time rifts*: if you move, the return waits until you stand still.	*Timerifts*: si te mueves, el regreso espera a que te quedes quieto.	*Timerifts*: se você se mover, a volta espera você ficar parado.
 *Chat tabs*: private messages, clan and your name stay longer in the history.	*Pestañas del chat*: los mensajes privados, el clan y tu nombre duran más en el historial.	*Abas do chat*: mensagens privadas, clã e seu nome ficam mais tempo no histórico.
 Outfits	Trajes	Trajes
-The *Zeno outfits* are open to the _staff_ too.	Los *trajes Zeno* también están abiertos al _staff_.	Os *trajes Zeno* também estão abertos ao _staff_.
 Belts, sides and legs of the outfits ~match better~ when you walk.	Cinturones, lados y piernas de los trajes ~encajan mejor~ al caminar.	Cintos, lados e pernas dos trajes ~combinam melhor~ ao andar.
-Zenoh rank and staff	Rango Zenoh y staff	Rank Zenoh e staff
-Wear your Zenoh or staff tag once (/tags)	Lleva una vez tu tag Zenoh o de staff (/tags)	Use uma vez sua tag Zenoh ou de staff (/tags)
 The server armors and /skins outfits that were still blurry, redrawn in the style of the others. Only you see it.	Las armaduras del servidor y los trajes de /skins que aún se veían borrosos, redibujados en el estilo de los demás. Solo tú los ves.	As armaduras do servidor e os trajes de /skins que ainda estavam borrados, redesenhados no estilo dos outros. Só você vê.
 Skins in HD	Skins en HD	Skins em HD
-Kimonos, samurai armors and Halloween Candlelight from /skins in HD, and Zeno outfits for the staff too. Menu > Skins.	Los kimonos, las armaduras de samurái y la Halloween Candlelight de /skins en HD, y los trajes Zeno también para el staff. Menú > Skins.	Os kimonos, as armaduras de samurai e a Halloween Candlelight de /skins em HD, e os trajes Zeno também para o staff. Menu > Skins.
+Kimonos, samurai armors and Halloween Candlelight from /skins in HD. Menu > Skins.	Los kimonos, las armaduras de samurái y la Halloween Candlelight de /skins en HD. Menú > Skins.	Os kimonos, as armaduras de samurai e a Halloween Candlelight de /skins em HD. Menu > Skins.
 The *kimonos*, *samurai armors* and *Halloween Candlelight* of _/skins_ are now ^in HD^. (Menu > Skins)	Los *kimonos*, las *armaduras de samurái* y la *Halloween Candlelight* de _/skins_ ya están ^en HD^. (Menú > Skins)	Os *kimonos*, as *armaduras de samurai* e a *Halloween Candlelight* de _/skins_ agora estão ^em HD^. (Menu > Skins)
 More details on *Fused Zamasu*.	Más detalles en *Zamasu fusionado*.	Mais detalhes no *Zamasu fundido*.
 A smoother way back to the time rifts	Una vuelta más suave a las timerifts	Uma volta mais suave às timerifts
@@ -1584,3 +1565,105 @@ ON: the slot you hold shows how many you have in your whole inventory. OFF: only
 Keep /nv after a teleport	Mantener /nv tras un teletransporte	Manter /nv após um teleporte
 When a teleport or a lobby change makes you lose the night vision, sends /nv again until it is back, twice at most. Never in a dungeon, a time rift or a fight.	Cuando un teletransporte o un cambio de lobby te quita la visión nocturna, envía /nv de nuevo hasta que vuelve, dos veces como máximo. Nunca en una mazmorra, una timerift o un combate.	Quando um teleporte ou uma troca de lobby tira a visão noturna, envia /nv de novo até ela voltar, duas vezes no máximo. Nunca em uma masmorra, uma timerift ou um combate.
 *Distant Horizons 3.5.0*: the far terrain shows again, with or without *shaders*.	*Distant Horizons 3.5.0*: el terreno lejano se ve de nuevo, con o sin *shaders*.	*Distant Horizons 3.5.0*: o terreno distante aparece de novo, com ou sem *shaders*.
+Menu and glow	Menú y contorno luminoso	Menu e contorno luminoso
+*Menu*: the icons no longer sit ~on top of each other~ on some screens and GUI scales.	*Menú*: los iconos ya no quedan ~uno encima del otro~ en algunas pantallas y escalas de interfaz.	*Menu*: os ícones não ficam mais ~um em cima do outro~ em algumas telas e escalas de interface.
+*Glow*: the ~streaks of light~ on outfits seen from the back or the front.	*Contorno luminoso*: las ~rayas de luz~ en los trajes vistos de espaldas o de frente.	*Contorno luminoso*: os ~riscos de luz~ nos trajes vistos de costas ou de frente.
+A menu that fits every screen	Un menú para todas las pantallas	Um menu para todas as telas
+The icons of the menu no longer overlap, whatever the size of the window and the GUI scale.	Los iconos del menú ya no se superponen, sea cual sea el tamaño de la ventana y la escala de la interfaz.	Os ícones do menu não se sobrepõem mais, seja qual for o tamanho da janela e a escala da interface.
+*Angel aura*: capes are part of the outline, and weapon and wing ~particles~ no longer get a halo.	*Aura de los Angel*: las capas forman parte del contorno, y las ~partículas~ de las armas y las alas ya no tienen halo.	*Aura dos Angel*: as capas fazem parte do contorno, e as ~partículas~ das armas e das asas não têm mais halo.
+HD skins	Skins HD	Skins HD
+*Dark King Crown* and *Thunder Kanabo* in _HD_, in the style of the original, with finer lightning. (Menu > Skins > All armors in HD)	*Dark King Crown* y *Thunder Kanabo* en _HD_, al estilo original, con rayos más finos. (Menú > Skins > Todas las armaduras en HD)	*Dark King Crown* e *Thunder Kanabo* em _HD_, no estilo original, com raios mais finos. (Menu > Skins > Todas as armaduras em HD)
+Crown and kanabo in HD	Corona y kanabo en HD	Coroa e kanabo em HD
+The Dark King Crown and the Thunder Kanabo in HD, in the style of the original, on every player. The lightning of the kanabo is finer and also on its sides. Menu > Skins > All armors in HD.	La Dark King Crown y el Thunder Kanabo en HD, al estilo original, en todos los jugadores. Los rayos del kanabo son más finos, también a los lados. Menú > Skins > Todas las armaduras en HD.	A Dark King Crown e o Thunder Kanabo em HD, no estilo original, em todos os jogadores. Os raios do kanabo são mais finos, também nos lados. Menu > Skins > Todas as armaduras em HD.
+Click to open, drag to move	Haz clic para abrir, arrastra para mover	Clique para abrir, arraste para mover
+Drag it to move it.	Arrástralo para moverlo.	Arraste para mover.
+Move the tabs of the menu	Mueve las pestañas del menú	Mova as abas do menu
+Drag an icon of the menu to put it where you want, even in another category. The cards of Auto menus move too. Your order is kept.	Arrastra un icono del menú para ponerlo donde quieras, incluso en otra categoría. Las tarjetas de Menús auto también se mueven. Tu orden se guarda.	Arraste um ícone do menu para colocá-lo onde quiser, até em outra categoria. Os cartões de Menus auto também se movem. Sua ordem fica guardada.
+Drag an icon	Arrastra un icono	Arraste um ícone
+Moves the tab. Original order: Customize > Icons.	Mueve la pestaña. Orden original: Personalizar > Iconos.	Move a aba. Ordem original: Personalizar > Ícones.
+*Your order*: drag an icon of the menu ^where you want^, even in another category. The cards of Auto menus move too.	*Tu orden*: arrastra un icono del menú ^donde quieras^, incluso a otra categoría. Las tarjetas de Menús auto también se mueven.	*Sua ordem*: arraste um ícone do menu ^para onde quiser^, até em outra categoria. Os cartões de Menus auto também se movem.
+Your weapon skin on your back	El skin de tu arma en la espalda	O skin da sua arma nas costas
+Z Sword, Brave Sword and Power Pole: put away, the weapon keeps its skin. For other players, once you have seen it in their hand.	Z Sword, Brave Sword y Power Pole: guardada en la espalda, el arma conserva su skin. Para los demás jugadores, cuando la hayas visto en su mano.	Z Sword, Brave Sword e Power Pole: guardada nas costas, a arma mantém o skin. Para os outros jogadores, depois de vê-la na mão deles.
+*Weapon on your back*: it now shows its ^skin^, not the base sword.	*Arma en la espalda*: ahora muestra su ^skin^, no la espada base.	*Arma nas costas*: agora mostra o ^skin^, não a espada base.
+*Version 3.5.0*: it no longer fills the game log with ~errors~ with the camera of the mod or a *shader*.	*Versión 3.5.0*: ya no llena el registro del juego de ~errores~ con la cámara del mod o un *shader*.	*Versão 3.5.0*: não enche mais o log do jogo de ~erros~ com a câmera do mod ou um *shader*.
+Ki blast	Ki blast	Ki blast
+Right click with a senzu	Clic derecho con un senzu	Clique direito com um senzu
+A senzu in your left hand: a right click fires a ki blast. Sneak and right click to eat the senzu.	Un senzu en la mano izquierda: un clic derecho lanza un ki blast. Agáchate y haz clic derecho para comer el senzu.	Um senzu na mão esquerda: um clique direito lança um ki blast. Agache e clique com o direito para comer o senzu.
+Ki blast in one click	Ki blast en un clic	Ki blast em um clique
+*Alt + right click* works again when the ~wheel~ is on Alt: press both together.	*Alt + clic derecho* vuelve a funcionar cuando la ~rueda~ está en Alt: pulsa los dos a la vez.	*Alt + clique direito* volta a funcionar quando a ~roda~ está no Alt: aperte os dois juntos.
+%s: not unlocked	%s: no desbloqueado	%s: não desbloqueado
+%s: ready	%s: listo	%s: pronto
+%s: stopped	%s: detenido	%s: parado
+Already in your wheel.	Ya está en tu rueda.	Já está na sua roda.
+Also removes its shortcut from the wheel.	También quita su atajo de la rueda.	Também tira o atalho da roda.
+Also used: %s	También usada: %s	Também usada: %s
+As I am now	Como estoy ahora	Como estou agora
+Base form	Forma base	Forma base
+Click: launch. Pencil: edit.	Clic: lanzar. Lápiz: editar.	Clique: lançar. Lápis: editar.
+Do not change	No cambiar	Não mudar
+DragonMineZ changed: the form presets no longer work.	DragonMineZ cambió: los ajustes de forma ya no funcionan.	O DragonMineZ mudou: os conjuntos de forma não funcionam mais.
+DragonMineZ is not ready yet.	DragonMineZ aún no está listo.	O DragonMineZ ainda não está pronto.
+Edit a preset	Editar un ajuste	Editar um conjunto
+Esc: cancel. Delete: remove.	Esc: cancelar. Supr: quitar.	Esc: cancelar. Delete: tirar.
+Form	Forma	Forma
+Form unchanged	Forma sin cambios	Forma sem mudança
+Forms	Formas	Formas
+Icon	Icono	Ícone
+Immediate transformation	Transformación inmediata	Transformação imediata
+Ki at %s%%	Ki al %s%%	Ki em %s%%
+Ki at maximum	Ki al máximo	Ki no máximo
+Ki limit refused	Límite de Ki rechazado	Limite de Ki recusado
+Ki not fully charged	Ki sin cargar del todo	Ki não carregado por completo
+Ki stopped at %s%%	Ki detenido al %s%%	Ki parado em %s%%
+Ki unchanged	Ki sin cambios	Ki sem mudança
+Launch	Lanzar	Lançar
+Launches this preset in one press, even if another one is active.	Lanza este ajuste con una pulsación, aunque otro esté activo.	Lança este conjunto com um toque, mesmo com outro ativo.
+Leaves the form and the Kaioken. Your Ki does not change.	Quita la forma y el Kaioken. Tu Ki no cambia.	Sai da forma e do Kaioken. Seu Ki não muda.
+Makes a preset with your current form and Kaioken. You can then change everything.	Crea un ajuste con tu forma y tu Kaioken actuales. Luego puedes cambiarlo todo.	Cria um conjunto com sua forma e seu Kaioken atuais. Depois você pode mudar tudo.
+New	Nuevo	Novo
+No form preset named %s	Ningún ajuste de forma llamado %s	Nenhum conjunto de forma chamado %s
+No form preset yet: menu > Combat > Forms.	Aún no hay ajustes de forma: menú > Combate > Formas.	Ainda não há conjuntos de forma: menu > Combate > Formas.
+No preset.	Ningún ajuste.	Nenhum conjunto.
+No skins preset yet.	Aún no hay ajustes de skins.	Ainda não há conjuntos de skins.
+Not unlocked yet.	Aún no desbloqueado.	Ainda não desbloqueado.
+On top	Encima	Por cima
+One key to go from one preset to the next, in the order of the list. Delete removes it.	Una tecla para pasar de un ajuste al siguiente, en el orden de la lista. Supr la quita.	Uma tecla para passar de um conjunto ao próximo, na ordem da lista. Delete tira a tecla.
+Released power. Below the maximum, the limit of DragonMineZ is set to this percentage; at the maximum, it is removed.	Poder liberado. Por debajo del máximo, el límite de DragonMineZ se fija en este porcentaje; al máximo, se quita.	Poder liberado. Abaixo do máximo, o limite do DragonMineZ fica nesta porcentagem; no máximo, ele é retirado.
+Right now	Ahora mismo	Agora
+Skins preset put on at the same time. Click for the next one. They are made in Menu > Skins.	Ajuste de skins que se pone a la vez. Clic para el siguiente. Se hacen en Menú > Skins.	Conjunto de skins colocado ao mesmo tempo. Clique para o próximo. São feitos em Menu > Skins.
+Takes your current form and Kaioken.	Toma tu forma y tu Kaioken actuales.	Pega sua forma e seu Kaioken atuais.
+The forms of DragonMineZ cannot be read right now.	Las formas de DragonMineZ no se pueden leer ahora.	As formas do DragonMineZ não podem ser lidas agora.
+To charge: immediate from %s mastery	A cargar: inmediata desde %s de maestría	A carregar: imediata a partir de %s de maestria
+Your wheels are full.	Tus ruedas están llenas.	Suas rodas estão cheias.
+cannot leave the current form	no se puede dejar la forma actual	não dá para sair da forma atual
+max (%s%%)	máx. (%s%%)	máx. (%s%%)
+refused (Ki, mastery or forms that do not go together)	rechazado (Ki, maestría o formas incompatibles)	recusado (Ki, maestria ou formas incompatíveis)
+skins preset %s not found	ajuste de skins %s no encontrado	conjunto de skins %s não encontrado
+unchanged	sin cambios	sem mudança
+My form presets	Mis ajustes de forma	Meus conjuntos de forma
+A form, a Kaioken, your Ki and a skins preset, together in one click or one key.	Una forma, un Kaioken, tu Ki y un ajuste de skins, juntos con un clic o una tecla.	Uma forma, um Kaioken, seu Ki e um conjunto de skins, juntos em um clique ou uma tecla.
+Next form preset	Siguiente ajuste de forma	Próximo conjunto de forma
+Forms menu key	Tecla del menú de formas	Tecla do menu de formas
+Opens your form presets. No key at first. Delete: removes the key.	Abre tus ajustes de forma. Sin tecla al principio. Supr: quita la tecla.	Abre seus conjuntos de forma. Sem tecla no início. Delete: tira a tecla.
+Form presets	Ajustes de forma	Conjuntos de forma
+Your form, your Kaioken, your Ki and your outfit change together, in one click or with one key per preset. Menu > Combat > Forms.	Tu forma, tu Kaioken, tu Ki y tu traje cambian juntos, con un clic o con una tecla por ajuste. Menú > Combate > Formas.	Sua forma, seu Kaioken, seu Ki e seu traje mudam juntos, em um clique ou com uma tecla por conjunto. Menu > Combate > Formas.
+*Form presets*: form, Kaioken, Ki and outfit change ^together^, in one click or _one key_. Menu > Combat > Forms.	*Ajustes de forma*: forma, Kaioken, Ki y traje cambian ^juntos^, con un clic o _una tecla_. Menú > Combate > Formas.	*Conjuntos de forma*: forma, Kaioken, Ki e traje mudam ^juntos^, em um clique ou _uma tecla_. Menu > Combate > Formas.
+Unlocked in the wardrobe: %s	Desbloqueado en el vestuario: %s	Desbloqueado no guarda-roupa: %s
+Whole outfit	Conjunto entero	Traje inteiro
+Only what you unlocked, then what is sold in /dungeonshop, then in /gemshop.	Solo lo que has desbloqueado, luego lo que se vende en /dungeonshop y luego en /gemshop.	Só o que você desbloqueou, depois o que é vendido em /dungeonshop e depois em /gemshop.
+Keeps the accessories, halo, cape, aura and unlocked armor pieces shown on the character.	Guarda los accesorios, el halo, la capa, el aura y las piezas de armadura desbloqueadas que muestra el personaje.	Guarda os acessórios, o halo, a capa, a aura e as peças de armadura desbloqueadas mostrados no personagem.
+Shown over the armor you wear. Players with the mod see it, the others see your real armor.	Se muestra sobre la armadura que llevas. Los jugadores con el mod lo ven, los demás ven tu armadura real.	Mostrado por cima da armadura que você usa. Os jogadores com o mod veem, os outros veem sua armadura real.
+Wear it 3 minutes to unlock it	Llévala 3 minutos para desbloquearla	Use por 3 minutos para desbloquear
+Wardrobe piece by piece	Vestuario pieza por pieza	Guarda-roupa peça por peça
+Keep your armor on and choose the look of the head, chest, leggings and boots one by one. Players with the mod see it. A piece unlocks after 3 minutes worn or stored in your vaults and chosen chests, or at once when you buy it in /ah or /gemshop. Menu > Skins > Wardrobe.	Conserva tu armadura y elige el aspecto de la cabeza, el pecho, las grebas y las botas uno por uno. Los jugadores con el mod lo ven. Una pieza se desbloquea tras 3 minutos puesta o guardada en tus vaults y cofres elegidos, o al instante si la compras en /ah o /gemshop. Menú > Skins > Vestuario.	Mantenha sua armadura e escolha a aparência da cabeça, do peito, das calças e das botas uma por uma. Os jogadores com o mod veem. Uma peça é desbloqueada após 3 minutos usada ou guardada nos seus vaults e baús escolhidos, ou na hora se você comprar em /ah ou /gemshop. Menu > Skins > Guarda-roupa.
+Choose the look of the *head*, *chest*, *leggings* and *boots* ^one by one^, over the armor you wear. Players with the mod see it.	Elige el aspecto de la *cabeza*, el *pecho*, las *grebas* y las *botas* ^uno por uno^, sobre la armadura que llevas. Los jugadores con el mod lo ven.	Escolha a aparência da *cabeça*, do *peito*, das *calças* e das *botas* ^uma por uma^, por cima da armadura que você usa. Os jogadores com o mod veem.
+A piece unlocks after ^3 minutes^ worn or stored in your vaults, or at once when bought in _/ah_ or _/gemshop_.	Una pieza se desbloquea tras ^3 minutos^ puesta o guardada en tus vaults, o al instante si se compra en _/ah_ o _/gemshop_.	Uma peça é desbloqueada após ^3 minutos^ usada ou guardada nos seus vaults, ou na hora se comprada em _/ah_ ou _/gemshop_.
+Chest	Pecho	Peito
+Leggings	Grebas	Calças
+Boots	Botas	Botas
+Locked	Bloqueado	Bloqueado
+Unlocked	Desbloqueado	Desbloqueado
+With a senzu in your left hand, a right click fires a ki blast. Turn it on in Menu > Combat. Alt + right click also works again with the wheel on Alt.	Con un senzu en la mano izquierda, un clic derecho lanza un ki blast. Actívalo en Menú > Combate. Alt + clic derecho también vuelve a funcionar con la rueda en Alt.	Com um senzu na mão esquerda, um clique direito lança um ki blast. Ative em Menu > Combate. Alt + clique direito também volta a funcionar com a roda no Alt.
+A *senzu* in your left hand: a ^right click^ fires a ki blast. Turn it on in _Menu > Combat_.	Un *senzu* en la mano izquierda: un ^clic derecho^ lanza un ki blast. Actívalo en _Menú > Combate_.	Um *senzu* na mão esquerda: um ^clique direito^ lança um ki blast. Ative em _Menu > Combate_.
+Wear nothing	No llevar nada	Não usar nada
+Hides the armor you wear here	Oculta la armadura que llevas aquí	Esconde a armadura que você usa aqui

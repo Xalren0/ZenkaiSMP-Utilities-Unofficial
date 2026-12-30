@@ -64,6 +64,19 @@ public final class Preview {
     static void wear(String id, ItemStack[] pieces) {
         armorId = id;
         armor = pieces;
+        java.util.Arrays.fill(PARTS, "");
+    }
+
+    /** Tenue essayée pour chaque pièce, vide : aucune. */
+    static final String[] PARTS = {"", "", "", ""};
+
+    /** Une seule pièce : le reste garde l'essai en cours, ou l'armure portée. */
+    static void part(int part, String id, ItemStack piece) {
+        armorId = "";
+        PARTS[part] = id;
+        ItemStack[] pieces = armor == null ? new ItemStack[LookLogic.PARTS] : armor.clone();
+        pieces[part] = id.isEmpty() ? null : piece;
+        armor = java.util.Arrays.stream(pieces).allMatch(java.util.Objects::isNull) ? null : pieces;
     }
 
     static void hold(String id, ItemStack stack) {

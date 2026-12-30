@@ -257,6 +257,9 @@ public final class Settings {
     public Map<String, String> themeNames = new HashMap<>();
     /** Sons choisis (Sfx.Slot) et icônes des onglets du menu ; ce qui manque garde sa valeur d'origine. */
     public Map<String, String> sounds = new HashMap<>(), tabIcons = new HashMap<>();
+    /** Onglets du menu par catégorie et cartes de Menus auto, dans l'ordre choisi en les glissant ; vides : ordre d'origine. */
+    public List<List<Integer>> menuOrder = new ArrayList<>();
+    public List<Integer> toolOrder = new ArrayList<>();
     /** Volume des sons du mod, de 0 à 1. */
     public double soundVolume = 1.0;
     /** Trophées demandés au serveur une fois par lancement, sans ouvrir /trophies. */
@@ -330,11 +333,6 @@ public final class Settings {
     public boolean autoJoin;
     public String lastView;
     public int lastTab;
-    /** Onglet Skins : tenue Zeno (0 : aucune), et comptes dont le rang Zenoh a été vu. */
-    public int zenoSkin;
-    /** Numérotation de zenoSkin : 1 depuis la 2.3.8 (tenue 2 supprimée, cinq ajoutées). */
-    public int zenoList;
-    public Set<String> zenohAccounts = new HashSet<>();
     /** Présets de skins par compte (jamais réinitialisés), et le dernier utilisé. */
     public Map<String, List<SkinPreset>> skinPresets = new HashMap<>();
     /** Présets de sorts par compte, et le dernier équipé. */
@@ -342,6 +340,9 @@ public final class Settings {
     public String lastSpellPreset = "";
     /** Tenues vues dans les boutiques du serveur : boutique, puis tenue et prix. Jamais effacé par une remise à zéro. */
     public Map<String, Map<String, String>> shopOutfits = new HashMap<>();
+    /** Par compte : skin choisi pour chaque pièce d'armure, et pièces débloquées (Looks). */
+    public Map<String, Map<String, String>> armorLooks = new HashMap<>();
+    public Map<String, Set<String>> armorUnlocked = new HashMap<>();
     public String lastPreset = "";
     public boolean beerusHd = true, armorsHd = true, champaSkin, doomNoMask;
     /** La première configuration n'est proposée qu'une fois. */
@@ -352,6 +353,8 @@ public final class Settings {
     public String seenNews;
     /** La roue des techniques a reçu sa touche d'origine, une seule fois. */
     public boolean spellKeyGiven;
+    /** Clic droit avec un senzu en main gauche : un ki blast (KiShot). */
+    public boolean senzuClick;
     public int kiWeaponView = 100;
     /** Traînée des auras en vol rapide (TrailMixin) : 0 aucune, 100 normale. */
     public int flightTrail = 100;
@@ -536,6 +539,7 @@ public final class Settings {
     /** Les présets sont gardés : ils se suppriment un par un. */
     public void resetCombat() {
         Settings d = new Settings();
+        senzuClick = d.senzuClick;
         spellStyle = d.spellStyle;
         spellPaint = d.spellPaint;
         spellColors.clear();
@@ -649,13 +653,14 @@ public final class Settings {
         priceAlerts.clear();
     }
 
-    /** Le rang Zenoh déjà reconnu et les présets sont gardés. */
+    /** Les présets et les pièces débloquées sont gardés. */
     public void resetSkins() {
         Settings d = new Settings();
-        zenoSkin = d.zenoSkin;
+        for (int i = 0; i < LookLogic.PARTS; i++) Looks.choose(i, "");
         beerusHd = d.beerusHd;
         armorsHd = d.armorsHd;
         champaSkin = d.champaSkin;
+        if (OutfitPack.ADDED != null) OutfitPack.ADDED.choose(0);
         doomNoMask = d.doomNoMask;
     }
 
@@ -668,6 +673,8 @@ public final class Settings {
         sounds.clear();
         soundVolume = d.soundVolume;
         tabIcons.clear();
+        menuOrder.clear();
+        toolOrder.clear();
         Theme.refresh();
     }
 
@@ -808,13 +815,6 @@ public final class Settings {
         kiWeaponView = clamp(kiWeaponView, 0, 100);
         flightTrail = clamp(flightTrail, 0, 100);
         azertyKeys = clamp(azertyKeys, -1, 1);
-        if (zenoList < 1) {
-            zenoList = 1;
-            if (zenoSkin == 2) zenoSkin = 4;
-            else if (zenoSkin > 2) zenoSkin--;
-        }
-        zenoSkin = clamp(zenoSkin, 0, Skins.ZENOS);
-        if (zenohAccounts == null) zenohAccounts = new HashSet<>();
         hudOpacity = clamp(hudOpacity, 0.1, 1.0);
         hudScale = clamp(hudScale, 0.5, 2.0);
         if (layout == null) layout = new HashMap<>();
@@ -849,6 +849,13 @@ public final class Settings {
         while (npcRecent.size() > LobbyMap.MAX_RECENT) npcRecent.remove(npcRecent.size() - 1);
         if (lastPreset == null) lastPreset = "";
         if (skinPresets == null) skinPresets = new HashMap<>();
+        if (armorLooks == null) armorLooks = new HashMap<>();
+        if (armorUnlocked == null) armorUnlocked = new HashMap<>();
+        armorLooks.values().removeIf(Objects::isNull);
+        armorUnlocked.values().removeIf(Objects::isNull);
+        for (Map<String, String> look : armorLooks.values()) {
+            look.entrySet().removeIf(e -> !LookLogic.SLOTS.contains(e.getKey()) || e.getValue() == null || e.getValue().length() > PresetLogic.MAX_ID);
+        }
         if (shopOutfits == null) shopOutfits = new HashMap<>();
         shopOutfits.values().removeIf(Objects::isNull);
         skinPresets.values().removeIf(Objects::isNull);
@@ -930,6 +937,11 @@ public final class Settings {
         }
         if (tabIcons == null) tabIcons = new HashMap<>();
         tabIcons.values().removeIf(id -> id == null || ResourceLocation.tryParse(id) == null);
+        // Ordre d'origine : rien n'est noté, pour suivre celui des prochaines versions.
+        menuOrder = MenuLogic.clean(menuOrder, ConfigScreen.GROUPS);
+        if (MenuLogic.original(menuOrder, ConfigScreen.GROUPS)) menuOrder = new ArrayList<>();
+        List<List<Integer>> tools = toolOrder == null ? null : List.of(toolOrder);
+        toolOrder = MenuLogic.original(MenuLogic.clean(tools, ToolsScreen.CARDS), ToolsScreen.CARDS) ? new ArrayList<>() : MenuLogic.clean(tools, ToolsScreen.CARDS).get(0);
         if (keys == null) keys = new HashMap<>();
         renameKeys();
         if (fightReady == null) fightReady = new HashMap<>();

@@ -18,8 +18,8 @@ final class PresetLogic {
     /** Portés sur le serveur, dans l'ordre où ils sont changés. */
     static final List<String> WORN = List.of(CAPE, HEAD, BACK, SHOULDER, HALO, AURA);
     /** Réglages de l'onglet Skins, gardés avec le préset. */
-    static final String ZENO = "zeno", CHAMPA = "champa", NO_MASK = "nomask";
-    private static final Set<String> KNOWN = Set.of(HEAD, BACK, SHOULDER, HALO, CAPE, AURA, ZENO, CHAMPA, NO_MASK);
+    static final String CHAMPA = "champa", NO_MASK = "nomask";
+    private static final Set<String> KNOWN = Set.of(HEAD, BACK, SHOULDER, HALO, CAPE, AURA, CHAMPA, NO_MASK);
     /** Début de l'identifiant d'une aura 3D de DragonMineZ, gratuite et réglée sur le PC. */
     static final String FREE_3D = "3d:";
 
@@ -36,7 +36,7 @@ final class PresetLogic {
     record Name(String title, String detail) {}
 
     static boolean slot(String slot) {
-        return slot != null && KNOWN.contains(slot);
+        return slot != null && (KNOWN.contains(slot) || LookLogic.SLOTS.contains(slot) || OutfitPack.slot(slot));
     }
 
     /** Prochain emplacement à changer, ou null si tout est en place. Un emplacement absent du préset n'est pas touché. */

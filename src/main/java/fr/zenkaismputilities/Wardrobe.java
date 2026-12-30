@@ -79,9 +79,10 @@ public final class Wardrobe {
         Map<String, String> worn = new HashMap<>();
         Player me = Minecraft.getInstance().player;
         Settings s = Settings.get();
-        worn.put(PresetLogic.ZENO, String.valueOf(Skins.zenoh() ? s.zenoSkin : 0));
         worn.put(PresetLogic.CHAMPA, s.champaSkin ? "1" : "0");
         worn.put(PresetLogic.NO_MASK, s.doomNoMask ? "1" : "0");
+        for (int i = 0; i < LookLogic.PARTS; i++) worn.put(LookLogic.slot(i), Skins.whole() ? "" : Looks.chosen(i));
+        if (OutfitPack.ADDED != null) worn.put(OutfitPack.ADDED.key(), String.valueOf(OutfitPack.worn()));
         if (me == null) return worn;
         try {
             Map<?, ?> all = (Map<?, ?>) Reflect.field(type(CLIENT + "cosmetics.ClientWearables"), "EQUIPPED").get(null);
@@ -228,10 +229,9 @@ public final class Wardrobe {
             String[] piece = PresetLogic.piece(id.getPath());
             if (piece != null) sets.computeIfAbsent(id.getNamespace() + ":" + piece[0], key -> new ItemStack[4])[part(piece[1])] = new ItemStack(e.getValue());
         }
-        for (int i = 1; i <= Skins.ZENOS; i++) {
-            to.add(armor("zeno" + i, "Zeno " + i, L.t("Zenoh rank and staff", "Rang Zenoh et staff"), "", Skins.pieces(i)));
-        }
         to.add(armor("champa", "Champa", L.t("Instead of Beerus", "Au lieu de Beerus"), "", Skins.pieces(Skins.CHAMPA)));
+        OutfitPack pack = OutfitPack.ADDED;
+        if (pack != null) for (int i = 1; i <= pack.count(); i++) to.add(armor(pack.key() + i, pack.card(i), pack.section(), "", Skins.pieces(i)));
         sets.forEach((id, pieces) -> {
             ItemStack first = pieces[2] != null ? pieces[2] : pieces[3] != null ? pieces[3] : pieces[1] != null ? pieces[1] : pieces[0];
             String text = plain(first.getHoverName().getString());
@@ -240,6 +240,26 @@ public final class Wardrobe {
             PresetLogic.Name name = PresetLogic.name(text);
             to.add(armor(id, name.title(), name.detail(), Shops.source(id), pieces));
         });
+    }
+
+    /** Toutes les tenues d'armure de /skins, même celles que le serveur ne montre pas encore : même liste chez tous. */
+    static Map<String, ItemStack[]> skinSets() {
+        Map<String, ItemStack[]> sets = new HashMap<>();
+        Item[] bases = {Items.NETHERITE_BOOTS, Items.NETHERITE_LEGGINGS, Items.NETHERITE_CHESTPLATE, Items.NETHERITE_HELMET};
+        try {
+            for (Object entry : entries().values()) {
+                int part = part((String) Reflect.get(entry, "type"));
+                if (part < 0) continue;
+                String id = (String) Reflect.get(entry, "id");
+                ItemStack stack = modelled(bases[part], (int) Reflect.get(entry, "cmd"));
+                stack.getOrCreateTag().putString("ZenkaiSkin", id);
+                sets.computeIfAbsent("skin:" + id.substring(0, Math.max(0, id.lastIndexOf('_'))),
+                        key -> new ItemStack[]{ItemStack.EMPTY, ItemStack.EMPTY, ItemStack.EMPTY, ItemStack.EMPTY})[part] = stack;
+            }
+        } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
+            failed(e);
+        }
+        return sets;
     }
 
     private static void accessories(Map<String, List<Piece>> all) throws ReflectiveOperationException {
@@ -428,20 +448,14 @@ public final class Wardrobe {
     static void apply(Settings.SkinPreset preset) {
         Settings s = Settings.get();
         s.lastPreset = preset.name;
-        String zeno = preset.slots.get(PresetLogic.ZENO), champa = preset.slots.get(PresetLogic.CHAMPA), mask = preset.slots.get(PresetLogic.NO_MASK);
-        if (zeno != null && Skins.zenoh()) s.zenoSkin = number(zeno);
+        String champa = preset.slots.get(PresetLogic.CHAMPA), mask = preset.slots.get(PresetLogic.NO_MASK);
         if (champa != null) s.champaSkin = champa.equals("1");
         if (mask != null) s.doomNoMask = mask.equals("1");
+        for (int i = 0; i < LookLogic.PARTS; i++) if (preset.slots.containsKey(LookLogic.slot(i))) Looks.choose(i, preset.slots.get(LookLogic.slot(i)));
+        OutfitPack pack = OutfitPack.ADDED;
+        if (pack != null && pack.allowed() && preset.slots.containsKey(pack.key())) pack.choose(OutfitPack.number(preset.slots.get(pack.key())));
         s.save();
         apply(preset.name, preset.slots);
-    }
-
-    static int number(String text) {
-        try {
-            return Math.max(0, Math.min(Skins.ZENOS, Integer.parseInt(text)));
-        } catch (NumberFormatException e) {
-            return 0;
-        }
     }
 
     /** Un changement déjà parti est d'abord fini : la suite se décide avec ce que le serveur aura répondu. */

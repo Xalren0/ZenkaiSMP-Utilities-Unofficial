@@ -3,9 +3,11 @@ package fr.zenkaismputilities;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.components.Tooltip;
 import org.lwjgl.glfw.GLFW;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 /** Deux panneaux sur les côtés, le personnage reste visible au centre. Ici : onglets, recherche, favoris, clavier et dessin. */
@@ -17,15 +19,18 @@ public final class ConfigScreen extends ConfigTabs {
     static final String[] TABS = {"minecraft:spyglass", "minecraft:painting", "minecraft:compass",
             "minecraft:glass_pane", "minecraft:clock", "minecraft:poppy", "minecraft:hopper",
             "minecraft:writable_book", "minecraft:book", "minecraft:brush", "minecraft:nether_star", "minecraft:tripwire_hook", "minecraft:leather_chestplate", "minecraft:blaze_powder"};
-    /** Les catégories : le visuel, les outils, le social et les infos. */
-    private static final int[][] GROUPS = {{0, 1, SKINS, 9}, {FAVORITES, 2, COMBAT, 6, 4}, {KEYS, 7, 5}};
-    static final int[] ORDER = {0, 1, SKINS, 9, FAVORITES, 2, COMBAT, 6, 4, KEYS, 7, 5};
+    /** Les catégories d'origine : le visuel, les outils, le social et les infos. Le joueur peut déplacer les onglets (order). */
+    static final int[][] GROUPS = {{0, 1, SKINS, 9}, {FAVORITES, 2, COMBAT, 6, 4}, {KEYS, 7, 5}};
+    private static final int COUNT = Arrays.stream(GROUPS).mapToInt(group -> group.length).sum();
     private static final int WIDEST = 5;
+    /** Largeur gardée entre les panneaux : cinq icônes de 16. En dessous de ONE_LINE, une ligne ne suffit plus. */
+    private static final int MIN_GAP = 96, ONE_LINE = 28 * COUNT - 6 * GROUPS.length + 12 * (GROUPS.length - 1) + 26;
 
     /** Recherche en cours, gardée quand on revient d'un sous-menu. */
     private static String search = "";
     private EditBox searchBox;
     private List<Entry> catalog = List.of();
+    private final MenuDrag drag = new MenuDrag();
 
     private static long changedAt;
     private int leftW, rightX, panelY, panelH;
@@ -36,6 +41,15 @@ public final class ConfigScreen extends ConfigTabs {
         scroll = 0;
         search = "";
         return new ConfigScreen();
+    }
+
+    static List<List<Integer>> groups() {
+        return MenuLogic.clean(Settings.get().menuOrder, GROUPS);
+    }
+
+    /** Tous les onglets, dans l'ordre du joueur. */
+    static List<Integer> order() {
+        return groups().stream().flatMap(List::stream).toList();
     }
 
     /** Icône d'un onglet : celle choisie par le joueur, sinon celle d'origine. */
@@ -54,7 +68,9 @@ public final class ConfigScreen extends ConfigTabs {
         // Ouvrir le menu ne change jamais la vue du joueur (F5 ou vue libre).
         if (tab < 0) tab = Settings.get().lastTab;
         rightW = Math.min(190, width / 2 - 10);
-        leftW = Math.min(140, width - rightW - 60);
+        // La place des icônes d'abord ; trop étroit, le panneau de gauche disparaît.
+        leftW = Math.min(140, width - rightW - 12 - MIN_GAP);
+        if (leftW < 90) leftW = 0;
         rightX = width - rightW - 6;
         // Comme le menu des stats : deux panneaux de même hauteur, centrés.
         panelH = Math.min(height - 12, 300);
@@ -119,7 +135,7 @@ public final class ConfigScreen extends ConfigTabs {
     private List<Entry> everything() {
         List<Entry> found = collecting = new ArrayList<>();
         try {
-            for (int index : ORDER) {
+            for (int index : order()) {
                 if (index == FAVORITES) continue;
                 building = index;
                 if (index == 6) menus();
@@ -157,7 +173,7 @@ public final class ConfigScreen extends ConfigTabs {
     }
 
     private void results() {
-        for (int index : ORDER) {
+        for (int index : order()) {
             boolean titled = false;
             // Les noms avant les descriptions.
             for (int wanted = 3; wanted > 0; wanted--) {
@@ -194,21 +210,34 @@ public final class ConfigScreen extends ConfigTabs {
     /** Les menus en bas de l'écran, par catégorie ; une catégorie par ligne si la place manque. */
     private void addTabs() {
         int start = 6 + leftW, gap = rightX - start, middle = start + gap / 2;
-        boolean square = gap < 290;
-        int size = square ? Math.max(16, Math.min(22, gap / WIDEST - 6)) : 22, step = size + 6;
+        boolean square = gap < ONE_LINE;
+        int size = square ? Math.max(16, Math.min(22, gap / WIDEST - 6)) : 22, between = square ? Math.max(2, Math.min(6, (gap - 4 - WIDEST * size) / (WIDEST - 1))) : 6, step = size + between;
         // Entre deux catégories : un blanc sur une ligne, la hauteur du titre en carré.
-        int apart = square ? 18 : Math.min(26, (gap - 26 - step * ORDER.length + 6 * GROUPS.length) / (GROUPS.length - 1));
-        int x = middle - (step * ORDER.length - 6 * GROUPS.length + apart * (GROUPS.length - 1)) / 2;
+        int apart = square ? 18 : Math.min(26, (gap - 26 - step * COUNT + 6 * GROUPS.length) / (GROUPS.length - 1));
+        int x = middle - (step * COUNT - 6 * GROUPS.length + apart * (GROUPS.length - 1)) / 2;
         // Au-dessus de la barre d'objets, avec la place du nom.
-        int y = square ? height - 28 - GROUPS.length * (size + apart) : height - 66;
+        List<List<Integer>> groups = groups();
+        // En carré, une catégorie de plus de cinq onglets prend plusieurs lignes.
+        int lines = groups.stream().mapToInt(group -> (group.size() + WIDEST - 1) / WIDEST).sum();
+        int y = square ? height - 28 - GROUPS.length * apart - lines * size - (lines - GROUPS.length) * between : height - 66;
+        drag.clear();
         String[] names = tabNames(), titles = {L.t("Visual", "Visuel"), L.t("Tools", "Outils"), L.t("Keys, chat, info", "Touches, chat, infos")};
-        for (int group = 0; group < GROUPS.length; group++) {
-            int[] tabs = GROUPS[group];
-            int wide = tabs.length * step - 6;
+        for (int group = 0; group < groups.size(); group++) {
+            List<Integer> tabs = groups.get(group);
+            int wide = (square ? Math.min(WIDEST, tabs.size()) : tabs.size()) * step - between;
             if (square) x = middle - wide / 2;
             title(titles[group], x + wide / 2, y - (square ? 12 : 21), square ? gap - 6 : wide + apart - 4);
-            for (int index : tabs) {
-                addRenderableWidget(new Ui.Tab(x, y, size, index, names[index], icon(index), tab == index, !square, () -> choose(index)));
+            for (int at = 0; at < tabs.size(); at++) {
+                int index = tabs.get(at);
+                if (square && at > 0 && at % WIDEST == 0) {
+                    y += size + between;
+                    x = middle - (Math.min(WIDEST, tabs.size() - at) * step - between) / 2;
+                }
+                Ui.Tab button = new Ui.Tab(x, y, size, index, names[index], icon(index), tab == index, !square, () -> choose(index));
+                button.setTooltip(Tooltip.create(Ui.text(L.t("Drag it to move it.", "Glisse-le pour le déplacer."))));
+                button.setTooltipDelay(900);
+                addRenderableWidget(button);
+                drag.add(new MenuDrag.Place(index, group, at, x, y, size, size));
                 x += step;
             }
             if (square) y += size + apart;
@@ -271,7 +300,35 @@ public final class ConfigScreen extends ConfigTabs {
             bind(InputConstants.Type.MOUSE.getOrCreate(button));
             return true;
         }
+        // Un onglet s'ouvre au relâchement : d'ici là, il peut être déplacé.
+        if (button == 0 && drag.press(mouseX, mouseY)) return true;
         return super.mouseClicked(mouseX, mouseY, button);
+    }
+
+    @Override
+    public boolean mouseDragged(double mouseX, double mouseY, int button, double dragX, double dragY) {
+        return button == 0 && drag.drag(mouseX, mouseY) || super.mouseDragged(mouseX, mouseY, button, dragX, dragY);
+    }
+
+    @Override
+    public boolean mouseReleased(double mouseX, double mouseY, int button) {
+        if (button != 0 || drag.held() < 0) return super.mouseReleased(mouseX, mouseY, button);
+        int clicked = drag.clicked();
+        List<List<Integer>> next = drag.drop(mouseX, mouseY, groups());
+        if (clicked >= 0 || next != null) Sfx.click();
+        if (clicked >= 0) choose(clicked);
+        else if (next != null) {
+            Settings.get().menuOrder = next;
+            Settings.get().save();
+            rebuildWidgets();
+        }
+        return true;
+    }
+
+    @Override
+    public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+        super.render(g, mouseX, mouseY, partialTick);
+        if (drag.held() >= 0) drag.draw(g, mouseX, mouseY, icon(drag.held()));
     }
 
     @Override
@@ -296,15 +353,17 @@ public final class ConfigScreen extends ConfigTabs {
         }
 
         // Le panneau de gauche glisse à chaque changement d'onglet.
-        double t = Math.min(1, (System.nanoTime() - changedAt) / 2.5e8);
-        float slide = (float) (-(1 - t) * (1 - t) * (1 - t) * (leftW + 8));
-        g.pose().pushPose();
-        g.pose().translate(slide, 0, 0);
-        Ui.frame(g, 6, panelY, leftW, panelH);
-        Ui.banner(g, 6 + leftW / 2, panelY + 7, leftW - 20, tabNames()[tab]);
-        g.pose().popPose();
-        if (t >= 1) {
-            Visuals.draw(g, tab, 16, leftW - 20, panelY + 32, panelY + panelH - 6, (System.nanoTime() % 1_000_000_000_000L) / 1.0e9);
+        if (leftW > 0) {
+            double t = Math.min(1, (System.nanoTime() - changedAt) / 2.5e8);
+            float slide = (float) (-(1 - t) * (1 - t) * (1 - t) * (leftW + 8));
+            g.pose().pushPose();
+            g.pose().translate(slide, 0, 0);
+            Ui.frame(g, 6, panelY, leftW, panelH);
+            Ui.banner(g, 6 + leftW / 2, panelY + 7, leftW - 20, tabNames()[tab]);
+            g.pose().popPose();
+            if (t >= 1) {
+                Visuals.draw(g, tab, 16, leftW - 20, panelY + 32, panelY + panelH - 6, (System.nanoTime() % 1_000_000_000_000L) / 1.0e9);
+            }
         }
 
         Ui.frame(g, rightX, panelY, rightW, panelH);

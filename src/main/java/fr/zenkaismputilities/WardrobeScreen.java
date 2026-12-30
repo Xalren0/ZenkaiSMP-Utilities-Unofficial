@@ -22,6 +22,15 @@ public final class WardrobeScreen extends ZScreen {
 
     private static String tab = Wardrobe.ARMOR, search = "";
     private static boolean mine;
+    /** Élément montré dans l'onglet Armures : pieds, jambes, torse, tête ; WHOLE : la tenue entière. */
+    private static final int WHOLE = -1;
+    private static final int[] PARTS = {WHOLE, 3, 2, 1, 0};
+    private static final String MINE = "mine";
+    private static int part = WHOLE;
+    private static final net.minecraft.world.item.ItemStack[] BARE = new net.minecraft.world.item.ItemStack[LookLogic.PARTS];
+    static {
+        java.util.Arrays.fill(BARE, net.minecraft.world.item.ItemStack.EMPTY);
+    }
     /** Boutique choisie dans l'onglet Armures ; vide : toutes les tenues. */
     private static String shop = "";
 
@@ -66,12 +75,40 @@ public final class WardrobeScreen extends ZScreen {
         }
         String wanted = search.toLowerCase(Locale.ROOT).strip();
         List<Wardrobe.Piece> list = new ArrayList<>();
+        if (byPart() && (shop.isEmpty() || shop.equals(MINE)) && wanted.isEmpty()) list.add(new Wardrobe.Piece(Wardrobe.ARMOR, Looks.NONE, L.t("Wear nothing", "Ne rien porter"),
+                L.t("Hides the armor you wear here", "Cache l'armure portée ici"), "", new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.BARRIER), null, 0, 0, BARE));
         for (Wardrobe.Piece piece : all.getOrDefault(tab, List.of())) {
-            if (tab.equals(Wardrobe.ARMOR) && !shop.isEmpty() && !Shops.sold(shop).containsKey(piece.id())) continue;
+            if (tab.equals(Wardrobe.ARMOR)) {
+                if (part != WHOLE && !Looks.has(piece.id(), part)) continue;
+                if (shop.equals(MINE) ? !unlocked(piece) : !shop.isEmpty() && !Shops.sold(shop).containsKey(piece.id())) continue;
+            }
             if (mine && ownable() && !Wardrobe.owned(tab, piece.id())) continue;
             if (wanted.isEmpty() || piece.title().toLowerCase(Locale.ROOT).contains(wanted) || piece.detail().toLowerCase(Locale.ROOT).contains(wanted)) list.add(piece);
         }
+        // Les pièces débloquées d'abord, sans changer l'ordre du reste.
+        if (byPart()) list.sort(java.util.Comparator.comparing(piece -> !Looks.unlocked(piece.id(), part)));
         shown = list;
+    }
+
+    private static boolean byPart() {
+        return tab.equals(Wardrobe.ARMOR) && part != WHOLE;
+    }
+
+    /** Débloquée à cet élément, ou au moins en partie pour une tenue entière. */
+    private static boolean unlocked(Wardrobe.Piece piece) {
+        if (part != WHOLE) return Looks.unlocked(piece.id(), part);
+        for (int i = 0; i < LookLogic.PARTS; i++) if (Looks.has(piece.id(), i) && Looks.unlocked(piece.id(), i)) return true;
+        return false;
+    }
+
+    private static String partTitle(int part) {
+        return switch (part) {
+            case 3 -> L.t("Head", "Tête");
+            case 2 -> L.t("Chest", "Torse");
+            case 1 -> L.t("Leggings", "Jambières");
+            case 0 -> L.t("Boots", "Bottes");
+            default -> L.t("Whole outfit", "Tenue entière");
+        };
     }
 
     /** Le serveur dit seulement qui possède les /skins, halos, capes et auras. */
@@ -116,7 +153,8 @@ public final class WardrobeScreen extends ZScreen {
         int top = y + HEAD + 4;
         gridX = x + 8;
         gridW = w - 16 - SIDE - 6;
-        gridY = top + 38;
+        boolean armors = tab.equals(Wardrobe.ARMOR);
+        gridY = top + (armors ? 57 : 38);
         gridH = y + h - FOOT - 4 - gridY;
         columns = Math.max(1, Math.min(4, (gridW - 8 + GAP) / (72 + GAP)));
         cardW = (gridW - 8 - (columns - 1) * GAP) / columns;
@@ -132,7 +170,20 @@ public final class WardrobeScreen extends ZScreen {
         }
         button(x + w - 8 - 16, y + 3, 16, () -> L.t("Close", "Fermer"), this::onClose).cross();
         if (tab.equals(PRESETS)) initPresets(top + 19);
-        else initPieces(top + 19);
+        else {
+            if (armors) {
+                float wide = gridW / (float) PARTS.length;
+                for (int i = 0; i < PARTS.length; i++) {
+                    int to = PARTS[i], from = Math.round(i * wide);
+                    button(gridX + from, top + 19, Math.round((i + 1) * wide) - from - 2, () -> partTitle(to), () -> {
+                        part = to;
+                        chosen = null;
+                        target = 0;
+                    }).lit(() -> part == to);
+                }
+            }
+            initPieces(top + (armors ? 38 : 19));
+        }
         refresh();
         scroll = target = Math.min(target, maxScroll());
     }
@@ -157,10 +208,10 @@ public final class WardrobeScreen extends ZScreen {
         });
         addRenderableWidget(box);
         if (tab.equals(Wardrobe.ARMOR)) {
-            button(gridX + gridW - mineW - offW - 4, row, mineW, () -> shop.isEmpty() ? L.t("All outfits", "Toutes") : Shops.title(shop), () -> {
-                shop = shop.isEmpty() ? Shops.DUNGEON : shop.equals(Shops.DUNGEON) ? Shops.GEM : "";
+            button(gridX + gridW - mineW - offW - 4, row, mineW, () -> shop.isEmpty() ? L.t("All outfits", "Toutes") : shop.equals(MINE) ? L.t("Unlocked", "Débloqué") : Shops.title(shop), () -> {
+                shop = shop.isEmpty() ? MINE : shop.equals(MINE) ? Shops.DUNGEON : shop.equals(Shops.DUNGEON) ? Shops.GEM : "";
                 target = 0;
-            }).lit(() -> !shop.isEmpty()).tip(L.t("Only the outfits sold in /dungeonshop, then in /gemshop.", "Seulement les tenues vendues dans /dungeonshop, puis dans /gemshop."));
+            }).lit(() -> !shop.isEmpty()).tip(L.t("Only what you unlocked, then what is sold in /dungeonshop, then in /gemshop.", "Seulement ce que tu as débloqué, puis ce qui est vendu dans /dungeonshop, puis dans /gemshop."));
         } else button(gridX + gridW - mineW - offW - 4, row, mineW, () -> L.t("Mine", "Les miens"), () -> {
             mine = !mine;
             target = 0;
@@ -174,10 +225,12 @@ public final class WardrobeScreen extends ZScreen {
         right = foot(right, 50, by, () -> parent != null ? L.t("Back", "Retour") : L.t("Close", "Fermer"), this::onClose, null);
         right = move(right, by);
         right = foot(right, 92, by, () -> L.t("Save as preset", "Garder en préset"), this::create,
-                L.t("Keeps the accessories, halo, cape and aura shown on the character. Not the armor: it is a real item.",
-                        "Garde les accessoires, le halo, la cape et l'aura montrés sur le personnage. Pas l'armure : c'est un vrai objet."));
+                L.t("Keeps the accessories, halo, cape, aura and unlocked armor pieces shown on the character.",
+                        "Garde les accessoires, le halo, la cape, l'aura et les pièces d'armure débloquées montrés sur le personnage."));
         right = foot(right, 62, by, () -> equipped() ? L.t("Take it off", "Enlever") : L.t("Put on", "Mettre"), this::equip,
-                L.t("Really changes it on the server.", "Le change vraiment sur le serveur.")).intValue();
+                tab.equals(Wardrobe.ARMOR) ? L.t("Shown over the armor you wear. Players with the mod see it, the others see your real armor.",
+                        "Montré par-dessus l'armure que tu portes. Les joueurs du mod le voient, les autres voient ta vraie armure.")
+                        : L.t("Really changes it on the server.", "Le change vraiment sur le serveur.")).intValue();
         ((Market.Button) children().get(children().size() - 1)).look(Market.Look.GOLD).usable(this::equipable);
         buttonsLeft = right;
     }
@@ -232,7 +285,10 @@ public final class WardrobeScreen extends ZScreen {
     private void pick(Wardrobe.Piece piece) {
         chosen = piece;
         String slot = piece.slot(), id = piece.id();
-        if (slot.equals(Wardrobe.ARMOR)) {
+        if (byPart()) {
+            boolean off = Preview.PARTS[part].equals(id);
+            Preview.part(part, off ? "" : id, piece.armor()[part]);
+        } else if (slot.equals(Wardrobe.ARMOR)) {
             boolean off = Preview.armorId.equals(id);
             Preview.wear(off ? "" : id, off ? null : piece.armor());
         } else if (slot.equals(Wardrobe.WEAPON)) {
@@ -251,6 +307,7 @@ public final class WardrobeScreen extends ZScreen {
     }
 
     private boolean tried(Wardrobe.Piece piece) {
+        if (byPart()) return Preview.PARTS[part].equals(piece.id());
         if (piece.slot().equals(Wardrobe.ARMOR)) return Preview.armorId.equals(piece.id());
         if (piece.slot().equals(Wardrobe.WEAPON)) return Preview.weaponId.equals(piece.id());
         return showing(piece.slot()).equals(piece.id());
@@ -258,18 +315,28 @@ public final class WardrobeScreen extends ZScreen {
 
     /** Réglage de tenue du mod derrière une carte d'armure, ou null. */
     private static String setting(Wardrobe.Piece piece) {
-        if (!piece.slot().equals(Wardrobe.ARMOR)) return null;
+        if (!piece.slot().equals(Wardrobe.ARMOR) || part != WHOLE) return null;
         if (piece.id().equals("champa")) return PresetLogic.CHAMPA;
-        return piece.id().startsWith("zeno") ? PresetLogic.ZENO : null;
+        return OutfitPack.card(piece.id()) > 0 ? OutfitPack.ADDED.key() : null;
     }
 
     private static String value(Wardrobe.Piece piece) {
-        return piece.id().equals("champa") ? "1" : piece.id().substring(4);
+        return piece.id().equals("champa") ? "1" : String.valueOf(OutfitPack.card(piece.id()));
     }
 
     private boolean equipped(Wardrobe.Piece piece) {
         String setting = setting(piece);
         if (setting != null) return value(piece).equals(worn.get(setting));
+        if (byPart()) return piece.id().equals(worn.get(LookLogic.slot(part)));
+        if (piece.slot().equals(Wardrobe.ARMOR)) {
+            boolean any = false;
+            for (int i = 0; i < LookLogic.PARTS; i++) {
+                if (!Looks.has(piece.id(), i) || !Looks.unlocked(piece.id(), i)) continue;
+                if (!piece.id().equals(worn.get(LookLogic.slot(i)))) return false;
+                any = true;
+            }
+            return any;
+        }
         return !piece.slot().equals(Wardrobe.ARMOR) && !piece.slot().equals(Wardrobe.WEAPON) && piece.id().equals(worn.get(piece.slot()));
     }
 
@@ -280,8 +347,9 @@ public final class WardrobeScreen extends ZScreen {
     private boolean equipable() {
         if (chosen == null || Wardrobe.busy()) return false;
         String setting = setting(chosen);
-        if (setting != null) return setting.equals(PresetLogic.CHAMPA) || Skins.zenoh();
-        if (chosen.slot().equals(Wardrobe.ARMOR) || chosen.slot().equals(Wardrobe.WEAPON)) return false;
+        if (setting != null) return setting.equals(PresetLogic.CHAMPA) || OutfitPack.ADDED.allowed();
+        if (chosen.slot().equals(Wardrobe.ARMOR)) return unlocked(chosen);
+        if (chosen.slot().equals(Wardrobe.WEAPON)) return false;
         return Wardrobe.owned(chosen.slot(), chosen.id());
     }
 
@@ -289,10 +357,17 @@ public final class WardrobeScreen extends ZScreen {
         String setting = setting(chosen);
         boolean off = equipped();
         if (setting != null) {
-            Settings s = Settings.get();
-            if (setting.equals(PresetLogic.CHAMPA)) s.champaSkin = !off;
-            else s.zenoSkin = off ? 0 : Wardrobe.number(value(chosen));
+            if (setting.equals(PresetLogic.CHAMPA)) Settings.get().champaSkin = !off;
+            else OutfitPack.ADDED.choose(off ? 0 : OutfitPack.card(chosen.id()));
             Preview.wear("", null);
+            return;
+        }
+        if (chosen.slot().equals(Wardrobe.ARMOR)) {
+            for (int i = 0; i < LookLogic.PARTS; i++) {
+                if (part != WHOLE && part != i || !Looks.has(chosen.id(), i)) continue;
+                Looks.choose(i, off ? "" : chosen.id());
+                Preview.part(i, "", null);
+            }
             return;
         }
         Preview.LOOK.remove(chosen.slot());
@@ -303,10 +378,22 @@ public final class WardrobeScreen extends ZScreen {
     private Map<String, String> outfit() {
         Map<String, String> slots = new HashMap<>(Wardrobe.worn());
         slots.putAll(Preview.LOOK);
+        for (int i = 0; i < LookLogic.PARTS; i++) {
+            String id = !Preview.PARTS[i].isEmpty() ? Preview.PARTS[i] : Preview.armorId;
+            if (Preview.armorId.equals(Looks.CHAMPA) || !Looks.has(id, i) || !Looks.unlocked(id, i)) continue;
+            slots.put(LookLogic.slot(i), id);
+            // Des pièces et une tenue entière ne vont pas ensemble.
+            slots.put(PresetLogic.CHAMPA, "0");
+            if (OutfitPack.ADDED != null) slots.put(OutfitPack.ADDED.key(), "0");
+        }
+        OutfitPack pack = OutfitPack.ADDED;
+        int added = OutfitPack.card(Preview.armorId);
         if (Preview.armorId.equals("champa")) {
             slots.put(PresetLogic.CHAMPA, "1");
-            slots.put(PresetLogic.ZENO, "0");
-        } else if (Preview.armorId.startsWith("zeno") && Skins.zenoh()) slots.put(PresetLogic.ZENO, Preview.armorId.substring(4));
+            if (pack != null) slots.put(pack.key(), "0");
+        } else if (added > 0 && pack.allowed()) slots.put(pack.key(), String.valueOf(added));
+        else return slots;
+        for (String slot : LookLogic.SLOTS) slots.put(slot, "");
         return slots;
     }
 
@@ -358,8 +445,12 @@ public final class WardrobeScreen extends ZScreen {
         Preview.clear();
         if (to == null) return;
         for (String slot : PresetLogic.WORN) if (to.slots.containsKey(slot)) Preview.LOOK.put(slot, to.slots.get(slot));
-        int zeno = Wardrobe.number(to.slots.getOrDefault(PresetLogic.ZENO, "0"));
-        if (zeno > 0) Preview.wear("zeno" + zeno, Skins.pieces(zeno));
+        int added = OutfitPack.ADDED == null ? 0 : OutfitPack.number(to.slots.getOrDefault(OutfitPack.ADDED.key(), "0"));
+        if (added > 0) Preview.wear(OutfitPack.ADDED.key() + added, Skins.pieces(added));
+        else for (int i = 0; i < LookLogic.PARTS; i++) {
+            String id = to.slots.getOrDefault(LookLogic.slot(i), "");
+            if (Looks.has(id, i)) Preview.part(i, id, Looks.piece(id, i));
+        }
     }
 
     // ------------------------------------------------------------------ souris
@@ -546,11 +637,11 @@ public final class WardrobeScreen extends ZScreen {
             float fit = Math.min(18f / piece.imageH(), (cardW - 8f) / piece.imageW());
             int iw = Math.round(piece.imageW() * fit), ih = Math.round(piece.imageH() * fit);
             g.blit(piece.image(), middle - iw / 2, cy + 4 + (18 - ih) / 2, iw, ih, 0f, 0f, piece.imageW(), piece.imageH(), piece.imageW(), piece.imageH());
-        } else g.renderItem(piece.icon(), middle - 8, cy + 5);
-        boolean locked = ownable() && Wardrobe.listed(piece.slot()) && !Wardrobe.owned(piece.slot(), piece.id());
+        } else g.renderItem(byPart() && piece.armor() != BARE ? piece.armor()[part] : piece.icon(), middle - 8, cy + 5);
+        boolean locked = ownable() ? Wardrobe.listed(piece.slot()) && !Wardrobe.owned(piece.slot(), piece.id()) : byPart() && !Looks.unlocked(piece.id(), part);
         Market.center(g, piece.title(), middle, cy + 25, cardW - 6, locked ? Market.SOFT : Market.TEXT);
         boolean on = equipped(piece);
-        String state = on ? L.t("Worn", "Porté") : locked ? L.t("Not owned", "Pas à toi") : ownable() && Wardrobe.listed(piece.slot()) && piece.detail().isEmpty()
+        String state = on ? L.t("Worn", "Porté") : byPart() ? locked ? L.t("Locked", "Verrouillé") : L.t("Unlocked", "Débloqué") : locked ? L.t("Not owned", "Pas à toi") : ownable() && Wardrobe.listed(piece.slot()) && piece.detail().isEmpty()
                 ? L.t("Yours", "À toi") : piece.detail();
         Market.center(g, state, middle, cy + 38, cardW - 6, on ? Market.GREEN : Market.DIM);
     }
@@ -586,7 +677,9 @@ public final class WardrobeScreen extends ZScreen {
             if (preset != null) Market.center(g, preset.name, middle, ty, SIDE - 10, Market.GOLD);
         } else if (chosen != null) {
             Market.center(g, chosen.title(), middle, ty, SIDE - 10, Market.GOLD);
-            Market.center(g, chosen.source().isEmpty() ? chosen.detail() : chosen.source(), middle, ty + 12, SIDE - 10, Market.DIM);
+            boolean locked = byPart() && !Looks.unlocked(chosen.id(), part);
+            Market.center(g, locked ? L.t("Wear it 3 minutes to unlock it", "Porte-la 3 minutes pour la débloquer") : chosen.source().isEmpty() ? chosen.detail() : chosen.source(),
+                    middle, ty + 12, SIDE - 10, Market.DIM);
         }
         g.pose().popPose();
     }

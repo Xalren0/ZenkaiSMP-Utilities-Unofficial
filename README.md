@@ -25,11 +25,14 @@ A client-side companion for players of the ZenkaiSMP server. It adds a smooth th
 - Vertical hotbar, borderless window, opacity.
 - Menu themes, and your own colors or gradient.
 
+**Menu**
+- Drag the icons of the menu (key 9) and the cards of Auto menus to put them in the order you want.
+
 **Skins**
 - Wardrobe: try the armors of the server, and its halos, capes, auras and `/skins` accessories, on your own character, even the ones you do not own. A filter shows the outfits of `/dungeonshop` and `/gemshop` with their price. In photo mode you can walk around with the outfit on. Only you see it.
 - Presets: save your accessories, halo, cape and aura together, and put them back in one click, with a key, from the wheel or with a command.
-- The server armors that were still blurry, redrawn in HD in the style of the others. Only you see them; on/off in the menu.
-- Nine extra outfits for the Zenoh rank and the staff, Champa instead of Beerus, and the Doom capes without their mask: other players see them if they have the mod. Your real armor never changes.
+- The server armors that were still blurry, redrawn in HD in the style of the others, and the Dark King Crown and Thunder Kanabo too. Only you see them; on/off in the menu.
+- Champa instead of Beerus, and the Doom capes without their mask: other players see them if they have the mod. Your real armor never changes.
 - A cape no longer goes through a long coat worn under it.
 
 **Shortcut wheel**
@@ -37,6 +40,9 @@ A client-side companion for players of the ZenkaiSMP server. It adds a smooth th
 - A list of your own homes opens from the Home shortcut.
 - Optional fast spell wheel: hold one key, flick the mouse, and a technique of your 8 slots is cast.
 - Spell presets: save the spells of your 8 DragonMineZ slots and equip them all again in one click, with a key or from the wheel.
+- Form presets: your form, your Kaioken, your Ki and a skins preset change together, in one click, from the wheel or with one key per preset.
+- Wardrobe piece by piece: keep your armor on and choose the look of the head, chest, leggings and boots one by one, or hide a piece with Wear nothing. Players with the mod see it, the others see your real armor. A piece unlocks after 3 minutes worn or stored in your vaults and chosen chests, or at once when you buy it in /ah or /gemshop.
+- Ki blast with a simple right click when a senzu is in your left hand. The server keeps its own cooldown and Ki cost. Off by default, turn it on in Menu > Combat.
 
 **Chat**
 - Tabs, longer history, text selection and copy, emote bar.
