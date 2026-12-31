@@ -32,10 +32,9 @@ final class RiftCall {
             NAMES.clear();
             return;
         }
-        // L'autoclick des farms s'arrête dès qu'un écran s'ouvre : on ne le coupe pas.
-        if (spent < GATHER_MS || mc.screen != null || mc.getOverlay() != null || !mc.isWindowActive() || Busy.now(mc) || !MoneyTrip.idle()
-                || Announce.sinceHit() < CALM_MS || FarmFocus.clicking()) return;
-        mc.setScreen(new RiftScreen(String.join(", ", NAMES)));
+        if (spent < GATHER_MS || !Popup.room(mc) || mc.getOverlay() != null || !mc.isWindowActive() || Busy.now(mc) || !MoneyTrip.idle()
+                || Announce.sinceHit() < CALM_MS) return;
+        Popup.show(mc, new RiftScreen(String.join(", ", NAMES)));
         NAMES.clear();
     }
 }

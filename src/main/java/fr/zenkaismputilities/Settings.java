@@ -202,7 +202,7 @@ public final class Settings {
     public List<ChatTab> tabs = defaultTabs();
     /** Émotes vues dans le chat, et combien de fois : les plus courantes sont dans la barre. */
     public Map<String, Integer> emotes = new HashMap<>();
-    public static final int MAX_EMOTES = 20;
+    public static final int MAX_EMOTES = 60;
     public static final double MIN_EMOTE_OPACITY = 0.1;
     /** Émotes de la barre choisies par le joueur, dans son ordre ; null : les plus utilisées. */
     public List<String> emotePick;
@@ -235,6 +235,18 @@ public final class Settings {
     /** Appui long pour déverrouiller, et sa durée ; désactivé, un simple appui déverrouille. */
     public boolean lockHold = true;
     public int lockHoldMs = 300;
+    /** Un appui court, cible verrouillée : la cible suivante. */
+    public boolean lockNext = true;
+    /** Le lock-on se reprend tout seul : ennemi transformé, ou suivant quand la cible est vaincue. */
+    public boolean lockKeep = true;
+    /** Le vol de DragonMineZ garde sa hauteur dans les deux modes (StableFlight). */
+    public boolean stableFlight = false;
+    /** Modes de vol concernés : StableFlight.BOTH, COMBAT ou SEARCH. */
+    public int stableMode = 0;
+    /** La touche du vol stable le coupe tant qu'elle est tenue ; sinon chaque appui le coupe ou le remet. */
+    public boolean stableHold = false;
+    /** Menu du personnage sans la carte Zenkai : le personnage suit la souris, comme dans DragonMineZ (CharacterMenu). */
+    public boolean freeCharacter;
     /** Mot de passe des donjons privés, en majuscules comme le serveur ; vide : ils ne sont jamais rejoints. Jamais affiché dans le chat ni exporté. */
     public String dungeonCode = "";
     static final int MAX_CODE = 16;
@@ -304,6 +316,8 @@ public final class Settings {
     public boolean masteryBar;
     /** Son propre pseudo, grade et titre cachés en F5 ; ceux des autres restent. */
     public boolean hideOwnName;
+    /** Au-dessus de tous les joueurs : pseudo, tag (grade et clan), titre (NameTags). */
+    public boolean hideNames, hideTags, hideTitles;
     // carte du lobby
     /** Favoris, derniers visités et étoiles sur /lobbymap (LobbyMap). Les deux listes ne sont jamais réinitialisées. */
     public boolean lobbyMapExtras = true;
@@ -345,10 +359,14 @@ public final class Settings {
     public Map<String, Set<String>> armorUnlocked = new HashMap<>();
     public String lastPreset = "";
     public boolean beerusHd = true, armorsHd = true, champaSkin, doomNoMask;
+    /** Parties du corps cachées : voir LimbLogic.level. */
+    public int hiddenLimbs = 0;
     /** La première configuration n'est proposée qu'une fois. */
     public boolean setupDone;
     /** Dernière version dont les nouveautés ont été montrées. Comme setupDone, jamais réinitialisé. */
     public String seenVersion;
+    /** Dernier état montré du cœur de la page À propos : à l'écran, puis sur la page. Jamais réinitialisés. */
+    public boolean heartBroken, heartPage;
     /** Annonce exacte déjà vue (Features.edition), pour deux jars du même numéro. */
     public String seenNews;
     /** La roue des techniques a reçu sa touche d'origine, une seule fois. */
@@ -359,7 +377,9 @@ public final class Settings {
     /** Traînée des auras en vol rapide (TrailMixin) : 0 aucune, 100 normale. */
     public int flightTrail = 100;
     /** Auras (AuraView) : pierres du sol cachées, et la sienne en première personne, tout le temps ou seulement en vol. */
-    public boolean hideAuraRocks, hideOwnAura, hideFlightAura;
+    public boolean hideAuraRocks, hideAuraDust, hideOwnAura, hideFlightAura;
+    /** Kaioken du joueur (KaiokenView) : rouge de la peau et effet de dégâts, puis aura. */
+    public boolean hideKaiokenTint, hideKaiokenAura;
     public double hudOpacity = 1.0;
     public double wheelAllOpacity = 1.0;
     public Map<String, String> keys = new HashMap<>();
@@ -369,6 +389,8 @@ public final class Settings {
     public boolean enabled = true;
     public boolean alignBody = true;
     public boolean lockView = true;
+    /** Caméra du mod désactivée : garder quand même la vue F5 choisie, et la vue libre. */
+    public boolean gameViewLock = false, gameFreeView = false;
     public boolean zoomNeedsCtrl = true;
     public boolean invertZoom;
     public boolean zoomLocked;
@@ -378,6 +400,10 @@ public final class Settings {
     public boolean zoomFromFirst = true;
     /** Sans tremblement : ni balancement de la marche, ni secousse des coups et des attaques. Marche aussi sans la caméra du mod. */
     public boolean steadyCamera;
+    /** Combats sans secousse : coups, attaques, explosions, et vue du lock-on qui tourne en douceur (LockView). La marche ne change pas. */
+    public boolean smoothFights = true;
+    /** Téléportation « FOLLOW » : 0 double clic droit, 1 pas pendant une technique à marteler, 2 touche de l'Instant Transmission, 3 jamais (Follow). */
+    public int followMode = 1;
     /** Force du zoom façon OptiFine. */
     public double zoomPower = 4;
     public int mode = 0;
@@ -394,12 +420,26 @@ public final class Settings {
     public boolean hideMissionsBook;
     /** Bouton Vente auto dans /ah. */
     public boolean marketButton = true;
+    /** Confirmation d'un achat au marché, à partir de ce prix. */
+    public boolean buyAsk = true;
+    public long buyAskFrom = BuyLogic.START;
     /** Item en main : stack fini remplacé, et total affiché en même temps. */
     public boolean handRefill = true, handTotal = true;
     /** /nv renvoyé quand une téléportation fait perdre la vision nocturne. */
     public boolean nightKeep;
+    /** Dragon balls (DragonBalls) : flèche vers la plus proche, alerte de fin de repos, heure de fin du repos de chaque dragon, place des homes de chaque compte. */
+    public boolean dragonTrack, dragonAlert;
+    public Map<String, Long> dragonRest = new HashMap<>();
+    public Map<String, Map<String, DragonLogic.Spot>> homeSpots = new HashMap<>();
     /** Objets jetés tout seuls (liste dans DropRules), et barre 1-9 comprise. */
     public boolean dropOn, dropBar;
+    /** Coffres : bouton Ranger, rangement dès l'ouverture (ChestSort), bouton pour y vider un vault, et son numéro (VaultRun). */
+    public boolean sortButton = true, chestSort, vaultButton = true;
+    public static final int MAX_VAULT = 50;
+    public int vaultPour = 1;
+    /** Objets choisis rangés tout seuls dans les vaults, dès ce nombre de stacks ; barre 1-9 comprise ou non. */
+    public boolean vaultOn, vaultBar;
+    public int vaultStacks = 9;
     /** Favoris impossibles à jeter (liste dans Favorites). */
     public boolean favoriteItems = true;
     /** Keycraft : clés choisies, prix de vente de chacune, vente après fabrication, coffres de l'atelier seulement, et nombre par lancement (0 : autant que possible). */
@@ -509,6 +549,8 @@ public final class Settings {
         enabled = d.enabled;
         alignBody = d.alignBody;
         lockView = d.lockView;
+        gameViewLock = d.gameViewLock;
+        gameFreeView = d.gameFreeView;
         zoomNeedsCtrl = d.zoomNeedsCtrl;
         invertZoom = d.invertZoom;
         zoomLocked = d.zoomLocked;
@@ -516,6 +558,8 @@ public final class Settings {
         zoomStep = d.zoomStep;
         zoomFromFirst = d.zoomFromFirst;
         steadyCamera = d.steadyCamera;
+        smoothFights = d.smoothFights;
+        followMode = d.followMode;
         zoomPower = d.zoomPower;
         mode = d.mode;
         profiles = d.profiles;
@@ -557,8 +601,11 @@ public final class Settings {
         kiWeaponView = d.kiWeaponView;
         flightTrail = d.flightTrail;
         hideAuraRocks = d.hideAuraRocks;
+        hideAuraDust = d.hideAuraDust;
         hideOwnAura = d.hideOwnAura;
         hideFlightAura = d.hideFlightAura;
+        hideKaiokenTint = d.hideKaiokenTint;
+        hideKaiokenAura = d.hideKaiokenAura;
     }
 
     /** La langue est gardée. */
@@ -587,6 +634,12 @@ public final class Settings {
         lockKey = d.lockKey;
         lockHold = d.lockHold;
         lockHoldMs = d.lockHoldMs;
+        lockNext = d.lockNext;
+        lockKeep = d.lockKeep;
+        stableFlight = d.stableFlight;
+        stableMode = d.stableMode;
+        stableHold = d.stableHold;
+        freeCharacter = d.freeCharacter;
         dungeonParty = d.dungeonParty;
         partyKeep = d.partyKeep;
         dungeonClan = d.dungeonClan;
@@ -599,14 +652,28 @@ public final class Settings {
         chestButton = d.chestButton;
         masteryBar = d.masteryBar;
         hideOwnName = d.hideOwnName;
+        hideNames = d.hideNames;
+        hideTags = d.hideTags;
+        hideTitles = d.hideTitles;
         lobbyMapExtras = d.lobbyMapExtras;
         trophyAuto = d.trophyAuto;
         keepPack = d.keepPack;
         marketButton = d.marketButton;
+        buyAsk = d.buyAsk;
+        buyAskFrom = d.buyAskFrom;
         handRefill = d.handRefill;
         handTotal = d.handTotal;
         nightKeep = d.nightKeep;
+        dragonTrack = d.dragonTrack;
+        dragonAlert = d.dragonAlert;
         dropOn = d.dropOn;
+        sortButton = d.sortButton;
+        chestSort = d.chestSort;
+        vaultButton = d.vaultButton;
+        vaultPour = d.vaultPour;
+        vaultOn = d.vaultOn;
+        vaultBar = d.vaultBar;
+        vaultStacks = d.vaultStacks;
         dropBar = d.dropBar;
         favoriteItems = d.favoriteItems;
         keyForge.clear();
@@ -662,6 +729,7 @@ public final class Settings {
         champaSkin = d.champaSkin;
         if (OutfitPack.ADDED != null) OutfitPack.ADDED.choose(0);
         doomNoMask = d.doomNoMask;
+        hiddenLimbs = d.hiddenLimbs;
     }
 
     public void resetLook() {
@@ -728,7 +796,8 @@ public final class Settings {
 
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
     private static Settings instance;
-    private static String written = "";
+    /** Dernier texte confié au disque. Vide : à réécrire. */
+    private static volatile String written = "";
 
     private static Path file() {
         return FMLPaths.CONFIGDIR.get().resolve(ZenkaiSMPUtilities.ID + ".json");
@@ -872,6 +941,7 @@ public final class Settings {
         keyForge.removeIf(Objects::isNull);
         keyPrices.values().removeIf(price -> price == null || price < 1 || price > SellLogic.MAX_PRICE);
         keyMost = Math.max(0, Math.min(keyMost, 640));
+        buyAskFrom = Math.max(1, Math.min(buyAskFrom, SellLogic.MAX_PRICE));
         if (lastSpellPreset == null) lastSpellPreset = "";
         if (spellPresets == null) spellPresets = new HashMap<>();
         spellPresets.values().removeIf(Objects::isNull);
@@ -884,6 +954,15 @@ public final class Settings {
             }
             while (presets.size() > PresetLogic.MAX) presets.remove(presets.size() - 1);
         }
+        vaultPour = Math.max(1, Math.min(MAX_VAULT, vaultPour));
+        vaultStacks = Math.max(1, Math.min(27, vaultStacks));
+        if (dragonRest == null) dragonRest = new HashMap<>();
+        // Une horloge reculée ne bloque pas un délai pour toujours.
+        long longest = System.currentTimeMillis() + 24 * 3_600_000L;
+        dragonRest.values().removeIf(end -> end == null || end > longest);
+        if (homeSpots == null) homeSpots = new HashMap<>();
+        homeSpots.values().removeIf(Objects::isNull);
+        for (Map<String, DragonLogic.Spot> spots : homeSpots.values()) spots.values().removeIf(spot -> spot == null || !spot.valid());
         if (homes == null) homes = new HashMap<>();
         homes.values().removeIf(Objects::isNull);
         for (List<String> names : homes.values()) names.removeIf(name -> !HomeLogic.valid(name));
@@ -969,6 +1048,9 @@ public final class Settings {
         riftExitDelayMs = clamp(riftExitDelayMs, 0, 5000);
         dungeonExitDelayMs = clamp(dungeonExitDelayMs, 0, 5000);
         lockHoldMs = clamp(lockHoldMs, 100, 1000);
+        followMode = clamp(followMode, 0, 3);
+        stableMode = clamp(stableMode, 0, 2);
+        hiddenLimbs = clamp(hiddenLimbs, 0, LimbLogic.VALUES - 1);
         dungeonCode = DungeonLogic.code(dungeonCode);
         if (riftCommand == null || riftCommand.trim().isEmpty()) riftCommand = new Settings().riftCommand;
         // Affichage est maintenant dans Interface, et l'onglet Tutoriel dans Infos ; Menus auto et Personnalisation ont leur écran.
@@ -996,9 +1078,12 @@ public final class Settings {
     public void save() {
         String json = GSON.toJson(this);
         if (json.equals(written)) return;
-        boolean main = write(file(), json);
-        boolean copy = write(backup(), json);
-        if (main || copy) written = json;
+        written = json;
+        Disk.later("settings", () -> {
+            boolean main = write(file(), json);
+            boolean copy = write(backup(), json);
+            if (!main && !copy) written = "";
+        });
     }
 
     /** Écriture par fichier temporaire : une coupure ne laisse pas un fichier à moitié écrit. */

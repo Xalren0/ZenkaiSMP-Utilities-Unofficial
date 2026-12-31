@@ -30,7 +30,8 @@ public abstract class LateWork implements Runnable {
     private final AtomicInteger state = new AtomicInteger();
     private final CrowdBuffer[] buffers = new CrowdBuffer[CrowdTargets.MAX];
     private int left;
-    private boolean settled;
+    /** Sur le fil du jeu : résultat déjà pris en compte, et calcul en train de se faire ici. */
+    private boolean settled, here;
 
     /** Le calcul, sur n'importe quel fil. S'il échoue, il est refait une fois sur le fil du jeu. */
     protected abstract void compute() throws Throwable;
@@ -79,6 +80,10 @@ public abstract class LateWork implements Runnable {
             sink.extended[i] = buffer.zenkaismp$extended();
             sink.masked[i] = CrowdTargets.MASKED[i];
             sink.colors[i] = CrowdTargets.COLORS[i];
+            sink.overlays[i] = CrowdTargets.OVERLAYS[i];
+            sink.lights[i] = CrowdTargets.LIGHTS[i];
+            sink.up[i] = CrowdTargets.UP[i];
+            sink.places[i] = CrowdTargets.PLACES[i];
             buffer.zenkaismp$late().add(this);
         }
         sink.ids = sink.extended[found - 1] || sink.extended[0] ? FastVertex.ids() : 0;
@@ -92,13 +97,22 @@ public abstract class LateWork implements Runnable {
 
     @Override
     public final void run() {
-        if (state.compareAndSet(FREE, TAKEN)) work();
+        if (!state.compareAndSet(FREE, TAKEN)) return;
+        if (RenderSystem.isOnRenderThread()) workHere();
+        else work();
+    }
+
+    private void workHere() {
+        here = true;
+        work();
+        here = false;
     }
 
     private void work() {
         int end = FAILED;
         try {
             compute();
+            sink.measure();
             end = DONE;
         } catch (Throwable ignored) {
             // Signalé par FAILED.
@@ -120,24 +134,29 @@ public abstract class LateWork implements Runnable {
 
     /** Fil du jeu : le calcul est fini au retour. */
     final void await() {
-        if (settled) return;
-        settled = true;
-        if (state.compareAndSet(FREE, TAKEN)) work();
+        if (settled || here) return;
+        if (state.compareAndSet(FREE, TAKEN)) workHere();
         for (int i = 0; state.get() == TAKEN; i++) {
+            if (CrowdWork.lend()) continue;
             if (i < 2000) Thread.onSpinWait();
             else Thread.yield();
         }
+        // Un calcul fait pendant l'attente a pu avoir besoin de celui-ci.
+        if (settled) return;
+        settled = true;
         if (state.get() == FAILED) {
             CrowdWork.stop();
             sink.vertices = 0;
             sink.top = Float.NEGATIVE_INFINITY;
             try {
                 compute();
+                sink.measure();
             } catch (Throwable e) {
                 sink.vertices = 0;
                 LogManager.getLogger("ZenkaiSMP Utilities (Unofficial)").warn("Rendu rapide : calcul impossible", e);
             }
         }
+        sink.widen();
         computed();
     }
 
@@ -179,13 +198,27 @@ public abstract class LateWork implements Runnable {
     /** Reçoit les sommets et les écrit au format de chaque tampon. */
     public static class Sink implements VertexConsumer {
         private final long[] at = new long[CrowdTargets.MAX];
-        private final int[] room = new int[CrowdTargets.MAX], colors = new int[CrowdTargets.MAX];
-        private final boolean[] extended = new boolean[CrowdTargets.MAX], masked = new boolean[CrowdTargets.MAX];
+        private final int[] room = new int[CrowdTargets.MAX], colors = new int[CrowdTargets.MAX], overlays = new int[CrowdTargets.MAX], lights = new int[CrowdTargets.MAX];
+        private final boolean[] extended = new boolean[CrowdTargets.MAX], masked = new boolean[CrowdTargets.MAX], up = new boolean[CrowdTargets.MAX];
+        /** Place du corps à agrandir (AngelMask), et ce qu'elle doit couvrir : les places sont les mêmes dans chaque tampon. */
+        private final float[][] places = new float[CrowdTargets.MAX][];
+        private final float[] seen = new float[6];
         private final Vector4f place = new Vector4f();
         private final Vector3f turned = new Vector3f();
         private int count, vertices, ids;
         private short item;
         float top;
+
+        private void measure() {
+            for (int i = 0; i < count; i++) if (places[i] != null) AngelMask.measure(seen, at[i], vertices, extended[i] ? FastVertex.SIZE : 36);
+        }
+
+        private void widen() {
+            for (int i = 0; i < count; i++) {
+                if (places[i] != null && vertices > 0) AngelMask.widen(places[i], seen);
+                places[i] = null;
+            }
+        }
 
         /** Un sommet entier, avec les mêmes calculs que les sept appels du jeu. */
         public void put(Matrix4f pose, Matrix3f normal, Vector3f position, float u, float v, float[] rgb, float alpha, int overlay, int light, Vector3f facing) {
@@ -207,13 +240,13 @@ public abstract class LateWork implements Runnable {
                 MemoryUtil.memPutInt(p + 12, mask ? colors[i] : color);
                 MemoryUtil.memPutFloat(p + 16, u);
                 MemoryUtil.memPutFloat(p + 20, v);
-                MemoryUtil.memPutInt(p + 24, mask ? 0 : overlay);
-                MemoryUtil.memPutInt(p + 28, mask ? 0 : light);
+                MemoryUtil.memPutInt(p + 24, mask ? overlays[i] : overlay);
+                MemoryUtil.memPutInt(p + 28, mask ? lights[i] : light);
                 if (wide) {
                     MemoryUtil.memPutInt(p + 36, ids);
                     MemoryUtil.memPutShort(p + 40, item);
                     if ((vertices & 3) == 3) FastVertex.finish(p - 3L * size);
-                } else if (mask) {
+                } else if (up[i]) {
                     MemoryUtil.memPutInt(p + 32, UP);
                 } else {
                     Vector3f n = normal == null ? turned.set(nx, ny, nz) : normal.transform(turned.set(nx, ny, nz));

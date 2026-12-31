@@ -32,7 +32,7 @@ public abstract class GameRendererMixin {
     /** La même méthode penche aussi la caméra à la mort : ce n'est pas une secousse, on la laisse. */
     @Inject(method = "bobHurt", at = @At("HEAD"), cancellable = true, require = 0)
     private void zenkaismp$steadyHit(PoseStack pose, float partialTick, CallbackInfo ci) {
-        if (CameraController.steady() && !(Minecraft.getInstance().getCameraEntity() instanceof LivingEntity living
+        if (CameraController.calm() && !(Minecraft.getInstance().getCameraEntity() instanceof LivingEntity living
                 && living.isDeadOrDying())) ci.cancel();
     }
 }

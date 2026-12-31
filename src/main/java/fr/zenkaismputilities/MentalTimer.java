@@ -63,7 +63,7 @@ public final class MentalTimer {
 
     /** Jamais pendant un combat, un donjon, une timerift, une téléportation, un menu ou une arrivée sur un lobby. */
     private static boolean free(Minecraft mc) {
-        return mc.screen == null && mc.getOverlay() == null && !Busy.now(mc) && Busy.settled() && MoneyTrip.idle() && !inside()
+        return Popup.room(mc) && mc.getOverlay() == null && !Busy.now(mc) && Busy.settled() && MoneyTrip.idle() && !inside()
                 && Announce.sinceHit() > CALM_MS;
     }
 

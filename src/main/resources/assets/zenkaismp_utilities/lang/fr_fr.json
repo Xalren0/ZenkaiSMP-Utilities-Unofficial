@@ -13,6 +13,8 @@
   "key.zenkaismp_utilities.forms": "Menu des présets de forme",
   "key.zenkaismp_utilities.nextform": "Préset de forme suivant",
   "key.zenkaismp_utilities.favorite": "Objet favori",
+  "key.zenkaismp_utilities.stable": "Couper le vol stable",
+  "key.zenkaismp_utilities.crash": "Fermer le jeu d'un coup",
   "key.zenkaismp_utilities.wheeladd": "Ajouter une roue",
   "key.zenkaismp_utilities.wheelremove": "Supprimer une roue"
 }

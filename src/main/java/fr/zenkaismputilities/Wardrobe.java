@@ -37,9 +37,18 @@ public final class Wardrobe {
                  ItemStack[] armor) {}
 
     /** Une ligne de la réponse à /skins. */
-    private record Known(String id, String name, String icon, String type, String source, boolean owned, boolean hidden) {}
+    private record Known(String id, String name, String icon, String type, String source, boolean owned, boolean hidden) {
+        /** Numéro du modèle écrit dans l'icône, « objet#numéro » ; 0 : aucun. */
+        int model() {
+            try {
+                return Integer.parseInt(icon.substring(icon.indexOf('#') + 1));
+            } catch (NumberFormatException e) {
+                return 0;
+            }
+        }
+    }
 
-    static final String ARMOR = "armor", WEAPON = "weapon";
+    static final String ARMOR = "armor", WEAPON = PresetLogic.WEAPON;
 
     private static Map<String, Known> skins;
     private static UUID account;
@@ -56,6 +65,8 @@ public final class Wardrobe {
     private static PresetLogic.Step pending;
     private static long sentAt, startedAt;
     private static Object answerBefore;
+    /** Le skin d'arme demandé n'a trouvé aucune arme à portée. */
+    private static boolean unarmed;
 
     // ------------------------------------------------------------------ lecture de ZenkaiExtra
 
@@ -97,7 +108,15 @@ public final class Wardrobe {
         } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
             failed(e);
         }
+        worn.put(WEAPON, skinOf(Weapons.mine(me)));
         return worn;
+    }
+
+    /** Skin d'arme de cet objet, d'après la liste du serveur ; vide : aucun, ou liste pas encore reçue. */
+    private static String skinOf(ItemStack stack) {
+        int model = Weapons.model(stack);
+        if (model != 0 && skins != null) for (Known known : skins.values()) if (known.model() == model && !catalogued(known.id)) return known.id;
+        return "";
     }
 
     /** Aura 3D gratuite choisie dans DragonMineZ, ou vide. */
@@ -189,13 +208,7 @@ public final class Wardrobe {
                 ResourceLocation item = ResourceLocation.tryParse(hash > 0 ? known.icon.substring(0, hash) : known.icon);
                 Item found = item == null ? null : ForgeRegistries.ITEMS.getValue(item);
                 if (found == null || found == Items.AIR) continue;
-                int model = 0;
-                try {
-                    if (hash > 0) model = Integer.parseInt(known.icon.substring(hash + 1));
-                } catch (NumberFormatException e) {
-                    // Icône sans modèle : l'objet du jeu.
-                }
-                all.get(WEAPON).add(new Piece(WEAPON, known.id, known.name, known.type, known.source, modelled(found, model), null, 0, 0, null));
+                all.get(WEAPON).add(new Piece(WEAPON, known.id, known.name, known.type, known.source, modelled(found, known.model()), null, 0, 0, null));
             }
         }
         return all;
@@ -465,6 +478,8 @@ public final class Wardrobe {
         skipped.clear();
         missing.clear();
         refused.clear();
+        Warm.watch();
+        unarmed = false;
         startedAt = System.currentTimeMillis();
         boolean known = true;
         for (String slot : PresetLogic.WORN) {
@@ -501,6 +516,7 @@ public final class Wardrobe {
 
     static void tick(Minecraft mc) {
         if (mc.player == null) {
+            Weapons.forget();
             wanted = null;
             pending = null;
             return;
@@ -539,6 +555,16 @@ public final class Wardrobe {
             missing.add(name(step.slot(), step.to()));
             return;
         }
+        if (step.slot().equals(WEAPON)) {
+            Known known = skins.get(step.to().isEmpty() ? step.from() : step.to());
+            Weapons.Ready ready = Weapons.ready(mc, known == null ? 0 : known.model());
+            if (ready == Weapons.Ready.SOON) return;
+            if (ready == Weapons.Ready.NO) {
+                skipped.add(WEAPON);
+                unarmed = true;
+                return;
+            }
+        }
         try {
             send(step);
         } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
@@ -549,14 +575,17 @@ public final class Wardrobe {
     }
 
     static void stop() {
+        Weapons.back();
         wanted = null;
         pending = null;
     }
 
     private static void finish() {
+        Weapons.back();
         wanted = null;
         version++;
         if (!refused.isEmpty()) say(L.t("Refused by the server: %s", "Refusé par le serveur : %s").formatted(String.join(", ", refused)), false);
+        else if (unarmed) say(L.t("Put that weapon in your hotbar, then try again", "Mets cette arme dans ta barre, puis réessaie"), false);
         else if (!missing.isEmpty()) say(L.t("Not yours yet: %s", "Pas encore à toi : %s").formatted(String.join(", ", missing)), false);
         else say(L.t("Done: %s", "C'est fait : %s").formatted(label), true);
     }
@@ -576,9 +605,9 @@ public final class Wardrobe {
         sentAt = System.currentTimeMillis();
         int kind = kind(step.slot());
         if (kind < 0) {
-            // Une seule commande pour mettre et enlever : cliquer celui qu'on porte l'enlève.
+            // Une seule commande pour mettre et enlever : cliquer celui qu'on porte l'enlève. Pour une arme, c'est un nom vide.
             quietUntil = sentAt + PATIENCE;
-            Object action = type(ZE + "common.zenkai.net.SkinActionC2S").getConstructor(String.class).newInstance(step.to().isEmpty() ? step.from() : step.to());
+            Object action = type(ZE + "common.zenkai.net.SkinActionC2S").getConstructor(String.class).newInstance(step.to().isEmpty() && !step.slot().equals(WEAPON) ? step.from() : step.to());
             Reflect.method(type(ZE + "common.zenkai.net.ZenkaiNet"), "sendToServer", Object.class).invoke(null, action);
             pending = step;
             return;

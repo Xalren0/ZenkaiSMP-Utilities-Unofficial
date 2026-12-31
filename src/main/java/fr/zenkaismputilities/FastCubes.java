@@ -61,9 +61,15 @@ public final class FastCubes {
 
     /** Remplace bone.isHidden() : vrai s'il n'y a plus rien à dessiner pour cet os. */
     public static boolean done(Object bone, Object renderer, PoseStack stack, VertexConsumer consumer, int light, int overlay, float r, float g, float b, float a) throws Throwable {
-        if ((boolean) HIDDEN.invokeExact(bone)) return true;
+        if ((boolean) HIDDEN.invokeExact(bone) || Limbs.whole()) return true;
+        CubeShape cut = Limbs.hidden() ? Limbs.cut(bone) : null;
+        if (cut != null && !fast(cut, bone, renderer, stack, consumer, light, overlay, r, g, b, a)) Limbs.emit(cut, stack, consumer, light, overlay, r, g, b, a);
+        return cut != null || fast(null, bone, renderer, stack, consumer, light, overlay, r, g, b, a);
+    }
+
+    private static boolean fast(CubeShape shape, Object bone, Object renderer, PoseStack stack, VertexConsumer consumer, int light, int overlay, float r, float g, float b, float a) throws Throwable {
         if (broken || !(bone instanceof Bone keeper) || !RenderSystem.isOnRenderThread() || !PLAIN.get(renderer.getClass())) return false;
-        CubeShape shape = BigBody.trimmed(bone) ? trimmed(bone, (List<?>) CUBES.invokeExact(bone)) : shape(keeper, (List<?>) CUBES.invokeExact(bone));
+        if (shape == null) shape = BigBody.trimmed(bone) ? trimmed(bone, (List<?>) CUBES.invokeExact(bone)) : shape(keeper, (List<?>) CUBES.invokeExact(bone));
         if (shape == null) return false;
         if (shape.quads == 0) return true;
         int buffers = CrowdTargets.find(consumer);
@@ -75,8 +81,8 @@ public final class FastCubes {
             CrowdBuffer buffer = CrowdTargets.BUFFERS[i];
             long at = buffer.zenkaismp$reserve(shape.quads);
             boolean extended = buffer.zenkaismp$extended(), masked = CrowdTargets.MASKED[i];
-            CrowdWork.add(buffer, shape, at, pose.pose(), pose.normal(), extended, masked, masked ? CrowdTargets.COLORS[i] : color, masked ? 0 : overlay,
-                    masked ? 0 : light, extended ? FastVertex.ids() : 0, extended ? FastVertex.item() : 0);
+            CrowdWork.add(buffer, shape, at, pose.pose(), pose.normal(), extended, CrowdTargets.UP[i], masked ? CrowdTargets.COLORS[i] : color, masked ? CrowdTargets.OVERLAYS[i] : overlay,
+                    masked ? CrowdTargets.LIGHTS[i] : light, extended ? FastVertex.ids() : 0, extended ? FastVertex.item() : 0, CrowdTargets.PLACES[i]);
         }
         return true;
     }
@@ -87,11 +93,20 @@ public final class FastCubes {
     private static CubeShape trimmed(Object bone, List<?> cubes) throws ReflectiveOperationException {
         CubeShape shape = TRIMMED.get(bone);
         if (shape == null) {
-            CubeShape.Cube[] all = new CubeShape.Cube[cubes.size()];
-            for (int i = 0; i < all.length; i++) all[i] = cube(cubes.get(i));
-            TRIMMED.put(bone, shape = new CubeShape(all));
+            TRIMMED.put(bone, shape = copy(cubes));
         }
         return shape;
+    }
+
+    private static CubeShape copy(List<?> cubes) throws ReflectiveOperationException {
+        CubeShape.Cube[] all = new CubeShape.Cube[cubes.size()];
+        for (int i = 0; i < all.length; i++) all[i] = cube(cubes.get(i));
+        return new CubeShape(all);
+    }
+
+    /** Copie neuve des cubes de cet os. */
+    static CubeShape copy(Object bone) throws ReflectiveOperationException {
+        return copy((List<?>) get(bone, "getCubes"));
     }
 
     private static CubeShape shape(Bone keeper, List<?> cubes) {
@@ -102,9 +117,7 @@ public final class FastCubes {
             if (i == shape.cubes.length) return shape;
         }
         try {
-            CubeShape.Cube[] all = new CubeShape.Cube[cubes.size()];
-            for (int i = 0; i < all.length; i++) all[i] = cube(cubes.get(i));
-            shape = new CubeShape(all);
+            shape = copy(cubes);
             keeper.zenkaismp$shape(shape);
             return shape;
         } catch (ReflectiveOperationException | RuntimeException e) {

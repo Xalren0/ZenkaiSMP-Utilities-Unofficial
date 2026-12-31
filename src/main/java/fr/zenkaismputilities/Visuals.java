@@ -108,15 +108,15 @@ public final class Visuals {
 
     /** Coeur en pixels qui bat, avec de petits coeurs qui s'envolent. */
     private static void about(GuiGraphics g, int cx, int y, double time) {
-        float beat = (float) (1 + Math.max(0, Math.sin(time * 4)) * 0.12);
-        heart(g, cx, y + 34, 6 * beat, Ui.ORANGE);
-        heart(g, cx, y + 34, 4.5f * beat, 0xFFE8323C);
+        double p = Heart.page(), dark = HeartLogic.fade(p);
+        Heart.draw(g, cx, y + 34, 6, p, time);
         for (int i = 0; i < 6; i++) {
             double phase = (time * 0.35 + i / 6.0) % 1.0;
             int alpha = (int) (230 * (1 - phase));
             if (alpha < 8) continue;
-            heart(g, cx + (int) (Math.sin(i * 2.1 + phase * 4) * 40), y + 120 - (int) (phase * 60),
-                    1.5f, alpha << 24 | 0xFF6B7A);
+            // Cœur brisé : les petits retombent, gris.
+            heart(g, cx + (int) (Math.sin(i * 2.1 + phase * 4) * 40), y + (int) (dark > 0.5 ? 60 + phase * 60 : 120 - phase * 60),
+                    1.5f, alpha << 24 | HeartLogic.mix(0xFF6B7A, 0x3A363F, dark));
         }
         Ui.center(g, "@Xaalren", cx, y + 132, Ui.VALUE);
     }

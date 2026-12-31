@@ -36,6 +36,8 @@ public final class CompatPlugin implements IMixinConfigPlugin {
             {GECKO + "renderer/GeoRenderer", "85209ec2512da177"}, {GECKO + "util/RenderUtils", "043306fb76659186"}, {GECKO + "cache/object/GeoCube", "7420863a054d32a8"},
             {GECKO + "cache/object/GeoQuad", "3499ea6e8020732a"}, {GECKO + "cache/object/GeoVertex", "7ccf5f634a86fff4"}};
     private static final String[][] MASK = {{"com/dragonminez/client/render/shader/TransformationMaskVertexConsumer", "f2067fadbb30b71e"}};
+    private static final String ANGEL = "com/nonopichy/yggdrasilremake/client/zenkai/aura/angel/";
+    private static final String[][] SHADE = {{ANGEL + "CapturaAngel", "1af74a77d2c0a3e7"}, {ANGEL + "CapturaAngel$Chapado", "f789f7c3b47427fa"}, {ANGEL + "ComposicaoAura", "c0f6d09e46ed58ec"}};
     private static final String STRANDS = "com/dragonminez/client/render/";
     private static final String[][] LOCKS = {
             {STRANDS + "layer/DMZHairLayer", "dca72fd59376b00e"}, {STRANDS + "hair/HairMeshBuilder", "ed37e06dab0acd0a"}, {STRANDS + "hair/HairEntityState", "6b67bb5a53c3e752"},
@@ -55,6 +57,7 @@ public final class CompatPlugin implements IMixinConfigPlugin {
             {OCU + "impl/vertex_format/entity_xhfp/EntityVertex", "5f0877e4ed9a4a32"}, {OCU + "mixin/vertex_format/entity/MixinModelVertex", "3acd27c2e64643b4"}};
     private static final String HATS = "com/nonopichy/yggdrasilremake/client/zenkai/cosmetics/ChapeuFisica";
     private static final String[][] HAT = {{HATS, "b951af7d8db60c6d"}, {HATS + "$Malha", "a04f77c439071bc2"}};
+    private static final String[][] PLAYER = {{STRANDS + "DMZPlayerRenderer", "2afb473f3997b160"}};
     private static final List<String> HAIR = List.of("(Lorg/joml/Matrix4f;FFF)", "(FFFF)", "(FF)", "(I)", "(I)", "(Lorg/joml/Matrix3f;FFF)", "()");
 
     @Override
@@ -65,16 +68,18 @@ public final class CompatPlugin implements IMixinConfigPlugin {
             case "LayerSortMixin" -> same(SORT);
             case "CrowdBufferMixin", "CrowdBoneMixin", "CrowdCubesMixin", "CrowdWorldMixin" -> same(CUBES);
             case "MaskMixin" -> same(MASK);
+            case "AngelPaintMixin", "AngelPenMixin" -> same(SHADE);
             case "HairLayerMixin", "HairStateMixin" -> same(LOCKS) && same(CUBES);
             case "CapeDrawMixin", "CapeStateMixin" -> same(CLOTH) && same(CUBES);
             case "SkinFilesMixin" -> same(SKIN);
             case "DepthSortMixin" -> same(DEPTH);
             case "ItemDrawMixin" -> same(ITEMS) && same(VERTEX) && same(CUBES);
             case "HatDrawMixin" -> same(HAT) && same(ITEMS) && same(VERTEX) && same(CUBES);
+            case "AuraCrowdMixin" -> same(PLAYER);
             case "HairMixin" -> hair(target);
             default -> true;
         };
-        if (name.equals("FastVertexMixin") || name.equals("LayerSortMixin") || name.equals("HairMixin") || name.equals("CrowdCubesMixin") || name.equals("MaskMixin") || name.equals("HairLayerMixin")
+        if (name.equals("FastVertexMixin") || name.equals("LayerSortMixin") || name.equals("AuraCrowdMixin") || name.equals("HairMixin") || name.equals("CrowdCubesMixin") || name.equals("MaskMixin") || name.equals("AngelPenMixin") || name.equals("HairLayerMixin")
                 || name.equals("CapeDrawMixin") || name.equals("ItemDrawMixin") || name.equals("HatDrawMixin"))
             LogManager.getLogger("ZenkaiSMP Utilities (Unofficial)").info("Rendu rapide, {} : {}", name, known ? "actif" : "inactif (mod absent ou different)");
         return known;

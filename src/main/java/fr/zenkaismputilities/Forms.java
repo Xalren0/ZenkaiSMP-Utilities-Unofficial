@@ -61,8 +61,13 @@ public final class Forms {
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
     private static Saved saved;
 
+    /** Dossier commun à toutes les installations du jeu. */
+    static Path folder() {
+        return Paths.get(System.getProperty("user.home"), "ZenkaiSMPUtilities");
+    }
+
     private static Path file() {
-        return Paths.get(System.getProperty("user.home"), "ZenkaiSMPUtilities", "forms.json");
+        return folder().resolve("forms.json");
     }
 
     private static Saved saved() {
@@ -367,6 +372,7 @@ public final class Forms {
                 stack == null ? Group.EMPTY : group(data, stack.group(), true));
         running = power;
         last = power.name;
+        Warm.watch();
         startedAt = System.currentTimeMillis();
         TRACE.append(now).append(" energie ").append(Math.round(energy())).append('/').append(Math.round(maxEnergy()));
         if (power.skins.isEmpty()) return;

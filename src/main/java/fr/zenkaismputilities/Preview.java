@@ -84,6 +84,11 @@ public final class Preview {
         weapon = stack;
     }
 
+    /** Vrai si cet objet n'est en main que pour l'aperçu. */
+    static boolean holds(ItemStack stack) {
+        return !weapon.isEmpty() && stack == weapon;
+    }
+
     // ------------------------------------------------------------------ lu pendant le dessin
 
     private static boolean on(Player player) {

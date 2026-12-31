@@ -58,7 +58,7 @@ public final class MoneyTrip {
     static void stop() {
         step = Step.NONE;
         Minecraft mc = Minecraft.getInstance();
-        if (mc.screen instanceof MoneyScreen) mc.setScreen(null);
+        if (mc.screen instanceof MoneyScreen open) open.onClose();
     }
 
     private static void next(Step wanted) {
@@ -125,14 +125,13 @@ public final class MoneyTrip {
         switch (step) {
             case WAIT -> {
                 if (spent > FightLogic.LATE_MS || !s.fightPopup && !s.fightTravel) step = Step.NONE;
-                else if (mc.screen == null && mc.getOverlay() == null && !Busy.now(mc) && Busy.settled() && Announce.sinceHit() > CALM_MS) {
+                else if (Popup.room(mc) && mc.getOverlay() == null && !Busy.now(mc) && Busy.settled() && Announce.sinceHit() > CALM_MS) {
                     if (s.fightTravel) {
                         Quick.say(L.t("Teleporting to the Money Tournament, do not move.", "Téléportation au Money Tournament, ne bouge pas."), Quick.TRAVEL);
                         go();
-                    } else if (!FarmFocus.clicking()) {
-                        // Comme RiftCall : un écran arrêterait l'autoclick de la farm, la question attend qu'il soit coupé.
+                    } else {
                         step = Step.NONE;
-                        mc.setScreen(new MoneyScreen());
+                        Popup.show(mc, new MoneyScreen());
                     }
                 }
             }

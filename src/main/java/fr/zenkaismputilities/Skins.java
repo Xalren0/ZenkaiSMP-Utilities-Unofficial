@@ -88,9 +88,10 @@ public final class Skins {
         if (me == null) return plain;
         int outfit = chosen(me);
         // Les pièces choisies disent aussi Champa : leur message passe avant.
-        if (!OutfitPack.known(outfit) && armored(me) && Looks.code() > 0) outfit = Looks.code();
+        boolean limbs = Limbs.mine() != 0;
+        if (Looks.code() > 0 && (Looks.tellsLimbs() || !OutfitPack.known(outfit) && armored(me))) outfit = Looks.code();
         boolean noMask = Settings.get().doomNoMask;
-        if (outfit == 0 && !noMask) return plain;
+        if (outfit == 0 && !noMask && !limbs) return plain;
         int parts = plain | SPEAKS | 1;
         if (noMask) parts &= ~1;
         if (outfit != 0) parts = parts & ~OUTFIT | outfit << 1;
@@ -125,6 +126,17 @@ public final class Skins {
         return (parts & SPEAKS) != 0 && armored(player) ? (parts & OUTFIT) >> 1 : 0;
     }
 
+    /** Ce joueur a le mod et dit quelque chose. */
+    static boolean speaks(Player player) {
+        return (heard(player) & SPEAKS) != 0;
+    }
+
+    /** Code dit par ce joueur, même sans armure : ce sont alors ses vrais réglages de skin, sauf pendant un message. */
+    static int spoken(Player player) {
+        int parts = heard(player);
+        return (parts & SPEAKS) != 0 ? (parts & OUTFIT) >> 1 : 0;
+    }
+
     private static int outfit(Player player) {
         if (player == Minecraft.getInstance().player) return chosen(player);
         return said(player);
@@ -134,8 +146,10 @@ public final class Skins {
 
     /** Pièce à dessiner à la place de l'armure portée. shown : armure cosmétique, ou null. */
     public static ItemStack piece(Player player, EquipmentSlot slot, ItemStack shown) {
+        player = MenuTwin.real(player);
         if (slot.isArmor() && Preview.dressed(player) && Preview.armor(slot) != null) return Preview.armor(slot);
         if (player == null || !slot.isArmor()) return shown;
+        if (player == Minecraft.getInstance().player) MINE[slot.getIndex()] = shown;
         int outfit = outfit(player);
         if (!OutfitPack.known(outfit) && armored(player)) {
             ItemStack look = Looks.shown(player, slot, outfit);
@@ -146,6 +160,17 @@ public final class Skins {
         if (outfit != CHAMPA) return shown;
         ItemStack worn = shown != null ? shown : player.getItemBySlot(slot);
         return !worn.isEmpty() && worn.getItem() == beerus(slot) ? fake(CHAMPA, slot, shown) : shown;
+    }
+
+    /** Armure cosmétique montrée sur moi, par emplacement. */
+    private static final ItemStack[] MINE = new ItemStack[4];
+
+    /** Vrai si je porte cette pièce de Beerus, ou si je la montre en armure cosmétique. */
+    static boolean overBeerus(Player me, EquipmentSlot slot) {
+        if (slot == EquipmentSlot.HEAD) return false;
+        ItemStack shown = MINE[slot.getIndex()];
+        ItemStack worn = shown != null && !shown.isEmpty() ? shown : me.getItemBySlot(slot);
+        return !worn.isEmpty() && worn.getItem() == beerus(slot);
     }
 
     /** Tenue entière pour l'aperçu : pieds, jambes, torse ; pas de tête. */
@@ -226,6 +251,7 @@ public final class Skins {
 
     /** Capuche seule, si ce joueur cache son masque de Doom ; sinon null. */
     public static BakedModel hood(Player player, ItemStack hat) {
+        player = MenuTwin.real(player);
         int cmd = hat.hasTag() ? hat.getTag().getInt("CustomModelData") : 0;
         boolean quartz = cmd == QUARTZ_CMD;
         if (cmd != DOOM_CMD && !quartz) return null;

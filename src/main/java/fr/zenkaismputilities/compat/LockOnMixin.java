@@ -1,8 +1,10 @@
 package fr.zenkaismputilities.compat;
 
 import fr.zenkaismputilities.LockKey;
+import fr.zenkaismputilities.LockView;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraftforge.event.TickEvent;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Pseudo;
 import org.spongepowered.asm.mixin.injection.At;
@@ -30,6 +32,11 @@ public abstract class LockOnMixin {
     @Inject(method = "onClientTick", at = @At("RETURN"), require = 0, remap = false)
     private static void zenkaismp$checked(CallbackInfo ci) {
         LockKey.checking(false);
+    }
+
+    @Inject(method = "onRenderTick", at = @At("HEAD"), cancellable = true, require = 0, remap = false)
+    private static void zenkaismp$turn(TickEvent.RenderTickEvent event, CallbackInfo ci) {
+        if (LockView.steers(event)) ci.cancel();
     }
 
     @Inject(method = "unlock", at = @At("HEAD"), cancellable = true, require = 0, remap = false)

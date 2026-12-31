@@ -17,7 +17,7 @@ public final class EmoteScreen extends ZScreen {
     private String search = "";
     /** Émote tenue par la souris dans la barre, ou -1. */
     private int held = -1;
-    private int left, top, w, h, stripX, gridX, columns, rows, scroll;
+    private int left, top, w, h, stripX, gridX, columns, rows, scroll, shift, seen;
 
     public EmoteScreen(Screen parent) {
         super(L.t("Emote bar", "Barre d'émotes"));
@@ -41,6 +41,8 @@ public final class EmoteScreen extends ZScreen {
         rows = Math.max(1, (h - GRID - 32) / CELL);
         bar = Emotes.bar();
         filter();
+        seen = Math.min(bar.size(), (w - 20) / CELL);
+        shift = Math.max(0, Math.min(shift, bar.size() - seen));
 
         Settings s = Settings.get();
         EditBox box = Ui.input(left + 11, top + 72, w / 2 - 14, 14, L.t("Search", "Recherche"), 30);
@@ -92,7 +94,7 @@ public final class EmoteScreen extends ZScreen {
 
     private int inStrip(double mx, double my) {
         int index = (int) Math.floor((mx - stripX) / CELL);
-        return my >= top + STRIP && my < top + STRIP + CELL && index >= 0 && index < bar.size() ? index : -1;
+        return my >= top + STRIP && my < top + STRIP + CELL && index >= 0 && index < seen ? index + shift : -1;
     }
 
     private int inGrid(double mx, double my) {
@@ -127,7 +129,7 @@ public final class EmoteScreen extends ZScreen {
     @Override
     public boolean mouseDragged(double mx, double my, int button, double dx, double dy) {
         if (held < 0) return super.mouseDragged(mx, my, button, dx, dy);
-        int to = Math.max(0, Math.min(bar.size() - 1, (int) Math.floor((mx - stripX) / CELL)));
+        int to = shift + Math.max(0, Math.min(seen - 1, (int) Math.floor((mx - stripX) / CELL)));
         if (to == held) return true;
         List<String> pick = edit();
         // Par nom : une émote que le serveur n'a plus occupe encore une place dans la liste.
@@ -152,6 +154,10 @@ public final class EmoteScreen extends ZScreen {
 
     @Override
     public boolean mouseScrolled(double mx, double my, double scrollX, double scrollY) {
+        if (inStrip(mx, my) >= 0) {
+            shift = Math.max(0, Math.min(shift - (int) Math.signum(scrollY) * 3, bar.size() - seen));
+            return true;
+        }
         scroll = Math.max(0, Math.min(scroll - (int) Math.signum(scrollY), lines() - rows));
         return true;
     }
@@ -168,16 +174,16 @@ public final class EmoteScreen extends ZScreen {
         Ui.banner(g, width / 2, top + 7, 200, L.t("Emote bar", "Barre d'émotes"));
         Ui.center(g, bar.size() >= Settings.MAX_EMOTES ? L.t("Full: right click one to remove it", "Pleine : clic droit sur une émote pour la retirer") : L.t("Drag to move, right click to remove. Click one below to add it.",
                 "Glisse pour déplacer, clic droit pour retirer. Clique en dessous pour en ajouter."), width / 2, top + 29, w - 20, Ui.LABEL);
-        stripX = width / 2 - bar.size() * CELL / 2;
+        stripX = width / 2 - seen * CELL / 2;
         int y = top + STRIP, over = held >= 0 ? held : inStrip(mouseX, mouseY);
         if (bar.isEmpty()) Ui.center(g, L.t("Empty: click an emote below", "Vide : clique une émote en dessous"), width / 2, y + 4, w - 20, Ui.VALUE);
         else {
             // Aussi transparente que dans le chat, pour voir le réglage.
             HudAlpha.begin(g, Settings.get().emoteOpacity);
-            g.fill(stripX - 1, y - 1, stripX + bar.size() * CELL + 1, y + CELL + 1, Ui.ORANGE);
-            g.fill(stripX, y, stripX + bar.size() * CELL, y + CELL, 0xFF000000 | Ui.INNER);
-            for (int i = 0; i < bar.size(); i++) {
-                int x = stripX + i * CELL;
+            g.fill(stripX - 1, y - 1, stripX + seen * CELL + 1, y + CELL + 1, Ui.ORANGE);
+            g.fill(stripX, y, stripX + seen * CELL, y + CELL, 0xFF000000 | Ui.INNER);
+            for (int i = shift; i < shift + seen; i++) {
+                int x = stripX + (i - shift) * CELL;
                 if (i == over) g.fill(x, y, x + CELL, y + CELL, i == held ? Ui.ORANGE : Ui.ORANGE_DARK);
                 Ui.emote(g, bar.get(i).glyph(), x + 3, y + 4);
             }

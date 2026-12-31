@@ -103,8 +103,90 @@ final class Features {
     static List<Feature> all() {
         Settings s = Settings.get();
         List<Feature> list = new ArrayList<>();
+        String fight = L.t("Lock-on and flight", "Lock-on et vol"), loot = L.t("Dragon Balls and chests", "Dragon Balls et coffres");
         String talk = L.t("Chat tabs and emotes", "Onglets et émotes du chat");
         String steady = L.t("Steady camera", "Caméra sans tremblement"), dungeons = L.t("Dungeons", "Donjons"), find = L.t("Find a setting", "Trouver un réglage");
+        list.add(new Feature("2.7", "minecraft:feather", L.t("Smooth fights", "Combats sans secousse"),
+                L.t("Hits, explosions, beam clashes and mental training no longer shake your view, and the lock-on turns to its target smoothly. Menu > Camera.",
+                        "Coups, explosions, beam clash et mental training ne secouent plus ta vue, et le lock-on tourne vers sa cible en douceur. Menu > Caméra."),
+                null, null));
+        list.add(new Feature("2.7", "minecraft:target", L.t("A lock-on that keeps up", "Un lock-on qui suit le combat"),
+                L.t("It comes back by itself on an enemy that transforms, then goes to the next one. Already locked, a short press changes target. Menu > Automations > Fights.",
+                        "Il revient tout seul sur un ennemi qui se transforme, puis passe au suivant. Déjà verrouillé, un appui court change de cible. Menu > Automatismes > Combats."),
+                fight, null,
+                new Tip(L.t("Lock-on key, short press", "Touche du lock-on, appui court"), L.t("Locks, then goes to the next target.", "Verrouille, puis passe à la cible suivante.")),
+                new Tip(L.t("Lock-on key, longer press", "Touche du lock-on, appui long"), L.t("Unlocks, and it stays unlocked.", "Déverrouille, et ça reste déverrouillé."))));
+        list.add(new Feature("2.7", "minecraft:elytra", L.t("Stable flight", "Vol stable"),
+                L.t("Your flight stays at the same height in search and combat mode, handy for building. Jump and sneak still go up and down. Off by default. Menu > Automations > Flight.",
+                        "Ton vol reste à la même hauteur en mode recherche et combat, pratique pour construire. Sauter et s'accroupir font toujours monter et descendre. Désactivé par défaut. Menu > Automatismes > Vol."),
+                fight, null,
+                new Tip(L.t("Automations > Stable flight", "Automatismes > Vol stable"), L.t("You keep your height. Jump and sneak go up and down; sprint to fly where you look.", "Tu gardes ta hauteur. Sauter et s'accroupir montent et descendent ; sprinte pour voler vers ton regard.")),
+                new Tip(L.t("Stable flight key", "Touche du vol stable"), L.t("Turns it off for a moment, on a press or while held. You also choose the modes: combat, search or both.", "Le coupe un moment, d'un appui ou en la tenant. Tu choisis aussi les modes : combat, recherche ou les deux."))));
+        list.add(new Feature("2.7", "minecraft:gold_block", L.t("Are you sure?", "Es-tu sûr ?"),
+                L.t("In /ah, buying a listing at 100M or more now asks first: no more purchase by mistake. Change the amount at the top of the market, with the slider or by writing it.",
+                        "Dans /ah, acheter une annonce à 100M ou plus demande d'abord : plus d'achat par erreur. Le montant se change en haut du marché, avec le curseur ou en l'écrivant."),
+                L.t("Selling", "La vente"), new Choice(() -> s.buyAsk, v -> s.buyAsk = v),
+                new Tip(L.t("Confirm from, at the top of /ah", "Confirmer dès, en haut de /ah"), L.t("Slide it, or write 100M, 1.5B or the full number.", "Fais-le glisser, ou écris 100M, 1.5B ou le nombre entier."))));
+        list.add(new Feature("2.7", "minecraft:armor_stand", L.t("Hide a part of your body", "Cacher une partie de ton corps"),
+                L.t("Forearm, arm, lower leg or leg, each side on its own: nothing is drawn there, no skin, no armor, no item. Capes and long coats stay. Players with the mod see it too. Menu > Skins.",
+                        "Avant-bras, bras, bas de jambe ou jambe, chaque côté à part : rien ne s'y voit, ni peau, ni armure, ni objet. Les capes et les longs manteaux restent. Les joueurs du mod le voient aussi. Menu > Skins."),
+                null, null));
+        list.add(new Feature("2.7", "minecraft:redstone", L.t("A discreet Kaioken", "Un Kaioken discret"),
+                L.t("Two options for your Kaioken: no red on your skin, and no Kaioken aura. The aura of your form stays. Off by default. Menu > Interface > Auras.",
+                        "Deux options pour ton Kaioken : plus de rouge sur ta peau, et plus d'aura de Kaioken. L'aura de ta forme reste. Désactivées par défaut. Menu > Interface > Auras."),
+                null, null));
+        list.add(new Feature("2.7", "minecraft:gunpowder", L.t("Auras without dust", "Auras sans poussière"),
+                L.t("Removes the cloud of dust at the feet of every aura, yours and those of others. The dust of hits stays. Off by default. Menu > Interface > Auras.",
+                        "Retire le nuage de poussière au pied de toutes les auras, la tienne et celles des autres. La poussière des coups reste. Désactivé par défaut. Menu > Interface > Auras."),
+                null, new Choice(() -> s.hideAuraDust, v -> s.hideAuraDust = v)));
+        list.add(new Feature("2.7", "minecraft:ender_pearl", L.t("Skills without a surprise teleport", "Des techniques sans téléportation surprise"),
+                L.t("Spamming right click for a skill no longer teleports you to the enemy. You choose when the follow teleport works. Menu > Automations > Fights.",
+                        "Marteler le clic droit pour une technique ne te téléporte plus sur l'ennemi. Tu choisis quand la téléportation Follow marche. Menu > Automatismes > Combats."),
+                null, null));
+        list.add(new Feature("2.7", "minecraft:fire_charge", L.t("Dragon Ball tracker", "Traqueur de Dragon Balls"),
+                L.t("Where they are, an arrow to the closest one, the time before the next summon, and one click to get close. Planets menu, /zmpuplanets.",
+                        "Où elles sont, une flèche vers la plus proche, le temps avant la prochaine invocation, et un clic pour s'en approcher. Menu des planètes, /zmpuplanets."),
+                loot, null,
+                new Tip("/zmpuplanets", L.t("Last tab: choose a Dragon Ball, follow the arrow, or click to get close.", "Dernier onglet : choisis une Dragon Ball, suis la flèche, ou clique pour t'en approcher."))));
+        list.add(new Feature("2.7", "minecraft:chest", L.t("Tidy chests and vaults", "Coffres et vaults rangés"),
+                L.t("A Sort button on your chests, a button to empty a vault into the open chest, and if you want, chosen items that go into your vaults by themselves. Menu > Auto menus.",
+                        "Un bouton Ranger sur tes coffres, un bouton pour vider un vault dans le coffre ouvert et, si tu veux, des objets choisis qui vont tout seuls dans tes vaults. Menu > Menus auto."),
+                loot, null,
+                new Tip(L.t("Sort, next to a chest", "Ranger, à côté d'un coffre"), L.t("Puts everything in order. Click again to stop.", "Range tout dans l'ordre. Reclique pour arrêter.")),
+                new Tip(L.t("Empty vault, next to a chest", "Vider vault, à côté d'un coffre"), L.t("Pours the vault you choose into the open chest. The arrows change its number.", "Verse le vault choisi dans le coffre ouvert. Les flèches changent son numéro.")),
+                new Tip(L.t("Auto menus > Auto vault", "Menus auto > Vaults auto"), L.t("Click the items that must go into your vaults, then turn it on.", "Clique les objets qui doivent aller dans tes vaults, puis active-le."))));
+        list.add(new Feature("2.7", "minecraft:name_tag", L.t("Names, tags and titles", "Pseudos, tags et titres"),
+                L.t("Hide the name, the rank and clan, or the title above every player, each on its own. Your own name stays hidden when you ask for it. Menu > Interface.",
+                        "Cache le pseudo, le grade et le clan, ou le titre au-dessus de tous les joueurs, chacun à part. Ton propre pseudo reste bien caché quand tu le demandes. Menu > Interface."),
+                null, null));
+        list.add(new Feature("2.7", "minecraft:player_head", L.t("The real you in the character menu", "Ton vrai style dans le menu du personnage"),
+                L.t("The /skins, halo, cape and accessories now show on the character of the V menu. A button there turns the Zenkai card off: your character follows the mouse again.",
+                        "Les /skins, le halo, la cape et les accessoires se voient enfin sur le personnage du menu V. Un bouton y coupe la carte Zenkai : ton personnage suit de nouveau la souris."),
+                null, null));
+        list.add(new Feature("2.7", "minecraft:diamond_sword", L.t("Weapon skins everywhere", "Les skins d'armes partout"),
+                L.t("Every weapon of /skins shows on the back with its skin, and presets change the weapon skin too. Other players of the mod see a new outfit much sooner.",
+                        "Toutes les armes de /skins se voient dans le dos avec leur skin, et les présets changent aussi le skin de l'arme. Les autres joueurs du mod voient une nouvelle tenue bien plus vite."),
+                null, null));
+        list.add(new Feature("2.7", "minecraft:writable_book", L.t("Play with the chat open", "Jouer avec le chat ouvert"),
+                L.t("The farm autoclick keeps going in every menu, and the windows of the mod show up while you write. The emote bar scrolls with the mouse wheel to reach all of them.",
+                        "L'autoclick des farms continue dans tous les menus, et les fenêtres du mod s'affichent pendant que tu écris. La barre d'émotes défile avec la molette pour les avoir toutes."),
+                null, null));
+        list.add(new Feature("2.7", "minecraft:barrier", L.t("Two small comforts", "Deux petits conforts"),
+                L.t("With the camera of the mod off, your F5 can still stay locked. And a key you choose closes the game at once. Menu > Camera and menu > Keybinds.",
+                        "Caméra du mod désactivée, ton F5 peut quand même rester verrouillé. Et une touche à choisir ferme le jeu d'un coup. Menu > Caméra et menu > Touches."),
+                null, null));
+        list.add(new Feature("2.7", "minecraft:clock", L.t("Fewer freezes", "Moins de saccades"),
+                L.t("The images of your presets are read before you need them, and the mod saves its files on another core. Nothing changes on screen.",
+                        "Les images de tes présets sont lues avant que tu en aies besoin, et le mod enregistre ses fichiers sur un autre cœur. Rien ne change à l'écran."),
+                null, null));
+        list.add(new Feature("2.7", "minecraft:amethyst_shard", L.t("Cleaner auras", "Des auras plus nettes"),
+                L.t("The light of divine, ritual and Blue auras is no longer cut in a straight line between two players, and the tips of the 2D auras no longer turn gray. A crowd of Angels with their aura is much lighter to draw.",
+                        "La lumière des auras divines, ritual et Blue n'est plus coupée en ligne droite entre deux joueurs, et les pointes des auras 2D ne virent plus au gris. Une foule d'Angel avec leur aura est bien plus légère à dessiner."),
+                null, null));
+        list.add(new Feature("2.7", "minecraft:glowstone_dust", L.t("Lighter 3D auras", "Des auras 3D plus légères"),
+                L.t("Exactly the same picture, less work for the graphics card. The Mahoraga wheels also keep their own light with a shader.",
+                        "Exactement la même image, moins de travail pour la carte graphique. Les roues de Mahoraga gardent aussi leur propre lumière avec un shader."),
+                null, null));
         list.add(new Feature("2.6", "minecraft:nether_star", L.t("Form presets", "Présets de forme"),
                 L.t("Your form, your Kaioken, your Ki and your outfit change together, in one click or with one key per preset. Menu > Combat > Forms.",
                         "Ta forme, ton Kaioken, ton Ki et ta tenue changent ensemble, en un clic ou avec une touche par préset. Menu > Combat > Formes."),

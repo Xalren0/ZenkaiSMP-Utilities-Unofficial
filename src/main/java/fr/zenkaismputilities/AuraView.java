@@ -23,6 +23,10 @@ public final class AuraView {
         return Settings.get().hideAuraRocks;
     }
 
+    public static boolean noDust() {
+        return Settings.get().hideAuraDust;
+    }
+
     /** Vrai si cette aura est celle du joueur, vue par ses yeux, et qu'il ne veut pas la voir. */
     public static boolean hidden(Player player) {
         Settings s = Settings.get();

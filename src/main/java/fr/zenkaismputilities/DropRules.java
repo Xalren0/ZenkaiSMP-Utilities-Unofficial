@@ -33,14 +33,14 @@ final class DropRules {
         LocalPlayer player = mc.player;
         if (!s.dropOn || player == null || get().isEmpty()) return;
         // Menu ouvert, vente, cuisson ou voyage : les objets bougent déjà pour une autre raison.
-        if (mc.screen != null || player.isSpectator() || player.isDeadOrDying() || player.containerMenu != player.inventoryMenu
-                || !player.inventoryMenu.getCarried().isEmpty() || SellEngine.running() || SmeltEngine.running() || BlockEngine.running() || KeyForge.running()
+        if (!Popup.room(mc) || player.isSpectator() || player.isDeadOrDying() || player.containerMenu != player.inventoryMenu
+                || !player.inventoryMenu.getCarried().isEmpty() || SellEngine.running() || SmeltEngine.running() || BlockEngine.running() || KeyForge.running() || VaultRun.running()
                 || !MoneyTrip.idle() || !Busy.settled()) return;
         long now = System.currentTimeMillis();
         if (!PACE.free(now)) return;
         for (int slot = 0; slot < DropLogic.SLOTS; slot++) {
             if (!DropLogic.allowed(slot, player.getInventory().selected, s.dropBar) || find(player.getInventory().items.get(slot)) == null
-                    || Favorites.has(player.getInventory().items.get(slot))) continue;
+                    || Favorites.has(player.getInventory().items.get(slot)) || s.vaultOn && VaultRun.LIST.find(player.getInventory().items.get(slot)) != null) continue;
             PACE.add(now);
             // Comme Ctrl + la touche Jeter sur la case.
             mc.gameMode.handleInventoryMouseClick(player.inventoryMenu.containerId, DropLogic.menuSlot(slot), 1, ClickType.THROW, player);

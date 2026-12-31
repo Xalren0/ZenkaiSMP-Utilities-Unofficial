@@ -13,7 +13,7 @@ Click again to confirm	Clic otra vez para confirmar	Clique de novo p/ confirmar
 Show or hide: %s	Mostrar u ocultar: %s	Mostrar ou ocultar: %s
 Press a key...	Pulsa una tecla...	Aperte uma tecla...
 Mod camera	Cámara del mod	Câmera do mod
-OFF: the mod leaves your camera and F5 exactly as in the game. Everything else keeps working.	NO: el mod deja tu cámara y F5 como en el juego. Todo lo demás sigue funcionando.	NÃO: o mod deixa sua câmera e o F5 como no jogo. Todo o resto continua funcionando.
+OFF: the camera and F5 are exactly those of the game. Lock-on, view lock, free view and zoom still work, with their options below.	NO: la cámara y F5 son exactamente los del juego. Lock-on, bloqueo de vista, vista libre y zoom siguen funcionando, con sus opciones debajo.	NÃO: a câmera e o F5 são exatamente os do jogo. Lock-on, trava de visão, visão livre e zoom ainda funcionam, com suas opções abaixo.
 Photo mode key	Tecla modo foto	Tecla modo foto
 Hides the interface and frees the camera for screenshots. Everything comes back on exit.	Oculta la interfaz y libera la cámara para capturas. Todo vuelve al salir.	Oculta a interface e libera a câmera para capturas. Tudo volta ao sair.
 Three camera presets. Each keeps its own framing, zoom and FOV.	Tres ajustes de cámara. Cada uno guarda su encuadre, zoom y FOV.	Três predefinições de câmera. Cada uma guarda enquadramento, zoom e FOV.
@@ -1168,7 +1168,7 @@ Automatic blocks now also start when Reserve First Hotbar Slot keeps your first 
 Farm and Alt+Tab	Farm y Alt+Tab	Farm e Alt+Tab
 With the wheel on Alt, switching to another window no longer stops the farm auto click.	Con la rueda en Alt, cambiar de ventana ya no detiene el autoclic del farm.	Com a roda no Alt, mudar de janela não para mais o autoclique do farm.
 Hold to unlock	Mantener para soltar	Segurar para soltar
-On: only a longer press unlocks, so a short press never loses your target. Off: a simple press unlocks. Needs the reliable lock-on.	Activado: solo una pulsación más larga suelta el objetivo, así una corta nunca lo pierde. Desactivado: basta una pulsación simple. Necesita el lock-on fiable.	Ativado: só um toque mais longo solta o alvo, então um toque curto nunca o perde. Desativado: um toque simples solta. Precisa do lock-on confiável.
+On: only a longer press unlocks, so a short press never loses your target. Off: a simple press unlocks when there is no next target. Needs the reliable lock-on.	Activado: solo una pulsación más larga suelta el objetivo, así una corta nunca lo pierde. Desactivado: basta una pulsación simple si no hay otro objetivo. Necesita el lock-on fiable.	Ativado: só um toque mais longo solta o alvo, então um toque curto nunca o perde. Desativado: um toque simples solta quando não há outro alvo. Precisa do lock-on confiável.
 Hold time	Tiempo de pulsación	Tempo do toque
 How long to hold the lock-on key to unlock. Only used with Hold to unlock.	Cuánto tiempo mantener la tecla de lock-on para soltar el objetivo. Solo se usa con Mantener para soltar.	Por quanto tempo segurar a tecla de lock-on para soltar o alvo. Só é usado com Segurar para soltar.
 Rewards are claimed and the next quest of your saga starts the moment its conditions are met: right biome, right place. Also: the big button in the quest menu, and /zmpusaga.	Las recompensas se reclaman y la siguiente misión de tu saga empieza en cuanto se cumplen sus condiciones: bioma correcto, lugar correcto. También: el botón grande del menú de misiones, y /zmpusaga.	As recompensas são resgatadas e a próxima missão da sua saga começa assim que as condições são cumpridas: bioma certo, lugar certo. Também: o botão grande do menu de missões, e /zmpusaga.
@@ -1354,7 +1354,6 @@ When you wear the Beerus armor, with a chestplate and leggings on. Players with 
 Hide my mask	Ocultar mi máscara	Esconder minha máscara
 With a Doom cape: only the cape and the hood stay. Players with the mod see you without the mask too.	Con una capa de Doom: solo quedan la capa y la capucha. Los jugadores con el mod también te ven sin la máscara.	Com uma capa do Doom: só ficam a capa e o capuz. Os jogadores com o mod também veem você sem a máscara.
 Reset skins	Restablecer los skins	Redefinir as skins
-No outfit, and the Doom mask comes back.	Sin traje, y la máscara de Doom vuelve.	Sem traje, e a máscara do Doom volta.
 Armors in HD	Armaduras en HD	Armaduras em HD
 41 armors of the server that were still blurry, and Beerus, are redrawn in the style of the others. Menu > Skins.	41 armaduras del servidor que aún se veían borrosas, y la de Beerus, están redibujadas en el estilo de las demás. Menú > Skins.	41 armaduras do servidor que ainda estavam borradas, e a do Beerus, foram redesenhadas no estilo das outras. Menu > Skins.
 Skins update	Actualización de skins	Atualização de skins
@@ -1651,7 +1650,7 @@ Your form, your Kaioken, your Ki and your outfit change together, in one click o
 Unlocked in the wardrobe: %s	Desbloqueado en el vestuario: %s	Desbloqueado no guarda-roupa: %s
 Whole outfit	Conjunto entero	Traje inteiro
 Only what you unlocked, then what is sold in /dungeonshop, then in /gemshop.	Solo lo que has desbloqueado, luego lo que se vende en /dungeonshop y luego en /gemshop.	Só o que você desbloqueou, depois o que é vendido em /dungeonshop e depois em /gemshop.
-Keeps the accessories, halo, cape, aura and unlocked armor pieces shown on the character.	Guarda los accesorios, el halo, la capa, el aura y las piezas de armadura desbloqueadas que muestra el personaje.	Guarda os acessórios, o halo, a capa, a aura e as peças de armadura desbloqueadas mostrados no personagem.
+Keeps the accessories, halo, cape, aura, weapon skin and unlocked armor pieces shown on the character.	Guarda los accesorios, el halo, la capa, el aura, el skin del arma y las piezas de armadura desbloqueadas que muestra el personaje.	Guarda os acessórios, o halo, a capa, a aura, a skin da arma e as peças de armadura desbloqueadas mostrados no personagem.
 Shown over the armor you wear. Players with the mod see it, the others see your real armor.	Se muestra sobre la armadura que llevas. Los jugadores con el mod lo ven, los demás ven tu armadura real.	Mostrado por cima da armadura que você usa. Os jogadores com o mod veem, os outros veem sua armadura real.
 Wear it 3 minutes to unlock it	Llévala 3 minutos para desbloquearla	Use por 3 minutos para desbloquear
 Wardrobe piece by piece	Vestuario pieza por pieza	Guarda-roupa peça por peça
@@ -1667,3 +1666,217 @@ With a senzu in your left hand, a right click fires a ki blast. Turn it on in Me
 A *senzu* in your left hand: a ^right click^ fires a ki blast. Turn it on in _Menu > Combat_.	Un *senzu* en la mano izquierda: un ^clic derecho^ lanza un ki blast. Actívalo en _Menú > Combate_.	Um *senzu* na mão esquerda: um ^clique direito^ lança um ki blast. Ative em _Menu > Combate_.
 Wear nothing	No llevar nada	Não usar nada
 Hides the armor you wear here	Oculta la armadura que llevas aquí	Esconde a armadura que você usa aqui
+Smooth fights	Combates sin sacudidas	Lutas sem tremor
+Nothing shakes your view any more: hits, explosions, beam clash, mental training. With the lock-on, the view turns to your target smoothly, even glued to it. Your steps are not changed.	Nada sacude ya tu vista: golpes, explosiones, beam clash, mental training. Con el lock-on, la vista gira hacia tu objetivo con suavidad, incluso pegado a él. Tus pasos no cambian.	Nada mais treme a sua visão: golpes, explosões, beam clash, mental training. Com o lock-on, a visão vira para o alvo com suavidade, mesmo colado nele. Seus passos não mudam.
+Next target	Siguiente objetivo	Próximo alvo
+Already locked, a short press goes to the next target: the closest one in front of you, then the others in turn. Your party is skipped. A longer press unlocks.	Ya fijado, una pulsación corta pasa al siguiente objetivo: el más cercano delante de ti, y luego los demás por turno. Tu party se ignora. Una pulsación más larga lo suelta.	Já travado, um toque curto passa ao próximo alvo: o mais perto à sua frente, depois os outros, um de cada vez. Sua party é ignorada. Um toque mais longo destrava.
+Follow teleport	Teletransporte Follow	Teleporte Follow
+The teleport to an enemy you sent flying, on two right clicks. Skill-safe: not while a skill needs right-click spam, like the Neo Tri-Beam. Instant Transmission: that key does it instead, only while an enemy can be followed.	El teletransporte hacia el enemigo que acabas de lanzar, con dos clics derechos. Salvo técnicas: no mientras una técnica pide clics derechos rápidos, como el Neo Tri-Beam. Instant Transmission: lo hace esa tecla, solo cuando se puede seguir a un enemigo.	O teleporte até o inimigo que você acabou de lançar, com dois cliques direitos. Exceto técnicas: não enquanto uma técnica pede cliques direitos rápidos, como o Neo Tri-Beam. Instant Transmission: essa tecla faz isso, só quando dá para seguir um inimigo.
+Skill-safe	Salvo técnicas	Exceto técnicas
+2 right clicks	2 clics derechos	2 cliques direitos
+Put that weapon in your hotbar, then try again	Pon esa arma en tu barra y vuelve a intentarlo	Coloque essa arma na sua barra e tente de novo
+Really changes it on the server. The weapon only has to be in your hotbar.	Lo cambia de verdad en el servidor. El arma solo tiene que estar en tu barra.	Muda de verdade no servidor. A arma só precisa estar na sua barra.
+With the game camera	Con la cámara del juego	Com a câmera do jogo
+Never force my F5	Nunca forzar mi F5	Nunca forçar meu F5
+Transformations, attacks and scenes no longer push you into third person. Only your F5 key changes the view, and its framing stays the one of the game.	Las transformaciones, ataques y escenas ya no te ponen en tercera persona. Solo tu tecla F5 cambia la vista, y su encuadre sigue siendo el del juego.	Transformações, ataques e cenas não te colocam mais em terceira pessoa. Só a sua tecla F5 muda a visão, e o enquadramento continua o do jogo.
+Its key turns around your character, then your view comes back as it was.	Su tecla gira alrededor de tu personaje y luego tu vista vuelve como estaba.	A tecla gira em volta do seu personagem e depois sua visão volta como estava.
+Emergency	Emergencia	Emergência
+Close the game now	Cerrar el juego ya	Fechar o jogo já
+Stops the game at once, without any menu, even in a menu. Also works with a mouse button. No key at first. Delete: removes the key.	Detiene el juego al instante, sin preguntar nada, incluso en un menú. También funciona con un botón del ratón. Sin tecla al principio. Supr: quita la tecla.	Para o jogo na hora, sem perguntar nada, mesmo em um menu. Também funciona com um botão do mouse. Sem tecla no início. Delete: remove a tecla.
+Edit the emote bar. Mouse wheel here: every emote	Editar la barra de emotes. Rueda del ratón aquí: todos los emotes	Editar a barra de emotes. Roda do mouse aqui: todos os emotes
+Players' names	Nombres de los jugadores	Nomes dos jogadores
+The name above every player, you included. Only on your screen.	El nombre sobre todos los jugadores, tú incluido. Solo en tu pantalla.	O nome acima de todos os jogadores, você incluso. Só na sua tela.
+Players' tags	Tags de los jugadores	Tags dos jogadores
+The rank and the clan above every player. Only on your screen.	El rango y el clan sobre todos los jugadores. Solo en tu pantalla.	O rank e o clã acima de todos os jogadores. Só na sua tela.
+Players' titles	Títulos de los jugadores	Títulos dos jogadores
+The title under the name of every player. Only on your screen.	El título bajo el nombre de todos los jugadores. Solo en tu pantalla.	O título abaixo do nome de todos os jogadores. Só na sua tela.
+%s, %s stars	%s, %s estrellas	%s, %s estrelas
+%s, 1 star	%s, 1 estrella	%s, 1 estrela
+Black star	Estrella negra	Estrela negra
+Earth	Tierra	Terra
+%s has rested: the Dragon Balls can be used again.	%s ha descansado: las Dragon Balls se pueden usar otra vez.	%s descansou: as Dragon Balls podem ser usadas de novo.
+Asking...	Pidiendo...	Pedindo...
+Refresh	Actualizar	Atualizar
+Tracking: %s	Flecha: %s	Seta: %s
+An arrow at the top of the screen points to the closest one, then to the next once it is taken. The list is asked again every 2 minutes.	Una flecha arriba de la pantalla señala la más cercana, y luego la siguiente cuando ya está cogida. La lista se pide de nuevo cada 2 minutos.	Uma seta no topo da tela aponta para a mais próxima, e depois para a seguinte quando ela é pega. A lista é pedida de novo a cada 2 minutos.
+Alert: %s	Alerta: %s	Alerta: %s
+A sound and a message when a dragon can be summoned again.	Un sonido y un mensaje cuando un dragón se puede invocar otra vez.	Um som e uma mensagem quando um dragão pode ser invocado de novo.
+Takes you to your home closest to it, then the arrow does the rest. A home counts once you have been there with the mod. Without one: /rtp.	Te lleva a tu home más cercano a ella, y la flecha hace el resto. Un home cuenta cuando ya has ido con el mod. Sin ninguno: /rtp.	Leva você à sua home mais próxima dela, e a seta faz o resto. Uma home conta depois que você foi lá com o mod. Sem nenhuma: /rtp.
+Choose a ball	Elige una bola	Escolha uma esfera
+No closer point	Nada más cerca	Nada mais perto
+Go: %s	Ir: %s	Ir: %s
+Asking the server for the list...	Pidiendo la lista al servidor...	Pedindo a lista ao servidor...
+In the world right now: %s	En el mundo ahora mismo: %s	No mundo agora: %s
+You are not in the Dragon Ball world: /rtp takes you there	No estás en el mundo de las Dragon Balls: /rtp te lleva	Você não está no mundo das Dragon Balls: /rtp leva você
+No Dragon Ball in the world right now	Ninguna Dragon Ball en el mundo ahora	Nenhuma Dragon Ball no mundo agora
+The list only exists on ZenkaiSMP	La lista solo existe en ZenkaiSMP	A lista só existe no ZenkaiSMP
+Elsewhere	En otro lugar	Em outro lugar
+Next summon	Próxima invocación	Próxima invocação
+Makai wish	Deseo de Makai	Desejo de Makai
+New balls in	Nuevas en	Novas em
+The rest of a dragon is read when a summon is announced in the chat.	El descanso de un dragón se lee cuando el chat anuncia una invocación.	O descanso de um dragão é lido quando o chat anuncia uma invocação.
+Ready	Listo	Pronto
+Where they are, how long before the next summon, and one click to get close. In the planets menu.	Dónde están, cuánto falta para la próxima invocación, y un clic para acercarte. En el menú de planetas.	Onde estão, quanto falta para a próxima invocação, e um clique para chegar perto. No menu dos planetas.
+Dragon Ball arrow	Flecha de las Dragon Balls	Seta das Dragon Balls
+Sort	Ordenar	Organizar
+Keys, tickets, orbs, dragon balls, charges and senzus first, then gear, ores, food and blocks. Added by %s.	Primero llaves, tickets, orbes, dragon balls, cargas y senzus, luego equipo, minerales, comida y bloques. Añadido por %s.	Primeiro chaves, tickets, orbes, dragon balls, cargas e senzus, depois equipamento, minérios, comida e blocos. Adicionado por %s.
+This chest is full.	Este cofre está lleno.	Este baú está cheio.
+Your inventory needs at least one free slot.	Tu inventario necesita al menos un hueco libre.	Seu inventário precisa de pelo menos um espaço livre.
+Vault #%s: %s stacks moved to the chest	Vault #%s: %s stacks llevados al cofre	Vault #%s: %s stacks levados ao baú
+Stored in your vaults: %s stacks	Guardados en tus vaults: %s stacks	Guardados nos seus vaults: %s stacks
+Vaults: stopped, another menu opened.	Vaults: parado, se abrió otro menú.	Vaults: parado, outro menu abriu.
+Vaults: the server did not open /vault.	Vaults: el servidor no abrió /vault.	Vaults: o servidor não abriu /vault.
+Vault #%s did not open.	El vault #%s no se abrió.	O vault #%s não abriu.
+Vaults: the chest cannot be opened any more. What was taken out is in your inventory.	Vaults: el cofre ya no se abre. Lo que se sacó está en tu inventario.	Vaults: o baú não abre mais. O que foi retirado está no seu inventário.
+Vaults: the /vault menu could not be read.	Vaults: no se pudo leer el menú de /vault.	Vaults: não foi possível ler o menu do /vault.
+You don't have vault #%s.	No tienes el vault #%s.	Você não tem o vault #%s.
+Your vaults are full: %s stacks stored, %s left. It will try again by itself.	Tus vaults están llenos: %s stacks guardados, quedan %s. Volverá a intentarlo solo.	Seus vaults estão cheios: %s stacks guardados, restam %s. Ele tentará de novo sozinho.
+Vault #%s is already empty.	El vault #%s ya está vacío.	O vault #%s já está vazio.
+This chest is full: %s stacks moved from vault #%s.	Este cofre está lleno: %s stacks sacados del vault #%s.	Este baú está cheio: %s stacks retirados do vault #%s.
+This chest is full. The rest is in your inventory.	Este cofre está lleno. El resto está en tu inventario.	Este baú está cheio. O resto está no seu inventário.
+Everything in this vault goes into this chest, through your inventory. Stay next to the chest. The arrows change the vault. Added by %s.	Todo lo de este vault pasa a este cofre, por tu inventario. Quédate junto al cofre. Las flechas cambian de vault. Añadido por %s.	Tudo deste vault vai para este baú, pelo seu inventário. Fique ao lado do baú. As setas mudam o vault. Adicionado por %s.
+Empty vault #%s	Vaciar vault #%s	Esvaziar vault #%s
+Auto vault	Vaults automáticos	Vaults automáticos
+Store by itself	Guardar solo	Guardar sozinho
+The items of your list go into your vaults by themselves, from the first to the last one you have. In the background, whatever you are doing.	Los objetos de tu lista van solos a tus vaults, del primero al último que tengas. En segundo plano, hagas lo que hagas.	Os itens da sua lista vão sozinhos para seus vaults, do primeiro ao último que você tem. Em segundo plano, faça o que fizer.
+From %s stacks	Desde %s stacks	A partir de %s stacks
+How many stacks of your list must be in your inventory before it goes.	Cuántos stacks de tu lista debe haber en tu inventario antes de que vaya.	Quantos stacks da sua lista precisam estar no inventário antes de ir.
+Hotbar too	Barra también	Barra também
+OFF: nothing leaves your hotbar. The item you hold never moves.	NO: nada sale de tu barra 1-9. El objeto que llevas en la mano nunca se mueve.	NÃO: nada sai da sua barra 1-9. O item na sua mão nunca se move.
+Store now	Guardar ahora	Guardar agora
+Click what goes to your vaults	Haz clic en lo que va a tus vaults	Clique no que vai para seus vaults
+To the vaults	A los vaults	Para os vaults
+Chosen items go to your vaults	Los objetos elegidos van a tus vaults	Os itens escolhidos vão para seus vaults
+Sort button on chests	Botón Ordenar en los cofres	Botão Organizar nos baús
+On the right of an open chest, shulker box or vault. One click sorts it.	A la derecha de un cofre, shulker o vault abierto. Un clic lo ordena.	À direita de um baú, shulker ou vault aberto. Um clique o organiza.
+Sort chests by themselves	Ordenar los cofres solos	Organizar os baús sozinhos
+Each chest is sorted as soon as you open it. Click in it to take over. The menus of the server are never touched.	Cada cofre se ordena en cuanto lo abres. Haz clic dentro para tomar el control. Los menús del servidor nunca se tocan.	Cada baú é organizado assim que você o abre. Clique nele para assumir. Os menus do servidor nunca são tocados.
+Empty a vault into a chest	Vaciar un vault en un cofre	Esvaziar um vault em um baú
+On the right of an open chest: choose a vault, one click brings all of it here.	A la derecha de un cofre abierto: elige un vault, un clic trae todo aquí.	À direita de um baú aberto: escolha um vault, um clique traz tudo para cá.
+Stay locked	Fijado continuo	Mira contínua
+When an enemy transforms, the lock-on comes back on its new form by itself. When it is defeated, the next enemy is locked. Never a player, and never after you unlock yourself.	Cuando un enemigo se transforma, el fijado vuelve solo a su nueva forma. Cuando es derrotado, se fija el siguiente enemigo. Nunca un jugador, y nunca después de que tú lo sueltes.	Quando um inimigo se transforma, a mira volta sozinha para a nova forma. Quando ele é derrotado, o próximo inimigo é travado. Nunca um jogador, e nunca depois que você mesmo solta.
+Zenkai card: ON	Carta Zenkai: ON	Carta Zenkai: ON
+Zenkai card: OFF	Carta Zenkai: OFF	Carta Zenkai: OFF
+On: your character holds the Zenkai card. Off: no card animation, your character follows the mouse as before.	Activado: tu personaje sostiene la carta Zenkai. Desactivado: sin animación de carta, tu personaje sigue el ratón como antes.	Ativado: seu personagem segura a carta Zenkai. Desativado: sem animação da carta, seu personagem segue o mouse como antes.
+Hits, explosions, beam clashes and mental training no longer shake your view, and the lock-on turns to its target smoothly. Menu > Camera.	Los golpes, las explosiones, los beam clash y el mental training ya no sacuden tu vista, y el lock-on gira hacia su objetivo con suavidad. Menú > Cámara.	Golpes, explosões, beam clash e mental training não tremem mais sua visão, e o lock-on vira para o alvo com suavidade. Menu > Câmera.
+A lock-on that keeps up	Un lock-on que sigue el combate	Um lock-on que acompanha a luta
+It comes back by itself on an enemy that transforms, then goes to the next one. Already locked, a short press changes target. Menu > Automations > Fights.	Vuelve solo sobre un enemigo que se transforma y luego pasa al siguiente. Ya fijado, una pulsación corta cambia de objetivo. Menú > Automatismos > Combates.	Ele volta sozinho para um inimigo que se transforma e depois passa para o próximo. Já travado, um toque curto muda de alvo. Menu > Automações > Lutas.
+Skills without a surprise teleport	Técnicas sin teletransporte sorpresa	Técnicas sem teleporte surpresa
+Spamming right click for a skill no longer teleports you to the enemy. You choose when the follow teleport works. Menu > Automations > Fights.	Repetir el clic derecho para una técnica ya no te teletransporta al enemigo. Tú eliges cuándo funciona el teletransporte Follow. Menú > Automatismos > Combates.	Repetir o clique direito para uma técnica não teleporta mais você até o inimigo. Você escolhe quando o teleporte Follow funciona. Menu > Automações > Lutas.
+Dragon Ball tracker	Rastreador de Dragon Balls	Rastreador de Dragon Balls
+Where they are, an arrow to the closest one, the time before the next summon, and one click to get close. Planets menu, /zmpuplanets.	Dónde están, una flecha hacia la más cercana, el tiempo hasta la próxima invocación y un clic para acercarte. Menú de planetas, /zmpuplanets.	Onde elas estão, uma seta até a mais próxima, o tempo até a próxima invocação e um clique para chegar perto. Menu dos planetas, /zmpuplanets.
+Tidy chests and vaults	Cofres y vaults ordenados	Baús e vaults organizados
+A Sort button on your chests, a button to empty a vault into the open chest, and if you want, chosen items that go into your vaults by themselves. Menu > Auto menus.	Un botón Ordenar en tus cofres, un botón para vaciar un vault en el cofre abierto y, si quieres, objetos elegidos que van solos a tus vaults. Menú > Menús auto.	Um botão Organizar nos seus baús, um botão para esvaziar um vault no baú aberto e, se quiser, itens escolhidos que vão sozinhos para seus vaults. Menu > Menus auto.
+Names, tags and titles	Nombres, tags y títulos	Nomes, tags e títulos
+Hide the name, the rank and clan, or the title above every player, each on its own. Your own name stays hidden when you ask for it. Menu > Interface.	Oculta el nombre, el rango y el clan, o el título sobre todos los jugadores, cada uno por separado. Tu propio nombre sigue oculto cuando lo pides. Menú > Interfaz.	Esconda o nome, o rank e o clã, ou o título acima de todos os jogadores, cada um separado. Seu próprio nome continua escondido quando você pede. Menu > Interface.
+The real you in the character menu	Tu verdadero estilo en el menú del personaje	Seu visual de verdade no menu do personagem
+The /skins, halo, cape and accessories now show on the character of the V menu. A button there turns the Zenkai card off: your character follows the mouse again.	Los /skins, el halo, la capa y los accesorios ya se ven en el personaje del menú V. Un botón ahí quita la carta Zenkai: tu personaje vuelve a seguir el ratón.	Os /skins, o halo, a capa e os acessórios agora aparecem no personagem do menu V. Um botão ali tira a carta Zenkai: seu personagem volta a seguir o mouse.
+Weapon skins everywhere	Skins de armas en todas partes	Skins de armas em todo lugar
+Every weapon of /skins shows on the back with its skin, and presets change the weapon skin too. Other players of the mod see a new outfit much sooner.	Todas las armas de /skins se ven en la espalda con su skin, y los presets también cambian la skin del arma. Los demás jugadores del mod ven un nuevo atuendo mucho antes.	Todas as armas de /skins aparecem nas costas com sua skin, e os presets também mudam a skin da arma. Os outros jogadores do mod veem um novo visual bem mais rápido.
+Play with the chat open	Jugar con el chat abierto	Jogar com o chat aberto
+The farm autoclick keeps going in every menu, and the windows of the mod show up while you write. The emote bar scrolls with the mouse wheel to reach all of them.	El autoclick de las granjas sigue en todos los menús y las ventanas del mod aparecen mientras escribes. La barra de emotes se desplaza con la rueda para alcanzarlos todos.	O autoclick das farms continua em todos os menus e as janelas do mod aparecem enquanto você escreve. A barra de emotes rola com a roda do mouse para alcançar todos.
+Two small comforts	Dos pequeñas comodidades	Dois pequenos confortos
+With the camera of the mod off, your F5 can still stay locked. And a key you choose closes the game at once. Menu > Camera and menu > Keybinds.	Con la cámara del mod desactivada, tu F5 puede seguir bloqueado. Y una tecla a elegir cierra el juego al instante. Menú > Cámara y menú > Teclas.	Com a câmera do mod desligada, seu F5 ainda pode ficar travado. E uma tecla à sua escolha fecha o jogo na hora. Menu > Câmera e menu > Teclas.
+Lighter 3D auras	Auras 3D más ligeras	Auras 3D mais leves
+Exactly the same picture, less work for the graphics card. The Mahoraga wheels also keep their own light with a shader.	Exactamente la misma imagen, menos trabajo para la tarjeta gráfica. Las ruedas de Mahoraga también conservan su propia luz con un shader.	Exatamente a mesma imagem, menos trabalho para a placa de vídeo. As rodas de Mahoraga também mantêm a própria luz com um shader.
+*Smooth fights*: nothing _shakes your view_ any more.	*Combates sin sacudidas*: ya nada _sacude tu vista_.	*Lutas sem tremor*: nada mais _treme sua visão_.
+*Lock-on*: it comes back _by itself_ after a transformation, then goes to the ^next enemy^.	*Lock-on*: vuelve _solo_ tras una transformación y pasa al ^siguiente enemigo^.	*Lock-on*: volta _sozinho_ depois de uma transformação e passa para o ^próximo inimigo^.
+*Dragon Balls*: position, ^arrow^, delay and _one click_ to get close. (/zmpuplanets)	*Dragon Balls*: posición, ^flecha^, espera y _un clic_ para acercarte. (/zmpuplanets)	*Dragon Balls*: posição, ^seta^, espera e _um clique_ para chegar perto. (/zmpuplanets)
+*Chests*: a _Sort_ button, and one to empty a ^vault^ into them.	*Cofres*: un botón _Ordenar_ y otro para vaciar un ^vault^ en ellos.	*Baús*: um botão _Organizar_ e outro para esvaziar um ^vault^ neles.
+*Auto vault*: chosen items go into your vaults _by themselves_, in the background. Off by default. (Menu > Auto menus)	*Vault auto*: objetos elegidos van _solos_ a tus vaults, en segundo plano. Desactivado por defecto. (Menú > Menús auto)	*Vault auto*: itens escolhidos vão _sozinhos_ para seus vaults, em segundo plano. Desligado por padrão. (Menu > Menus auto)
+*Names, tags, titles*: hide each of them above _every player_. (Menu > Interface)	*Nombres, tags, títulos*: oculta cada uno sobre _todos los jugadores_. (Menú > Interfaz)	*Nomes, tags, títulos*: esconda cada um acima de _todos os jogadores_. (Menu > Interface)
+*Character menu*: all your ~cosmetics~ on it, and a button to turn the _Zenkai card_ off.	*Menú del personaje*: todos tus ~cosméticos~ en él y un botón para quitar la _carta Zenkai_.	*Menu do personagem*: todos os seus ~cosméticos~ nele e um botão para tirar a _carta Zenkai_.
+*Follow teleport*: spamming right click for a skill _no longer triggers it_.	*Teletransporte Follow*: repetir el clic derecho para una técnica _ya no lo activa_.	*Teleporte Follow*: repetir o clique direito para uma técnica _não o ativa mais_.
+*Weapon skins*: on the back for _every weapon_, and in the ^presets^.	*Skins de armas*: en la espalda para _todas las armas_ y en los ^presets^.	*Skins de armas*: nas costas para _todas as armas_ e nos ^presets^.
+*Outfits*: other players of the mod see your changes _much sooner_.	*Atuendos*: los demás jugadores del mod ven tus cambios _mucho antes_.	*Visuais*: os outros jogadores do mod veem suas mudanças _bem mais rápido_.
+*3D auras*: ^lighter^, with _exactly the same picture_.	*Auras 3D*: más ^ligeras^, con _exactamente la misma imagen_.	*Auras 3D*: mais ^leves^, com _exatamente a mesma imagem_.
+*Mahoraga wheels*: a shader _no longer washes them out_.	*Ruedas de Mahoraga*: un shader _ya no las deslava_.	*Rodas de Mahoraga*: um shader _não as desbota mais_.
+*Farm*: the ^autoclick^ keeps going _in every menu_ and while you write.	*Granja*: el ^autoclick^ sigue _en todos los menús_ y mientras escribes.	*Farm*: o ^autoclick^ continua _em todos os menus_ e enquanto você escreve.
+*Emote bar*: the ^mouse wheel^ reaches _all of them_.	*Barra de emotes*: la ^rueda^ los muestra _todos_.	*Barra de emotes*: a ^roda do mouse^ mostra _todos_.
+*Your own name*: once hidden, it _stays hidden_.	*Tu nombre*: una vez oculto, _sigue oculto_.	*Seu nome*: uma vez escondido, _continua escondido_.
+Flight	Vuelo	Voo
+Stable flight	Vuelo estable	Voo estável
+Your DragonMineZ flight no longer loses height, in search and combat mode. Jump and sneak still go up and down. In search mode you move flat, handy for building; sprint to fly where you look.	Tu vuelo de DragonMineZ ya no pierde altura, en modo búsqueda y combate. Saltar y agacharte siguen subiendo y bajando. En modo búsqueda avanzas en horizontal, útil para construir; esprinta para volar hacia donde miras.	Seu voo do DragonMineZ não perde mais altura, nos modos busca e combate. Pular e agachar continuam subindo e descendo. No modo busca você anda reto, bom para construir; corra para voar para onde olha.
+Your flight stays at the same height in search and combat mode, handy for building. Jump and sneak still go up and down. Off by default. Menu > Automations > Flight.	Tu vuelo se queda a la misma altura en modo búsqueda y combate, útil para construir. Saltar y agacharte siguen subiendo y bajando. Desactivado por defecto. Menú > Automatismos > Vuelo.	Seu voo fica na mesma altura nos modos busca e combate, bom para construir. Pular e agachar continuam subindo e descendo. Desligado por padrão. Menu > Automações > Voo.
+Lock-on and flight	Lock-on y vuelo	Lock-on e voo
+Dragon Balls and chests	Dragon Balls y cofres	Dragon Balls e baús
+Lock-on key, short press	Tecla del lock-on, pulsación corta	Tecla do lock-on, toque curto
+Locks, then goes to the next target.	Fija, y luego pasa al siguiente objetivo.	Trava, e depois passa para o próximo alvo.
+Lock-on key, longer press	Tecla del lock-on, pulsación larga	Tecla do lock-on, toque longo
+Unlocks, and it stays unlocked.	Suelta el objetivo, y no lo vuelve a fijar.	Destrava, e continua destravado.
+Automations > Stable flight	Automatismos > Vuelo estable	Automações > Voo estável
+You keep your height. Jump and sneak go up and down; sprint to fly where you look.	Mantienes tu altura. Saltar y agacharte suben y bajan; esprinta para volar hacia donde miras.	Você mantém sua altura. Pular e agachar sobem e descem; corra para voar para onde olha.
+Last tab: choose a Dragon Ball, follow the arrow, or click to get close.	Última pestaña: elige una Dragon Ball, sigue la flecha o haz clic para acercarte.	Última aba: escolha uma Dragon Ball, siga a seta ou clique para chegar perto.
+Sort, next to a chest	Ordenar, junto a un cofre	Organizar, ao lado de um baú
+Puts everything in order. Click again to stop.	Pone todo en orden. Haz clic otra vez para parar.	Coloca tudo em ordem. Clique de novo para parar.
+Empty vault, next to a chest	Vaciar vault, junto a un cofre	Esvaziar vault, ao lado de um baú
+Pours the vault you choose into the open chest. The arrows change its number.	Vacía el vault elegido en el cofre abierto. Las flechas cambian su número.	Despeja o vault escolhido no baú aberto. As setas mudam o número.
+Auto menus > Auto vault	Menús auto > Vaults automáticos	Menus auto > Vaults automáticos
+Click the items that must go into your vaults, then turn it on.	Haz clic en los objetos que deben ir a tus vaults y luego actívalo.	Clique nos itens que devem ir para seus vaults e depois ative.
+Kaioken: no red skin	Kaioken: sin rojo en la piel	Kaioken: sem vermelho na pele
+Your skin and hair keep the colors of your form, and the life that Kaioken takes no longer makes you flash red. Real hits still do. Only for you, on your screen.	Tu piel y tu pelo mantienen los colores de tu forma, y la vida que quita el Kaioken ya no te hace parpadear en rojo. Los golpes de verdad sí. Solo para ti, en tu pantalla.	Sua pele e seu cabelo mantêm as cores da sua forma, e a vida que o Kaioken tira não faz mais você piscar em vermelho. Golpes de verdade, sim. Só para você, na sua tela.
+Kaioken: no aura	Kaioken: sin aura	Kaioken: sem aura
+Your Kaioken aura no longer shows, in first and third person. The aura of the form under it stays. Only for you, on your screen.	Tu aura de Kaioken ya no se muestra, en primera y tercera persona. El aura de la forma de debajo se queda. Solo para ti, en tu pantalla.	Sua aura de Kaioken não aparece mais, em primeira e terceira pessoa. A aura da forma por baixo continua. Só para você, na sua tela.
+A discreet Kaioken	Un Kaioken discreto	Um Kaioken discreto
+Two options for your Kaioken: no red on your skin, and no Kaioken aura. The aura of your form stays. Off by default. Menu > Interface > Auras.	Dos opciones para tu Kaioken: sin rojo en la piel y sin aura de Kaioken. El aura de tu forma se queda. Desactivadas por defecto. Menú > Interfaz > Auras.	Duas opções para o seu Kaioken: sem vermelho na pele e sem aura de Kaioken. A aura da sua forma continua. Desligadas por padrão. Menu > Interface > Auras.
+*Kaioken*: hide the ^red skin^, the _aura_, or both. Off by default. (Menu > Interface)	*Kaioken*: oculta la ^piel roja^, el _aura_, o ambas. Desactivado por defecto. (Menú > Interfaz)	*Kaioken*: oculte a ^pele vermelha^, a _aura_, ou as duas. Desligado por padrão. (Menu > Interface)
+*Stable flight*: you no longer ^lose height^, handy for _building_. In combat, search or both, with a key to pause it. (Menu > Automations)	*Vuelo estable*: ya no ^pierdes altura^, útil para _construir_. En combate, búsqueda o ambos, con una tecla para pausarlo. (Menú > Automatismos)	*Voo estável*: você não ^perde mais altura^, bom para _construir_. Em combate, busca ou ambos, com uma tecla para pausar. (Menu > Automações)
+Stable flight is off in the menu	El vuelo estable está desactivado en el menú	O voo estável está desligado no menu
+Stable flight paused	Vuelo estable en pausa	Voo estável pausado
+Stable flight on	Vuelo estable activado	Voo estável ligado
+Stable in	Estable en	Estável em
+The flight modes where stable flight applies: combat, search, or both. The other one flies as in DragonMineZ.	Los modos de vuelo donde se aplica el vuelo estable: combate, búsqueda o ambos. El otro vuela como en DragonMineZ.	Os modos de voo em que o voo estável vale: combate, busca ou ambos. O outro voa como no DragonMineZ.
+Stable flight key	Tecla del vuelo estable	Tecla do voo estável
+Turns stable flight off for a moment, without opening this menu. No key at first. Delete: removes the key.	Desactiva el vuelo estable un momento, sin abrir este menú. Sin tecla al principio. Supr: quita la tecla.	Desliga o voo estável por um momento, sem abrir este menu. Sem tecla no início. Delete: remove a tecla.
+Hold the flight key	Mantener la tecla del vuelo	Segurar a tecla do voo
+On: stable flight is off while you hold its key. Off: one press turns it off, the next one turns it back on.	Activado: el vuelo estable se corta mientras mantienes su tecla. Desactivado: una pulsación lo corta, la siguiente lo vuelve a activar.	Ligado: o voo estável fica desligado enquanto você segura a tecla. Desligado: um toque desliga, o próximo liga de novo.
+Combat only	Solo combate	Só combate
+Search only	Solo búsqueda	Só busca
+Combat and search	Combate y búsqueda	Combate e busca
+Turns it off for a moment, on a press or while held. You also choose the modes: combat, search or both.	Lo corta un momento, con una pulsación o manteniéndola. También eliges los modos: combate, búsqueda o ambos.	Desliga por um momento, com um toque ou segurando. Você também escolhe os modos: combate, busca ou ambos.
+Hidden body parts	Partes del cuerpo ocultas	Partes do corpo ocultas
+Right arm	Brazo derecho	Braço direito
+Left arm	Brazo izquierdo	Braço esquerdo
+Right leg	Pierna derecha	Perna direita
+Left leg	Pierna izquierda	Perna esquerda
+No outfit, and the Doom mask and hidden body parts come back.	Sin traje; la máscara de Doom y las partes del cuerpo ocultas vuelven.	Sem traje; a máscara do Doom e as partes do corpo ocultas voltam.
+Forearm hidden	Antebrazo oculto	Antebraço oculto
+Lower leg hidden	Parte baja oculta	Parte de baixo oculta
+All hidden	Todo oculto	Tudo oculto
+Visible	Visible	Visível
+Nothing is drawn on the hidden part: no skin, no armor, no item in that hand. Capes and long coats stay. Players with the mod see it too; your first person view does not change.	No se dibuja nada en la parte oculta: ni piel, ni armadura, ni objeto en esa mano. Las capas y los abrigos largos se quedan. Los jugadores con el mod también lo ven; tu vista en primera persona no cambia.	Nada é desenhado na parte oculta: nem pele, nem armadura, nem item nessa mão. As capas e os casacos longos ficam. Jogadores com o mod também veem; sua visão em primeira pessoa não muda.
+Hide a part of your body	Ocultar una parte de tu cuerpo	Esconder uma parte do seu corpo
+Forearm, arm, lower leg or leg, each side on its own: nothing is drawn there, no skin, no armor, no item. Capes and long coats stay. Players with the mod see it too. Menu > Skins.	Antebrazo, brazo, parte baja de la pierna o pierna, cada lado por separado: ahí no se dibuja nada, ni piel, ni armadura, ni objeto. Las capas y los abrigos largos se quedan. Los jugadores con el mod también lo ven. Menú > Skins.	Antebraço, braço, parte de baixo da perna ou perna, cada lado separado: nada é desenhado ali, nem pele, nem armadura, nem item. As capas e os casacos longos ficam. Jogadores com o mod também veem. Menu > Skins.
+Hide aura dust	Ocultar polvo de aura	Ocultar poeira da aura
+The cloud of dust at the feet of every aura no longer shows, yours and those of others. The dust of hits stays.	La nube de polvo al pie de todas las auras ya no se ve, ni la tuya ni las de los demás. El polvo de los golpes sigue.	A nuvem de poeira aos pés de todas as auras não aparece mais, nem a sua nem as dos outros. A poeira dos golpes continua.
+*Hidden body parts*: forearm, arm, lower leg or leg, ^nothing is drawn there^, not even the armor. Players with the mod see it. (Menu > Skins)	*Partes del cuerpo ocultas*: antebrazo, brazo, pantorrilla o pierna, ^no se ve nada ahí^, ni siquiera la armadura. Los jugadores con el mod lo ven. (Menú > Skins)	*Partes do corpo ocultas*: antebraço, braço, canela ou perna, ^nada aparece ali^, nem a armadura. Jogadores com o mod veem. (Menu > Skins)
+*Aura dust*: hide the _cloud of dust_ at the feet of every aura. Off by default. (Menu > Interface)	*Polvo de aura*: oculta la _nube de polvo_ al pie de todas las auras. Desactivado por defecto. (Menú > Interfaz)	*Poeira da aura*: oculte a _nuvem de poeira_ aos pés de todas as auras. Desativado por padrão. (Menu > Interface)
+*Presets*: a form or an outfit that shows for the ~first time~ no longer ^freezes the picture^.	*Presets*: una forma o un traje que aparece por ~primera vez~ ya no ^congela la imagen^.	*Presets*: uma forma ou um traje que aparece pela ~primeira vez~ não ^trava mais a imagem^.
+*Small PCs*: saves and heavy work run on ^other cores^, for _fewer freezes_.	*PC modestos*: los guardados y los cálculos pesados van en ^otros núcleos^, con _menos tirones_.	*PCs fracos*: os salvamentos e os cálculos pesados rodam em ^outros núcleos^, com _menos travadas_.
+*Flying Nimbus*: you no longer ~fall off~ it by yourself.	*Nube voladora*: ya no te ~bajas~ sin querer.	*Nuvem voadora*: você não ~desce~ mais dela sozinho.
+Auras without dust	Auras sin polvo	Auras sem poeira
+Removes the cloud of dust at the feet of every aura, yours and those of others. The dust of hits stays. Off by default. Menu > Interface > Auras.	Quita la nube de polvo al pie de todas las auras, la tuya y las de los demás. El polvo de los golpes sigue. Desactivado por defecto. Menú > Interfaz > Auras.	Remove a nuvem de poeira aos pés de todas as auras, a sua e as dos outros. A poeira dos golpes continua. Desativado por padrão. Menu > Interface > Auras.
+Fewer freezes	Menos tirones	Menos travadas
+The images of your presets are read before you need them, and the mod saves its files on another core. Nothing changes on screen.	Las imágenes de tus presets se leen antes de que las necesites, y el mod guarda sus archivos en otro núcleo. Nada cambia en pantalla.	As imagens dos seus presets são lidas antes de você precisar delas, e o mod salva os arquivos em outro núcleo. Nada muda na tela.
+Yes, buy	Sí, comprar	Sim, comprar
+Are you sure?	¿Seguro?	Tem certeza?
+Price: unreadable	Precio: ilegible	Preço: ilegível
+Price: %s $	Precio: %s $	Preço: %s $
+Asked from %s $. Change it at the top of the market.	Se pregunta desde %s $. Cámbialo arriba del mercado.	Perguntado a partir de %s $. Mude no topo do mercado.
+Confirm from	Confirmar desde	Confirmar desde
+Asks if you are sure before you buy a listing at this price or more. Write 100M, 1.5B or the full number. Added by %s.	Pregunta «¿Seguro?» antes de comprar un anuncio a este precio o más. Escribe 100M, 1.5B o el número entero. Añadido por %s.	Pergunta "Tem certeza?" antes de comprar um anúncio por este preço ou mais. Escreva 100M, 1.5B ou o número inteiro. Adicionado por %s.
+Confirm big purchases	Confirmar las compras grandes	Confirmar as compras grandes
+In /ah, buying a listing at the chosen price or more first asks if you are sure. Nothing is bought until you click Yes.	En /ah, comprar un anuncio al precio elegido o más pregunta primero «¿Seguro?». No se compra nada hasta que hagas clic en Sí.	No /ah, comprar um anúncio pelo preço escolhido ou mais pergunta antes "Tem certeza?". Nada é comprado até você clicar em Sim.
+Confirm from this price	Confirmar desde este precio	Confirmar a partir deste preço
+The same amount as at the top of /ah, where you can also write it.	La misma cantidad que arriba de /ah, donde también puedes escribirla.	O mesmo valor do topo do /ah, onde você também pode escrevê-lo.
+In /ah, buying a listing at 100M or more now asks first: no more purchase by mistake. Change the amount at the top of the market, with the slider or by writing it.	En /ah, comprar un anuncio de 100M o más ahora pregunta primero: no más compras por error. Cambia la cantidad arriba del mercado, con el control o escribiéndola.	No /ah, comprar um anúncio de 100M ou mais agora pergunta antes: chega de compras por engano. Mude o valor no topo do mercado, com o controle ou escrevendo.
+Confirm from, at the top of /ah	Confirmar desde, arriba de /ah	Confirmar desde, no topo do /ah
+Slide it, or write 100M, 1.5B or the full number.	Deslízalo, o escribe 100M, 1.5B o el número entero.	Deslize, ou escreva 100M, 1.5B ou o número inteiro.
+*Auction house*: a window asks ^Are you sure?^ before a purchase of _100M_ or more. Change the amount at the top of /ah.	*Casa de subastas*: una ventana pregunta ^¿Seguro?^ antes de una compra de _100M_ o más. Cambia la cantidad arriba de /ah.	*Casa de leilões*: uma janela pergunta ^Tem certeza?^ antes de uma compra de _100M_ ou mais. Mude o valor no topo do /ah.
+No	No	Não
+Amount	Cantidad	Valor
+*2D auras*: their tips no longer turn ~gray~, above all the red of the *Kaioken*.	*Auras 2D*: sus puntas ya no se ponen ~grises~, sobre todo el rojo del *Kaioken*.	*Auras 2D*: as pontas não ficam mais ~cinzas~, principalmente o vermelho do *Kaioken*.
+*Angels*: a crowd of them with their aura is much ^lighter^ to draw, with _the same picture_.	*Angel*: una multitud de Angel con su aura es mucho más ^ligera^ de dibujar, con _la misma imagen_.	*Angel*: uma multidão de Angel com a aura é bem mais ^leve^ de desenhar, com _a mesma imagem_.
+Cleaner auras	Auras más limpias	Auras mais limpas
+The light of divine, ritual and Blue auras is no longer cut in a straight line between two players, and the tips of the 2D auras no longer turn gray. A crowd of Angels with their aura is much lighter to draw.	La luz de las auras divinas, ritual y Blue ya no se corta en línea recta entre dos jugadores, y las puntas de las auras 2D ya no se ponen grises. Una multitud de Angel con su aura es mucho más ligera de dibujar.	A luz das auras divinas, ritual e Blue não é mais cortada em linha reta entre dois jogadores, e as pontas das auras 2D não ficam mais cinzas. Uma multidão de Angel com a aura é bem mais leve de desenhar.
+*Divine, ritual and Blue auras*: no more ~straight cuts~ in the light when players stand _side by side_.	*Auras divinas, ritual y Blue*: no más ~cortes rectos~ en la luz cuando hay jugadores _uno al lado del otro_.	*Auras divinas, ritual e Blue*: chega de ~cortes retos~ na luz quando há jogadores _lado a lado_.

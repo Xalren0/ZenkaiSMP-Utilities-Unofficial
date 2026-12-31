@@ -27,6 +27,8 @@ public final class CameraController {
     private static double usual = -1;
     /** Distance du premier cran en sortant des yeux, et celle qui vaut une vraie vue de dos. */
     private static final double FIRST_STEP = 2.0, COMFORT = 2.5;
+    /** Part de la distance laissée libre par les murs, et durée de l'image. */
+    private static double room = 1, step;
     private static double freeDistance = -1;
     private static long freeTime;
 
@@ -41,6 +43,11 @@ public final class CameraController {
     /** Caméra sans tremblement demandée, avec ou sans la caméra du mod. */
     public static boolean steady() {
         return Settings.get().steadyCamera;
+    }
+
+    /** Aucune secousse : coups, attaques, explosions. La marche garde son balancement, sauf avec steady. */
+    public static boolean calm() {
+        return Settings.get().smoothFights || Settings.get().steadyCamera;
     }
 
     /** Molette depuis la première personne : la caméra part des yeux et recule. Faux si elle n'a pas à le faire. */
@@ -94,8 +101,10 @@ public final class CameraController {
         Settings.Profile p = Settings.get().profile();
         long now = System.nanoTime();
         double dt = Math.min(0.1, (now - lastTime) / 1.0e9);
+        step = dt;
         lastTime = now;
         if (distance < 0) {
+            room = 1;
             distance = p.distance;
             screenPos = p.screenPos;
             side = p.side;
@@ -151,7 +160,11 @@ public final class CameraController {
         double lateral = CameraMath.sideOffset(side, distance, currentFov, aspect, body.dot(forward));
         Vec3 wanted = eye.subtract(forward.scale(distance)).add(upward.scale(offset * blend))
                 .add(left.scale(lateral * blend));
-        return collide(entity, eye, wanted);
+        Vec3 free = collide(entity, eye, wanted);
+        double full = wanted.distanceTo(eye), ratio = full < 1.0e-4 ? 1 : free.distanceTo(eye) / full;
+        // Un mur frôlé rapproche la caméra tout de suite, mais elle ne repart en arrière qu'en douceur.
+        room = ratio < room || !calm() ? ratio : room + (ratio - room) * (1 - Math.exp(-6 * step));
+        return eye.add(wanted.subtract(eye).scale(room));
     }
 
     /** Vue libre : personnage au centre, caméra braquée sur la tête pour pouvoir zoomer dessus. */

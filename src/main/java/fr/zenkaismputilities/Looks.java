@@ -35,8 +35,8 @@ public final class Looks {
     static final String CHAMPA = "champa", BEERUS = "dragonminez:beerus";
     /** Rien à cet emplacement : l'armure portée est cachée. */
     static final String NONE = "none";
-    /** Entre deux codes : assez pour que le serveur transmette chacun. Entre deux messages : un lobby plein ne le fait pas parler sans arrêt. */
-    private static final int STEP = 6, PAUSE = 300, SOON = 30, HEARD_MAX = 512;
+    /** Ticks entre deux codes, allongés seulement si le serveur en saute. Entre deux séries : un lobby plein ne le fait pas parler sans arrêt. */
+    private static final int STEP = 2, STEP_MAX = 6, PAUSE = 100, TEACH_PAUSE = 1200, SOON = 30, HEARD_MAX = 512, TAUGHT_MAX = 8;
 
     private static Map<String, ItemStack[]> sets;
     private static List<String> order = List.of();
@@ -52,8 +52,16 @@ public final class Looks {
     private static int[] mine = new int[LookLogic.PARTS];
     private static final Set<UUID> SERVED = new HashSet<>();
     private static int[] queue;
-    private static int at, ticks, wait;
-    private static boolean asked;
+    private static int at, ticks, wait, step = STEP, firstEnd, teachFrom, verify, quietUntil, teachAfter, idle;
+    private static boolean asked, teach, wanted, heardMyself, limbsAsked, limbsTold;
+    /** J'ai caché quelque chose depuis le lancement du jeu : quelqu'un peut encore le croire, « rien » se dit aussi. */
+    private static boolean limbsOnce;
+    /** Pareil pour les pièces : les enlever ne suffit plus à les faire oublier, les parties cachées gardent la parole. */
+    private static boolean looksOnce;
+    /** Mon propre message, tel que le serveur le transmet. */
+    private static LookLogic.Ear ECHO = new LookLogic.Ear();
+    /** Tenues déjà apprises par les joueurs présents. */
+    private static final Set<Integer> TAUGHT = new HashSet<>();
     private static Object link;
 
     private static final LookLogic.Held HELD = new LookLogic.Held();
@@ -138,22 +146,53 @@ public final class Looks {
     }
 
     private static void refresh() {
-        int[] now = new int[LookLogic.PARTS];
         sets();
+        int[] now = new int[LookLogic.PARTS];
         for (int i = 0; i < now.length; i++) {
             String set = chosen(i);
+            if (set.isEmpty() && champa(i)) set = CHAMPA;
             now[i] = set.isEmpty() ? 0 : order.indexOf(set) + 1;
         }
-        if (Arrays.equals(now, mine)) return;
+        boolean changed = !Arrays.equals(now, mine);
         mine = now;
+        wanted = any(mine);
+        looksOnce |= wanted;
+        for (int[] look : presets()) {
+            wanted |= any(look);
+            if (LookLogic.clear(LookLogic.number(look, list), TAUGHT)) teach = true;
+        }
+        if (!changed) return;
+        // Qui n'est pas là ne l'entendra pas : à redire à son retour.
+        var level = Minecraft.getInstance().level;
+        if (level != null) SERVED.removeIf(id -> level.getPlayerByUUID(id) == null);
         asked = true;
+        quietUntil = 0;
+        verify = 0;
+        // Des présets n'ont pas fini d'être appris : ce sera redit après.
+        if (queue != null && at >= teachFrom) {
+            teach = true;
+            teachAfter = ticks + SOON * 2;
+        }
+        if (queue != null) idle = 0;
         queue = null;
-        wait = Math.min(wait, SOON);
     }
 
-    private static boolean active() {
-        for (int id : mine) if (id != 0) return true;
+    private static boolean any(int[] look) {
+        for (int id : look) if (id != 0) return true;
         return false;
+    }
+
+    /** Champa à la place de Beerus : dit comme une pièce choisie, le seul message que les autres reçoivent à coup sûr. */
+    private static boolean champa(int part) {
+        Player me = Minecraft.getInstance().player;
+        if (me == null || !Settings.get().champaSkin) return false;
+        for (EquipmentSlot slot : EquipmentSlot.values()) if (slot.isArmor() && slot.getIndex() == part) return Skins.overBeerus(me, slot);
+        return false;
+    }
+
+    /** Vrai si ce joueur a quelque chose à dire : une pièce choisie, ou un préset à faire connaître. */
+    private static boolean active() {
+        return wanted;
     }
 
     // ------------------------------------------------------------------ lu pendant le dessin
@@ -175,7 +214,36 @@ public final class Looks {
 
     /** Code à dire maintenant, 0 : rien. */
     static int code() {
-        return queue != null ? queue[at] : active() ? LookLogic.REST : 0;
+        return queue != null ? queue[at] : active() || Limbs.mine() != 0 ? LookLogic.REST : 0;
+    }
+
+    /** Parties du corps cachées par un autre joueur. */
+    static int limbs(Player player) {
+        LookLogic.Ear ear = Skins.speaks(player) ? HEARD.get(player.getUUID()) : null;
+        return ear == null ? 0 : ear.limbs;
+    }
+
+    static void limbsChanged() {
+        limbsOnce = true;
+        // Qui n'est pas là ne l'entendra pas : à redire à son retour.
+        var level = Minecraft.getInstance().level;
+        if (level != null) SERVED.removeIf(id -> level.getPlayerByUUID(id) == null);
+        limbsAsked = true;
+        quietUntil = 0;
+        verify = 0;
+        // Ce qui était en train d'être dit sera redit après.
+        if (queue != null) {
+            asked |= looksOnce;
+            teach = true;
+            teachAfter = ticks + SOON * 2;
+            idle = 0;
+            queue = null;
+        }
+    }
+
+    /** Un message de parties cachées est en cours : il passe avant une tenue entière. */
+    static boolean tellsLimbs() {
+        return queue != null && limbsTold;
     }
 
     static boolean talking() {
@@ -198,42 +266,140 @@ public final class Looks {
             link = mc.getConnection();
             SERVED.clear();
             queue = null;
-            wait = SOON;
+            ECHO = new LookLogic.Ear();
+            TAUGHT.clear();
+            asked = looksOnce;
+            limbsAsked = limbsOnce |= Limbs.mine() != 0;
+            verify = idle = 0;
+            quietUntil = teachAfter = ticks + SOON;
         }
         sets();
         for (AbstractClientPlayer other : mc.level.players()) {
             if (other == mc.player) continue;
-            int code = Skins.said(other);
-            if (LookLogic.speaks(code)) HEARD.computeIfAbsent(other.getUUID(), key -> new LookLogic.Ear()).hear(code, list);
+            heard(other);
         }
         talk(mc);
-        if (++ticks % 20 == 0 && mc.player.tickCount > 100) hold(mc);
+        if (++ticks % 20 == 0) {
+            refresh();
+            if (mc.player.tickCount > 100) hold(mc);
+        }
+    }
+
+    /** Codes dits par ce joueur, lus dès que le serveur les transmet : deux peuvent arriver pendant le même tick. */
+    public static void heard(Player player) {
+        int code = Skins.spoken(player);
+        if (player == Minecraft.getInstance().player) {
+            heardMyself |= code != 0;
+            ECHO.hear(code, list);
+        } else if (LookLogic.speaks(code)) HEARD.computeIfAbsent(player.getUUID(), key -> new LookLogic.Ear()).hear(code, list);
     }
 
     /** Le message part au changement, puis quand un nouveau joueur arrive. */
     private static void talk(Minecraft mc) {
         if (queue != null) {
-            if (++wait < STEP) return;
+            if (++wait < pace(at)) return;
             wait = 0;
             if (++at < queue.length) return;
             queue = null;
-            wait = PAUSE;
+            idle = step;
+            verify = 40;
             return;
         }
-        if (wait > 0) {
-            wait--;
+        // Sans armure, les pièces choisies ne se voient pas, mais les parties cachées si.
+        boolean pieces = (active() || looksOnce && Limbs.mine() != 0) && Skins.armored(mc.player);
+        if (verify > 0 && --verify == 0 && heardMyself && step < STEP_MAX) {
+            boolean lostLook = pieces && !Arrays.equals(ECHO.look, mine), lostLimbs = ECHO.limbs != Limbs.mine();
+            if (lostLook || lostLimbs) {
+                // Le serveur n'a pas tout transmis : la même chose, plus lentement.
+                step++;
+                asked |= lostLook;
+                limbsAsked |= lostLimbs;
+                quietUntil = 0;
+            }
+        }
+        if (!pieces && !limbsOnce && !limbsAsked) {
+            idle = 0;
             return;
         }
-        if (ticks % 20 != 0 || !active() || !Skins.armored(mc.player)) return;
-        for (AbstractClientPlayer other : mc.level.players()) if (other != mc.player && SERVED.add(other.getUUID())) asked = true;
-        if (!asked) return;
-        asked = false;
+        idle = Skins.armored(mc.player) && code() == LookLogic.REST ? idle + 1 : 0;
+        if (ticks % 20 == 0) {
+            // Parti du serveur : son jeu a pu être relancé, tout lui sera redit.
+            SERVED.removeIf(id -> mc.getConnection().getPlayerInfo(id) == null && mc.level.getPlayerByUUID(id) == null);
+            for (AbstractClientPlayer other : mc.level.players()) {
+                if (other == mc.player || !SERVED.add(other.getUUID())) continue;
+                asked |= looksOnce;
+                limbsAsked |= limbsOnce;
+                teach = true;
+            }
+        }
+        boolean asking = asked && pieces, teaching = pieces && teach && ticks >= teachAfter && !SERVED.isEmpty();
+        if (!asking && !teaching && !limbsAsked || ticks < quietUntil) return;
+        int number = LookLogic.number(mine, list);
+        List<int[]> says = new ArrayList<>();
+        if (limbsAsked) says.add(LookLogic.limbs(Limbs.mine()));
+        // Apprise d'avance : portée tout de suite, sans attendre le message entier.
+        if (asking && TAUGHT.contains(number)) says.add(LookLogic.select(mine, list));
         // Dit deux fois : un code perdu en route ne prive personne.
-        int[] once = LookLogic.encode(mine, list);
-        queue = Arrays.copyOf(once, once.length * 2 + 1);
-        queue[once.length] = LookLogic.REST;
-        System.arraycopy(once, 0, queue, once.length + 1, once.length);
-        at = 0;
+        if (asking) says.add(LookLogic.encode(mine, list));
+        if (limbsAsked) says.add(LookLogic.limbs(Limbs.mine()));
+        if (asking) says.add(LookLogic.encode(mine, list));
+        firstEnd = says.isEmpty() ? 0 : join(says.subList(0, says.size() - 1)).length;
+        teachFrom = Integer.MAX_VALUE;
+        if (asking || limbsAsked) quietUntil = ticks + PAUSE;
+        if (teaching) {
+            teachFrom = says.isEmpty() ? 0 : join(says).length;
+            TAUGHT.clear();
+            TAUGHT.add(number);
+            for (int[] look : presets()) {
+                int next = LookLogic.number(look, list);
+                if (!LookLogic.clear(next, TAUGHT)) continue;
+                TAUGHT.add(next);
+                says.add(LookLogic.announce(look, list));
+            }
+            teachAfter = ticks + TEACH_PAUSE;
+            teach = false;
+        }
+        if (pieces) TAUGHT.add(number);
+        asked &= !asking;
+        limbsTold = limbsAsked;
+        limbsAsked = false;
+        // Des présets à apprendre, mais aucun : un message vide arrêterait Skins.
+        if (says.isEmpty()) return;
+        queue = join(says);
+        // Déjà au repos depuis assez longtemps : son premier code est dit.
+        at = queue.length > 1 && queue[0] == LookLogic.REST && idle > step ? 1 : 0;
+        wait = 0;
+    }
+
+    /** Un temps de repos entre deux messages, sans dire deux fois de suite le même code. */
+    private static int[] join(List<int[]> says) {
+        List<Integer> all = new ArrayList<>();
+        for (int[] say : says) {
+            if (!all.isEmpty() && say[0] != LookLogic.REST) all.add(LookLogic.REST);
+            for (int code : say) if (all.isEmpty() || all.get(all.size() - 1) != code) all.add(code);
+        }
+        return all.stream().mapToInt(Integer::intValue).toArray();
+    }
+
+    /** Durée de ce code en ticks. Le deuxième envoi et les annonces, que personne n'attend, prennent leur temps. */
+    private static int pace(int index) {
+        return index < firstEnd ? step : index >= teachFrom ? step + 1 : step * 2;
+    }
+
+    /** Tenues des présets du joueur, avec les pièces qu'elles ne changent pas. */
+    private static List<int[]> presets() {
+        List<int[]> looks = new ArrayList<>();
+        for (Settings.SkinPreset preset : Wardrobe.presets()) {
+            int[] look = new int[LookLogic.PARTS];
+            boolean any = false;
+            for (int i = 0; i < look.length; i++) {
+                String set = preset.slots.get(LookLogic.slot(i));
+                any |= set != null;
+                look[i] = set == null ? mine[i] : set.isEmpty() ? 0 : has(set, i) && unlocked(set, i) ? order.indexOf(set) + 1 : 0;
+            }
+            if (any && looks.size() < TAUGHT_MAX) looks.add(look);
+        }
+        return looks;
     }
 
     private static void note(ItemStack stack, Set<String> to) {

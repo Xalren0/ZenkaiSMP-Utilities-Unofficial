@@ -4,7 +4,7 @@ import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 
 /**
- * Tenues ajoutées par une autre construction du mod. Elle les annonce dans le fichier outfits.txt du jar (le nom de sa classe) ;
+ * Tenues ajoutées par un autre jar. Il les annonce dans le fichier outfits.txt du jar (le nom de sa classe) ;
  * sans ce fichier, il n'y en a pas et rien ne s'affiche.
  */
 public abstract class OutfitPack {

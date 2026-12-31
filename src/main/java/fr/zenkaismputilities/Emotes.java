@@ -27,7 +27,7 @@ final class Emotes {
     private static Method byName, byGlyph, plain, glyph, name, names, variant, all;
 
     /** words : tous ses noms, pour la recherche. */
-    record Known(Emote emote, String words) {}
+    record Known(Emote emote, String words, boolean variant) {}
 
     private static List<Known> known;
 
@@ -80,20 +80,21 @@ final class Emotes {
         }
     }
 
-    /** Toutes celles du serveur, sans les variantes de couleur de peau. Lues une seule fois. */
+    /** Toutes celles du serveur, les variantes de couleur de peau en dernier. Lues une seule fois. */
     static List<Known> all() {
         if (known != null) return known;
         List<Known> list = new ArrayList<>();
         if (ready()) {
             try {
                 for (Object entry : (List<?>) all.invoke(null)) {
-                    if ((boolean) variant.invoke(entry)) continue;
-                    list.add(new Known(new Emote((String) glyph.invoke(entry), (String) name.invoke(entry)), String.join(" ", ((List<?>) names.invoke(entry)).stream().map(String::valueOf).toList())));
+                    list.add(new Known(new Emote((String) glyph.invoke(entry), (String) name.invoke(entry)), String.join(" ", ((List<?>) names.invoke(entry)).stream().map(String::valueOf).toList()), (boolean) variant.invoke(entry)));
                 }
             } catch (ReflectiveOperationException | RuntimeException e) {
                 ZenkaiSMPUtilities.LOGGER.warn("Emote list not readable", e);
             }
         }
+        // Le tri garde l'ordre du serveur dans chaque moitié.
+        list.sort(java.util.Comparator.comparing(Known::variant));
         return known = list;
     }
 
@@ -106,6 +107,22 @@ final class Emotes {
             Emote emote = find(byName, id);
             if (emote != null) list.add(emote);
         }
+        return list;
+    }
+
+    private static int chosen;
+
+    /** Nombre d'émotes du joueur dans la dernière barre lue. */
+    static int chosen() {
+        return chosen;
+    }
+
+    static List<Emote> barThenAll() {
+        List<Emote> list = new ArrayList<>(bar());
+        // Barre vidée par le joueur : elle garde quelques cases, pour que la molette serve encore.
+        chosen = list.isEmpty() ? AUTO : list.size();
+        Set<Emote> seen = new HashSet<>(list);
+        for (Known each : all()) if (seen.add(each.emote())) list.add(each.emote());
         return list;
     }
 

@@ -26,6 +26,9 @@ import org.lwjgl.system.MemoryUtil;
  * CompatPlugin pose les appels, si les classes sont celles qui ont été vérifiées.
  */
 public final class ItemWork extends LateWork {
+    /** Ajouté à ItemRenderer quand les mods du rendu sont ceux qui ont été vérifiés. */
+    public interface Ready {}
+
     /** En dessous, écrire tout de suite coûte moins cher. */
     private static final int WORTH = 16;
     private static final ArrayDeque<ItemWork> SPARE = new ArrayDeque<>();
@@ -87,6 +90,28 @@ public final class ItemWork extends LateWork {
             if (sprite != last) SHOWN.invokeExact(last = sprite);
         }
         work.submit();
+    }
+
+    /** Objet qui entre aussi dans un contour lumineux : ses faces sont notées par le tampon rendu ici, puis submit(). Null : comme d'habitude. */
+    public static VertexConsumer note(VertexConsumer buffer, int size) {
+        if (COLLECTOR.work != null || size < WORTH || !GlowMask.masked(buffer) || !usable() || !LateWork.targets(buffer)) return null;
+        COLLECTOR.work = next();
+        return COLLECTOR;
+    }
+
+    /** Fin de note(). Faux : le dessin a échoué. */
+    public static void noted(VertexConsumer buffer, boolean drawn) {
+        ItemWork work = COLLECTOR.work;
+        COLLECTOR.work = null;
+        if (!drawn || !LateWork.targets(buffer)) {
+            work.done();
+            return;
+        }
+        try {
+            work.submit();
+        } catch (Throwable t) {
+            throw new IllegalStateException(t);
+        }
     }
 
     /** Remplace malha.desenha(...) dans ChapeuFisica : un chapeau qui se balance, en plusieurs morceaux. */

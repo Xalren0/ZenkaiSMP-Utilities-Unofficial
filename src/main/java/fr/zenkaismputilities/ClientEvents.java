@@ -62,7 +62,12 @@ public final class ClientEvents {
     /** Objet favori : sans touche au départ. */
     static final KeyMapping FAVORITE = new KeyMapping("key." + ZenkaiSMPUtilities.ID + ".favorite", KeyConflictContext.UNIVERSAL,
             InputConstants.UNKNOWN, CATEGORY);
-    private static final KeyMapping[] KEYS = {MENU, WHEEL, MODE, ZOOM, FREE, PHOTO, WHEEL_ADD, WHEEL_REMOVE, LOOK, SPELLS, NEXT_PRESET, NEXT_SPELLS, FORMS, NEXT_FORM, FAVORITE};
+    /** Coupe le vol stable un moment : sans touche au départ. */
+    static final KeyMapping STABLE = key("stable", InputConstants.UNKNOWN.getValue());
+    /** Ferme le jeu à l'instant : sans touche au départ, pour éviter un appui par erreur. */
+    static final KeyMapping CRASH = new KeyMapping("key." + ZenkaiSMPUtilities.ID + ".crash", KeyConflictContext.UNIVERSAL,
+            InputConstants.UNKNOWN, CATEGORY);
+    private static final KeyMapping[] KEYS = {MENU, WHEEL, MODE, ZOOM, FREE, PHOTO, WHEEL_ADD, WHEEL_REMOVE, LOOK, SPELLS, NEXT_PRESET, NEXT_SPELLS, FORMS, NEXT_FORM, FAVORITE, CRASH, STABLE};
 
     private static Guard guard(String name, Consumer<Minecraft> work) {
         return new Guard(name, () -> work.accept(Minecraft.getInstance()));
@@ -74,7 +79,7 @@ public final class ClientEvents {
 
     /** À chaque tick, dans cet ordre. Une erreur dans l'une n'arrête ni les autres, ni le jeu. */
     private static final Guard[] TICKS = {
-            guard("Trophies", Trophies::tick), guard("Looks", Looks::tick), guard("Skins", Skins::tick), guard("Forms", Forms::tick), guard("Wardrobe", Wardrobe::tick), new Guard("ViewLock", ViewLock::tick), new Guard("Borderless", Borderless::update),
+            guard("Trophies", Trophies::tick), guard("Heart", Heart::tick), guard("FarmMenus", FarmFocus::menus), guard("Looks", Looks::tick), guard("Skins", Skins::tick), guard("Forms", Forms::tick), guard("Wardrobe", Wardrobe::tick), guard("Warm", Warm::tick), new Guard("ViewLock", ViewLock::tick), new Guard("Borderless", Borderless::update),
             new Guard("Keys", ClientEvents::firstKeys), guard("ServerPack", ServerPack::tick), new Guard("AutoJoin", AutoJoin::tick),
             new Guard("SellEngine", SellEngine::tick, () -> SellEngine.stop(failed())), new Guard("SmeltEngine", SmeltEngine::tick, () -> SmeltEngine.stop(failed())),
             new Guard("BlockEngine", () -> BlockEngine.tick(Minecraft.getInstance()), () -> BlockEngine.stop(failed())),
@@ -84,8 +89,8 @@ public final class ClientEvents {
             new Guard("MoneyTrip", () -> MoneyTrip.tick(Minecraft.getInstance()), MoneyTrip::stop),
             new Guard("MentalTimer", () -> MentalTimer.tick(Minecraft.getInstance()), MentalTimer::stop),
             guard("RiftCall", RiftCall::tick), guard("Dungeons", Dungeons::tick), guard("PartyKeep", PartyKeep::tick), guard("RiftTicket", RiftTicket::tick),
-            guard("LockKey", LockKey::tick), guard("Announce", Announce::tick), new Guard("ChatFilter", ChatFilter::tick), guard("Homes", Homes::tick),
-            guard("NightKeep", NightKeep::tick), guard("HandRefill", HandRefill::tick), guard("DropRules", DropRules::tick), new Guard("Settings", ClientEvents::remember)
+            guard("LockKey", LockKey::tick), guard("Follow", Follow::tick), guard("Announce", Announce::tick), new Guard("ChatFilter", ChatFilter::tick), guard("Homes", Homes::tick),
+            guard("NightKeep", NightKeep::tick), guard("DragonBalls", DragonBalls::tick), guard("HandRefill", HandRefill::tick), guard("DropRules", DropRules::tick), guard("ChestSort", ChestSort::tick), new Guard("VaultRun", () -> VaultRun.tick(Minecraft.getInstance()), () -> VaultRun.stop(failed())), new Guard("Settings", ClientEvents::remember)
     };
     /** Avant chaque image. */
     private static final Guard[] FRAMES = {
@@ -111,10 +116,28 @@ public final class ClientEvents {
         rememberKeys();
     }
 
+    /** Souvent dans un menu ou juste après, rarement en jeu : comparer tous les réglages prend un peu de temps à chaque fois. */
     private static void remember() {
-        if (++ticks % 10 != 0) return;
+        boolean menu = Minecraft.getInstance().screen != null;
+        ticks++;
+        if (menu ? ticks % 10 != 0 : !menuBefore && ticks % 100 != 0) return;
+        menuBefore = menu;
         rememberKeys();
         Settings.get().save();
+    }
+
+    private static boolean menuBefore;
+
+    /** Fermeture du jeu : rien de changé dans les dernières secondes n'est perdu. */
+    @SubscribeEvent
+    public static void onStop(net.minecraftforge.event.GameShuttingDownEvent event) {
+        try {
+            rememberKeys();
+            Settings.get().save();
+        } catch (RuntimeException e) {
+            ZenkaiSMPUtilities.LOGGER.warn("Settings not saved at the end", e);
+        }
+        Disk.flush();
     }
 
     private static boolean keysRestored;
@@ -156,7 +179,7 @@ public final class ClientEvents {
 
     /** Touches facultatives : Suppr les enlève. */
     static boolean optional(KeyMapping key) {
-        return key == LOOK || key == SPELLS || key == MODE || key == NEXT_PRESET || key == NEXT_SPELLS || key == FORMS || key == NEXT_FORM || key == FAVORITE;
+        return key == LOOK || key == SPELLS || key == MODE || key == NEXT_PRESET || key == NEXT_SPELLS || key == FORMS || key == NEXT_FORM || key == FAVORITE || key == CRASH || key == STABLE;
     }
 
     private static void rememberKeys() {
@@ -186,14 +209,21 @@ public final class ClientEvents {
         MinecraftForge.EVENT_BUS.register(ChatKeep.class);
         MinecraftForge.EVENT_BUS.register(HandRefill.class);
         MinecraftForge.EVENT_BUS.register(MarketButton.class);
+        MinecraftForge.EVENT_BUS.register(BuyConfirm.class);
         MinecraftForge.EVENT_BUS.register(SagaButton.class);
+        MinecraftForge.EVENT_BUS.register(CharacterMenu.class);
         MinecraftForge.EVENT_BUS.register(SpellWheel.class);
         MinecraftForge.EVENT_BUS.register(Notices.class);
         MinecraftForge.EVENT_BUS.register(FightAlert.class);
+        MinecraftForge.EVENT_BUS.register(DragonBalls.class);
+        MinecraftForge.EVENT_BUS.register(Heart.class);
         MinecraftForge.EVENT_BUS.register(SmeltEngine.class);
         MinecraftForge.EVENT_BUS.register(Planets.class);
         MinecraftForge.EVENT_BUS.register(BlockEngine.class);
         MinecraftForge.EVENT_BUS.register(ChestBook.class);
+        // Après ChestBook, qui reconnaît les vrais coffres.
+        MinecraftForge.EVENT_BUS.register(ChestSort.class);
+        MinecraftForge.EVENT_BUS.register(VaultRun.class);
         MinecraftForge.EVENT_BUS.register(KeyForge.class);
         MinecraftForge.EVENT_BUS.register(Forms.class);
         MinecraftForge.EVENT_BUS.register(Favorites.class);
@@ -201,12 +231,15 @@ public final class ClientEvents {
         MinecraftForge.EVENT_BUS.register(ListingBook.class);
         MinecraftForge.EVENT_BUS.register(Busy.class);
         MinecraftForge.EVENT_BUS.register(MoneyTrip.class);
+        MinecraftForge.EVENT_BUS.register(Mount.class);
         MinecraftForge.EVENT_BUS.register(Dungeons.class);
         MinecraftForge.EVENT_BUS.register(PartyKeep.class);
         MinecraftForge.EVENT_BUS.register(LockKey.class);
+        MinecraftForge.EVENT_BUS.register(Follow.class);
         MinecraftForge.EVENT_BUS.register(PageWheel.class);
         MinecraftForge.EVENT_BUS.register(KiShot.class);
         MinecraftForge.EVENT_BUS.register(Looks.class);
+        MinecraftForge.EVENT_BUS.register(CrashKey.class);
     }
 
     @SubscribeEvent
@@ -296,6 +329,7 @@ public final class ClientEvents {
         event.registerReloadListener((ResourceManagerReloadListener) manager -> {
             Ui.forgetLines();
             KnownFiles.forget();
+            Warm.forget();
             ListingBook.reload(manager);
         });
     }
@@ -336,10 +370,11 @@ public final class ClientEvents {
         }
         if (!Settings.get().cameraModule) {
             // Caméra du mod désactivée : F5 reste celui du jeu.
-            while (FREE.consumeClick()) { }
-            return;
-        }
-        while (mc.options.keyTogglePerspective.consumeClick()) FreeLook.cycle();
+            if (!Settings.get().gameFreeView) {
+                while (FREE.consumeClick()) { }
+                return;
+            }
+        } else while (mc.options.keyTogglePerspective.consumeClick()) FreeLook.cycle();
         while (FREE.consumeClick()) {
             if (Settings.get().freeViewToggle && FreeLook.active()) FreeLook.stop();
             else FreeLook.start();
@@ -348,11 +383,13 @@ public final class ClientEvents {
 
     @SubscribeEvent
     public static void onKey(InputEvent.Key event) {
+        if (event.getAction() == GLFW.GLFW_PRESS && Minecraft.getInstance().options.keyTogglePerspective.matches(event.getKey(), event.getScanCode())) ViewLock.pressed();
         viewKeys();
     }
 
     @SubscribeEvent
     public static void onMouseButton(InputEvent.MouseButton.Post event) {
+        if (event.getAction() == GLFW.GLFW_PRESS && Minecraft.getInstance().options.keyTogglePerspective.matchesMouse(event.getButton())) ViewLock.pressed();
         viewKeys();
     }
 
@@ -395,6 +432,7 @@ public final class ClientEvents {
         while (NEXT_PRESET.consumeClick()) Wardrobe.next();
         while (FAVORITE.consumeClick()) if (mc.screen == null) Favorites.held();
         while (NEXT_FORM.consumeClick()) Forms.cycle();
+        while (STABLE.consumeClick()) StableFlight.pressed(mc);
         while (FORMS.consumeClick()) if (mc.screen == null) mc.setScreen(new FormScreen(null));
         while (NEXT_SPELLS.consumeClick()) SpellPresets.next();
         SpellPresets.tick();

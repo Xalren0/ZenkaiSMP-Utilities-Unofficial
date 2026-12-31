@@ -10,7 +10,9 @@ A client-side companion for players of the ZenkaiSMP server. It adds a smooth th
 - A smooth camera behind your character, with a free view (look around without turning) and an adjustable zoom.
 - Zoom out of first person and back in with the mouse wheel, without a cut.
 - Steady camera, off by default: the view no longer moves at each step, nor when you take a hit or charge your ki.
-- Reliable lock-on: one press locks and stays locked, a slightly longer press unlocks.
+- Smooth fights: hits, explosions, beam clashes and mental training no longer shake your view.
+- Reliable lock-on: one press locks and stays locked, a short press then goes to the next target, a longer one unlocks. It comes back by itself on an enemy that transforms, then goes to the next enemy, never to a player.
+- Stable flight, off by default: your DragonMineZ flight no longer loses height, handy for building.
 - Cleaner effects with shaders: auras, energy balls and planets keep their place, colors and transparency.
 - A held zoom key, and a photo mode with a free camera and no interface.
 - Smaller or hidden ki weapons in first person (only on your screen).
@@ -23,6 +25,8 @@ A client-side companion for players of the ZenkaiSMP server. It adds a smooth th
 - Move, resize or hide the elements of the interface. An element that is not on screen shows an example at its place, so you can set it up before a fight.
 - Interface profiles: save yours, share it as a text, import one. It fits your screen size by itself.
 - Vertical hotbar, borderless window, opacity.
+- Hide the names, the tags or the titles above every player.
+- Hide the dust under every aura, the red skin of the Kaioken or its aura: three options, off by default, on your screen only.
 - Menu themes, and your own colors or gradient.
 
 **Menu**
@@ -34,6 +38,8 @@ A client-side companion for players of the ZenkaiSMP server. It adds a smooth th
 - The server armors that were still blurry, redrawn in HD in the style of the others, and the Dark King Crown and Thunder Kanabo too. Only you see them; on/off in the menu.
 - Champa instead of Beerus, and the Doom capes without their mask: other players see them if they have the mod. Your real armor never changes.
 - A cape no longer goes through a long coat worn under it.
+- Hide a forearm, an arm, a lower leg or a leg of your character: nothing is drawn there. Players who have the 2.7 see it too.
+- Your weapon skin on your back, and all your cosmetics on the character of the DragonMineZ menu, with a button to turn the Zenkai card animation off.
 
 **Shortcut wheel**
 - Up to 20 wheels of commands, in three styles. Release the key or click to choose, scroll to change wheel.
@@ -58,6 +64,7 @@ A client-side companion for players of the ZenkaiSMP server. It adds a smooth th
 - A search bar for all the settings, and a Favorites tab you fill yourself.
 - Banner and sound when you can fight again.
 - A history of the planets you destroyed and their loot.
+- A Dragon Ball tracker: position, arrow, and the delay of the dragons. The teleport to your closest known point starts only when you click.
 - Favorite and last visited characters on the lobby map.
 - An optional bar with your current form and its mastery, instead of the XP bar.
 - Escape in a vault goes back to the vault list.
@@ -75,9 +82,12 @@ They only use the normal commands and clicks a player has.
 - **Skins presets:** when *you* apply a preset, changes your `/skins` accessories, halo, cape and aura one after the other, waiting for the answer of the server each time. Only things you own.
 - **Trophy list:** asked once when you join, to unlock the menu themes. On/off in the menu.
 - **Home list:** sends `/homes` when you join and after `/sethome` or `/delhome`, for the wheel. On/off in the menu.
+- **Are you sure?** `/ah` asks before a purchase at 100M or more. You choose the amount at the top of the market. On by default. The mod never buys by itself.
 - **Hand refill:** when the stack you are using runs out, in either hand, swaps in another stack of the same item from your inventory. On by default, on/off in the menu.
 - **Farm in the background:** while the server's own auto click is on in `/farms`, the pause menu no longer opens when you switch to another window, like the game's F3+P. The mod does not click by itself. On by default, on/off in the menu.
 - **Vaults:** Escape in a vault sends `/vault` to go back to the list. On by default, on/off in the menu.
+- **Chests:** a button sorts the open chest, shulker or vault with normal clicks, and another empties the vault you choose into the open chest. An option, off by default, sorts as soon as a chest opens.
+- **Auto vault:** puts the items *you* chose into your free vaults, in the background. Off by default.
 - **Money Tournament:** when your next fight is ready, a window offers to take you to its character on the lobby map; it only goes there if you click. On by default, on/off in the menu. An option, off by default, goes there without asking and holds your movement keys until you arrive.
 - **Dungeons:** three options, all off by default. One sends `/exit` when the dungeon is won, after a delay you choose (0 to 5 seconds). The others read `/dungeon` in the background, only while a dungeon you have the key of is open, and join the one a member of your party, or of your clan, is in. Your key is used.
 - **Mental training alert:** a banner and a sound when mental training is available again.

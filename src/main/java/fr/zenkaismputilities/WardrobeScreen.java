@@ -225,11 +225,13 @@ public final class WardrobeScreen extends ZScreen {
         right = foot(right, 50, by, () -> parent != null ? L.t("Back", "Retour") : L.t("Close", "Fermer"), this::onClose, null);
         right = move(right, by);
         right = foot(right, 92, by, () -> L.t("Save as preset", "Garder en préset"), this::create,
-                L.t("Keeps the accessories, halo, cape, aura and unlocked armor pieces shown on the character.",
-                        "Garde les accessoires, le halo, la cape, l'aura et les pièces d'armure débloquées montrés sur le personnage."));
+                L.t("Keeps the accessories, halo, cape, aura, weapon skin and unlocked armor pieces shown on the character.",
+                        "Garde les accessoires, le halo, la cape, l'aura, le skin d'arme et les pièces d'armure débloquées montrés sur le personnage."));
         right = foot(right, 62, by, () -> equipped() ? L.t("Take it off", "Enlever") : L.t("Put on", "Mettre"), this::equip,
                 tab.equals(Wardrobe.ARMOR) ? L.t("Shown over the armor you wear. Players with the mod see it, the others see your real armor.",
                         "Montré par-dessus l'armure que tu portes. Les joueurs du mod le voient, les autres voient ta vraie armure.")
+                        : tab.equals(Wardrobe.WEAPON) ? L.t("Really changes it on the server. The weapon only has to be in your hotbar.",
+                        "Le change vraiment sur le serveur. L'arme doit seulement être dans ta barre.")
                         : L.t("Really changes it on the server.", "Le change vraiment sur le serveur.")).intValue();
         ((Market.Button) children().get(children().size() - 1)).look(Market.Look.GOLD).usable(this::equipable);
         buttonsLeft = right;
@@ -337,7 +339,7 @@ public final class WardrobeScreen extends ZScreen {
             }
             return any;
         }
-        return !piece.slot().equals(Wardrobe.ARMOR) && !piece.slot().equals(Wardrobe.WEAPON) && piece.id().equals(worn.get(piece.slot()));
+        return piece.id().equals(worn.get(piece.slot()));
     }
 
     private boolean equipped() {
@@ -349,7 +351,6 @@ public final class WardrobeScreen extends ZScreen {
         String setting = setting(chosen);
         if (setting != null) return setting.equals(PresetLogic.CHAMPA) || OutfitPack.ADDED.allowed();
         if (chosen.slot().equals(Wardrobe.ARMOR)) return unlocked(chosen);
-        if (chosen.slot().equals(Wardrobe.WEAPON)) return false;
         return Wardrobe.owned(chosen.slot(), chosen.id());
     }
 
@@ -370,7 +371,8 @@ public final class WardrobeScreen extends ZScreen {
             }
             return;
         }
-        Preview.LOOK.remove(chosen.slot());
+        if (chosen.slot().equals(Wardrobe.WEAPON)) Preview.hold("", net.minecraft.world.item.ItemStack.EMPTY);
+        else Preview.LOOK.remove(chosen.slot());
         Wardrobe.apply(off ? L.t("Nothing", "Rien") : chosen.title(), Map.of(chosen.slot(), off ? "" : chosen.id()));
     }
 
@@ -378,6 +380,9 @@ public final class WardrobeScreen extends ZScreen {
     private Map<String, String> outfit() {
         Map<String, String> slots = new HashMap<>(Wardrobe.worn());
         slots.putAll(Preview.LOOK);
+        // Sans arme sous la main, le préset ne touche pas à son skin.
+        if (!Preview.weaponId.isEmpty()) slots.put(Wardrobe.WEAPON, Preview.weaponId);
+        else if (slots.getOrDefault(Wardrobe.WEAPON, "").isEmpty()) slots.remove(Wardrobe.WEAPON);
         for (int i = 0; i < LookLogic.PARTS; i++) {
             String id = !Preview.PARTS[i].isEmpty() ? Preview.PARTS[i] : Preview.armorId;
             if (Preview.armorId.equals(Looks.CHAMPA) || !Looks.has(id, i) || !Looks.unlocked(id, i)) continue;
@@ -444,7 +449,9 @@ public final class WardrobeScreen extends ZScreen {
         sure = false;
         Preview.clear();
         if (to == null) return;
-        for (String slot : PresetLogic.WORN) if (to.slots.containsKey(slot)) Preview.LOOK.put(slot, to.slots.get(slot));
+        for (String slot : PresetLogic.WORN) if (to.slots.containsKey(slot) && !slot.equals(Wardrobe.WEAPON)) Preview.LOOK.put(slot, to.slots.get(slot));
+        String arm = to.slots.getOrDefault(Wardrobe.WEAPON, "");
+        for (Wardrobe.Piece piece : all.getOrDefault(Wardrobe.WEAPON, List.of())) if (piece.id().equals(arm)) Preview.hold(arm, piece.icon());
         int added = OutfitPack.ADDED == null ? 0 : OutfitPack.number(to.slots.getOrDefault(OutfitPack.ADDED.key(), "0"));
         if (added > 0) Preview.wear(OutfitPack.ADDED.key() + added, Skins.pieces(added));
         else for (int i = 0; i < LookLogic.PARTS; i++) {

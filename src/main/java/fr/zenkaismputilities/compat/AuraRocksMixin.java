@@ -12,14 +12,23 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Pseudo
 @Mixin(targets = "com.dragonminez.client.events.ClientStatsEvents", remap = false)
 public abstract class AuraRocksMixin {
-    @Inject(method = "spawnFloatingRubble", at = @At("HEAD"), require = 0, remap = false)
+    @Inject(method = "spawnFloatingRubble", at = @At("HEAD"), cancellable = true, require = 0, remap = false)
     private static void zenkaismp$rocks(Player player, float scale, CallbackInfo ci) {
+        // Rien à créer pour des pierres qui ne se verraient pas : autant de calculs en moins.
+        if (AuraView.noRocks()) {
+            ci.cancel();
+            return;
+        }
         AuraView.making = player;
         AuraView.makingRocks = true;
     }
 
-    @Inject(method = "spawnGroundDust", at = @At("HEAD"), require = 0, remap = false)
+    @Inject(method = "spawnGroundDust", at = @At("HEAD"), cancellable = true, require = 0, remap = false)
     private static void zenkaismp$dust(Player player, float scale, CallbackInfo ci) {
+        if (AuraView.noDust()) {
+            ci.cancel();
+            return;
+        }
         AuraView.making = player;
     }
 

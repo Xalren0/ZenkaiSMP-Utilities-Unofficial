@@ -30,7 +30,7 @@ public final class HandRefill {
         boolean ready = player != null && player == owner && Settings.get().handRefill;
         owner = player;
         // Écran ouvert ou objets déplacés par nos automatismes : ce qui change dans la main ne vient pas du joueur.
-        boolean busy = !ready || mc.screen != null || SellEngine.running() || SmeltEngine.running() || BlockEngine.running() || KeyForge.running()
+        boolean busy = !ready || !Popup.room(mc) || SellEngine.running() || SmeltEngine.running() || BlockEngine.running() || KeyForge.running() || VaultRun.running()
                 || player.isSpectator() || player.isDeadOrDying();
         for (Hand hand : HANDS) {
             hand.total = ready && Settings.get().handTotal ? hand.sum(player) : 0;

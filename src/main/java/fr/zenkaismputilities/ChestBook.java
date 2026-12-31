@@ -122,6 +122,8 @@ public final class ChestBook {
     private static BlockPos otherHalf;
     private static int size;
     private static long clickTime;
+    /** Le clic qui a ouvert le coffre affiché, pour pouvoir le rouvrir. */
+    private static net.minecraft.world.phys.BlockHitResult hit, shownHit;
     private static AbstractContainerMenu menu;
 
     private static ItemStack one(Key key) {
@@ -182,17 +184,12 @@ public final class ChestBook {
 
     private static void save() {
         sum();
-        try {
-            Saved saved = new Saved();
-            saved.chests = CHESTS;
-            Path target = file(), fresh = target.resolveSibling(target.getFileName() + ".tmp");
-            Files.createDirectories(target.getParent());
-            // D'abord à côté : une coupure en pleine écriture ne perd pas la liste.
-            Files.write(fresh, GSON.toJson(saved).getBytes(StandardCharsets.UTF_8));
-            Files.move(fresh, target, StandardCopyOption.REPLACE_EXISTING);
-        } catch (Exception e) {
-            ZenkaiSMPUtilities.LOGGER.warn("Cannot save the chests", e);
-        }
+        Saved saved = new Saved();
+        saved.chests = CHESTS;
+        Path target = file();
+        String text = GSON.toJson(saved);
+        // Settings.write passe par un fichier à côté : une coupure en pleine écriture ne perd pas la liste.
+        Disk.later(target.toString(), () -> Settings.write(target, text));
     }
 
     // ------------------------------------------------------------------ atelier
@@ -300,6 +297,7 @@ public final class ChestBook {
         clicked.y = pos.getY();
         clicked.z = pos.getZ();
         clickTime = level.getGameTime();
+        hit = event.getHitVec();
     }
 
     private static Chest find(String dimension, int x, int y, int z) {
@@ -310,6 +308,24 @@ public final class ChestBook {
     /** Vrai si ce bloc est un coffre compté dans l'atelier. */
     static boolean counts(Level level, BlockPos pos) {
         return find(level.dimension().location().toString(), pos.getX(), pos.getY(), pos.getZ()) != null;
+    }
+
+    /** Vrai si ce menu est un coffre posé dans le monde, pas un menu du serveur. */
+    static boolean real(AbstractContainerMenu open) {
+        return open == menu && shown != null;
+    }
+
+    /** Coffre rouvert par le mod, hors de l'écran pour l'instant : c'est toujours le même. */
+    static void reopened(AbstractContainerMenu open) {
+        if (clicked == null) return;
+        menu = open;
+        shown = clicked;
+        shownHit = hit;
+        clicked = null;
+    }
+
+    static net.minecraft.world.phys.BlockHitResult hit() {
+        return shownHit;
     }
 
     private static Chest known() {
@@ -334,6 +350,7 @@ public final class ChestBook {
             boolean real = clicked != null && level != null && level.getGameTime() - clickTime <= CLICK_TICKS && opened.slots.size() - INVENTORY == size;
             menu = opened;
             shown = real ? clicked : null;
+            shownHit = real ? hit : null;
             clicked = null;
         }
         if (shown == null || !Settings.get().chestButton) return;

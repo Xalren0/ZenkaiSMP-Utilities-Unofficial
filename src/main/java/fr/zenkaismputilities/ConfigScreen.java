@@ -160,7 +160,8 @@ public final class ConfigScreen extends ConfigTabs {
         button(L.t("Chests", "Coffres"), "", L.t("Everything your base holds", "Tout ce que ta base contient"), () -> open(new SmeltScreen(SmeltScreen.STOCK)));
         button(L.t("Planets", "Planètes"), "", L.t("What you destroyed, and the loot", "Ce que tu as détruit, et les loots"), () -> open(new PlanetScreen()));
         button(L.t("Auto drop", "Jeter tout seul"), "", L.t("The items you never want to keep", "Les objets que tu ne veux jamais garder"), () -> open(new DropScreen()));
-        button(L.t("Favorite items", "Objets favoris"), "", L.t("The items you can no longer drop", "Les objets que tu ne peux plus jeter"), () -> open(new DropScreen(true)));
+        button(L.t("Favorite items", "Objets favoris"), "", L.t("The items you can no longer drop", "Les objets que tu ne peux plus jeter"), () -> open(new DropScreen(DropScreen.KEEP)));
+        button(L.t("Auto vault", "Vaults auto"), "", L.t("Chosen items go to your vaults", "Les objets choisis vont dans tes vaults"), () -> open(new DropScreen(DropScreen.VAULT)));
         button("Keycraft", "", L.t("The /keyforge keys, made from nearby chests", "Les clés de /keyforge, depuis les coffres proches"), () -> open(new KeyForgeScreen()));
     }
 

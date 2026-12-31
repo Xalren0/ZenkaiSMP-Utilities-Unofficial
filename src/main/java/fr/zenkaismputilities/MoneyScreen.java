@@ -3,12 +3,9 @@ package fr.zenkaismputilities;
 import net.minecraft.client.gui.GuiGraphics;
 
 /** « Le Money Tournament est prêt : y aller ? » Petit panneau au milieu, le jeu reste visible derrière. */
-final class MoneyScreen extends ZScreen {
+final class MoneyScreen extends Popup {
     private static final int W = 230, H = 98;
-    /** Le joueur cliquait peut-être déjà : ses premiers clics ne comptent pas. */
-    private static final long SHIELD_MS = 350;
 
-    private final long opened = System.currentTimeMillis();
     private int x, y;
 
     MoneyScreen() {
@@ -34,11 +31,6 @@ final class MoneyScreen extends ZScreen {
                         "Cette fenêtre ne s'ouvre plus. Pour la remettre : menu du mod > Favoris.")));
         addRenderableWidget(new Market.Button(x + 12 + half, y + 74, half, 16, () -> L.t("Always teleport", "Toujours y aller"), () -> s.fightTravel = !s.fightTravel)
                 .check().lit(() -> s.fightTravel).tip(L.t("Next time, you are teleported without this question.", "La prochaine fois, tu es téléporté sans cette question.")));
-    }
-
-    @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        return System.currentTimeMillis() - opened < SHIELD_MS || super.mouseClicked(mouseX, mouseY, button);
     }
 
     @Override

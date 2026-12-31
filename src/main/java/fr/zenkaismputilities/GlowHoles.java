@@ -40,12 +40,18 @@ public final class GlowHoles {
         RenderTarget main = Minecraft.getInstance().getMainRenderTarget();
         lent = false;
         if (used == 0 || !main.isStencilEnabled()) return;
-        if (copy == null) copy = new TextureTarget(main.width, main.height, true, Minecraft.ON_OSX);
-        else if (copy.width != main.width || copy.height != main.height) copy.resize(main.width, main.height, Minecraft.ON_OSX);
-        if (!copy.isStencilEnabled()) copy.enableStencil();
+        prepare();
         copy.copyDepthFrom(main);
         open(copy);
         lent = true;
+    }
+
+    /** Crée la copie. Faite à l'arrivée dans le monde pour un joueur à présets : sa création arrête l'image, jusqu'à 33 ms en 4K. */
+    static void prepare() {
+        RenderTarget main = Minecraft.getInstance().getMainRenderTarget();
+        if (copy == null) copy = new TextureTarget(main.width, main.height, true, Minecraft.ON_OSX);
+        else if (copy.width != main.width || copy.height != main.height) copy.resize(main.width, main.height, Minecraft.ON_OSX);
+        if (!copy.isStencilEnabled()) copy.enableStencil();
     }
 
     public static void giveBack() {

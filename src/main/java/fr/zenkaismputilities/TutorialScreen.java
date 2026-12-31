@@ -225,10 +225,11 @@ public final class TutorialScreen extends ZScreen {
         }
         if (off != null) lines(g, off, line, Ui.ORANGE);
         g.pose().popPose();
-        // Points de progression.
+        // Points de progression, resserrés pour rester dans le cadre.
+        int step = Math.min(10, (W - 20) / pages.length);
         for (int i = 0; i < pages.length; i++) {
-            int dot = cx - pages.length * 5 + i * 10;
-            g.fill(dot + 2, y + H - 33, dot + 7, y + H - 28, i == page ? Ui.ORANGE : Ui.MUTED);
+            int dot = cx - pages.length * step / 2 + i * step;
+            g.fill(dot + (step - 5) / 2, y + H - 33, dot + (step - 5) / 2 + 5, y + H - 28, i == page ? Ui.ORANGE : Ui.MUTED);
         }
     }
 }

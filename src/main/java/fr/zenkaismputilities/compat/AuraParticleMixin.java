@@ -23,7 +23,7 @@ public abstract class AuraParticleMixin extends TextureSheetParticle {
 
     @Override
     public void render(VertexConsumer buffer, Camera camera, float partialTick) {
-        if (zenkaismp$owner != null && (zenkaismp$rock && AuraView.noRocks() || AuraView.hidden(zenkaismp$owner))) return;
+        if (zenkaismp$owner != null && ((zenkaismp$rock ? AuraView.noRocks() : AuraView.noDust()) || AuraView.hidden(zenkaismp$owner))) return;
         super.render(buffer, camera, partialTick);
     }
 }

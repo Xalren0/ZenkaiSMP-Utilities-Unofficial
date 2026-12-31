@@ -16,7 +16,7 @@ import java.util.function.Supplier;
 public final class ToolsScreen extends ZScreen {
     private static final int HEAD = 22, FOOT = 24, GAP = 5, COLUMNS = 5, ROWS = 2;
     /** Numéros des cartes, dans l'ordre d'origine : l'ordre du joueur est enregistré avec, ils ne changent plus. */
-    static final int[][] CARDS = {{0, 1, 2, 3, 4, 5, 6, 7, 8}};
+    static final int[][] CARDS = {{0, 1, 2, 3, 4, 5, 6, 7, 8, 9}};
     private final MenuDrag drag = new MenuDrag();
     private Card[] cards;
     private int x, y, w, h;
@@ -49,9 +49,11 @@ public final class ToolsScreen extends ZScreen {
                 new Card(cardW, cardH, "minecraft:hopper", L.t("Auto drop", "Jeter tout seul"), L.t("The items you never want to keep", "Les objets que tu ne veux jamais garder"),
                         () -> Settings.get().dropOn, () -> new DropScreen()),
                 new Card(cardW, cardH, "minecraft:nether_star", L.t("Favorite items", "Objets favoris"), L.t("The items you can no longer drop", "Les objets que tu ne peux plus jeter"),
-                        () -> false, () -> new DropScreen(true)),
+                        () -> false, () -> new DropScreen(DropScreen.KEEP)),
                 new Card(cardW, cardH, "minecraft:tripwire_hook", "Keycraft", L.t("The /keyforge keys, made from nearby chests", "Les clés de /keyforge, depuis les coffres proches"),
-                        KeyForge::running, KeyForgeScreen::new)};
+                        KeyForge::running, KeyForgeScreen::new),
+                new Card(cardW, cardH, "minecraft:ender_chest", L.t("Auto vault", "Vaults auto"), L.t("Chosen items go to your vaults", "Les objets choisis vont dans tes vaults"),
+                        () -> Settings.get().vaultOn || VaultRun.running(), () -> new DropScreen(DropScreen.VAULT))};
         drag.clear();
         List<Integer> order = order().get(0);
         for (int i = 0; i < order.size(); i++) {

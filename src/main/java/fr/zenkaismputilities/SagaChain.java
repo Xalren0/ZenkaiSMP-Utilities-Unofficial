@@ -235,7 +235,7 @@ public final class SagaChain {
             return;
         }
         // Le combat commence aussitôt : jamais dans un menu, en mode photo ou à terre.
-        if (mc.screen != null || PhotoMode.active() || me.isDeadOrDying() || me.isSpectator()) return;
+        if (!Popup.room(mc) || PhotoMode.active() || me.isDeadOrDying() || me.isSpectator()) return;
         if (locked()) {
             if (!toldLocked) {
                 toldLocked = true;

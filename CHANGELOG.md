@@ -1,5 +1,44 @@
 # Changelog
 
+## 2.7
+
+New since 2.6. Your settings, wheels and keys are kept.
+
+### New
+
+- **Smooth fights:** hits, explosions, beam clashes and mental training no longer shake your view, and the lock-on turns to its target smoothly. On by default, menu > Camera.
+- **Lock-on that keeps up:** when an enemy transforms, the lock-on comes back on its new form by itself, and when it is defeated the next enemy is locked. Already locked, a short press goes to the next target. Never a player by itself. Menu > Automations > Fights.
+- **Stable flight:** your DragonMineZ flight no longer loses height, handy for building. Choose where it works: combat mode, search mode or both, and set a key to pause it (hold or press). Jump and sneak still go up and down; in search mode, sprint to fly where you look. Off by default, menu > Automations > Flight.
+- **Are you sure?** In `/ah`, buying a listing at 100M or more now opens a small window first. Change the amount at the top of the market, with the slider or by writing it (100M, 1.5B...), or turn it off.
+- **Hidden body parts:** hide a forearm, an arm, a lower leg or a leg, each side on its own. Nothing is drawn there: no skin, no armor, no item in that hand. Capes and long coats stay whole. Players who have the 2.7 see it too. Menu > Skins.
+- **Discreet Kaioken:** hide its red skin, its aura, or both, on your screen only. Off by default, menu > Interface.
+- **Auras without dust:** hides the cloud of dust at the feet of every aura. Off by default, menu > Interface.
+- **Dragon Ball tracker:** next to the planets (`/zmpuplanets`): their position, an arrow, the delay of the dragons, and one click to teleport to your closest known point.
+- **Chests:** a Sort button on your chests, shulkers and vaults, and one that empties a vault you choose into the open chest. Sorting as soon as a chest opens is an option, off by default.
+- **Auto vault:** the items you choose go into your free vaults by themselves, in the background, without opening a menu over your game. Off by default, menu > Auto menus.
+- **Names, tags and titles:** hide each of them above every player. Menu > Interface.
+- **Character menu:** your `/skins`, halo, cape and armor now show on the character in the middle, and a button turns the Zenkai card animation off, to turn the character with the mouse as before.
+- **Camera tools without our camera:** the F5 lock and the free view also work with the camera of the game.
+- **Close the game now:** a key that stops the game at once. No key at first, choose it in menu > Keybinds.
+
+### Fixes
+
+- **Follow teleport:** spamming right click for a skill no longer teleports you to the enemy. You choose when it works, in menu > Automations > Fights.
+- **Weapon skins:** they show on the back for every weapon, and presets now remember them.
+- **Outfits:** other players of the mod see your changes much sooner.
+- **Presets:** a form or an outfit that shows for the first time no longer freezes the picture.
+- **Small PCs:** the mod saves its files and does its heavy work on other cores, for fewer freezes.
+- **Flying Nimbus:** you no longer get off it by yourself.
+- **Auras side by side:** the light of divine, ascended, ritual and Blue auras no longer stops along a straight line between two players.
+- **Gray tips:** the tips of the 2D auras, above all the red one of the Kaioken, no longer turn gray.
+- **Crowds of Angels:** with their aura on, they take much less work to draw, with the same picture. In our test with 30 of them, each picture took about a third less time.
+- **3D auras:** lighter for your graphics card, with exactly the same picture.
+- **Mahoraga wheels:** a shader no longer washes out this halo.
+- **Farm auto click:** it keeps going in every menu and while you write, and typing in the chat no longer stops it. The windows of the mod also show with the chat open.
+- **Emote bar:** the mouse wheel reaches all the emotes.
+- **Your own name:** once hidden, it stays hidden.
+- **Heads:** a fix for heads and body parts drawn at the wrong place in a crowd.
+
 ## 2.6
 
 New since 2.5:

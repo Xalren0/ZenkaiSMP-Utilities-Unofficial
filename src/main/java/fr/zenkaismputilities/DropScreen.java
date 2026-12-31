@@ -8,18 +8,22 @@ import java.util.List;
 /** Objets jetés tout seuls, ou favoris impossibles à jeter : à gauche l'inventaire, à droite la liste choisie. Un clic ajoute ou enlève. */
 public final class DropScreen extends ZScreen {
     private static final int HEAD = 22, FOOT = 24, SLOT = 18, ROW = 20;
+    /** Jeter, garder ou ranger dans les vaults. */
+    static final int DROP = 0, KEEP = 1, VAULT = 2;
+    private final int kind;
     private final boolean keep;
     private final ItemList list;
     private int x, y, w, h, slotsX, slotsY, listX, listY, listW, rows, scroll;
 
     public DropScreen() {
-        this(false);
+        this(DROP);
     }
 
-    DropScreen(boolean keep) {
-        super(keep ? L.t("Favorite items", "Objets favoris") : L.t("Auto drop", "Jeter tout seul"));
-        this.keep = keep;
-        list = keep ? Favorites.LIST : DropRules.LIST;
+    DropScreen(int kind) {
+        super(kind == KEEP ? L.t("Favorite items", "Objets favoris") : kind == VAULT ? L.t("Auto vault", "Vaults auto") : L.t("Auto drop", "Jeter tout seul"));
+        this.kind = kind;
+        keep = kind == KEEP;
+        list = keep ? Favorites.LIST : kind == VAULT ? VaultRun.LIST : DropRules.LIST;
     }
 
     @Override
@@ -41,6 +45,19 @@ public final class DropScreen extends ZScreen {
                     () -> s.favoriteItems = !s.favoriteItems).lit(() -> s.favoriteItems).check().tip(L.t(
                     "Your favorites can no longer be thrown away: not with the drop key, not with Ctrl, not by clicking outside a menu. Auto drop leaves them too.",
                     "Tes favoris ne peuvent plus être jetés : ni avec la touche Jeter, ni avec Ctrl, ni en cliquant hors d'un menu. Jeter tout seul les laisse aussi.")));
+        } else if (kind == VAULT) {
+            addRenderableWidget(new Market.Button(slotsX, by, bw, 16, () -> L.t("Store by itself", "Ranger tout seul") + " : " + ConfigScreen.onOff(s.vaultOn),
+                    () -> s.vaultOn = !s.vaultOn).lit(() -> s.vaultOn).check().tip(L.t(
+                    "The items of your list go into your vaults by themselves, from the first to the last one you have. In the background, whatever you are doing.",
+                    "Les objets de ta liste vont tout seuls dans tes vaults, du premier au dernier que tu as. En arrière-plan, quoi que tu fasses.")));
+            addRenderableWidget(new Market.Button(slotsX, by + 19, bw / 2 - 1, 16, () -> L.t("From %s stacks", "Dès %s stacks").formatted(s.vaultStacks), () -> {
+                int at = 0;
+                while (at < VaultRun.STACKS.length && VaultRun.STACKS[at] <= s.vaultStacks) at++;
+                s.vaultStacks = VaultRun.STACKS[at % VaultRun.STACKS.length];
+            }).tip(L.t("How many stacks of your list must be in your inventory before it goes.", "Combien de stacks de ta liste il faut dans ton inventaire avant qu'il parte.")));
+            addRenderableWidget(new Market.Button(slotsX + bw / 2 + 1, by + 19, bw - bw / 2 - 1, 16, () -> L.t("Hotbar too", "Barre aussi"),
+                    () -> s.vaultBar = !s.vaultBar).lit(() -> s.vaultBar).check().tip(L.t(
+                    "OFF: nothing leaves your hotbar. The item you hold never moves.", "NON : rien ne quitte ta barre 1-9. L'objet que tu tiens ne bouge jamais.")));
         } else {
         addRenderableWidget(new Market.Button(slotsX, by, bw, 16, () -> L.t("Drop by itself", "Jeter tout seul") + " : " + ConfigScreen.onOff(s.dropOn),
                 () -> s.dropOn = !s.dropOn).lit(() -> s.dropOn).check().tip(L.t(
@@ -53,8 +70,13 @@ public final class DropScreen extends ZScreen {
         }
         addRenderableWidget(new Market.Button(x + w - 8 - 16, y + 3, 16, 16, () -> L.t("Close", "Fermer"), this::onClose).cross());
         addRenderableWidget(new Market.Button(x + 8, y + h - FOOT + 4, 54, 16, () -> L.t("Back", "Retour"), () -> open(new ToolsScreen())));
-        addRenderableWidget(new Market.Button(x + w - 8 - 110, y + h - FOOT + 4, 110, 16, () -> keep ? L.t("Auto drop", "Jeter tout seul") : L.t("Favorite items", "Objets favoris"),
-                () -> open(new DropScreen(!keep))));
+        if (kind == VAULT) addRenderableWidget(new Market.Button(x + w - 8 - 110, y + h - FOOT + 4, 110, 16,
+                () -> VaultRun.running() ? L.t("STOP", "ARRÊTER") : L.t("Store now", "Ranger maintenant"), () -> {
+            if (VaultRun.running()) VaultRun.halt();
+            else VaultRun.now();
+        }).usable(() -> VaultRun.running() || VaultRun.waiting() > 0));
+        else addRenderableWidget(new Market.Button(x + w - 8 - 110, y + h - FOOT + 4, 110, 16, () -> keep ? L.t("Auto drop", "Jeter tout seul") : L.t("Favorite items", "Objets favoris"),
+                () -> open(new DropScreen(keep ? DROP : KEEP))));
     }
 
     private ItemStack inventory(int slot) {
@@ -106,9 +128,9 @@ public final class DropScreen extends ZScreen {
         Market.frame(g, x, y, w, h, getTitle().getString());
         g.fill(x + 8, y + HEAD, x + w - 8, y + HEAD + 1, Market.LINE);
         g.fill(x + 8, y + h - FOOT, x + w - 8, y + h - FOOT + 1, Market.LINE);
-        Market.draw(g, keep ? L.t("Click what you never want to drop", "Clique ce que tu ne veux jamais jeter") : L.t("Click what you want to throw away", "Clique ce que tu veux jeter"), slotsX, slotsY - 12, Market.SOFT);
+        Market.draw(g, keep ? L.t("Click what you never want to drop", "Clique ce que tu ne veux jamais jeter") : kind == VAULT ? L.t("Click what goes to your vaults", "Clique ce qui va dans tes vaults") : L.t("Click what you want to throw away", "Clique ce que tu veux jeter"), slotsX, slotsY - 12, Market.SOFT);
 
-        int mark = keep ? Market.GOLD : Market.RED;
+        int mark = kind != DROP ? Market.GOLD : Market.RED;
         int over = slotAt(mouseX, mouseY);
         for (int i = 0; i < 36; i++) {
             ItemStack stack = inventory(i);
@@ -125,7 +147,7 @@ public final class DropScreen extends ZScreen {
         }
 
         List<ItemList.Rule> list = this.list.get();
-        Market.draw(g, (keep ? L.t("Favorites", "Favoris") : L.t("Thrown away", "Jetés")) + " (" + list.size() + ")", listX, listY - 12, Market.SOFT);
+        Market.draw(g, (keep ? L.t("Favorites", "Favoris") : kind == VAULT ? L.t("To the vaults", "Vers les vaults") : L.t("Thrown away", "Jetés")) + " (" + list.size() + ")", listX, listY - 12, Market.SOFT);
         if (list.isEmpty()) Market.center(g, L.t("Nothing for now", "Rien pour l'instant"), listX + listW / 2, listY + 6, listW - 8, Market.DIM);
         int hover = rowAt(mouseX, mouseY);
         for (int i = 0; i < rows && i + scroll < list.size(); i++) {

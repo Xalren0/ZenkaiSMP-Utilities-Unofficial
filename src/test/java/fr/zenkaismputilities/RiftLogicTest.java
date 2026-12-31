@@ -166,5 +166,8 @@ public class RiftLogicTest {
         assertFalse(VaultLogic.isVault("Chest", false, -1));
         assertFalse(VaultLogic.isVault("Chest", false, VaultLogic.CLICK_MS + 1));
         assertFalse(VaultLogic.isVault("Personal Vaults", true, 0));
+        assertEquals(0, VaultLogic.retry(0));
+        assertEquals(30_000, VaultLogic.retry(1));
+        assertEquals(600_000, VaultLogic.retry(50));
     }
 }

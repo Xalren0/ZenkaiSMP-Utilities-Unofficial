@@ -37,7 +37,7 @@ public final class FreeLook {
 
     public static void start() {
         Minecraft mc = Minecraft.getInstance();
-        if (!Settings.get().cameraModule || active || mc.player == null || mc.screen != null
+        if (!Settings.get().cameraModule && !Settings.get().gameFreeView || active || mc.player == null || mc.screen != null
                 || mc.getCameraEntity() != mc.player) return;
         before = mc.options.getCameraType();
         yaw = mc.player.getYRot();

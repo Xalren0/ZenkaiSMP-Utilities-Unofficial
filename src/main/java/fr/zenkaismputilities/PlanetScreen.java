@@ -42,6 +42,16 @@ public final class PlanetScreen extends ZScreen {
     private float scroll, target;
     private long last = System.nanoTime();
 
+    public PlanetScreen(int wanted) {
+        this();
+        view = wanted;
+    }
+
+    /** Onglets communs avec les Dragon Balls, qui sont le dernier. */
+    static String[] views() {
+        return new String[]{L.t("Planets", "Planètes"), L.t("Loot", "Loots"), L.t("History", "Historique"), "Dragon Balls"};
+    }
+
     public PlanetScreen() {
         super(L.t("Destroyed planets", "Planètes détruites"));
     }
@@ -130,12 +140,15 @@ public final class PlanetScreen extends ZScreen {
         columns = view == HISTORY ? 1 : Math.max(1, Math.min(6, (gridW - 8 + GAP) / (step + GAP)));
         cardW = (gridW - 8 - (columns - 1) * GAP) / columns;
 
-        String[] views = {L.t("Planets", "Planètes"), L.t("Loot", "Loots"), L.t("History", "Historique")};
+        String[] views = views();
         String[] periods = {L.t("Today", "Aujourd'hui"), L.t("7 days", "7 jours"), L.t("30 days", "30 jours"), L.t("All", "Tout")};
-        int chip = (w - 16 - 10) / 7;
+        int chip = (w - 16 - 10) / 8;
         for (int i = 0; i < views.length; i++) {
             int which = i;
-            button(gridX + i * chip, top, chip, () -> views[which], () -> show(which, period)).lit(() -> view == which);
+            button(gridX + i * chip, top, chip, () -> views[which], () -> {
+                if (which == 3) open(new DragonScreen());
+                else show(which, period);
+            }).lit(() -> view == which);
         }
         for (int i = 0; i < periods.length; i++) {
             int which = i;

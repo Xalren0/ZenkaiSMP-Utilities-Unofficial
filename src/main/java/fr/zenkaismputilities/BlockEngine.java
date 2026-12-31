@@ -240,7 +240,7 @@ public final class BlockEngine {
 
     private static boolean occupied() {
         LocalPlayer player = Minecraft.getInstance().player;
-        return running || SmeltEngine.running() || SellEngine.running() || player == null || player.isDeadOrDying() || player.isSpectator()
+        return running || VaultRun.running() || SmeltEngine.running() || SellEngine.running() || player == null || player.isDeadOrDying() || player.isSpectator()
                 || !player.containerMenu.getCarried().isEmpty();
     }
 
@@ -267,7 +267,7 @@ public final class BlockEngine {
     private static void automatic(Minecraft mc) {
         LocalPlayer player = mc.player;
         if (!Settings.get().autoBlocks || player == null || player == refused || mc.gameMode == null || player.isCreative()) return;
-        if (mc.screen != null && !(mc.screen instanceof SmeltScreen) || PhotoMode.active()) return;
+        if (!Popup.room(mc) && !(mc.screen instanceof SmeltScreen) || PhotoMode.active()) return;
         Inventory inventory = player.getInventory();
         // La première case réservée reste toujours vide : l'inventaire est plein sans elle.
         if (free(inventory) > 0 || busy() || !allowed()) return;

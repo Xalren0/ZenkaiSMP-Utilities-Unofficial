@@ -12,6 +12,7 @@ import java.util.function.Consumer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.client.event.RenderLevelStageEvent;
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;
@@ -64,6 +65,36 @@ public final class CapeLight {
     public static VertexConsumer buffer(MultiBufferSource source, RenderType type) {
         if (!world || !type.toString().contains("capa_luz")) return source.getBuffer(type);
         return LATER.computeIfAbsent(type, t -> new Points());
+    }
+
+    /**
+     * Roue de Mahoraga : des milliers de faces sans épaisseur, dont GeckoLib retourne la direction. Un shader les éclaire donc au hasard, alors
+     * que la roue brille toute seule. Elle est dessinée après lui, comme sans shader.
+     */
+    public static MultiBufferSource halo(String id, MultiBufferSource source) {
+        halo = world && id != null && id.startsWith("mahoraga_halo") ? new Halo(id) : null;
+        return halo == null ? source : halo;
+    }
+
+    /**
+     * Sans tampon donné, GeckoLib ignore la source reçue et prend celle du jeu : la roue passait donc quand même par le shader.
+     * null : dessin normal.
+     */
+    public static VertexConsumer haloBuffer() {
+        return halo == null ? null : halo.getBuffer(RenderType.entityCutoutNoCull(halo.texture()));
+    }
+
+    private static Halo halo;
+
+    private record Halo(ResourceLocation texture) implements MultiBufferSource {
+        Halo(String id) {
+            this(new ResourceLocation("zenkaismp", "textures/entity/halloween/" + id + ".png"));
+        }
+
+        @Override
+        public VertexConsumer getBuffer(RenderType type) {
+            return LATER.computeIfAbsent(type, t -> new Points());
+        }
     }
 
     private static void draw(RenderLevelStageEvent event) {

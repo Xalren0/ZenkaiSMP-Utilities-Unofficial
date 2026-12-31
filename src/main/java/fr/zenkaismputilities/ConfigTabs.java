@@ -21,12 +21,29 @@ abstract class ConfigTabs extends ConfigRows {
         }
     }
 
+    private static String stableName(int mode) {
+        return switch (mode) {
+            case StableFlight.COMBAT -> L.t("Combat only", "Combat seulement");
+            case StableFlight.SEARCH -> L.t("Search only", "Recherche seulement");
+            default -> L.t("Combat and search", "Combat et recherche");
+        };
+    }
+
+    private static String followName(int mode) {
+        return switch (mode) {
+            case Follow.SAFE -> L.t("Skill-safe", "Sauf techniques");
+            case Follow.KEY -> "Instant Transmission";
+            case Follow.OFF -> L.t("Never", "Jamais");
+            default -> L.t("2 right clicks", "2 clics droits");
+        };
+    }
+
     private void camera(Settings s) {
         Settings.Profile p = s.profile();
         section(L.t("View", "La vue"));
         toggle(L.t("Mod camera", "Caméra du mod"), s.cameraModule, L.t(
-                "OFF: the mod leaves your camera and F5 exactly as in the game. Everything else keeps working.",
-                "NON : le mod ne touche plus à ta caméra ni à ton F5. Le reste du mod fonctionne toujours."),
+                "OFF: the camera and F5 are exactly those of the game. Lock-on, view lock, free view and zoom still work, with their options below.",
+                "NON : la caméra et F5 sont exactement ceux du jeu. Lock-on, verrou de vue, vue libre et zoom marchent toujours, avec leurs options en dessous."),
                 () -> {
                     FreeLook.stop();
                     s.cameraModule = !s.cameraModule;
@@ -35,9 +52,25 @@ abstract class ConfigTabs extends ConfigRows {
                 "The camera no longer moves at each step, nor when you take a hit or charge your ki. Also works without the mod camera.",
                 "La caméra ne bouge plus à chaque pas, ni quand tu prends un coup ou charges ton ki. Marche aussi sans la caméra du mod."),
                 () -> s.steadyCamera = !s.steadyCamera);
+        toggle(L.t("Smooth fights", "Combats sans secousse"), s.smoothFights, L.t(
+                "Nothing shakes your view any more: hits, explosions, beam clash, mental training. With the lock-on, the view turns to your target smoothly, even glued to it. Your steps are not changed.",
+                "Plus rien ne secoue ta vue : coups, explosions, beam clash, mental training. Avec le lock-on, la vue tourne vers ta cible en douceur, même collé à elle. Tes pas ne changent pas."),
+                () -> s.smoothFights = !s.smoothFights);
         if (!s.cameraModule) {
-            // Désactivée : les autres réglages n'auraient aucun effet, on les cache.
-                section(L.t("OptiFine zoom", "Zoom OptiFine"));
+            // Désactivée : les réglages de cadrage n'auraient aucun effet, on les cache. Ceux-ci ne touchent pas aux vues du jeu.
+            section(L.t("With the game camera", "Avec la caméra du jeu"));
+            toggle(L.t("Never force my F5", "Ne jamais forcer mon F5"), s.gameViewLock, L.t(
+                    "Transformations, attacks and scenes no longer push you into third person. Only your F5 key changes the view, and its framing stays the one of the game.",
+                    "Transformations, attaques et scènes ne te mettent plus en troisième personne. Seule ta touche F5 change la vue, et son cadrage reste celui du jeu."),
+                    () -> s.gameViewLock = !s.gameViewLock);
+            toggle(L.t("Free view", "Vue libre"), s.gameFreeView, L.t(
+                    "Its key turns around your character, then your view comes back as it was.",
+                    "Sa touche tourne autour de ton personnage, puis ta vue revient comme avant."),
+                    () -> {
+                        FreeLook.stop();
+                        s.gameFreeView = !s.gameFreeView;
+                    });
+            section(L.t("OptiFine zoom", "Zoom OptiFine"));
             opticZoom(s);
             return;
         }
@@ -170,6 +203,15 @@ abstract class ConfigTabs extends ConfigRows {
                     "In F5, your name, rank and title no longer show above you. You still see those of other players, and they still see yours.",
                     "En F5, ton pseudo, ton grade et ton titre ne s'affichent plus au-dessus de toi. Tu vois toujours ceux des autres, et eux voient le tien."),
                     () -> s.hideOwnName = !s.hideOwnName);
+            toggle(L.t("Players' names", "Pseudos des joueurs"), !s.hideNames, L.t(
+                    "The name above every player, you included. Only on your screen.", "Le pseudo au-dessus de tous les joueurs, toi compris. Seulement sur ton écran."),
+                    () -> s.hideNames = !s.hideNames);
+            toggle(L.t("Players' tags", "Tags des joueurs"), !s.hideTags, L.t(
+                    "The rank and the clan above every player. Only on your screen.", "Le grade et le clan au-dessus de tous les joueurs. Seulement sur ton écran."),
+                    () -> s.hideTags = !s.hideTags);
+            toggle(L.t("Players' titles", "Titres des joueurs"), !s.hideTitles, L.t(
+                    "The title under the name of every player. Only on your screen.", "Le titre sous le pseudo de tous les joueurs. Seulement sur ton écran."),
+                    () -> s.hideTitles = !s.hideTitles);
             toggle(L.t("Flight icon", "Icône de vol"), !s.hideFlightIcon, L.t(
                     "The small flight icon next to the hotbar.", "La petite icône de vol à côté de la barre 1-9."),
                     () -> s.hideFlightIcon = !s.hideFlightIcon);
@@ -208,6 +250,10 @@ abstract class ConfigTabs extends ConfigRows {
                 "The small stones that auras tear from the ground no longer show. Also in photo mode.",
                 "Les petites pierres que les auras arrachent du sol ne s'affichent plus. Aussi dans le mode photo."),
                 () -> s.hideAuraRocks = !s.hideAuraRocks);
+        toggle(L.t("Hide aura dust", "Cacher la poussière d'aura"), s.hideAuraDust, L.t(
+                "The cloud of dust at the feet of every aura no longer shows, yours and those of others. The dust of hits stays.",
+                "Le nuage de poussière au pied de toutes les auras ne s'affiche plus, la tienne et celles des autres. La poussière des coups reste."),
+                () -> s.hideAuraDust = !s.hideAuraDust);
         toggle(L.t("Hide my aura", "Cacher mon aura"), s.hideOwnAura, L.t(
                 "First person only: your own aura, its lightning and its stones no longer cover the screen. You still see those of other players, and yours in F5.",
                 "Première personne seulement : ton aura, ses éclairs et ses pierres ne couvrent plus l'écran. Tu vois toujours celles des autres, et la tienne en F5."),
@@ -216,6 +262,14 @@ abstract class ConfigTabs extends ConfigRows {
                 "First person only: the veil of your aura disappears while you fly, and comes back when you land.",
                 "Première personne seulement : le voile de ton aura disparaît quand tu voles, et revient quand tu te poses."),
                 () -> s.hideFlightAura = !s.hideFlightAura);
+        toggle(L.t("Kaioken: no red skin", "Kaioken : sans rouge sur la peau"), s.hideKaiokenTint, L.t(
+                "Your skin and hair keep the colors of your form, and the life that Kaioken takes no longer makes you flash red. Real hits still do. Only for you, on your screen.",
+                "Ta peau et tes cheveux gardent les couleurs de ta forme, et la vie que prend le Kaioken ne te fait plus clignoter en rouge. Les vrais coups, si. Seulement pour toi, sur ton écran."),
+                () -> s.hideKaiokenTint = !s.hideKaiokenTint);
+        toggle(L.t("Kaioken: no aura", "Kaioken : sans aura"), s.hideKaiokenAura, L.t(
+                "Your Kaioken aura no longer shows, in first and third person. The aura of the form under it stays. Only for you, on your screen.",
+                "Ton aura de Kaioken ne s'affiche plus, en première et en troisième personne. L'aura de la forme en dessous reste. Seulement pour toi, sur ton écran."),
+                () -> s.hideKaiokenAura = !s.hideKaiokenAura);
         slider(L.t("Flight trails", "Traînées de vol"), s.flightTrail, 0, 100, L.t(
                 "The colored trail that auras leave behind in fast flight, yours and those of others. 0 removes it, 100 is normal.",
                 "La traînée de couleur que les auras laissent en vol rapide, la tienne et celles des autres. 0 : aucune, 100 : normale."),
@@ -434,19 +488,53 @@ abstract class ConfigTabs extends ConfigRows {
             s.dungeonCode = DungeonLogic.code(v);
             Dungeons.codeChanged();
         });
+        section(L.t("Flight", "Vol"));
+        toggle(L.t("Stable flight", "Vol stable"), s.stableFlight, L.t(
+                "Your DragonMineZ flight no longer loses height, in search and combat mode. Jump and sneak still go up and down. In search mode you move flat, handy for building; sprint to fly where you look.",
+                "Ton vol de DragonMineZ ne perd plus de hauteur, en mode recherche et combat. Sauter et s'accroupir font toujours monter et descendre. En mode recherche tu avances à plat, pratique pour construire ; sprinte pour voler vers ton regard."),
+                () -> {
+                    s.stableFlight = !s.stableFlight;
+                    StableFlight.changed();
+                });
+        button(L.t("Stable in", "Stable en"), stableName(s.stableMode), L.t(
+                "The flight modes where stable flight applies: combat, search, or both. The other one flies as in DragonMineZ.",
+                "Les modes de vol où le vol stable agit : combat, recherche, ou les deux. L'autre vole comme dans DragonMineZ."),
+                () -> s.stableMode = (s.stableMode + 1) % 3);
+        keyRow(L.t("Stable flight key", "Touche du vol stable"), L.t(
+                "Turns stable flight off for a moment, without opening this menu. No key at first. Delete: removes the key.",
+                "Coupe le vol stable un moment, sans ouvrir ce menu. Aucune touche au départ. Suppr : enlève la touche."), ClientEvents.STABLE);
+        toggle(L.t("Hold the flight key", "Maintenir la touche du vol"), s.stableHold, L.t(
+                "On: stable flight is off while you hold its key. Off: one press turns it off, the next one turns it back on.",
+                "Activé : le vol stable est coupé tant que tu tiens sa touche. Désactivé : un appui le coupe, le suivant le remet."),
+                () -> {
+                    s.stableHold = !s.stableHold;
+                    StableFlight.changed();
+                });
         section(L.t("Fights", "Combats"));
         toggle(L.t("Reliable lock-on", "Lock-on fiable"), s.lockKey, L.t(
                 "One press of the lock-on key locks and stays locked, even if you aim just beside the target. Hold the key a little longer to unlock. Off: the key works as in DragonMineZ.",
                 "Un appui sur la touche du lock-on verrouille et reste verrouillé, même si tu vises juste à côté de la cible. Tiens la touche un peu plus longtemps pour déverrouiller. Désactivé : la touche marche comme dans DragonMineZ."),
                 () -> s.lockKey = !s.lockKey);
+        toggle(L.t("Next target", "Cible suivante"), s.lockNext, L.t(
+                "Already locked, a short press goes to the next target: the closest one in front of you, then the others in turn. Your party is skipped. A longer press unlocks.",
+                "Déjà verrouillé, un appui court passe à la cible suivante : la plus proche en face de toi, puis les autres chacune à leur tour. Ta party est ignorée. Un appui plus long déverrouille."),
+                () -> s.lockNext = !s.lockNext);
+        toggle(L.t("Stay locked", "Lock-on continu"), s.lockKeep, L.t(
+                "When an enemy transforms, the lock-on comes back on its new form by itself. When it is defeated, the next enemy is locked. Never a player, and never after you unlock yourself.",
+                "Quand un ennemi se transforme, le lock-on revient tout seul sur sa nouvelle forme. Quand il est vaincu, l'ennemi suivant est verrouillé. Jamais un joueur, et jamais après un déverrouillage de ta part."),
+                () -> s.lockKeep = !s.lockKeep);
         toggle(L.t("Hold to unlock", "Appui long"), s.lockHold, L.t(
-                "On: only a longer press unlocks, so a short press never loses your target. Off: a simple press unlocks. Needs the reliable lock-on.",
-                "Activé : seul un appui plus long déverrouille, un appui court ne perd donc jamais ta cible. Désactivé : un simple appui déverrouille. Il faut le lock-on fiable."),
+                "On: only a longer press unlocks, so a short press never loses your target. Off: a simple press unlocks when there is no next target. Needs the reliable lock-on.",
+                "Activé : seul un appui plus long déverrouille, un appui court ne perd donc jamais ta cible. Désactivé : un simple appui déverrouille s'il n'y a pas de cible suivante. Il faut le lock-on fiable."),
                 () -> s.lockHold = !s.lockHold);
         slider(L.t("Hold time", "Durée de l'appui"), s.lockHoldMs / 1000.0, 0.1, 1, L.t(
                 "How long to hold the lock-on key to unlock. Only used with Hold to unlock.",
                 "Temps pendant lequel tenir la touche du lock-on pour déverrouiller. Ne sert qu'avec l'appui long."),
                 v -> s.lockHoldMs = (int) Math.round(v * 20) * 50, v -> String.format("%.2f s", v));
+        button(L.t("Follow teleport", "Téléportation Follow"), followName(s.followMode), L.t(
+                "The teleport to an enemy you sent flying, on two right clicks. Skill-safe: not while a skill needs right-click spam, like the Neo Tri-Beam. Instant Transmission: that key does it instead, only while an enemy can be followed.",
+                "La téléportation vers l'ennemi que tu viens de projeter, en deux clics droits. Sauf techniques : pas pendant celles qui demandent de marteler le clic droit, comme le Neo Tri-Beam. Instant Transmission : cette touche la remplace, seulement quand un ennemi peut être suivi."),
+                () -> s.followMode = (s.followMode + 1) % 4);
         toggle(L.t("AZERTY keys", "Touches AZERTY"), KeyLabels.on(), L.t(
                 "The keys to press in fights, counters, time rifts, the fusion and training show the letter of your own keyboard: Z instead of W on AZERTY. Only the letter shown changes. On by itself in French (France).",
                 "Les touches à presser en combat, pour les contres, les timerifts, la fusion et l'entraînement montrent la lettre de ton clavier : Z au lieu de W en AZERTY. Seule la lettre affichée change. Activé tout seul en français (France)."),
@@ -499,6 +587,21 @@ abstract class ConfigTabs extends ConfigRows {
         toggle(L.t("Button on chests", "Bouton sur les coffres"), s.chestButton, L.t(
                 "On an open chest: count its content in your workshop.", "Sur un coffre ouvert : compte son contenu dans ton atelier."),
                 () -> s.chestButton = !s.chestButton);
+        toggle(L.t("Sort button on chests", "Bouton Ranger sur les coffres"), s.sortButton, L.t(
+                "On the right of an open chest, shulker box or vault. One click sorts it.", "À droite d'un coffre, d'une shulker ou d'un vault ouvert. Un clic le range."),
+                () -> s.sortButton = !s.sortButton);
+        toggle(L.t("Sort chests by themselves", "Ranger les coffres tout seul"), s.chestSort, L.t(
+                "Each chest is sorted as soon as you open it. Click in it to take over. The menus of the server are never touched.",
+                "Chaque coffre est rangé dès que tu l'ouvres. Clique dedans pour reprendre la main. Les menus du serveur ne sont jamais touchés."),
+                () -> s.chestSort = !s.chestSort);
+        section("Vaults");
+        button(L.t("Auto vault", "Vaults auto"), onOff(s.vaultOn), L.t(
+                "The items of your list go into your vaults by themselves, from the first to the last one you have. In the background, whatever you are doing.",
+                "Les objets de ta liste vont tout seuls dans tes vaults, du premier au dernier que tu as. En arrière-plan, quoi que tu fasses."),
+                () -> open(new DropScreen(DropScreen.VAULT)));
+        toggle(L.t("Empty a vault into a chest", "Vider un vault dans un coffre"), s.vaultButton, L.t(
+                "On the right of an open chest: choose a vault, one click brings all of it here.", "À droite d'un coffre ouvert : choisis un vault, un clic amène tout ici."),
+                () -> s.vaultButton = !s.vaultButton);
         section(L.t("Planets", "Planètes"));
         toggle(L.t("Planet tracker", "Suivi des planètes"), s.planetTracker, L.t(
                 "Remembers every planet you destroy and its loot, from one session to the next.",
@@ -507,6 +610,15 @@ abstract class ConfigTabs extends ConfigRows {
         button(L.t("Destroyed planets", "Planètes détruites"), "", L.t(
                 "Your history: by planet, by loot, or in order. Also: /zmpuplanets.",
                 "Ton historique : par planète, par loot ou dans l'ordre. Aussi : /zmpuplanets."), () -> open(new PlanetScreen()));
+        button("Dragon Balls", "", L.t(
+                "Where they are, how long before the next summon, and one click to get close. In the planets menu.",
+                "Où elles sont, le temps avant la prochaine invocation, et un clic pour s'en approcher. Dans le menu des planètes."), () -> open(new DragonScreen()));
+        toggle(L.t("Dragon Ball arrow", "Flèche des Dragon Balls"), s.dragonTrack, L.t(
+                "An arrow at the top of the screen points to the closest one, then to the next once it is taken. The list is asked again every 2 minutes.",
+                "Une flèche en haut de l'écran montre la plus proche, puis la suivante une fois prise. La liste est redemandée toutes les 2 minutes."), () -> {
+            if (s.dragonTrack) DragonBalls.stop();
+            else DragonBalls.start();
+        });
         section(L.t("Farms", "Farms"));
         toggle(L.t("Farm in the background", "Farm en arrière-plan"), s.farmFocus, L.t(
                 "In /farms with the auto click on (B), switch to another window: the pause menu no longer opens and the farm goes on. No more F3+P.",
@@ -527,7 +639,7 @@ abstract class ConfigTabs extends ConfigRows {
                 "Quand une téléportation ou un changement de lobby te fait perdre la vision nocturne, renvoie /nv jusqu'à ce qu'elle revienne, deux fois au plus. Jamais en donjon, en timerift ou en combat."),
                 () -> s.nightKeep = !s.nightKeep);
         button(L.t("Auto drop", "Jeter tout seul"), "", L.t("The items you never want to keep", "Les objets que tu ne veux jamais garder"), () -> open(new DropScreen()));
-        button(L.t("Favorite items", "Objets favoris"), "", L.t("The items you can no longer drop", "Les objets que tu ne peux plus jeter"), () -> open(new DropScreen(true)));
+        button(L.t("Favorite items", "Objets favoris"), "", L.t("The items you can no longer drop", "Les objets que tu ne peux plus jeter"), () -> open(new DropScreen(DropScreen.KEEP)));
         section("Keycraft");
         button("Keycraft", "", L.t("The /keyforge keys, made from nearby chests", "Les clés de /keyforge, depuis les coffres proches"), () -> open(new KeyForgeScreen()));
         section(L.t("Server menus", "Menus du serveur"));
@@ -540,6 +652,15 @@ abstract class ConfigTabs extends ConfigRows {
                 "The Auto sell button at the top left of /ah opens the sell menu.",
                 "Le bouton Vente auto, en haut à gauche de /ah, ouvre le menu de vente."),
                 () -> s.marketButton = !s.marketButton);
+        toggle(L.t("Confirm big purchases", "Confirmer les gros achats"), s.buyAsk, L.t(
+                "In /ah, buying a listing at the chosen price or more first asks if you are sure. Nothing is bought until you click Yes.",
+                "Dans /ah, acheter une annonce au prix choisi ou plus demande d'abord « Es-tu sûr ? ». Rien n'est acheté tant que tu ne cliques pas sur Oui."),
+                () -> s.buyAsk = !s.buyAsk);
+        if (s.buyAsk || collecting != null) slider(L.t("Confirm from this price", "Confirmer dès ce prix"), BuyLogic.index(s.buyAskFrom), 0, BuyLogic.LAST, L.t(
+                "The same amount as at the top of /ah, where you can also write it.",
+                "Le même montant qu'en haut de /ah, où tu peux aussi l'écrire."),
+                at -> s.buyAskFrom = BuyLogic.step((int) Math.round(at)),
+                at -> BuyLogic.brief(Math.round(at) == BuyLogic.index(s.buyAskFrom) ? s.buyAskFrom : BuyLogic.step((int) Math.round(at))) + " $");
         toggle(L.t("Back to vaults", "Retour aux vaults"), s.vaultBack, L.t(
                 "Escape in a vault goes back to the vault menu. Escape again closes it. The inventory key closes right away.",
                 "Échap dans un vault revient au menu des vaults. Échap encore le ferme. La touche inventaire ferme directement."),
@@ -732,6 +853,12 @@ abstract class ConfigTabs extends ConfigRows {
         keyRow(L.t("Photo mode key", "Touche mode photo"), L.t(
                 "Hides the interface and frees the camera for screenshots. Everything comes back on exit.",
                 "Cache l'interface et libère la caméra pour les captures. Tout revient à la sortie."), ClientEvents.PHOTO);
+        keyRow(L.t("Stable flight key", "Touche du vol stable"), L.t(
+                "Turns stable flight off for a moment, without opening this menu. No key at first. Delete: removes the key.",
+                "Coupe le vol stable un moment, sans ouvrir ce menu. Aucune touche au départ. Suppr : enlève la touche."), ClientEvents.STABLE);
+        section(L.t("Emergency", "Urgence"));
+        keyRow(L.t("Close the game now", "Fermer le jeu d'un coup"), L.t("Stops the game at once, without any menu, even in a menu. Also works with a mouse button. No key at first. Delete: removes the key.",
+                "Arrête le jeu à l'instant, sans rien demander, même dans un menu. Marche aussi avec un bouton de souris. Aucune touche au départ. Suppr : enlève la touche."), ClientEvents.CRASH);
         fold("resetKeys", L.t("Reset", "Réinitialiser"), () -> reset(L.t("Reset keys", "Réinitialiser les touches"), L.t(
                 "Only the keys of this mod go back to default.", "Seules les touches de ce mod reviennent à l'origine."), ClientEvents::resetAllKeys));
     }
@@ -791,8 +918,26 @@ abstract class ConfigTabs extends ConfigRows {
         toggle(L.t("Hide my mask", "Cacher mon masque"), s.doomNoMask, L.t(
                 "With a Doom cape: only the cape and the hood stay. Players with the mod see you without the mask too.",
                 "Avec une cape de Doom : il ne reste que la cape et la capuche. Les joueurs du mod te voient aussi sans le masque."), () -> s.doomNoMask = !s.doomNoMask);
+        section(L.t("Hidden body parts", "Parties du corps cachées"));
+        limb(s, LimbLogic.RIGHT_ARM, L.t("Right arm", "Bras droit"));
+        limb(s, LimbLogic.LEFT_ARM, L.t("Left arm", "Bras gauche"));
+        limb(s, LimbLogic.RIGHT_LEG, L.t("Right leg", "Jambe droite"));
+        limb(s, LimbLogic.LEFT_LEG, L.t("Left leg", "Jambe gauche"));
         fold("resetSkins", L.t("Reset", "Réinitialiser"), () -> reset(L.t("Reset skins", "Réinitialiser les skins"), L.t(
-                "No outfit, and the Doom mask comes back.", "Plus de tenue, et le masque de Doom revient."), s::resetSkins));
+                "No outfit, and the Doom mask and hidden body parts come back.", "Plus de tenue ; le masque de Doom et les parties du corps cachées reviennent."), s::resetSkins));
+    }
+
+    private void limb(Settings s, int limb, String name) {
+        boolean arm = limb == LimbLogic.RIGHT_ARM || limb == LimbLogic.LEFT_ARM;
+        String now = switch (LimbLogic.level(s.hiddenLimbs, limb)) {
+            case LimbLogic.HALF -> arm ? L.t("Forearm hidden", "Avant-bras caché") : L.t("Lower leg hidden", "Bas de jambe caché");
+            case LimbLogic.WHOLE -> L.t("All hidden", "Tout caché");
+            default -> L.t("Visible", "Visible");
+        };
+        button(name, now, L.t(
+                "Nothing is drawn on the hidden part: no skin, no armor, no item in that hand. Capes and long coats stay. Players with the mod see it too; your first person view does not change.",
+                "Rien ne se voit sur la partie cachée : ni peau, ni armure, ni objet dans cette main. Les capes et les longs manteaux restent. Les joueurs du mod le voient aussi ; ta vue à la première personne ne change pas."),
+                () -> Limbs.next(limb));
     }
 
     /** Le mot de l'auteur : deux lignes de texte par ligne de réglage, pour défiler avec le reste. */
@@ -813,9 +958,14 @@ abstract class ConfigTabs extends ConfigRows {
         paragraph(L.t("Unofficial mod, made by a player", "Mod non officiel, créé par un joueur"), Ui.MUTED);
         for (int i = 0; i < words.size(); i += 2) {
             Words first = words.get(i), second = i + 1 < words.size() ? words.get(i + 1) : null;
+            int line = i, lines = words.size();
             rows.add((x, y, w) -> addRenderableOnly((g, mouseX, mouseY, partialTick) -> {
-                Ui.draw(g, first.text(), x + (w - font.width(first.text())) / 2, y, first.color());
-                if (second != null) Ui.draw(g, second.text(), x + (w - font.width(second.text())) / 2, y + 9, second.color());
+                double broken = Heart.page();
+                // Ambiance plus sombre derrière le texte.
+                int shade = (int) (0x90 * HeartLogic.fade(broken));
+                if (shade > 0) g.fill(x, y - 1, x + w, y + 17, shade << 24);
+                kind(g, first, x, y, w, broken, line, lines);
+                if (second != null) kind(g, second, x, y + 9, w, broken, line + 1, lines);
             }));
         }
         button(copied ? L.t("Copied! See you on Discord", "Copié ! À vite sur Discord")
@@ -823,6 +973,14 @@ abstract class ConfigTabs extends ConfigRows {
             minecraft.keyboardHandler.setClipboard("Xaalren");
             copied = true;
         });
+    }
+
+    /** Une ligne du mot, raturée quand le cœur est brisé. « Mod non officiel » reste toujours lisible. */
+    private void kind(net.minecraft.client.gui.GuiGraphics g, Words words, int x, int y, int w, double broken, int line, int lines) {
+        int wide = font.width(words.text()), left = x + (w - wide) / 2;
+        boolean stays = words.color() == Ui.MUTED;
+        Ui.draw(g, words.text(), left, y, stays ? words.color() : HeartLogic.mix(words.color(), 0xFF6A6570, HeartLogic.fade(broken)));
+        if (!stays && broken > 0 && wide > 0) Heart.scribble(g, left - 2, y, wide + 4, line, HeartLogic.scribble(broken, line, lines));
     }
 
     /** Indépendant de la caméra du mod : visible même si elle est désactivée. */

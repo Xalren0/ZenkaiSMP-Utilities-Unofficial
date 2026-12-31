@@ -33,7 +33,9 @@ public final class ChatTabs {
     /** Place des onglets, et du + en dernier, recalculée à chaque image du chat ouvert. */
     private static final int[] LEFT = new int[Settings.MAX_TABS + 2], WIDE = new int[Settings.MAX_TABS + 2];
     private static int top, count;
+    /** La barre : les émotes du joueur, puis toutes les autres du serveur, atteintes à la molette. */
     private static List<Emotes.Emote> bar = List.of();
+    private static int shift;
 
     private static boolean on() {
         Settings s = Settings.get();
@@ -119,7 +121,10 @@ public final class ChatTabs {
     @SubscribeEvent
     public static void onOpen(ScreenEvent.Init.Post event) {
         // Une seule fois par ouverture : les émotes ne changent pas de place sous la souris.
-        if (event.getScreen() instanceof ChatScreen) bar = Settings.get().emoteBar ? Emotes.bar() : List.of();
+        if (event.getScreen() instanceof ChatScreen) {
+            shift = 0;
+            bar = Settings.get().emoteBar ? Emotes.barThenAll() : List.of();
+        }
     }
 
     @SubscribeEvent
@@ -164,7 +169,7 @@ public final class ChatTabs {
 
     /** Émotes affichées : la case + garde toujours sa place, même sur un petit écran. */
     private static int fits(Screen screen) {
-        return Math.min(bar.size(), (screen.width - 6) / CELL - 1);
+        return Math.min(Math.min(bar.size(), Math.max(1, Emotes.chosen())), (screen.width - 6) / CELL - 1);
     }
 
     /** Émote sous la souris, fits() pour le +, ou -1. */
@@ -196,11 +201,11 @@ public final class ChatTabs {
             g.fill(2, y - 1, 4 + (size + 1) * CELL, y + CELL + 1, Ui.LINE);
             g.fill(3, y, 3 + (size + 1) * CELL, y + CELL, 0xE0000000 | Ui.INNER & 0xFFFFFF);
             if (hover >= 0) g.fill(3 + hover * CELL, y, 3 + (hover + 1) * CELL, y + CELL, Ui.ORANGE_DARK);
-            for (int i = 0; i < size; i++) Ui.emote(g, bar.get(i).glyph(), 5 + i * CELL, y + 3);
+            for (int i = 0; i < size; i++) Ui.emote(g, bar.get(shift + i).glyph(), 5 + i * CELL, y + 3);
             Ui.center(g, "+", 3 + size * CELL + CELL / 2, y + 3, CELL, hover == size ? Ui.TEXT : Ui.LABEL);
             HudAlpha.end(g);
-            if (hover == size) tip = L.t("Edit the emote bar", "Modifier la barre d'émotes");
-            else if (hover >= 0) tip = ":" + bar.get(hover).name() + ":";
+            if (hover == size) tip = L.t("Edit the emote bar. Mouse wheel here: every emote", "Modifier la barre d'émotes. Molette ici : toutes les émotes");
+            else if (hover >= 0) tip = ":" + bar.get(shift + hover).name() + ":";
         }
         ChatSelect.frame(g, screen, mx, my);
         if (tip != null) g.renderTooltip(Ui.font(), Ui.text(tip), mx, my);
@@ -248,11 +253,20 @@ public final class ChatTabs {
             if (button == 1 || emote == fits(screen)) {
                 Sfx.click();
                 Minecraft.getInstance().setScreen(new EmoteScreen(new ChatScreen(input(screen).getValue())));
-            } else input(screen).insertText(bar.get(emote).glyph());
+            } else input(screen).insertText(bar.get(shift + emote).glyph());
             event.setCanceled(true);
             return;
         }
         if (button == 0 && ChatSelect.press(x, y)) event.setCanceled(true);
+    }
+
+    /** Molette sur la barre : les émotes suivantes, jusqu'à la dernière du serveur. Après ZenkaiExtra, qui garde la molette de sa fenêtre. */
+    @SubscribeEvent(priority = EventPriority.LOW)
+    public static void onScroll(ScreenEvent.MouseScrolled.Pre event) {
+        Screen screen = event.getScreen();
+        if (!open(screen) || !emotes(screen) || emoteAt(screen, event.getMouseX(), event.getMouseY()) < 0) return;
+        shift = Math.max(0, Math.min(bar.size() - fits(screen), shift - (int) Math.signum(event.getDeltaY()) * 4));
+        event.setCanceled(true);
     }
 
     @SubscribeEvent

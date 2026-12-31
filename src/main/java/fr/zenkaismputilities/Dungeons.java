@@ -219,9 +219,9 @@ public final class Dungeons {
         names.removeIf(name -> !PartyKeep.knows(name));
     }
 
-    /** Aucun menu ouvert, sauf le résultat du donjon que le joueur vient de finir. */
+    /** Aucun menu ouvert, sauf le chat ou le résultat du donjon que le joueur vient de finir. */
     private static boolean free(Minecraft mc) {
-        return (mc.screen == null || mc.screen.getClass().getName().equals(VICTORY)) && !Busy.now(mc) && Busy.settled();
+        return (Popup.room(mc) || mc.screen.getClass().getName().equals(VICTORY)) && !Busy.now(mc) && Busy.settled();
     }
 
     private static void ask(Minecraft mc, long now) {

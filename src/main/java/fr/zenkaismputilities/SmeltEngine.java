@@ -134,7 +134,7 @@ public final class SmeltEngine {
     static void start(boolean all) {
         LocalPlayer player = Minecraft.getInstance().player;
         refresh();
-        if (running || BlockEngine.running() || player == null || total(all) == 0) return;
+        if (running || VaultRun.running() || BlockEngine.running() || player == null || total(all) == 0) return;
         queue.clear();
         planned = total(all);
         for (Entry entry : entries) {

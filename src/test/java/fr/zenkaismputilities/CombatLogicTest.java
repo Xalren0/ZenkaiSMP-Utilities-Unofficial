@@ -50,23 +50,60 @@ public class CombatLogicTest {
         for (int i = 0; i < 10; i++) assertTrue(SagaLogic.retry(i) <= SagaLogic.retry(i + 1));
     }
 
+    /** Vue du lock-on : même trajet à 30 et 240 images par seconde, jamais au-delà de la cible, et rien de brusque collé à elle. */
+    @Test
+    public void lockTurn() {
+        double[] left = new double[2];
+        int[] fps = {30, 240};
+        for (int i = 0; i < 2; i++) {
+            LockLogic.Turn turn = new LockLogic.Turn();
+            double gap = 90, most = 0;
+            for (int f = 0; f < fps[i] / 5; f++) {
+                double moved = turn.step(gap, 1.0 / fps[i], LockLogic.ease(5));
+                assertTrue(moved >= 0 && moved <= gap + 1e-9);
+                gap -= moved;
+                most = Math.max(most, moved * fps[i]);
+            }
+            left[i] = gap;
+            assertTrue("vitesse " + most, most < 1_200);
+        }
+        assertEquals(left[0], left[1], 4);
+        assertTrue(left[1] < 10);
+        LockLogic.Turn close = new LockLogic.Turn();
+        double swing = 0;
+        // Un ennemi collé qui passe d'un côté à l'autre à chaque tick.
+        for (int f = 0; f < 60; f++) swing = Math.max(swing, Math.abs(close.step(f / 3 % 2 == 0 ? 90 : -90, 1 / 60.0, LockLogic.ease(0.3))));
+        assertTrue("secousse " + swing, swing < 3);
+    }
+
     @Test
     public void lock() {
         LockLogic lock = new LockLogic();
-        lock.press(1_000, false, 300);
+        lock.press(1_000, false, 300, false);
         assertEquals(LockLogic.Act.LOCK, lock.tick(1_010, false, true));
         assertEquals("l'appui qui verrouille ne déverrouille pas", LockLogic.Act.NONE, lock.tick(2_000, true, true));
-        lock.press(3_000, true, 300);
+        lock.press(3_000, true, 300, false);
         assertEquals(LockLogic.Act.NONE, lock.tick(3_100, true, true));
         assertEquals(LockLogic.Act.UNLOCK, lock.tick(3_300, true, true));
         assertEquals(LockLogic.Act.NONE, lock.tick(3_350, true, true));
-        lock.press(4_000, true, 300);
+        lock.press(4_000, true, 300, false);
         assertEquals("relâché trop tôt", LockLogic.Act.NONE, lock.tick(4_100, true, false));
         assertEquals(LockLogic.Act.NONE, lock.tick(4_400, true, false));
-        lock.press(5_000, true, 0);
+        lock.press(5_000, true, 0, false);
         assertEquals(LockLogic.Act.UNLOCK, lock.tick(5_000, true, false));
-        lock.press(6_000, false, 0);
+        lock.press(6_000, false, 0, false);
         assertEquals("rien trouvé", LockLogic.Act.NONE, lock.tick(6_000 + LockLogic.TRY, false, false));
+        lock.press(8_000, true, 300, true);
+        assertEquals(LockLogic.Act.NONE, lock.tick(8_100, true, true));
+        assertEquals("appui court : cible suivante", LockLogic.Act.NEXT, lock.tick(8_150, true, false));
+        assertEquals("une seule fois", LockLogic.Act.NONE, lock.tick(8_200, true, false));
+        lock.press(9_000, true, 300, true);
+        assertEquals(LockLogic.Act.UNLOCK, lock.tick(9_300, true, true));
+        assertEquals(LockLogic.Act.NONE, lock.tick(9_400, false, false));
+        lock.press(10_000, false, 300, true);
+        assertEquals("l'appui qui verrouille ne change pas de cible", LockLogic.Act.NONE, lock.tick(10_100, true, false));
+        assertTrue("en face avant à côté", LockLogic.rank(0, 8) < LockLogic.rank(90, 6));
+        assertTrue("collé avant loin", LockLogic.rank(20, 2) < LockLogic.rank(0, 20));
         assertTrue(LockLogic.gap(1, 10, 1) < 0);
         assertEquals(90, LockLogic.gap(0, 10, 0), 0.001);
     }
@@ -83,5 +120,17 @@ public class CombatLogicTest {
         assertEquals(0, SpellLogic.slot("key.dragonminez.technique_slot_1"));
         assertEquals(7, SpellLogic.slot("key.dragonminez.technique_slot_8"));
         for (String key : new String[]{"key.dragonminez.technique_slot_9", "key.dragonminez.technique_slot_", "key.jump"}) assertEquals(key, -1, SpellLogic.slot(key));
+    }
+
+    /** Lock-on repris : la nouvelle forme d'abord, puis le suivant ; un ennemi encore là n'est jamais remplacé par un autre. */
+    @Test
+    public void lockComesBack() {
+        assertEquals(LockLogic.Seek.SAME, LockLogic.seek(false, false, 0));
+        assertEquals(LockLogic.Seek.SAME, LockLogic.seek(false, true, 9_000));
+        assertEquals(LockLogic.Seek.STOP, LockLogic.seek(false, false, 10_000));
+        assertEquals(LockLogic.Seek.FORM, LockLogic.seek(true, true, 500));
+        assertEquals(LockLogic.Seek.NEXT, LockLogic.seek(true, true, 2_000));
+        assertEquals(LockLogic.Seek.NEXT, LockLogic.seek(true, false, 0));
+        assertEquals(LockLogic.Seek.STOP, LockLogic.seek(true, false, 10_000));
     }
 }

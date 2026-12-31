@@ -22,8 +22,8 @@ public abstract class BackWeaponMixin {
     }
 
     @Inject(method = "renderSword", at = @At("RETURN"), require = 0, remap = false)
-    private void zenkaismp$end(CallbackInfo ci) {
-        BackWeapon.end();
+    private void zenkaismp$end(PoseStack pose, AbstractClientPlayer player, @Coerce Object body, MultiBufferSource buffers, float partialTick, int light, CallbackInfo ci) {
+        BackWeapon.end(buffers, light);
     }
 
     @Inject(method = "renderWeaponFromBodyAnchor", at = @At("HEAD"), cancellable = true, require = 0, remap = false)

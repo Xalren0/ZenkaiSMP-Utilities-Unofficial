@@ -21,7 +21,8 @@ final class NewsNotes {
             if (!f.since().equals(version)) {
                 version = f.since();
                 lines = null;
-                if (version.equals("2.6")) repairs(all, version);
+                if (version.equals("2.7")) fights(all, version);
+                else if (version.equals("2.6")) repairs(all, version);
                 else if (version.equals("2.5")) newest(all, version);
                 else if (version.equals("2.4.2")) {
                     latest(all, version);
@@ -37,13 +38,14 @@ final class NewsNotes {
         return all;
     }
 
-    /** Tout ce qui est arrivé depuis la 2.4 de CurseForge, rangé par sujet. Même liste que les curseforge/CHANGELOG-2.4.1.md, 2.4.2, 2.5 et 2.6. */
+    /** Tout ce qui est arrivé depuis la 2.4 de CurseForge, rangé par sujet. Même liste que les curseforge/CHANGELOG-2.4.1.md, 2.4.2, 2.5, 2.6 et 2.7. */
     static List<Section> sinceCurse() {
-        String v = "2.6";
+        String v = "2.7";
         List<Section> all = new ArrayList<>();
         all.add(new Section(v, L.t("The big update", "La grosse mise à jour"), List.of(
                 L.t("A *wardrobe*, ^skins presets^, a *fast spell wheel*, _HD armors_ and many ~fixes~.",
                         "Une *garde-robe*, des ^présets de skins^, une *roue fast spell*, des _armures HD_ et beaucoup de ~corrections~."))));
+        fights(all, v);
         repairs(all, v);
         newest(all, v);
         latest(all, v);
@@ -92,6 +94,37 @@ final class NewsNotes {
                         "Garde */skins*, _halo_, _cape_ et _aura_ ensemble, et change tout en ^un clic^."),
                 L.t("Even faster: a *key*, the *wheel*, or _/zmpupreset_ and the name.",
                         "Encore plus vite : une *touche*, la *roue*, ou _/zmpupreset_ et le nom."))));
+    }
+
+    private static void fights(List<Section> all, String v) {
+        all.add(new Section(v, L.t("New", "Nouveau"), List.of(
+                L.t("*Smooth fights*: nothing _shakes your view_ any more.", "*Combats sans secousse* : plus rien ne _secoue ta vue_."),
+                L.t("*Lock-on*: it comes back _by itself_ after a transformation, then goes to the ^next enemy^.", "*Lock-on* : il revient _tout seul_ après une transformation, puis passe à l'^ennemi suivant^."),
+                L.t("*Stable flight*: you no longer ^lose height^, handy for _building_. In combat, search or both, with a key to pause it. (Menu > Automations)", "*Vol stable* : tu ne ^perds plus de hauteur^, pratique pour _construire_. En combat, en recherche ou les deux, avec une touche pour le couper. (Menu > Automatismes)"),
+                L.t("*Auction house*: a window asks ^Are you sure?^ before a purchase of _100M_ or more. Change the amount at the top of /ah.", "*Hôtel des ventes* : une fenêtre demande ^Es-tu sûr ?^ avant un achat de _100M_ ou plus. Le montant se change en haut de /ah."),
+                L.t("*Hidden body parts*: forearm, arm, lower leg or leg, ^nothing is drawn there^, not even the armor. Players with the mod see it. (Menu > Skins)", "*Parties du corps cachées* : avant-bras, bras, bas de jambe ou jambe, ^rien ne s'y voit^, même pas l'armure. Les joueurs du mod le voient. (Menu > Skins)"),
+                L.t("*Aura dust*: hide the _cloud of dust_ at the feet of every aura. Off by default. (Menu > Interface)", "*Poussière d'aura* : cache le _nuage de poussière_ au pied de toutes les auras. Désactivé par défaut. (Menu > Interface)"),
+                L.t("*Kaioken*: hide the ^red skin^, the _aura_, or both. Off by default. (Menu > Interface)", "*Kaioken* : cache la ^peau rouge^, l'_aura_, ou les deux. Désactivé par défaut. (Menu > Interface)"),
+                L.t("*Dragon Balls*: position, ^arrow^, delay and _one click_ to get close. (/zmpuplanets)", "*Dragon Balls* : position, ^flèche^, délai et _un clic_ pour s'en approcher. (/zmpuplanets)"),
+                L.t("*Chests*: a _Sort_ button, and one to empty a ^vault^ into them.", "*Coffres* : un bouton _Ranger_, et un autre pour y vider un ^vault^."),
+                L.t("*Auto vault*: chosen items go into your vaults _by themselves_, in the background. Off by default. (Menu > Auto menus)", "*Vaults auto* : des objets choisis vont _tout seuls_ dans tes vaults, en arrière-plan. Désactivé par défaut. (Menu > Menus auto)"),
+                L.t("*Names, tags, titles*: hide each of them above _every player_. (Menu > Interface)", "*Pseudos, tags, titres* : cache chacun d'eux au-dessus de _tous les joueurs_. (Menu > Interface)"),
+                L.t("*Character menu*: all your ~cosmetics~ on it, and a button to turn the _Zenkai card_ off.", "*Menu du personnage* : tous tes ~cosmétiques~ dessus, et un bouton pour couper la _carte Zenkai_."))));
+        all.add(new Section(v, L.t("Fixes", "Corrections"), List.of(
+                L.t("*Follow teleport*: spamming right click for a skill _no longer triggers it_.", "*Téléportation Follow* : marteler le clic droit pour une technique _ne la déclenche plus_."),
+                L.t("*Weapon skins*: on the back for _every weapon_, and in the ^presets^.", "*Skins d'armes* : dans le dos pour _toutes les armes_, et dans les ^présets^."),
+                L.t("*Outfits*: other players of the mod see your changes _much sooner_.", "*Tenues* : les autres joueurs du mod voient tes changements _bien plus vite_."),
+                L.t("*Presets*: a form or an outfit that shows for the ~first time~ no longer ^freezes the picture^.", "*Présets* : une forme ou une tenue qui s'affiche pour la ~première fois~ ne ^bloque plus l'image^."),
+                L.t("*Small PCs*: saves and heavy work run on ^other cores^, for _fewer freezes_.", "*Petits PC* : les sauvegardes et les gros calculs passent sur d'^autres cœurs^, pour _moins de saccades_."),
+                L.t("*Flying Nimbus*: you no longer ~fall off~ it by yourself.", "*Nuage magique* : tu n'en ~descends~ plus tout seul."),
+                L.t("*Divine, ritual and Blue auras*: no more ~straight cuts~ in the light when players stand _side by side_.", "*Auras divines, ritual et Blue* : plus de ~coupures droites~ dans la lumière quand des joueurs sont _côte à côte_."),
+                L.t("*2D auras*: their tips no longer turn ~gray~, above all the red of the *Kaioken*.", "*Auras 2D* : leurs pointes ne virent plus au ~gris~, surtout le rouge du *Kaioken*."),
+                L.t("*Angels*: a crowd of them with their aura is much ^lighter^ to draw, with _the same picture_.", "*Angel* : une foule d'Angel avec leur aura est bien plus ^légère^ à dessiner, avec _la même image_."),
+                L.t("*3D auras*: ^lighter^, with _exactly the same picture_.", "*Auras 3D* : plus ^légères^, avec _exactement la même image_."),
+                L.t("*Mahoraga wheels*: a shader _no longer washes them out_.", "*Roues de Mahoraga* : un shader _ne les délave plus_."),
+                L.t("*Farm*: the ^autoclick^ keeps going _in every menu_ and while you write.", "*Farm* : l'^autoclick^ continue _dans tous les menus_ et pendant que tu écris."),
+                L.t("*Emote bar*: the ^mouse wheel^ reaches _all of them_.", "*Barre d'émotes* : la ^molette^ les montre _toutes_."),
+                L.t("*Your own name*: once hidden, it _stays hidden_.", "*Ton pseudo* : une fois caché, il _reste caché_."))));
     }
 
     private static void repairs(List<Section> all, String v) {

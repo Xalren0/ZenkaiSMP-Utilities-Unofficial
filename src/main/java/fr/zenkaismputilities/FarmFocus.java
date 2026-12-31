@@ -1,12 +1,16 @@
 package fr.zenkaismputilities;
 
+import fr.zenkaismputilities.mixin.AttackAccess;
 import fr.zenkaismputilities.mixin.MouseAccess;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.ReceivingLevelScreen;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.world.phys.HitResult;
 
 import java.lang.reflect.Method;
 
 /**
- * L'autoclick des farms de ZenkaiExtra (touche B) s'arrête dès qu'un écran s'ouvre, et le jeu ouvre son menu quand sa
+ * L'autoclick des farms de ZenkaiExtra (touche B) s'arrête dès qu'un écran s'ouvre (menus() continue à sa place), et le jeu ouvre son menu quand sa
  * fenêtre n'est plus au premier plan. Tant qu'il tourne, ce menu ne s'ouvre plus. L'option F3+P du joueur n'est pas modifiée.
  */
 public final class FarmFocus {
@@ -50,6 +54,22 @@ public final class FarmFocus {
     /** Demandé seulement quand la fenêtre n'est pas au premier plan. */
     public static boolean active() {
         return Settings.get().farmFocus && clicking();
+    }
+
+    /**
+     * Aucun menu n'arrête plus l'autoclick : la frappe est demandée au jeu, sans toucher aux touches ni à la souris. DragonMineZ refuse
+     * tout coup dès qu'un écran est ouvert : il est mis de côté le temps de cet appel. Comme ZenkaiExtra, rien quand on vise un bloc.
+     */
+    static void menus(Minecraft mc) {
+        Screen open = mc.screen;
+        if (open == null || open instanceof ReceivingLevelScreen || mc.player == null || mc.player.isDeadOrDying() || mc.getOverlay() != null || !clicking()) return;
+        if (mc.hitResult != null && mc.hitResult.getType() == HitResult.Type.BLOCK) return;
+        mc.screen = null;
+        try {
+            ((AttackAccess) mc).zenkaismp$attack(true);
+        } finally {
+            if (mc.screen == null) mc.screen = open;
+        }
     }
 
     static boolean clicking() {

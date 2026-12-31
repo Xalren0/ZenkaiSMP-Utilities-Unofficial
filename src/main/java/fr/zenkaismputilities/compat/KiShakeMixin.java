@@ -14,6 +14,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class KiShakeMixin {
     @Inject(method = "onCameraSetup", at = @At("HEAD"), cancellable = true, require = 0, remap = false)
     private static void zenkaismp$steady(ViewportEvent.ComputeCameraAngles event, CallbackInfo ci) {
-        if (CameraController.steady()) ci.cancel();
+        if (CameraController.calm()) ci.cancel();
     }
 }

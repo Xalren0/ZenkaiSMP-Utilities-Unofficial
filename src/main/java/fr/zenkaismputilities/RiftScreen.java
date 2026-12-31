@@ -3,14 +3,11 @@ package fr.zenkaismputilities;
 import net.minecraft.client.gui.GuiGraphics;
 
 /** « La timerift Vegeta est ouverte : y aller ? » Même panneau que celui du Money Tournament (MoneyScreen). */
-final class RiftScreen extends ZScreen {
+final class RiftScreen extends Popup {
     private static final int W = 230, H = 98;
-    /** Le joueur cliquait peut-être déjà : ses premiers clics ne comptent pas. */
-    private static final long SHIELD_MS = 350;
     /** Sans réponse, le joueur n'est pas là : la fenêtre s'en va. */
     private static final long LEAVE_MS = 30_000;
 
-    private final long opened = System.currentTimeMillis();
     private final String names;
     private int x, y;
 
@@ -40,11 +37,6 @@ final class RiftScreen extends ZScreen {
     @Override
     public void tick() {
         if (System.currentTimeMillis() - opened > LEAVE_MS) onClose();
-    }
-
-    @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        return System.currentTimeMillis() - opened < SHIELD_MS || super.mouseClicked(mouseX, mouseY, button);
     }
 
     @Override

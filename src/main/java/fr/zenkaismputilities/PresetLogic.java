@@ -14,12 +14,12 @@ final class PresetLogic {
     private PresetLogic() {}
 
     static final int MAX = 24, MAX_NAME = 24, MAX_ID = 64;
-    static final String HEAD = "head", BACK = "back", SHOULDER = "shoulder", HALO = "halo", CAPE = "cape", AURA = "aura";
-    /** Portés sur le serveur, dans l'ordre où ils sont changés. */
-    static final List<String> WORN = List.of(CAPE, HEAD, BACK, SHOULDER, HALO, AURA);
+    static final String HEAD = "head", BACK = "back", SHOULDER = "shoulder", HALO = "halo", CAPE = "cape", AURA = "aura", WEAPON = "weapon";
+    /** Portés sur le serveur, dans l'ordre où ils sont changés. L'arme en dernier : elle doit être en main. */
+    static final List<String> WORN = List.of(CAPE, HEAD, BACK, SHOULDER, HALO, AURA, WEAPON);
     /** Réglages de l'onglet Skins, gardés avec le préset. */
     static final String CHAMPA = "champa", NO_MASK = "nomask";
-    private static final Set<String> KNOWN = Set.of(HEAD, BACK, SHOULDER, HALO, CAPE, AURA, CHAMPA, NO_MASK);
+    private static final Set<String> KNOWN = Set.of(HEAD, BACK, SHOULDER, HALO, CAPE, AURA, WEAPON, CHAMPA, NO_MASK);
     /** Début de l'identifiant d'une aura 3D de DragonMineZ, gratuite et réglée sur le PC. */
     static final String FREE_3D = "3d:";
 

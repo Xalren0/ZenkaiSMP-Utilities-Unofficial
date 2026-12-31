@@ -39,7 +39,7 @@ public final class CubeShape {
     }
 
     /** Écrit toutes les faces à partir de l'adresse p. Ne touche à rien d'autre : peut tourner sur n'importe quel fil. */
-    void write(Scratch s, long p, Matrix4f pose, Matrix3f normal, boolean extended, boolean masked, int color, int overlay, int light, int ids, short item) {
+    void write(Scratch s, long p, Matrix4f pose, Matrix3f normal, boolean extended, boolean up, int color, int overlay, int light, int ids, short item) {
         int size = extended ? FastVertex.SIZE : 36;
         for (Cube cube : cubes) {
             s.pose.set(pose).translate(cube.px, cube.py, cube.pz);
@@ -50,7 +50,7 @@ public final class CubeShape {
             s.pose.translate(cube.ax, cube.ay, cube.az);
             float[] at = cube.points;
             for (int q = 0, k = 0; q < cube.normals.length; q += 3) {
-                int packed = extended ? 0 : masked ? UP : face(s, cube, q);
+                int packed = extended ? 0 : up ? UP : face(s, cube, q);
                 for (int i = 0; i < 4; i++, k += 5, p += size) {
                     s.pose.transform(s.point.set(at[k], at[k + 1], at[k + 2], 1f));
                     MemoryUtil.memPutFloat(p, s.point.x);
