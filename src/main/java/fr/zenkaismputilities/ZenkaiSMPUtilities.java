@@ -10,8 +10,8 @@ import org.slf4j.Logger;
 @Mod(ZenkaiSMPUtilities.ID)
 public final class ZenkaiSMPUtilities {
     public static final String ID = "zenkaismp_utilities", NAME = "ZenkaiSMP Utilities (Unofficial)";
-    /** Identifiant du mod avant la 2.2.5 : ne sert qu'à reprendre les réglages et les touches des joueurs. */
-    static final String OLD_ID = "zenkaicam";
+    /** Mod identifier before 2.2.5: only used to carry over the players' settings and keys. */
+    public static final String OLD_ID = "zenkaicam";
     public static final Logger LOGGER = LogUtils.getLogger();
 
     public ZenkaiSMPUtilities() {

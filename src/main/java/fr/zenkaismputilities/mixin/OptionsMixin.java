@@ -1,6 +1,6 @@
 package fr.zenkaismputilities.mixin;
 
-import fr.zenkaismputilities.Skins;
+import fr.zenkaismputilities.wardrobe.Skins;
 import net.minecraft.client.Options;
 import net.minecraft.server.level.ClientInformation;
 import org.spongepowered.asm.mixin.Mixin;
@@ -8,7 +8,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-/** Réglages du joueur envoyés par le jeu : la tenue choisie s'y ajoute (Skins). */
+/** Player settings sent by the game: the chosen outfit is added to them (Skins). */
 @Mixin(Options.class)
 public abstract class OptionsMixin {
     @Inject(method = "buildPlayerInformation", at = @At("RETURN"), cancellable = true, require = 0)

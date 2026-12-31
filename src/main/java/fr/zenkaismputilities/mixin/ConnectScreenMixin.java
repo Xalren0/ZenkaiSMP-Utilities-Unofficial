@@ -1,6 +1,6 @@
 package fr.zenkaismputilities.mixin;
 
-import fr.zenkaismputilities.ServerPack;
+import fr.zenkaismputilities.travel.ServerPack;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.ConnectScreen;
 import net.minecraft.client.gui.screens.Screen;

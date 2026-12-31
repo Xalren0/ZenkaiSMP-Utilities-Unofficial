@@ -1,5 +1,39 @@
 # Changelog
 
+## 3.0
+
+The biggest update so far. Your settings, wheels, keys and favorites are kept.
+
+### New
+
+- **A new menu, the seven balls:** one Dragon Ball per subject, one row per function, and its settings behind it. Search from the home page, keep your favorites there, drag the balls in your order. Animated, with a reduced and an instant mode.
+- **Auto menus:** selling, smelting, blocks, recipes, chests, planets, auto drop, favorite items, Keycraft and auto vaults, all in one place, with new icons. Open it from the home page of the menu, from your wheel (it takes a free place and replaces nothing) or with `/zmpuauto`. Drag the cards in your order.
+- **Themes, remade:** the scenery and the frame of your Legendary trophies fill the menu. "My colors" mixes two colors everywhere, with six ready-made pairs.
+- **The whole wardrobe in HD:** armors, capes, hats, back and shoulder accessories, weapons and tools of the server, redrawn in the style of the ones that were already sharp. The effects of the weapons too. The real items never change. Menu > My style > HD skins.
+- **Your look, the same for everyone:** no red Kaioken skin, no Kaioken aura, no dust, no stones: these choices now follow you. Players who have the 3.0 see you as you chose. Menu > View & screen > Auras.
+- **Form appearance:** play your strongest form with the body you prefer: the one without a form, or any other form you unlocked. The aura always stays the one of your real form, and so do your power and your size. Players who have the 3.0 see it. Menu > Combat > Form presets.
+- **Senzuwarma:** the Senzu Bean looks like a shawarma, in HD. Choose one of five, or keep the plain bean. Players who have the 3.0 see yours. For the server, it is still a Senzu Bean. Menu > My style > Senzuwarma.
+- **Hair for male Majins:** choose it at Mr. Popo (Haircut) or when you customize your character. Players who have the 3.0 see it.
+- **Doom hood down:** with a Doom cape, the hood can rest on your back. Players who have the 3.0 see it. Menu > My style > Doctor Doom capes.
+- **Three profiles:** Simple, Combat or Complete, in one click. The first launch is much shorter.
+- **Report a bug:** a button copies a text to paste on Discord, without your name nor your messages. Menu > Settings.
+- **New versions:** one line in the chat when a newer version is on CurseForge. The mod downloads nothing. It works from the 3.0 on, and can be turned off in menu > Settings > News and help.
+
+### Changed
+
+- **Beerus armor in HD:** it no longer has its own switch, it follows "HD skins". If you had turned only one of the two off, check that switch.
+- **Money Tournament:** its two switches are now one choice: No, Ask or Always. Your former choice is kept.
+- **Shortcut wheel:** one opacity for the whole wheel instead of several.
+
+### Fixes
+
+- **Camera in fights:** no more quick zooms near the ground, nor when you hit while running.
+- **Time rifts:** the trip back after a cleared rift is more reliable.
+- **Cape of King Vegeta:** it no longer flickers.
+- **Crowds:** the HD items have more detail to draw, so part of the work moved to the other cores of your processor. The picture is the same.
+
+Updating: delete the older jar from your `mods` folder first.
+
 ## 2.7
 
 New since 2.6. Your settings, wheels and keys are kept.

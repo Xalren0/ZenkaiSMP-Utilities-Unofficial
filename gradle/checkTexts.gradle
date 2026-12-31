@@ -1,10 +1,10 @@
 import groovy.json.JsonSlurper
 
-// Contrôle des textes, lancé à chaque compilation : la compilation échoue si un texte n'est pas traduit
-// ou s'il contourne la police du serveur. La liste des problèmes s'affiche avec le fichier concerné.
+// Checks the texts at every build: it fails if a text is not translated, or if it goes around the font of the server.
+// The problems are listed with the file they come from.
 tasks.register('checkTexts') {
     group = 'verification'
-    description = 'Vérifie les traductions et la police des textes du mod.'
+    description = 'Checks the translations and the font of the texts of the mod.'
     def code = fileTree('src/main/java') { include '**/*.java' }
     def table = file('src/main/resources/assets/zenkaismp_utilities/i18n.tsv')
     def keys = fileTree('src/main/resources/assets/zenkaismp_utilities/lang') { include '*.json' }
@@ -19,38 +19,35 @@ tasks.register('checkTexts') {
         def translated = [:]
         table.readLines('UTF-8').eachWithIndex { line, i ->
             def part = line.split('\t', -1)
-            if (part.length != 3 || part.any { it.isEmpty() }) problems << "i18n.tsv:${i + 1} : il faut anglais, espagnol, portugais"
-            else if (translated.put(part[0], part) != null) problems << "i18n.tsv:${i + 1} : \"${part[0]}\" est en double"
-            else if (part.collect(holes).unique().size() > 1) problems << "i18n.tsv:${i + 1} : nombre de %s différent"
+            if (part.length != 4 || part.any { it.isEmpty() }) problems << "i18n.tsv:${i + 1}: needs English, French, Spanish, Portuguese"
+            else if (translated.put(part[0], part) != null) problems << "i18n.tsv:${i + 1}: \"${part[0]}\" is there twice"
+            else if (part.collect(holes).unique().size() > 1) problems << "i18n.tsv:${i + 1}: not the same number of %s"
         }
 
         def literal = /"((?:[^"\\]|\\.)*)"/
-        def french = [:]
+        def used = [] as Set
         code.each { source ->
             def name = source.name, text = source.getText('UTF-8')
-            def calls = text =~ /\bL\.t\(\s*(?:$literal\s*,\s*$literal\s*\))?/
+            def calls = text =~ /\bL\.t\(\s*(?:$literal\s*\))?/
             calls.each { call ->
-                def (en, fr) = [call[1], call[2]]
-                if (en == null) {
-                    problems << "$name : L.t doit recevoir deux textes écrits en entier"
-                    return
+                def en = call[1]
+                if (en == null) problems << "$name: L.t needs one English text, written in full"
+                else {
+                    used << en
+                    if (!translated.containsKey(en)) problems << "$name: \"$en\" is missing from i18n.tsv"
                 }
-                if (!translated.containsKey(en)) problems << "$name : \"$en\" manque dans i18n.tsv"
-                if (holes(en) != holes(fr)) problems << "$name : \"$en\" et \"$fr\" n'ont pas autant de %s"
-                def before = french.putIfAbsent(en, fr)
-                if (before != null && before != fr) problems << "$name : \"$en\" a deux traductions, \"$before\" et \"$fr\""
             }
-            // Seuls Ui (qui pose la police) et ChatFilter (messages du serveur) créent du texte brut.
-            if (!(name in ['Ui.java', 'ChatFilter.java']) && text.contains('Component.literal(')) problems << "$name : Component.literal, utiliser Ui.text"
-            if (name != 'Ui.java' && text =~ /new EditBox\(/) problems << "$name : new EditBox, utiliser Ui.input"
-            if (name != 'Ui.java' && text =~ /(?:getInstance\(\)|\bmc|minecraft)\.font\b/) problems << "$name : police du jeu, utiliser Ui.font()"
+            // Only Ui (which sets the font) and ChatFilter (messages of the server) create raw text.
+            if (!(name in ['Ui.java', 'ChatFilter.java']) && text.contains('Component.literal(')) problems << "$name: Component.literal, use Ui.text"
+            if (name != 'Ui.java' && text =~ /new EditBox\(/) problems << "$name: new EditBox, use Ui.input"
+            if (name != 'Ui.java' && text =~ /(?:getInstance\(\)|\bmc|minecraft)\.font\b/) problems << "$name: font of the game, use Ui.font()"
         }
-        (translated.keySet() - french.keySet()).each { problems << "i18n.tsv : \"$it\" ne sert plus" }
+        (translated.keySet() - used).each { problems << "i18n.tsv: \"$it\" is no longer used" }
 
         def names = keys.collectEntries { [it.name, new JsonSlurper().parse(it, 'UTF-8').keySet()] }
-        names.each { file, found -> if (found != names['en_us.json']) problems << "lang/$file : touches différentes de en_us.json" }
+        names.each { file, found -> if (found != names['en_us.json']) problems << "lang/$file: not the same keys as en_us.json" }
 
-        if (problems) throw new GradleException("Textes à corriger :\n - " + problems.unique().join('\n - '))
+        if (problems) throw new GradleException("Texts to fix:\n - " + problems.unique().join('\n - '))
         done.get().asFile.text = 'ok'
     }
 }

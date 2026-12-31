@@ -1,13 +1,13 @@
 package fr.zenkaismputilities.mixin;
 
 import com.mojang.blaze3d.shaders.Program;
-import fr.zenkaismputilities.AuraBlend;
-import fr.zenkaismputilities.AuraMesh;
+import fr.zenkaismputilities.render.AuraBlend;
+import fr.zenkaismputilities.render.AuraMesh;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyArg;
 
-/** Texte de chaque shader, juste avant sa compilation (AuraMesh, AuraBlend). */
+/** Text of each shader, right before its compilation (AuraMesh, AuraBlend). */
 @Mixin(Program.class)
 public abstract class ProgramMixin {
     @ModifyArg(method = "compileShaderInternal", require = 0, at = @At(value = "INVOKE",

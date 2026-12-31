@@ -1,7 +1,7 @@
 package fr.zenkaismputilities.mixin;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import fr.zenkaismputilities.HudEraser;
+import fr.zenkaismputilities.hud.HudEraser;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.RenderType;
@@ -17,7 +17,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-/** require = 0 : si une signature diffère, le jeu démarre quand même. */
+/** require = 0: if a signature differs, the game still starts. */
 @Mixin(GuiGraphics.class)
 public abstract class GuiGraphicsMixin {
     @Shadow
@@ -49,7 +49,8 @@ public abstract class GuiGraphicsMixin {
             at = @At("HEAD"), cancellable = true, require = 0)
     private void zenkaismp$text(Font font, String text, int x, int y, int color, boolean shadow,
                                 CallbackInfoReturnable<Integer> cir) {
-        if (text != null && HudEraser.starts(pose().last().pose(), x, y) && HudEraser.erases(pose().last().pose(), x, y, x + font.width(text), y + 8)) {
+        if (text != null && HudEraser.starts(pose().last().pose(), x, y)
+                && HudEraser.erases(pose().last().pose(), x, y, x + font.width(text), y + 8)) {
             cir.setReturnValue(x);
         }
     }

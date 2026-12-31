@@ -13,7 +13,7 @@ minecraft { mappings channel: 'official', version: '1.20.2' }
 dependencies {
     minecraft 'net.minecraftforge:forge:1.20.2-48.1.0'
     annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
-    // JUnit est fourni avec Gradle : rien à télécharger, la compilation hors ligne marche toujours.
+    // JUnit comes with Gradle: nothing to download, an offline build always works.
     testImplementation fileTree(new File(gradle.gradleHomeDir, 'lib')) { include 'junit-4*.jar', 'hamcrest-core-*.jar' }
 }
 mixin {
@@ -23,9 +23,11 @@ mixin {
 }
 tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
 processResources {
+    // Files removed from the source would stay in the jar.
+    doFirst { delete destinationDir }
     inputs.property 'mod_version', mod_version
     filesMatching('META-INF/mods.toml') { expand mod_version: mod_version }
-    // Noms des touches : Minecraft veut un fichier par pays, on les copie depuis une seule source par langue.
+    // Names of the keys: Minecraft wants one file per country, copied here from a single source per language.
     [es_es: ['es_ar', 'es_cl', 'es_ec', 'es_mx', 'es_uy', 'es_ve'], fr_fr: ['fr_ca'], pt_br: ['pt_pt']].each { source, copies ->
         copies.each { code ->
             from("src/main/resources/assets/zenkaismp_utilities/lang/${source}.json") {
@@ -39,7 +41,8 @@ jar.finalizedBy 'reobfJar'
 apply from: 'gradle/checkTexts.gradle'
 
 test {
-    // Le journal des essais va avec le reste de la compilation, pas dans le dossier du projet.
+    // The log of the tests goes with the rest of the build, not in the folder of the project.
     workingDir = file("$buildDir/tmp/test")
+    systemProperty 'sources', file('src/main/java').path
     doFirst { workingDir.mkdirs() }
 }

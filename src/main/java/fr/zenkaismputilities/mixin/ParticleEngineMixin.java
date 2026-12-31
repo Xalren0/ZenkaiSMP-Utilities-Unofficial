@@ -1,13 +1,13 @@
 package fr.zenkaismputilities.mixin;
 
-import fr.zenkaismputilities.FreeMove;
+import fr.zenkaismputilities.render.fast.FreeMove;
 import net.minecraft.client.particle.ParticleEngine;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** Délimite le tick des particules pour FreeMove. */
+/** Marks out the particle tick for FreeMove. */
 @Mixin(ParticleEngine.class)
 public abstract class ParticleEngineMixin {
     @Inject(method = "tick", at = @At("HEAD"), require = 0)

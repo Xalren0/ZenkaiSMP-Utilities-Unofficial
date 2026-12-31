@@ -1,12 +1,13 @@
 package fr.zenkaismputilities.mixin;
 
-import fr.zenkaismputilities.ChatKeep;
-import fr.zenkaismputilities.ChatSelect;
-import fr.zenkaismputilities.ChatTabs;
-import fr.zenkaismputilities.ChatTime;
-import fr.zenkaismputilities.HudLayout;
-import fr.zenkaismputilities.ListingBook;
-import fr.zenkaismputilities.Settings;
+import fr.zenkaismputilities.chat.ChatKeep;
+import fr.zenkaismputilities.chat.ChatSelect;
+import fr.zenkaismputilities.chat.ChatTabs;
+import fr.zenkaismputilities.chat.ChatTime;
+import fr.zenkaismputilities.core.Settings;
+import fr.zenkaismputilities.hud.HudLayout;
+import fr.zenkaismputilities.market.ListingBook;
+import java.util.List;
 import net.minecraft.client.GuiMessage;
 import net.minecraft.client.GuiMessageTag;
 import net.minecraft.client.Minecraft;
@@ -26,12 +27,11 @@ import org.spongepowered.asm.mixin.injection.ModifyConstant;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-import java.util.List;
-
-/** Chat du jeu : clics et survols suivent le chat déplacé, historique plus long, onglets et sélection. */
+/** Game chat: clicks and hovers follow the moved chat, longer history, tabs and selection. */
 @Mixin(ChatComponent.class)
 public abstract class ChatComponentMixin {
-    private static final String ADD = "addMessage(Lnet/minecraft/network/chat/Component;Lnet/minecraft/network/chat/MessageSignature;ILnet/minecraft/client/GuiMessageTag;Z)V";
+    private static final String ADD =
+            "addMessage(Lnet/minecraft/network/chat/Component;Lnet/minecraft/network/chat/MessageSignature;ILnet/minecraft/client/GuiMessageTag;Z)V";
 
     @Shadow @Final
     private List<GuiMessage> allMessages;
@@ -39,7 +39,7 @@ public abstract class ChatComponentMixin {
     @Shadow @Final
     private List<GuiMessage.Line> trimmedMessages;
 
-    /** 100 dans le jeu : d'abord les lignes affichées (un long message en prend plusieurs), puis les messages. */
+    /** 100 in the game: first the displayed lines (a long message takes several), then the messages. */
     @ModifyConstant(method = ADD, constant = @Constant(intValue = 100, ordinal = 0), require = 0)
     private int zenkaismp$lines(int most) {
         return Settings.get().chatHistory * 3;
@@ -47,12 +47,12 @@ public abstract class ChatComponentMixin {
 
     @ModifyConstant(method = ADD, constant = @Constant(intValue = 100, ordinal = 1), require = 0)
     private int zenkaismp$messages(int most) {
-        // Le tri est fait ici : le jeu, lui, ne sait enlever que le plus ancien.
+        // The choice is made here: the game itself can only remove the oldest one.
         ChatTabs.trim(allMessages);
         return Integer.MAX_VALUE;
     }
 
-    /** Un message d'un autre onglet est gardé, sans être affiché. */
+    /** A message of another tab is kept, without being displayed. */
     @Inject(method = ADD, at = @At("HEAD"), cancellable = true, require = 0)
     private void zenkaismp$tab(Component message, MessageSignature signature, int time, GuiMessageTag tag, boolean again, CallbackInfo ci) {
         if (!again) ChatTime.stamp(message);
@@ -63,7 +63,7 @@ public abstract class ChatComponentMixin {
         ChatTabs.trim(allMessages);
     }
 
-    /** Seules les lignes affichées reçoivent l'heure, pas le message gardé. */
+    /** Only the displayed lines receive the time, not the kept message. */
     @ModifyArg(method = ADD, index = 0, require = 0, at = @At(value = "INVOKE",
             target = "Lnet/minecraft/client/gui/components/ComponentRenderUtils;wrapComponents(Lnet/minecraft/network/chat/FormattedText;ILnet/minecraft/client/gui/Font;)Ljava/util/List;"))
     private FormattedText zenkaismp$time(FormattedText message) {
@@ -75,7 +75,7 @@ public abstract class ChatComponentMixin {
         ListingBook.added(message, trimmedMessages);
     }
 
-    /** Vrai : le jeu quitte le monde. F3 + D passe faux et vide toujours le chat. */
+    /** True: the game leaves the world. F3 + D passes false and always clears the chat. */
     @Inject(method = "clearMessages(Z)V", at = @At("HEAD"), cancellable = true, require = 0)
     private void zenkaismp$keep(boolean leaving, CallbackInfo ci) {
         if (!leaving || !ChatKeep.on()) return;

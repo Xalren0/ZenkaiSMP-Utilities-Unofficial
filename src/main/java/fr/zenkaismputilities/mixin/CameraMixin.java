@@ -1,8 +1,8 @@
 package fr.zenkaismputilities.mixin;
 
-import fr.zenkaismputilities.CameraController;
-import fr.zenkaismputilities.FreeLook;
-import fr.zenkaismputilities.PhotoMode;
+import fr.zenkaismputilities.camera.CameraController;
+import fr.zenkaismputilities.camera.FreeLook;
+import fr.zenkaismputilities.camera.PhotoMode;
 import net.minecraft.client.Camera;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.BlockGetter;

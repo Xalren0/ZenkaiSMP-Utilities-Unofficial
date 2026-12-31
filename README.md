@@ -26,19 +26,24 @@ A client-side companion for players of the ZenkaiSMP server. It adds a smooth th
 - Interface profiles: save yours, share it as a text, import one. It fits your screen size by itself.
 - Vertical hotbar, borderless window, opacity.
 - Hide the names, the tags or the titles above every player.
-- Hide the dust under every aura, the red skin of the Kaioken or its aura: three options, off by default, on your screen only.
-- Menu themes, and your own colors or gradient.
+- Hide the dust under every aura, the red skin of the Kaioken or its aura: three options, off by default. They follow you: players who have the 3.0 see you as you chose.
+- Menu themes with the scenery of your Legendary trophies, or your own two colors.
 
 **Menu**
-- Drag the icons of the menu (key 9) and the cards of Auto menus to put them in the order you want.
+- Seven Dragon Balls, one per subject: click a ball, then a function to open its settings.
+- Search any setting from the home page, keep your favorites there, and drag the balls in your order.
+- Three profiles (Simple, Combat, Complete), animations you can reduce, and a button to report a bug.
 
 **Skins**
 - Wardrobe: try the armors of the server, and its halos, capes, auras and `/skins` accessories, on your own character, even the ones you do not own. A filter shows the outfits of `/dungeonshop` and `/gemshop` with their price. In photo mode you can walk around with the outfit on. Only you see it.
 - Presets: save your accessories, halo, cape and aura together, and put them back in one click, with a key, from the wheel or with a command.
-- The server armors that were still blurry, redrawn in HD in the style of the others, and the Dark King Crown and Thunder Kanabo too. Only you see them; on/off in the menu.
+- The wardrobe of the server in HD: armors, capes, hats, back and shoulder accessories, weapons and tools, redrawn in the style of the ones that were already sharp. The real items never change; on/off in the menu.
+- Form appearance: play your strongest form with the body you prefer. The aura always stays the one of your real form. The other players of the mod see it.
+- Senzuwarma: the Senzu Bean looks like a shawarma, five to choose from, or the plain bean. The other players of the mod see yours.
+- Hair for male Majins, and a Doom hood that can rest on your back: other players see them if they have the 3.0.
 - Champa instead of Beerus, and the Doom capes without their mask: other players see them if they have the mod. Your real armor never changes.
 - A cape no longer goes through a long coat worn under it.
-- Hide a forearm, an arm, a lower leg or a leg of your character: nothing is drawn there. Players who have the 2.7 see it too.
+- Hide a forearm, an arm, a lower leg or a leg of your character: nothing is drawn there. Other players of the mod see it too.
 - Your weapon skin on your back, and all your cosmetics on the character of the DragonMineZ menu, with a button to turn the Zenkai card animation off.
 
 **Shortcut wheel**
@@ -61,7 +66,6 @@ A client-side companion for players of the ZenkaiSMP server. It adds a smooth th
 
 **Small helps for ZenkaiSMP**
 - Keeps the server resource pack loaded between two connections.
-- A search bar for all the settings, and a Favorites tab you fill yourself.
 - Banner and sound when you can fight again.
 - A history of the planets you destroyed and their loot.
 - A Dragon Ball tracker: position, arrow, and the delay of the dragons. The teleport to your closest known point starts only when you click.
@@ -74,6 +78,7 @@ A client-side companion for players of the ZenkaiSMP server. It adds a smooth th
 They only use the normal commands and clicks a player has.
 
 - **Sell helper:** lists the lots and prices *you* entered on the server market, after you press the button. It stops when you close its menu.
+- **Auto menus:** the menus of this list gathered in one place, with `/zmpuauto`, the wheel or the home page of the menu.
 - **Smelt helper:** smelts the items *you* chose with the server's `/smelt` command, after you press the button. It stops when you close its menu.
 - **Crafting helper:** makes blocks and the recipes *you* saved, with the server's `/craft` command, after you press the button. An option, off by default, makes blocks by itself when your inventory is full, and also the saved recipes you marked "Auto".
 - **Time rift return:** sends the warp command after you leave a cleared rift. On by default, on/off in the menu.
@@ -109,12 +114,12 @@ Follow the rules of the server you play on.
 2. The first launch opens a short setup (English, French, Spanish, Brazilian Portuguese).
 3. Press numpad `9` or type `/zmputils` to open the menu. Hold `Left Alt` for the wheel. `F6` opens the photo mode.
 
-All keys can be changed. A tutorial is in the menu, under Info.
+All keys can be changed. A tutorial is in menu > Settings > News and help.
 
 ## Good to know
 
 - Made for ZenkaiSMP: the camera and the interface editor work in any world, the server features only on ZenkaiSMP.
-- It has no ads, no tracking and downloads nothing by itself. It connects to no website; it only talks to the Minecraft server you join.
+- It has no ads, no tracking and downloads nothing by itself. The mod itself only talks to the Minecraft server you join. To know if a newer version exists, Forge reads one small public file of this project on GitHub when the game starts; nothing about you is sent, and the notice can be turned off in menu > Settings > News and help.
 - Settings are saved in `config/zenkaismp_utilities.json`, with a copy in a `ZenkaiSMPUtilities` folder in your user folder, so that a modpack update does not erase them. The planet history and the chests you choose are saved there too.
 
 Ideas or bugs: `@Xaalren` on Discord.
@@ -126,7 +131,7 @@ You need JDK 17 and an internet connection for the first build.
 - Windows: `gradlew.bat build`
 - Linux and macOS: `sh gradlew build`
 
-The mod file is created in `build/libs/`. Code comments are in French. The build stops if a text is missing one of its four translations.
+The mod file is created in `build/libs/`. The code is in English. The build stops if a text is missing one of its four translations.
 
 ## License
 

@@ -1,6 +1,6 @@
 package fr.zenkaismputilities.mixin;
 
-import fr.zenkaismputilities.Favorites;
+import fr.zenkaismputilities.item.Favorites;
 import net.minecraft.client.multiplayer.MultiPlayerGameMode;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ClickType;
@@ -10,7 +10,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** Tous les clics d'inventaire passent ici, quel que soit le menu : un favori n'est jamais jeté. */
+/** All inventory clicks go through here, whatever the menu: a favourite is never thrown away. */
 @Mixin(MultiPlayerGameMode.class)
 public abstract class GameModeMixin {
     @Inject(method = "handleInventoryMouseClick", at = @At("HEAD"), cancellable = true, require = 0)

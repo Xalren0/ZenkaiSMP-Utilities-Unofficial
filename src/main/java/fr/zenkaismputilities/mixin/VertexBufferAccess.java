@@ -6,7 +6,7 @@ import com.mojang.blaze3d.vertex.VertexFormat;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.gen.Accessor;
 
-/** Forme gardée par la carte graphique (AuraMesh). */
+/** Shape kept by the graphics card (AuraMesh). */
 @Mixin(VertexBuffer.class)
 public interface VertexBufferAccess {
     @Accessor("vertexBufferId") int zenkaismp$points();

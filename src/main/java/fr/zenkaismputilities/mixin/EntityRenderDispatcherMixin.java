@@ -1,8 +1,8 @@
 package fr.zenkaismputilities.mixin;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import fr.zenkaismputilities.FreeLook;
-import fr.zenkaismputilities.Preview;
+import fr.zenkaismputilities.camera.FreeLook;
+import fr.zenkaismputilities.wardrobe.Preview;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
 import net.minecraft.world.entity.Entity;
@@ -11,7 +11,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** Vue libre : la tête choisie n'existe que le temps du dessin, quel que soit le modèle du personnage. */
+/** Free look: the chosen head only exists while drawing, whatever the character's model. */
 @Mixin(EntityRenderDispatcher.class)
 public abstract class EntityRenderDispatcherMixin {
     @Inject(method = "render", at = @At("HEAD"), require = 0)

@@ -1,10 +1,10 @@
-# Mots masqués par le filtre du chat (langage au-dessus de PEGI 12).
-# mot : le mot entier.  mot* : tout mot qui commence ainsi.  *mot* : tout mot qui le contient.
-# -mot : exception, jamais masquée.  Minuscules sans accent, sauf le ñ.
-# Les jurons légers (damn, crap, noob, idiot...) ne sont pas dans la liste.
-# Attention aux mots innocents dans une autre langue : con (es), bite (en), pede (pt), niquel (es, pt)...
+# Words hidden by the chat filter (language above PEGI 12).
+# word: the whole word.  word*: any word that starts this way.  *word*: any word that contains it.
+# -word: exception, never hidden.  Lower case without accents, except the ñ.
+# Mild swear words (damn, crap, noob, idiot...) are not in the list.
+# Beware of words that are innocent in another language: con (es), bite (en), pede (pt), niquel (es, pt)...
 
-# Anglais
+# English
 *fuck*
 fuk
 fuking
@@ -117,7 +117,7 @@ kill urself
 kill ur self
 kill your self
 
-# Espagnol
+# Spanish
 puta
 putas
 puto
@@ -188,7 +188,7 @@ sidoso*
 suicidate
 matate
 
-# Portugais (Brésil et Portugal)
+# Portuguese (Brazil and Portugal)
 caralh*
 krl
 porra
@@ -244,7 +244,7 @@ escrota
 estupr*
 traveco*
 
-# Français
+# French
 putain*
 pute
 putes
@@ -270,7 +270,7 @@ branleur*
 branler
 suicide toi
 
-# Autres
+# Others
 arschloch*
 hurensohn*
 fotze*

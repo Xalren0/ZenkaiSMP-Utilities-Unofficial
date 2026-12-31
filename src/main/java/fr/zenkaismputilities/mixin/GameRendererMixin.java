@@ -1,8 +1,8 @@
 package fr.zenkaismputilities.mixin;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import fr.zenkaismputilities.CameraController;
-import fr.zenkaismputilities.FarmFocus;
+import fr.zenkaismputilities.camera.CameraController;
+import fr.zenkaismputilities.combat.FarmFocus;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
 import net.minecraft.client.renderer.GameRenderer;
@@ -14,10 +14,10 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** Caméra sans tremblement (saute les mouvements du jeu, sans toucher à ses réglages) et farm en arrière-plan. */
+/** Shake-free camera (skips the game movements, without touching its settings) and background farming. */
 @Mixin(GameRenderer.class)
 public abstract class GameRendererMixin {
-    /** Le menu qui s'ouvre quand la fenêtre passe derrière arrêterait l'autoclick des farms. */
+    /** The menu that opens when the window goes behind would stop the farm autoclick. */
     @Redirect(method = "render", require = 0, at = @At(value = "FIELD", opcode = Opcodes.GETFIELD,
             target = "Lnet/minecraft/client/Options;pauseOnLostFocus:Z"))
     private boolean zenkaismp$farm(Options options) {
@@ -29,7 +29,7 @@ public abstract class GameRendererMixin {
         if (CameraController.steady()) ci.cancel();
     }
 
-    /** La même méthode penche aussi la caméra à la mort : ce n'est pas une secousse, on la laisse. */
+    /** The same method also tilts the camera on death: this is not shaking, it is left alone. */
     @Inject(method = "bobHurt", at = @At("HEAD"), cancellable = true, require = 0)
     private void zenkaismp$steadyHit(PoseStack pose, float partialTick, CallbackInfo ci) {
         if (CameraController.calm() && !(Minecraft.getInstance().getCameraEntity() instanceof LivingEntity living

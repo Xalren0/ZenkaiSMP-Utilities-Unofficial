@@ -1,6 +1,9 @@
 package fr.zenkaismputilities.mixin;
 
-import fr.zenkaismputilities.ServerPack;
+import fr.zenkaismputilities.travel.ServerPack;
+import java.io.File;
+import java.net.URL;
+import java.util.concurrent.CompletableFuture;
 import net.minecraft.SharedConstants;
 import net.minecraft.client.resources.DownloadedPackSource;
 import net.minecraft.network.chat.Component;
@@ -14,11 +17,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-import java.io.File;
-import java.net.URL;
-import java.util.concurrent.CompletableFuture;
-
-/** Pack du serveur gardé d'une connexion à l'autre (voir ServerPack). */
+/** Server pack kept from one connection to the next (see ServerPack). */
 @Mixin(DownloadedPackSource.class)
 public abstract class DownloadedPackSourceMixin implements ServerPack.Holder {
     @Shadow
@@ -26,7 +25,7 @@ public abstract class DownloadedPackSourceMixin implements ServerPack.Holder {
 
     @Override
     public boolean zenkaismp$attach(File file) {
-        // Même pack que celui de setServerPack, sans le rechargement.
+        // Same pack as the one of setServerPack, without the reload.
         Pack.ResourcesSupplier supplier = new FilePackResources.FileResourcesSupplier(file, false);
         Pack.Info info = Pack.readPackInfo("server", supplier, SharedConstants.getCurrentVersion().getPackVersion(PackType.CLIENT_RESOURCES));
         if (info == null) return false;
@@ -56,7 +55,7 @@ public abstract class DownloadedPackSourceMixin implements ServerPack.Holder {
         if (ServerPack.keep()) cir.setReturnValue(CompletableFuture.completedFuture(null));
     }
 
-    /** Un monde solo pose son propre pack à la place. */
+    /** A single player world sets its own pack instead. */
     @Inject(method = "setServerPack", at = @At("HEAD"), require = 0)
     private void zenkaismp$solo(File file, PackSource source, CallbackInfoReturnable<CompletableFuture<?>> cir) {
         if (source == PackSource.WORLD) ServerPack.changing();

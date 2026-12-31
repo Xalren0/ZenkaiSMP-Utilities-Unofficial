@@ -1,7 +1,7 @@
 package fr.zenkaismputilities.mixin;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import fr.zenkaismputilities.TextPanels;
+import fr.zenkaismputilities.render.TextPanels;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.DisplayRenderer;
 import net.minecraft.world.entity.Display;
@@ -10,7 +10,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** Panneaux de texte dessinés après les auras, pour ne plus les couper. */
+/** Text panels drawn after the auras, so as not to cut them any more. */
 @Mixin(DisplayRenderer.TextDisplayRenderer.class)
 public abstract class TextDisplayMixin {
     @Inject(method = "renderInner(Lnet/minecraft/world/entity/Display$TextDisplay;Lnet/minecraft/world/entity/Display$TextDisplay$TextRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;IF)V",

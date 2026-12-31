@@ -1,14 +1,13 @@
 package fr.zenkaismputilities.mixin;
 
+import java.util.List;
 import net.minecraft.client.GuiMessage;
 import net.minecraft.client.gui.components.ChatComponent;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.gen.Accessor;
 import org.spongepowered.asm.mixin.gen.Invoker;
 
-import java.util.List;
-
-/** Lignes affichées par le chat et place de la souris, pour sélectionner du texte. */
+/** Lines displayed by the chat and place of the mouse, to select text. */
 @Mixin(ChatComponent.class)
 public interface ChatAccess {
     @Accessor("trimmedMessages")

@@ -1,6 +1,6 @@
 package fr.zenkaismputilities.mixin;
 
-import fr.zenkaismputilities.ServerPack;
+import fr.zenkaismputilities.travel.ServerPack;
 import net.minecraft.client.multiplayer.ClientCommonPacketListenerImpl;
 import net.minecraft.network.protocol.common.ServerboundResourcePackPacket;
 import org.spongepowered.asm.mixin.Mixin;

@@ -6,7 +6,7 @@ import net.minecraft.client.gui.screens.ChatScreen;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.gen.Accessor;
 
-/** Zone de saisie du chat et liste de suggestions du jeu. */
+/** Input area of the chat and suggestion list of the game. */
 @Mixin(ChatScreen.class)
 public interface ChatScreenAccess {
     @Accessor("input")

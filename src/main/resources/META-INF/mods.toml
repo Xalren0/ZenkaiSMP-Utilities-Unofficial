@@ -9,6 +9,8 @@ displayName="ZenkaiSMP Utilities (Unofficial)"
 authors="Xalren"
 logoFile="zenkaismp_utilities_logo.png"
 displayTest="IGNORE_ALL_VERSION"
+# Read by Forge in the background to know the latest version (versionCheck in fml.toml turns it off).
+updateJSONURL="https://raw.githubusercontent.com/Xalren0/ZenkaiSMP-Utilities-Unofficial/main/update.json"
 description="Camera, HUD editor, borderless window and shortcut wheel for ZenkaiSMP. Unofficial, fan-made, client side."
 
 [[dependencies.zenkaismp_utilities]]
@@ -18,7 +20,7 @@ versionRange="[1.20.2,1.20.3)"
 ordering="NONE"
 side="CLIENT"
 
-# L'ancien jar (autre identifiant, mêmes fonctions) ferait tout en double, ventes comprises : Forge refuse les deux ensemble.
+# The old jar (other id, same features) would do everything twice, sales included: Forge refuses both together.
 [[dependencies.zenkaismp_utilities]]
 modId="zenkaicam"
 mandatory=false

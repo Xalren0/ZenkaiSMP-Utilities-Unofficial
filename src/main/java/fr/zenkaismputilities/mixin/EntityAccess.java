@@ -8,7 +8,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.gen.Invoker;
 
-/** Calcul du choc par le jeu, à partir de blocs déjà trouvés. */
+/** Collision computed by the game, from blocks already found. */
 @Mixin(Entity.class)
 public interface EntityAccess {
     @Invoker("collideWithShapes")

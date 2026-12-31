@@ -1,6 +1,6 @@
 package fr.zenkaismputilities.mixin;
 
-import fr.zenkaismputilities.FreeMove;
+import fr.zenkaismputilities.render.fast.FreeMove;
 import java.util.List;
 import net.minecraft.client.particle.Particle;
 import net.minecraft.world.entity.Entity;
@@ -12,7 +12,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Redirect;
 
-/** Les blocs qu'une particule peut heurter sont cherchés par FreeMove. */
+/** The blocks a particle may hit are looked up by FreeMove. */
 @Mixin(Particle.class)
 public abstract class ParticleMixin {
     @Redirect(method = "move", require = 0, at = @At(value = "INVOKE",

@@ -2,12 +2,104 @@ package fr.zenkaismputilities;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.brigadier.arguments.StringArgumentType;
+import fr.zenkaismputilities.camera.CameraController;
+import fr.zenkaismputilities.camera.FreeLook;
+import fr.zenkaismputilities.camera.PhotoMode;
+import fr.zenkaismputilities.camera.ViewLock;
+import fr.zenkaismputilities.camera.Zoom;
+import fr.zenkaismputilities.chat.ChatFilter;
+import fr.zenkaismputilities.chat.ChatKeep;
+import fr.zenkaismputilities.chat.ChatTabs;
+import fr.zenkaismputilities.chat.Heart;
+import fr.zenkaismputilities.combat.FarmFocus;
+import fr.zenkaismputilities.combat.FightAlert;
+import fr.zenkaismputilities.combat.Follow;
+import fr.zenkaismputilities.combat.KiShot;
+import fr.zenkaismputilities.combat.LockKey;
+import fr.zenkaismputilities.combat.MentalTimer;
+import fr.zenkaismputilities.combat.Mount;
+import fr.zenkaismputilities.combat.StableFlight;
+import fr.zenkaismputilities.core.Borderless;
+import fr.zenkaismputilities.core.Busy;
+import fr.zenkaismputilities.core.CrashKey;
+import fr.zenkaismputilities.core.Disk;
+import fr.zenkaismputilities.core.Guard;
+import fr.zenkaismputilities.core.L;
+import fr.zenkaismputilities.core.Quick;
+import fr.zenkaismputilities.core.Settings;
+import fr.zenkaismputilities.core.UpdateNotice;
+import fr.zenkaismputilities.craft.BlockEngine;
+import fr.zenkaismputilities.craft.KeyForge;
+import fr.zenkaismputilities.craft.KeyForgeScreen;
+import fr.zenkaismputilities.craft.SmeltEngine;
+import fr.zenkaismputilities.craft.SmeltScreen;
+import fr.zenkaismputilities.form.FormScreen;
+import fr.zenkaismputilities.form.Forms;
+import fr.zenkaismputilities.hud.Announce;
+import fr.zenkaismputilities.hud.CharacterMenu;
+import fr.zenkaismputilities.hud.HudLayout;
+import fr.zenkaismputilities.hud.MasteryBar;
+import fr.zenkaismputilities.hud.Notices;
+import fr.zenkaismputilities.hud.PageWheel;
+import fr.zenkaismputilities.item.ChestBook;
+import fr.zenkaismputilities.item.ChestSort;
+import fr.zenkaismputilities.item.DropRules;
+import fr.zenkaismputilities.item.Favorites;
+import fr.zenkaismputilities.item.HandRefill;
+import fr.zenkaismputilities.item.Senzuwarma;
+import fr.zenkaismputilities.item.VaultBack;
+import fr.zenkaismputilities.item.VaultRun;
+import fr.zenkaismputilities.market.BuyConfirm;
+import fr.zenkaismputilities.market.ListingBook;
+import fr.zenkaismputilities.market.MarketButton;
+import fr.zenkaismputilities.market.SellEngine;
+import fr.zenkaismputilities.menu.ConfigScreen;
+import fr.zenkaismputilities.menu.Features;
+import fr.zenkaismputilities.menu.NewsLogic;
+import fr.zenkaismputilities.menu.NewsScreen;
+import fr.zenkaismputilities.menu.ToolsScreen;
+import fr.zenkaismputilities.menu.WelcomeScreen;
+import fr.zenkaismputilities.render.GlowHoles;
+import fr.zenkaismputilities.render.Warm;
+import fr.zenkaismputilities.render.fast.ItemImages;
+import fr.zenkaismputilities.render.fast.KnownFiles;
+import fr.zenkaismputilities.spell.SpellPresets;
+import fr.zenkaismputilities.spell.SpellWheel;
+import fr.zenkaismputilities.travel.AutoJoin;
+import fr.zenkaismputilities.travel.Dungeons;
+import fr.zenkaismputilities.travel.Homes;
+import fr.zenkaismputilities.travel.LobbyMap;
+import fr.zenkaismputilities.travel.MoneyTrip;
+import fr.zenkaismputilities.travel.NightKeep;
+import fr.zenkaismputilities.travel.PartyKeep;
+import fr.zenkaismputilities.travel.Rift;
+import fr.zenkaismputilities.travel.RiftCall;
+import fr.zenkaismputilities.travel.RiftTicket;
+import fr.zenkaismputilities.travel.ServerPack;
+import fr.zenkaismputilities.ui.Trophies;
+import fr.zenkaismputilities.ui.Ui;
+import fr.zenkaismputilities.wardrobe.Capes;
+import fr.zenkaismputilities.wardrobe.FinerItems;
+import fr.zenkaismputilities.wardrobe.Looks;
+import fr.zenkaismputilities.wardrobe.Preview;
+import fr.zenkaismputilities.wardrobe.Skins;
+import fr.zenkaismputilities.wardrobe.Wardrobe;
+import fr.zenkaismputilities.wardrobe.WardrobeScreen;
+import fr.zenkaismputilities.wheel.WheelScreen;
+import fr.zenkaismputilities.world.DragonBalls;
+import fr.zenkaismputilities.world.PlanetScreen;
+import fr.zenkaismputilities.world.Planets;
+import fr.zenkaismputilities.world.SagaButton;
+import fr.zenkaismputilities.world.SagaChain;
+import java.util.function.Consumer;
+import java.util.function.Supplier;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.commands.Commands;
 import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
+import net.minecraftforge.client.event.ComputeFovModifierEvent;
 import net.minecraftforge.client.event.InputEvent;
 import net.minecraftforge.client.event.RegisterClientCommandsEvent;
 import net.minecraftforge.client.event.RegisterClientReloadListenersEvent;
@@ -23,76 +115,84 @@ import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import org.lwjgl.glfw.GLFW;
 
-import java.util.function.Consumer;
-import java.util.function.Supplier;
-
 public final class ClientEvents {
     private ClientEvents() {}
 
-    /** Ouvre le menu du mod, depuis le chat ou la roue. Reste sur ce PC. */
-    static final String COMMAND = "zmputils";
-    /** Onglets de l'atelier, planètes détruites, arrêt ou reprise de la saga enchaînée, et PNJ de la roue. */
-    static final String SMELT = "zmpuautosmelt", BLOCKS = "zmpublocks", CRAFT = "zmpuautocraft",
+    /** Opens the mod menu, from the chat or the wheel. Stays on this PC. */
+    public static final String COMMAND = "zmputils";
+    /** Workshop tabs, destroyed planets, stop or resume of the chained saga, and NPCs of the wheel. */
+    public static final String AUTO = "zmpuauto", SMELT = "zmpuautosmelt", BLOCKS = "zmpublocks", CRAFT = "zmpuautocraft",
             PLANETS = "zmpuplanets", SAGA = "zmpusaga", NPC = "zmpunpc", OFF = "zmpuoff",
             SKINS = "zmpuskins", PRESET = "zmpupreset", SPELL_PRESET = "zmpuspells", KEYCRAFT = "zmpukeys", FORM = "zmpuform";
     private static Supplier<Screen> asked;
 
     private static final String CATEGORY = "key.categories.zenkaismp_utilities";
 
-    static final KeyMapping MENU = key("menu", GLFW.GLFW_KEY_KP_9);
-    static final KeyMapping WHEEL = key("wheel", GLFW.GLFW_KEY_LEFT_ALT);
-    static final KeyMapping MODE = key("mode", InputConstants.UNKNOWN.getValue());
-    /** À tenir pour changer la distance de la caméra à la molette. */
-    static final KeyMapping ZOOM = key("zoom", GLFW.GLFW_KEY_LEFT_CONTROL);
-    /** Zoom façon OptiFine : sans touche au départ. */
-    static final KeyMapping LOOK = key("look", InputConstants.UNKNOWN.getValue());
-    /** Roue des techniques : premier bouton sur le côté de la souris, demandé par l'auteur. */
-    static final KeyMapping SPELLS = new KeyMapping("key." + ZenkaiSMPUtilities.ID + ".spells", KeyConflictContext.IN_GAME,
+    public static final KeyMapping MENU = key("menu", GLFW.GLFW_KEY_KP_9);
+    public static final KeyMapping WHEEL = key("wheel", GLFW.GLFW_KEY_LEFT_ALT);
+    public static final KeyMapping MODE = key("mode", InputConstants.UNKNOWN.getValue());
+    /** To hold in order to change the camera distance with the wheel. */
+    public static final KeyMapping ZOOM = key("zoom", GLFW.GLFW_KEY_LEFT_CONTROL);
+    /** OptiFine-like zoom: unbound by default. */
+    public static final KeyMapping LOOK = key("look", InputConstants.UNKNOWN.getValue());
+    /** Technique wheel: first side button of the mouse, as requested by the author. */
+    public static final KeyMapping SPELLS = new KeyMapping("key." + ZenkaiSMPUtilities.ID + ".spells", KeyConflictContext.IN_GAME,
             InputConstants.Type.MOUSE, GLFW.GLFW_MOUSE_BUTTON_4, CATEGORY);
-    static final KeyMapping FREE = key("freeview", GLFW.GLFW_KEY_RIGHT_ALT);
-    static final KeyMapping PHOTO = key("photo", GLFW.GLFW_KEY_F6);
-    static final KeyMapping WHEEL_ADD = key("wheeladd", GLFW.GLFW_KEY_KP_ADD);
-    static final KeyMapping WHEEL_REMOVE = key("wheelremove", GLFW.GLFW_KEY_KP_SUBTRACT);
-    /** Préset de skins suivant : sans touche au départ. */
-    static final KeyMapping NEXT_PRESET = key("preset", InputConstants.UNKNOWN.getValue());
-    static final KeyMapping NEXT_SPELLS = key("spellpreset", InputConstants.UNKNOWN.getValue());
-    /** Présets de forme : sans touche au départ. */
-    static final KeyMapping FORMS = key("forms", InputConstants.UNKNOWN.getValue());
-    static final KeyMapping NEXT_FORM = key("nextform", InputConstants.UNKNOWN.getValue());
-    /** Objet favori : sans touche au départ. */
-    static final KeyMapping FAVORITE = new KeyMapping("key." + ZenkaiSMPUtilities.ID + ".favorite", KeyConflictContext.UNIVERSAL,
+    public static final KeyMapping FREE = key("freeview", GLFW.GLFW_KEY_RIGHT_ALT);
+    public static final KeyMapping PHOTO = key("photo", GLFW.GLFW_KEY_F6);
+    public static final KeyMapping WHEEL_ADD = key("wheeladd", GLFW.GLFW_KEY_KP_ADD);
+    public static final KeyMapping WHEEL_REMOVE = key("wheelremove", GLFW.GLFW_KEY_KP_SUBTRACT);
+    /** Next skin preset: unbound by default. */
+    public static final KeyMapping NEXT_PRESET = key("preset", InputConstants.UNKNOWN.getValue());
+    public static final KeyMapping NEXT_SPELLS = key("spellpreset", InputConstants.UNKNOWN.getValue());
+    /** Form presets: unbound by default. */
+    public static final KeyMapping FORMS = key("forms", InputConstants.UNKNOWN.getValue());
+    public static final KeyMapping NEXT_FORM = key("nextform", InputConstants.UNKNOWN.getValue());
+    /** Favourite item: unbound by default. */
+    public static final KeyMapping FAVORITE = new KeyMapping("key." + ZenkaiSMPUtilities.ID + ".favorite", KeyConflictContext.UNIVERSAL,
             InputConstants.UNKNOWN, CATEGORY);
-    /** Coupe le vol stable un moment : sans touche au départ. */
-    static final KeyMapping STABLE = key("stable", InputConstants.UNKNOWN.getValue());
-    /** Ferme le jeu à l'instant : sans touche au départ, pour éviter un appui par erreur. */
-    static final KeyMapping CRASH = new KeyMapping("key." + ZenkaiSMPUtilities.ID + ".crash", KeyConflictContext.UNIVERSAL,
+    /** Pauses stable flight for a while: unbound by default. */
+    public static final KeyMapping STABLE = key("stable", InputConstants.UNKNOWN.getValue());
+    /** Closes the game instantly: unbound by default, to avoid an accidental press. */
+    public static final KeyMapping CRASH = new KeyMapping("key." + ZenkaiSMPUtilities.ID + ".crash", KeyConflictContext.UNIVERSAL,
             InputConstants.UNKNOWN, CATEGORY);
-    private static final KeyMapping[] KEYS = {MENU, WHEEL, MODE, ZOOM, FREE, PHOTO, WHEEL_ADD, WHEEL_REMOVE, LOOK, SPELLS, NEXT_PRESET, NEXT_SPELLS, FORMS, NEXT_FORM, FAVORITE, CRASH, STABLE};
+    private static final KeyMapping[] KEYS = {MENU, WHEEL, MODE, ZOOM, FREE, PHOTO, WHEEL_ADD, WHEEL_REMOVE, LOOK, SPELLS, NEXT_PRESET, NEXT_SPELLS,
+            FORMS, NEXT_FORM, FAVORITE, CRASH, STABLE};
 
     private static Guard guard(String name, Consumer<Minecraft> work) {
         return new Guard(name, () -> work.accept(Minecraft.getInstance()));
     }
 
     private static String failed() {
-        return L.t("Stopped: unexpected error", "Arrêt : erreur imprévue");
+        return L.t("Stopped: unexpected error");
     }
 
-    /** À chaque tick, dans cet ordre. Une erreur dans l'une n'arrête ni les autres, ni le jeu. */
+    /** On every tick, in this order. An error in one stops neither the others nor the game. */
     private static final Guard[] TICKS = {
-            guard("Trophies", Trophies::tick), guard("Heart", Heart::tick), guard("FarmMenus", FarmFocus::menus), guard("Looks", Looks::tick), guard("Skins", Skins::tick), guard("Forms", Forms::tick), guard("Wardrobe", Wardrobe::tick), guard("Warm", Warm::tick), new Guard("ViewLock", ViewLock::tick), new Guard("Borderless", Borderless::update),
+            guard("Trophies", Trophies::tick), guard("Heart", Heart::tick), guard("UpdateNotice", UpdateNotice::tick),
+            guard("FarmMenus", FarmFocus::menus), guard("Looks", Looks::tick), guard("Skins", Skins::tick), guard("Forms", Forms::tick),
+            guard("Wardrobe", Wardrobe::tick), guard("Warm", Warm::tick), new Guard("ViewLock", ViewLock::tick),
+            new Guard("Borderless", Borderless::update),
             new Guard("Keys", ClientEvents::firstKeys), guard("ServerPack", ServerPack::tick), new Guard("AutoJoin", AutoJoin::tick),
-            new Guard("SellEngine", SellEngine::tick, () -> SellEngine.stop(failed())), new Guard("SmeltEngine", SmeltEngine::tick, () -> SmeltEngine.stop(failed())),
+            new Guard("SellEngine", SellEngine::tick, () -> SellEngine.stop(failed())),
+            new Guard("SmeltEngine", SmeltEngine::tick, () -> SmeltEngine.stop(failed())),
             new Guard("BlockEngine", () -> BlockEngine.tick(Minecraft.getInstance()), () -> BlockEngine.stop(failed())),
             new Guard("KeyForge", KeyForge::tick, () -> KeyForge.stop(failed())),
-            new Guard("LobbyMap", LobbyMap::tick), guard("MasteryBar", MasteryBar::tick), guard("SagaChain", SagaChain::tick), guard("SpellWheel", SpellWheel::tick),
+            new Guard("LobbyMap", LobbyMap::tick), guard("MasteryBar", MasteryBar::tick), guard("SagaChain", SagaChain::tick),
+            guard("SpellWheel", SpellWheel::tick),
             guard("Planets", Planets::tick), guard("PhotoMode", PhotoMode::tick), guard("Busy", Busy::tick), guard("FightAlert", FightAlert::tick),
             new Guard("MoneyTrip", () -> MoneyTrip.tick(Minecraft.getInstance()), MoneyTrip::stop),
             new Guard("MentalTimer", () -> MentalTimer.tick(Minecraft.getInstance()), MentalTimer::stop),
-            guard("RiftCall", RiftCall::tick), guard("Dungeons", Dungeons::tick), guard("PartyKeep", PartyKeep::tick), guard("RiftTicket", RiftTicket::tick),
-            guard("LockKey", LockKey::tick), guard("Follow", Follow::tick), guard("Announce", Announce::tick), new Guard("ChatFilter", ChatFilter::tick), guard("Homes", Homes::tick),
-            guard("NightKeep", NightKeep::tick), guard("DragonBalls", DragonBalls::tick), guard("HandRefill", HandRefill::tick), guard("DropRules", DropRules::tick), guard("ChestSort", ChestSort::tick), new Guard("VaultRun", () -> VaultRun.tick(Minecraft.getInstance()), () -> VaultRun.stop(failed())), new Guard("Settings", ClientEvents::remember)
+            guard("RiftCall", RiftCall::tick), guard("Dungeons", Dungeons::tick), guard("PartyKeep", PartyKeep::tick),
+            guard("RiftTicket", RiftTicket::tick),
+            guard("LockKey", LockKey::tick), guard("Follow", Follow::tick), guard("Announce", Announce::tick),
+            new Guard("ChatFilter", ChatFilter::tick), guard("Homes", Homes::tick),
+            guard("NightKeep", NightKeep::tick), guard("DragonBalls", DragonBalls::tick), guard("HandRefill", HandRefill::tick),
+            guard("DropRules", DropRules::tick), guard("ChestSort", ChestSort::tick),
+            new Guard("VaultRun", () -> VaultRun.tick(Minecraft.getInstance()), () -> VaultRun.stop(failed())),
+            new Guard("Settings", ClientEvents::remember)
     };
-    /** Avant chaque image. */
+    /** Before every frame. */
     private static final Guard[] FRAMES = {
             new Guard("Preview.giveBack", Preview::giveBack),
             new Guard("ViewLock.restore", ViewLock::restore), new Guard("CameraController", CameraController::frame), new Guard("Rift", Rift::frame),
@@ -104,8 +204,8 @@ public final class ClientEvents {
             if (!guard.run()) continue;
             LocalPlayer player = Minecraft.getInstance().player;
             if (player != null) player.displayClientMessage(Ui.text("[Zenkai] " + L.t(
-                    "One feature stopped after an error (%s). The rest still works. It comes back at the next launch.",
-                    "Une fonction s'est arrêtée après une erreur (%s). Le reste marche toujours. Elle revient au prochain lancement.").formatted(guard.name)), false);
+                    "One feature stopped after an error (%s). The rest still works. It comes back at the next launch.").formatted(guard.name)),
+                    false);
         }
     }
 
@@ -116,7 +216,7 @@ public final class ClientEvents {
         rememberKeys();
     }
 
-    /** Souvent dans un menu ou juste après, rarement en jeu : comparer tous les réglages prend un peu de temps à chaque fois. */
+    /** Often in a menu or right after, rarely in play: comparing all the settings takes a little time. */
     private static void remember() {
         boolean menu = Minecraft.getInstance().screen != null;
         ticks++;
@@ -128,7 +228,7 @@ public final class ClientEvents {
 
     private static boolean menuBefore;
 
-    /** Fermeture du jeu : rien de changé dans les dernières secondes n'est perdu. */
+    /** Game closing: nothing changed in the last seconds is lost. */
     @SubscribeEvent
     public static void onStop(net.minecraftforge.event.GameShuttingDownEvent event) {
         try {
@@ -143,7 +243,7 @@ public final class ClientEvents {
     private static boolean keysRestored;
     private static int ticks, setupWait;
 
-    /** Les touches sont aussi gardées dans nos réglages, au cas où options.txt serait remplacé. */
+    /** Keys are also kept in our settings, in case options.txt gets replaced. */
     private static void restoreKeys() {
         boolean changed = false;
         for (KeyMapping key : KEYS) {
@@ -164,7 +264,7 @@ public final class ClientEvents {
         }
     }
 
-    /** Une seule fois : la roue des techniques était sans touche avant. Une touche déjà choisie, ou un bouton déjà pris, ne change pas. */
+    /** Only once: the technique wheel used to be unbound. A key already chosen, or a button already taken, does not change. */
     private static boolean giveSpells() {
         Settings s = Settings.get();
         if (s.spellKeyGiven) return false;
@@ -177,9 +277,10 @@ public final class ClientEvents {
         return true;
     }
 
-    /** Touches facultatives : Suppr les enlève. */
-    static boolean optional(KeyMapping key) {
-        return key == LOOK || key == SPELLS || key == MODE || key == NEXT_PRESET || key == NEXT_SPELLS || key == FORMS || key == NEXT_FORM || key == FAVORITE || key == CRASH || key == STABLE;
+    /** Optional keys: Delete removes them. */
+    public static boolean optional(KeyMapping key) {
+        return key == LOOK || key == SPELLS || key == MODE || key == NEXT_PRESET || key == NEXT_SPELLS || key == FORMS || key == NEXT_FORM
+                || key == FAVORITE || key == CRASH || key == STABLE;
     }
 
     private static void rememberKeys() {
@@ -197,7 +298,12 @@ public final class ClientEvents {
     static void init(IEventBus modBus) {
         modBus.addListener(ClientEvents::registerKeys);
         modBus.addListener(ClientEvents::onReload);
-        modBus.addListener(Skins::onModels);
+        modBus.addListener(Capes::onModels);
+        modBus.addListener(FinerItems::onModels);
+        modBus.addListener(FinerItems::onBaked);
+        modBus.addListener(Senzuwarma::onModels);
+        modBus.addListener(Senzuwarma::onBaked);
+        MinecraftForge.EVENT_BUS.register(Senzuwarma.class);
         MinecraftForge.EVENT_BUS.register(ClientEvents.class);
         MinecraftForge.EVENT_BUS.register(HudLayout.class);
         MinecraftForge.EVENT_BUS.register(Rift.class);
@@ -221,7 +327,7 @@ public final class ClientEvents {
         MinecraftForge.EVENT_BUS.register(Planets.class);
         MinecraftForge.EVENT_BUS.register(BlockEngine.class);
         MinecraftForge.EVENT_BUS.register(ChestBook.class);
-        // Après ChestBook, qui reconnaît les vrais coffres.
+        // After ChestBook, which recognises real chests.
         MinecraftForge.EVENT_BUS.register(ChestSort.class);
         MinecraftForge.EVENT_BUS.register(VaultRun.class);
         MinecraftForge.EVENT_BUS.register(KeyForge.class);
@@ -244,9 +350,13 @@ public final class ClientEvents {
 
     @SubscribeEvent
     public static void onCommands(RegisterClientCommandsEvent event) {
-        // Au tick suivant : le chat se ferme juste après la commande et fermerait aussi le menu.
+        // On the next tick: the chat closes right after the command and would close the menu too.
         event.getDispatcher().register(Commands.literal(COMMAND).executes(context -> {
             asked = ConfigScreen::new;
+            return 1;
+        }));
+        event.getDispatcher().register(Commands.literal(AUTO).executes(context -> {
+            asked = ToolsScreen::new;
             return 1;
         }));
         event.getDispatcher().register(Commands.literal(SMELT).executes(context -> {
@@ -265,7 +375,7 @@ public final class ClientEvents {
             asked = () -> new SmeltScreen(SmeltScreen.RECIPES);
             return 1;
         }));
-        // Les PNJ de la roue passent par ici.
+        // The NPCs of the wheel go through here.
         event.getDispatcher().register(Commands.literal(NPC).then(Commands.argument("id", StringArgumentType.greedyString()).executes(context -> {
             LobbyMap.ask(StringArgumentType.getString(context, "id"));
             return 1;
@@ -274,7 +384,7 @@ public final class ClientEvents {
             asked = () -> new WardrobeScreen(null);
             return 1;
         }));
-        // Sans nom : le préset suivant.
+        // Without a name: the next preset.
         event.getDispatcher().register(Commands.literal(PRESET).executes(context -> {
             Wardrobe.next();
             return 1;
@@ -299,7 +409,7 @@ public final class ClientEvents {
             SpellPresets.apply(StringArgumentType.getString(context, "name"));
             return 1;
         })));
-        // Sans nom : le menu des formes.
+        // Without a name: the forms menu.
         event.getDispatcher().register(Commands.literal(FORM).executes(context -> {
             asked = () -> new FormScreen(null);
             return 1;
@@ -324,11 +434,12 @@ public final class ClientEvents {
         for (KeyMapping key : KEYS) event.register(key);
     }
 
-    /** Pack de textures changé : la police aussi, peut-être. */
+    /** Resource pack changed: the font too, perhaps. */
     private static void onReload(RegisterClientReloadListenersEvent event) {
         event.registerReloadListener((ResourceManagerReloadListener) manager -> {
             Ui.forgetLines();
             KnownFiles.forget();
+            ItemImages.forget();
             Warm.forget();
             ListingBook.reload(manager);
         });
@@ -339,13 +450,13 @@ public final class ClientEvents {
         Ui.forgetLines();
     }
 
-    /** Remet toutes les touches du mod à leur valeur d'origine. */
-    static void resetAllKeys() {
+    /** Resets every key of the mod to its default. */
+    public static void resetAllKeys() {
         resetKeys(KEYS);
     }
 
-    /** Remet les touches données à leur valeur d'origine. */
-    static void resetKeys(KeyMapping... keys) {
+    /** Resets the given keys to their defaults. */
+    public static void resetKeys(KeyMapping... keys) {
         for (KeyMapping key : keys) {
             key.setKeyModifierAndCode(key.getDefaultKeyModifier(), key.getDefaultKey());
         }
@@ -353,7 +464,7 @@ public final class ClientEvents {
         Minecraft.getInstance().options.save();
     }
 
-    /** Appelé dès l'appui, sans attendre le tick suivant : le changement de vue est immédiat. */
+    /** Called on the press itself, without waiting for the next tick: the view changes immediately. */
     private static void viewKeys() {
         Minecraft mc = Minecraft.getInstance();
         if (mc.screen != null || mc.player == null) return;
@@ -363,13 +474,13 @@ public final class ClientEvents {
             if (PhotoMode.active()) return;
         }
         if (PhotoMode.active()) {
-            // Personnage contrôlé en mode photo : la vue ne doit pas changer.
+            // Character controlled in photo mode: the view must not change.
             while (mc.options.keyTogglePerspective.consumeClick()) { }
             while (FREE.consumeClick()) { }
             return;
         }
         if (!Settings.get().cameraModule) {
-            // Caméra du mod désactivée : F5 reste celui du jeu.
+            // Mod camera off: F5 stays the game's own.
             if (!Settings.get().gameFreeView) {
                 while (FREE.consumeClick()) { }
                 return;
@@ -383,13 +494,15 @@ public final class ClientEvents {
 
     @SubscribeEvent
     public static void onKey(InputEvent.Key event) {
-        if (event.getAction() == GLFW.GLFW_PRESS && Minecraft.getInstance().options.keyTogglePerspective.matches(event.getKey(), event.getScanCode())) ViewLock.pressed();
+        if (event.getAction() == GLFW.GLFW_PRESS && Minecraft.getInstance().options.keyTogglePerspective.matches(event.getKey(), event.getScanCode()))
+            ViewLock.pressed();
         viewKeys();
     }
 
     @SubscribeEvent
     public static void onMouseButton(InputEvent.MouseButton.Post event) {
-        if (event.getAction() == GLFW.GLFW_PRESS && Minecraft.getInstance().options.keyTogglePerspective.matchesMouse(event.getButton())) ViewLock.pressed();
+        if (event.getAction() == GLFW.GLFW_PRESS && Minecraft.getInstance().options.keyTogglePerspective.matchesMouse(event.getButton()))
+            ViewLock.pressed();
         viewKeys();
     }
 
@@ -407,7 +520,7 @@ public final class ClientEvents {
     public static void onTick(TickEvent.ClientTickEvent event) {
         Minecraft mc = Minecraft.getInstance();
         if (event.phase == TickEvent.Phase.START) {
-            // Filet de sécurité : passe avant que le jeu ne lise F5.
+            // Safety net: runs before the game reads F5.
             viewKeys();
             FarmFocus.back(mc);
             MoneyTrip.hold(mc);
@@ -416,6 +529,7 @@ public final class ClientEvents {
         run(TICKS);
         offerSetup(mc);
         offerNews(mc);
+        Senzuwarma.offer(mc);
         if (mc.player == null) return;
         if (asked != null) {
             if (mc.screen == null) mc.setScreen(asked.get());
@@ -424,10 +538,10 @@ public final class ClientEvents {
         while (MENU.consumeClick()) {
             if (mc.screen == null) mc.setScreen(new ConfigScreen());
         }
-        if (!held(WHEEL)) WheelScreen.spent = false;
+        if (!held(WHEEL)) WheelScreen.released();
         while (WHEEL.consumeClick()) {
-            // Fenêtre déjà derrière : cet Alt était celui d'un Alt+Tab.
-            if (mc.screen == null && mc.isWindowActive() && !WheelScreen.spent) mc.setScreen(new WheelScreen(WHEEL, 0));
+            // Window already behind: this Alt was the one of an Alt+Tab.
+            if (mc.screen == null && mc.isWindowActive() && WheelScreen.ready()) mc.setScreen(new WheelScreen(WHEEL, 0));
         }
         while (NEXT_PRESET.consumeClick()) Wardrobe.next();
         while (FAVORITE.consumeClick()) if (mc.screen == null) Favorites.held();
@@ -440,14 +554,14 @@ public final class ClientEvents {
             Settings s = Settings.get();
             if (s.cameraModule) s.mode = (s.mode + 1) % 3;
         }
-        // Comme le shift lock : le corps reste tourné vers la caméra.
+        // Like shift lock: the body stays turned towards the camera.
         if (Settings.get().alignBody && CameraController.active() && !FreeLook.active()
                 && !mc.player.isPassenger()) {
             mc.player.setYBodyRot(mc.player.getYRot());
         }
     }
 
-    /** Première fois avec cette version : la configuration s'ouvre, au menu principal ou en jeu. */
+    /** First time with this version: the setup opens, in the main menu or in game. */
     private static void offerSetup(Minecraft mc) {
         if (Settings.get().setupDone || mc.getOverlay() != null) return;
         boolean menu = mc.level == null && mc.screen != null && AutoJoin.mainMenu(mc.screen);
@@ -455,39 +569,39 @@ public final class ClientEvents {
         if (!menu && !game) return;
         if (++setupWait < 10) return;
         setupWait = 0;
-        // La langue du jeu sert de premier choix.
+        // The game language is the initial choice.
         String code = mc.options.languageCode;
         if ("en".equals(Settings.get().language)) {
-            // Seulement si aucune autre langue n'avait été choisie avant.
+            // Only when no other language was chosen before.
             for (String known : L.CODES) if (code.startsWith(known + "_")) Settings.get().language = known;
         }
-        mc.setScreen(new SetupScreen(mc.screen));
+        mc.setScreen(new WelcomeScreen(mc.screen, false));
     }
 
-    /** Première connexion avec une nouvelle version officielle : ses nouveautés s'affichent une fois. */
+    /** First connection with a new official version: its news is shown once. */
     private static void offerNews(Minecraft mc) {
         Settings s = Settings.get();
         String current = Features.current();
         boolean again = current.equals(s.seenVersion) && !Features.edition().equals(current) && !Features.edition().equals(s.seenNews);
         if (!s.setupDone || current.equals(s.seenVersion) && !again) return;
-        // Dès la première image du monde, avant que le joueur ne bouge. Si un chargement, un changement de lobby ou
-        // un menu du serveur remplace l'écran, il revient ensuite : seul le joueur le marque comme vu.
+        // From the first frame of the world, before the player moves. If a loading screen, a lobby change or a server menu replaces it,
+        // it comes back afterwards: only the player marks it as seen.
         if (mc.player == null || mc.screen != null || mc.getOverlay() != null || PhotoMode.active()) return;
-        // La version d'essai de la 2.3.7 a pu être vue : la définitive s'annonce quand même.
+        // The test build of 2.3.7 may have been seen: the final one is still announced.
         String seen = again ? "2.3.6" : s.seenVersion == null ? NewsLogic.FIRST : NewsLogic.from(s.seenVersion, current);
-        // L'écran note lui-même la version une fois fermé par le joueur.
+        // The screen records the version itself once closed by the player.
         if (Features.news(seen, current).isEmpty()) Features.markSeen();
         else mc.setScreen(new NewsScreen(null, current, seen));
     }
 
-    /** Lecture directe de la touche : fonctionne même si elle sert aussi à autre chose. */
-    static boolean held(KeyMapping mapping) {
+    /** Direct read of the key: works even when it is also used for something else. */
+    public static boolean held(KeyMapping mapping) {
         InputConstants.Key key = mapping.getKey();
         long window = Minecraft.getInstance().getWindow().getWindow();
         if (key.getType() == InputConstants.Type.MOUSE) {
             return GLFW.glfwGetMouseButton(window, key.getValue()) == GLFW.GLFW_PRESS;
         }
-        // CTRL par défaut pour le zoom : les deux touches CTRL comptent.
+        // CTRL by default for the zoom: both CTRL keys count.
         if (mapping == ZOOM && key.getValue() == GLFW.GLFW_KEY_LEFT_CONTROL) return Screen.hasControlDown();
         return key.getValue() >= 0 && InputConstants.isKeyDown(window, key.getValue());
     }
@@ -502,12 +616,12 @@ public final class ClientEvents {
         Settings s = Settings.get();
         double steps = s.invertZoom ? -event.getDeltaY() : event.getDeltaY();
         if (FreeLook.active()) {
-            // En vue libre la molette zoome directement, sans toucher au zoom normal.
-            // Avec la touche de zoom, la souris tourne la tête : pas de zoom en même temps.
+            // In free look the wheel zooms directly, without touching the normal zoom. With the zoom key, the mouse turns the head: no
+            // zoom at the same time.
             if (!held(ZOOM)) FreeLook.zoom(steps);
         } else {
             if (s.zoomLocked || (s.zoomNeedsCtrl && !held(ZOOM))) return;
-            // Depuis la première personne, toujours avec la touche : sinon la molette ne changerait plus de case.
+            // From first person, always with the key: otherwise the wheel would no longer change slots.
             if (!CameraController.active()) {
                 if (!s.zoomFromFirst || steps > 0 || !held(ZOOM) || !CameraController.leaveFirstPerson()) return;
             } else CameraController.zoom(steps, s.zoomFromFirst && held(ZOOM));
@@ -516,15 +630,14 @@ public final class ClientEvents {
     }
 
     @SubscribeEvent(priority = EventPriority.LOWEST)
+    public static void onFovEffect(ComputeFovModifierEvent event) {
+        event.setNewFovModifier(CameraController.effect(event.getNewFovModifier()));
+    }
+
+    @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void onFov(ViewportEvent.ComputeFov event) {
         if (!event.usedConfiguredFov()) return;
-        if (CameraController.active() && CameraController.fovSetting > 0) {
-            // Ratio : on garde les effets du jeu (sprint, sous l'eau, etc.).
-            double base = Minecraft.getInstance().options.fov().get();
-            event.setFOV(event.getFOV() * CameraController.fovSetting / base);
-        }
-        CameraController.currentFov = event.getFOV();
-        // Après : le cadrage du personnage se calcule sans le zoom, la visée reste au centre.
-        event.setFOV(Zoom.apply(event.getFOV()));
+        // After: the character framing is computed without the zoom, the aim stays centred.
+        event.setFOV(Zoom.apply(CameraController.frameFov(event.getFOV())));
     }
 }
