@@ -11,6 +11,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import net.minecraft.client.Minecraft;
 
@@ -21,8 +22,12 @@ import net.minecraft.client.Minecraft;
 public final class Session {
     private Session() {}
 
-    /** A wait. key: its command when a click can start it, otherwise null. at: when it ends, 0 or past: ready. */
+    /** A wait. key: what it is, its command when a click can start it, or null. at: when it ends, 0 or past: ready. */
     record Wait(String key, String icon, String name, long at) {
+        boolean clickable() {
+            return key != null && !WATCHED.contains(key);
+        }
+
         boolean ready(long now) {
             return at <= now;
         }
@@ -31,7 +36,9 @@ public final class Session {
     /** A form worn during the session, with its limit. */
     record Mastery(SessionLogic.Meter meter, double cap) {}
 
-    static final String RIFT = "rift";
+    static final String RIFT = "rift", BALLS = "balls";
+    /** Waits that no command can start. */
+    private static final Set<String> WATCHED = Set.of(BALLS, FightLogic.CHRISTMAS);
     private static final String HUD = "com.nonopichy.yggdrasilremake.client.zenkai.hud.ZenkaiHud";
     private static final int EVERY = 20;
 
@@ -69,6 +76,7 @@ public final class Session {
             if (before > 0) DayBook.save();
             before = 0;
             SessionPanel.forget();
+            TimerPanels.forget();
             return;
         }
         if (!mc.player.getUUID().equals(account)) {
@@ -90,6 +98,7 @@ public final class Session {
             if (forms.size() > 6) forms.remove(forms.keySet().iterator().next());
         }
         SessionPanel.refresh(mc, now);
+        TimerPanels.refresh(now);
     }
 
     /** Money and TP of the server's top bar. */
@@ -121,12 +130,12 @@ public final class Session {
         ready.forEach((key, at) -> {
             if (key.equals(FightLogic.MONEY) || key.equals(FightLogic.MENTAL)) return;
             boolean christmas = key.equals(FightLogic.CHRISTMAS);
-            list.add(new Wait(null, christmas ? "minecraft:snowball" : "minecraft:iron_sword",
+            list.add(new Wait(christmas ? key : null, christmas ? "minecraft:snowball" : "minecraft:iron_sword",
                     christmas ? L.t("Christmas") : L.t("Event fight"), at));
         });
         list.add(new Wait(RIFT, "minecraft:clock", L.t("Next time rift"), SessionLogic.nextHour(now)));
         long balls = DragonBalls.newBalls();
-        if (balls > now) list.add(new Wait(null, "minecraft:honeycomb", "Dragon Balls", balls));
+        if (balls > now) list.add(new Wait(BALLS, "minecraft:honeycomb", "Dragon Balls", balls));
         list.sort((a, b) -> Long.compare(Math.max(now, a.at), Math.max(now, b.at)));
         return list;
     }

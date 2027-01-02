@@ -198,6 +198,7 @@ public final class FormLook {
     private static boolean shown() {
         var screen = Minecraft.getInstance().screen;
         if (screen == null) return false;
+        if (screen instanceof fr.zenkaismputilities.slot.SlotScreen) return true;
         try {
             return screen.getClass().getName().startsWith(DMZ + "client.gui.character.CharacterCustomization")
                     || Reflect.field(Class.forName(DMZ + "client.render.layer.DMZSkinLayer"), "PREVIEW_MODE").getBoolean(null);

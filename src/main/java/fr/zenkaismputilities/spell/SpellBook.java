@@ -67,7 +67,7 @@ public final class SpellBook {
     }
 
     /** Name of a technique the player owns, null otherwise. */
-    static String title(String id) {
+    public static String title(String id) {
         List<Spell> found = preview(List.of(id));
         return found.isEmpty() ? null : found.get(0).name;
     }

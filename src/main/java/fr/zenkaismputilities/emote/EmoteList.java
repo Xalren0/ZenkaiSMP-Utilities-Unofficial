@@ -43,6 +43,29 @@ public final class EmoteList {
         loop(26, "lounge", () -> L.t("Lounge"), "minecraft:campfire", true);
         loop(27, "beast", () -> L.t("Beast stance"), "minecraft:bone", true);
 
+        // 28 to 31 are free; 32 to 43 and 64 to 75 belong to the server.
+        loop(44, "flex", () -> L.t("Muscle show"), "minecraft:iron_ingot", false);
+        once(45, "salute", () -> L.t("Salute"), "minecraft:white_banner");
+        once(46, "thumbsup", () -> L.t("Thumbs up"), "minecraft:emerald");
+        loop(47, "shadowbox", () -> L.t("Shadow boxing"), "minecraft:red_wool", false);
+        loop(48, "jacks", () -> L.t("Jumping jacks"), "minecraft:slime_ball", true);
+        loop(49, "airguitar", () -> L.t("Air guitar"), "minecraft:music_disc_cat", false);
+        loop(50, "robot", () -> L.t("Robot dance"), "minecraft:redstone", false);
+        once(51, "stretch", () -> L.t("Stretch"), "minecraft:string");
+        loop(52, "plead", () -> L.t("Beg"), "minecraft:poppy", false);
+        once(53, "spin", () -> L.t("Spin"), "minecraft:ender_pearl");
+
+        loop(54, "openarms", () -> L.t("Open arms"), "minecraft:target", true);
+        loop(55, "pockets", () -> L.t("Hands in pockets"), "minecraft:leather_leggings", true);
+        loop(56, "fighter", () -> L.t("Martial artist"), "minecraft:stick", true);
+        loop(57, "crane", () -> L.t("Crane stance"), "minecraft:feather", true);
+        loop(58, "hilt", () -> L.t("Ready to draw"), "minecraft:iron_sword", true);
+        loop(59, "prayer", () -> L.t("Hands joined"), "minecraft:candle", true);
+        loop(60, "airnap", () -> L.t("Nap in the air"), "minecraft:white_bed", true);
+        loop(61, "tyrant", () -> L.t("Tyrant"), "minecraft:purple_dye", true);
+        loop(62, "angelic", () -> L.t("Angel's manners"), "minecraft:diamond", true);
+        loop(63, "ascend", () -> L.t("Ascension"), "minecraft:beacon", true);
+
         server(32, "meditate", () -> L.t("Meditation"), "minecraft:lily_pad", true, true, "base.meditation");
         server(33, "guard", () -> L.t("Guard"), "minecraft:shield", true, false, "base.block");
         server(34, "charge", () -> L.t("Ki charge"), "minecraft:glowstone", true, true, "base.ki_charge_saiyan");
@@ -121,8 +144,9 @@ public final class EmoteList {
     }
 
     /** Poses that can be held at rest, those standing up first. */
-    private static final List<String> STANCES = List.of("crossed", "handsback", "beast", "think", "lean", "floating", "heropose", "champion",
-            "kneel", "sit", "thinker", "lounge", "meditate");
+    private static final List<String> STANCES = List.of("crossed", "handsback", "pockets", "openarms", "beast", "fighter", "crane",
+            "hilt", "tyrant", "angelic", "prayer", "think", "lean", "heropose", "champion", "floating", "ascend", "airnap", "kneel", "sit",
+            "thinker", "lounge", "meditate");
 
     static List<Emote> stances() {
         return STANCES.stream().map(EmoteList::stance).toList();

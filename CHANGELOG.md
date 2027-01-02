@@ -1,12 +1,35 @@
 # Changelog
 
+## 3.2
+
+Your settings are kept.
+
+### New
+- **My reminders** (`/zmpuremind`): write your own text, choose the delay and the icon, once or again and again. It shows in the Senzuwarma banner. Faster: `/zmpuremind 20 my text`.
+- **Character slots** (`/zmpuslots`): prepare several characters, with their race, looks, outfit, tattoos, spells and form, and go from one to another. The outfit, tattoos, spells and form change right away. The race, class and looks use one of your resets, only after you confirm, and nothing is ever bought for you.
+- **Tattoo creator** (`/zmpubody`): lay shapes, letters and drawings on your skin, repeat them around the middle, in any color, zoom with the wheel, and wear your own tattoo. A web app turns a picture into a tattoo code: https://xalren0.github.io/ZenkaiSMP-Utilities-Unofficial/. **Surprise!** makes one for you, and a short code gives yours to a friend.
+- **Beard creator:** take a lock of the beard or the moustache with the mouse, and move it, bend it or make it longer.
+- **20 more emotes and base poses,** and arms and legs now bend at the elbows and knees, in the old ones too. Base poses also work in flight.
+- **New photo menu:** camera, pose, character, sky and effects, one subject at a time, with ready views and guide lines.
+- **Place of your weapon:** choose where it rests on your body.
+- **Short amounts in `/pay`:** write `/pay Name 10m` or `1.5b`, the server receives the whole number. An amount that is not clear is not sent, and the mod tells you.
+- **Sell my vaults:** a button of the sell menu takes your saved items out of your vaults and sells them, lot after lot, at your prices. Keep the menu open. The vaults you left out are never opened.
+- **One timer per activity:** Money Tournament, time rift, Mental Training, Christmas and Dragon Balls, a small panel each, where you want it. Off at first: Menu > Adventure > Dashboard.
+- **Darkness Crown:** keep only the two horns and their red light, without the circlet. Players who have the 3.2 see it.
+
+### Fixes
+- Attack emotes, like Dragon Fist: they really stop when you stop the time, and a blast no longer fills the whole screen.
+- Tattoos no longer flicker.
+- Minecraft skins without an armour: the jacket and the sleeves no longer blink when the mod talks to the other players.
+- Character menu of the mod: you see the face up close, and the body stays still while you place a tattoo.
+
 ## 3.1
 
 Your settings are kept.
 
 ### New
 - **Emotes** (on your wheel, or `/zmpuemote`): 27 made for the mod, like waving, sitting or dancing, and 12 animations of the server, meditation included. Players who have the 3.1 see yours live. You keep walking and flying, and a fight always ends them. Choose a **base pose** too, like arms crossed, hands behind the back or a beast stance: you take it whenever you stand still.
-- **Tattoos and beard** (`/zmpubody`, or Menu > My style): 48 tattoos and scars, 11 beards and 7 moustaches. You choose their place, size and color. Sliders also change your height, width and shoulders, from 75 to 125%, only for the eyes: your hitbox and your reach stay the same. Players who have the 3.1 see it all. Known limits: on a Hakaishin, a tattoo on an arm or a leg shows on both sides; with your Minecraft skin as your body, a face tattoo goes over the eyes.
+- **Tattoos and beard** (`/zmpubody`, or Menu > My style): 48 tattoos and scars, 11 beards and 7 moustaches. You choose their place, size and color. Sliders also change your height, width and shoulders, from 75 to 125%, only for the eyes: your hitbox and your reach stay the same. Players who have the 3.1 see it all. Known limits: on a Hakaishin, a tattoo on an arm or a leg shows on both sides; with your Minecraft skin as your body, a face tattoo goes over the eyes. You can also have another look for each form, and for each form preset.
 - **Photo mode:** stop time, choose the hour and the weather, add cherry petals, embers or floating stones, and strike the pose of one of 12 attacks. Only on your screen: no attack is sent.
 - **Fluid or Pretty** (`/zmpuquality`, or Menu > View & screen): the whole game on FPS or on beauty, in one click. The settings follow what your PC can do, a search finds the best view distance in about a minute, and one button puts back what you had. Nothing changes until you click.
 - **New first wheel:** vault, home, spawn, auto menus, auction, emotes, menu and forms. If you had changed your first wheel, it is now the second one and the others follow. A button in the wheel editor puts your old wheels back.
@@ -35,7 +58,7 @@ Your settings are kept.
 
 ### Fixes
 - Sleep mode: its screen follows the language of your game.
-- Hakaishin: your arm shows again in first person, under your outfit.
+- Hakaishin: your arm shows again under your outfit, when the animated first person of DragonMineZ is off.
 - Destroying a planet with a full inventory and automatic blocks on: the loot no longer falls into space.
 - Changing computer: your form presets, chests, recipes and planets now come with your Minecraft folder. They used to be only in your user folder, in `ZenkaiSMPUtilities`.
 - Less work for the processor in places full of players, same picture.

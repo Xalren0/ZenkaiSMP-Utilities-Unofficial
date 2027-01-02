@@ -114,6 +114,7 @@ public final class Settings {
         JsonObject file = new JsonObject();
         for (Section section : sections) GSON.toJsonTree(section).getAsJsonObject().entrySet().forEach(line -> file.add(line.getKey(),
                 line.getValue()));
+        file.addProperty("origin", Origin.MARK);
         return GSON.toJson(file);
     }
 

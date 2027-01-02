@@ -46,6 +46,8 @@ public final class PhotoMode {
     private static float yaw, pitch;
     private static double fov, roll;
     private static boolean showPlayer = true, panel = true;
+    /** Thirds of the picture drawn over it, kept from one photo to the next. */
+    private static boolean lines;
     private static long flashUntil;
     private static int captureIn;
     /** True during our own capture, and state of the panel to restore after it. */
@@ -111,6 +113,8 @@ public final class PhotoMode {
         mc.options.hideGui = true;
         mc.getToasts().clear();
         FreeLook.switchTo(CameraType.THIRD_PERSON_BACK);
+        // From the eyes, the picture would be a nose: the camera goes in front.
+        if (oldView.isFirstPerson()) face(mc, 0, 3.6);
         mc.setScreen(new PhotoScreen());
     }
 
@@ -132,6 +136,19 @@ public final class PhotoMode {
     public static void startAside() {
         start();
         if (active) face(Minecraft.getInstance(), 65, 7);
+    }
+
+    /** The camera goes around the character; 0 is in front of it. */
+    static void view(double aside, double far) {
+        if (Minecraft.getInstance().player != null) face(Minecraft.getInstance(), (float) aside, far);
+    }
+
+    /** Camera of the start, without a zoom or a tilt. */
+    static void again() {
+        fov = Minecraft.getInstance().options.fov().get();
+        roll = 0;
+        Minecraft.getInstance().options.gamma().set(oldGamma);
+        view(0, 3.6);
     }
 
     /** Camera in front of the character, facing it: from first person it used to start in the eyes. Stops at walls. */
@@ -330,6 +347,19 @@ public final class PhotoMode {
 
     static void panel(boolean value) {
         panel = value;
+    }
+
+    static boolean lines() {
+        return lines;
+    }
+
+    static void lines(boolean shown) {
+        lines = shown;
+    }
+
+    /** The next frame is the photo. */
+    static boolean capturing() {
+        return captureIn > 0;
     }
 
     static long flashUntil() {

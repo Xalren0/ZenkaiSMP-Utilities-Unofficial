@@ -65,7 +65,7 @@ public final class Senzuwarma {
     }
 
     /** The wrap of the player, or the default one for those who chose the plain bean. */
-    static int meal() {
+    public static int meal() {
         int pick = Settings.get().wardrobe.senzuwarmaPick;
         return pick == 0 ? DEFAULT : pick;
     }
@@ -114,7 +114,7 @@ public final class Senzuwarma {
     }
 
     /** Draws a look, whatever the player chose. */
-    static void draw(GuiGraphics g, int pick, float x, float y, float size) {
+    public static void draw(GuiGraphics g, int pick, float x, float y, float size) {
         ItemStack stack = Ui.icon(BEAN.toString());
         if (stack.isEmpty()) return;
         g.pose().pushPose();

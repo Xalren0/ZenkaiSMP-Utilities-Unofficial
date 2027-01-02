@@ -53,23 +53,11 @@ public class BodyLookTest {
             byte[] bytes = new byte[random.nextInt(80)];
             random.nextBytes(bytes);
             BodyLook look = BodyLook.read(bytes);
-            if (look != null && n % 50 == 0) BodyPaint.sheet(look, n % 2 == 0, layer -> BodyPaint.drawing(new byte[Drawing.BYTES]));
+            if (look != null && n % 50 == 0) BodyPaint.sheet(look, n % 2 == 0, layer -> null);
             if (look != null) Beard.shape(look.beard, look.moustache, java.util.List.of(), look.length, look.volume, false);
-            byte[] points = Drawing.unpack(bytes);
-            assertTrue(points == null || points.length == Drawing.BYTES);
-        }
-    }
-
-    @Test
-    public void drawingsFitInAMessage() {
-        Random random = new Random(3);
-        for (int n = 0; n < 300; n++) {
-            byte[] points = new byte[Drawing.BYTES];
-            if (n % 3 == 0) random.nextBytes(points);
-            else for (int i = 0; i < n; i++) Drawing.set(points, random.nextInt(32), random.nextInt(32), true);
-            byte[] packed = Drawing.pack(points);
-            assertTrue(packed.length <= LongMail.MOST);
-            assertArrayEquals(points, Drawing.unpack(packed));
+            Design.read(bytes);
+            if (bytes.length > 0) bytes[0] = 2;
+            Design.read(bytes, bytes);
         }
     }
 
@@ -77,9 +65,7 @@ public class BodyLookTest {
     public void everyMotifHasItsImageAndEveryLayerPaints() throws Exception {
         Path images = Path.of(System.getProperty("sources"), "../resources/assets/zenkaismp_utilities/textures/body");
         for (int i = 1; i < Motif.COUNT; i++) assertTrue(Motif.of(i).name(), Files.exists(images.resolve(Motif.of(i).file() + ".png")));
-        byte[] full = new byte[Drawing.BYTES];
-        java.util.Arrays.fill(full, (byte) -1);
-        BodyPaint.Mask mask = BodyPaint.drawing(full);
+        BodyPaint.Mask mask = DesignTest.full();
         for (int i = 0; i < Motif.COUNT; i++) {
             BodyLook look = new BodyLook();
             look.layers.add(new BodyLook.Layer(Motif.of(i)));

@@ -195,7 +195,7 @@ public final class EmotePlay {
 
     /** What the player really does always wins over the emote. */
     private static boolean over(Player player, Emote emote) {
-        return over(player, emote.floor(), emote.attack());
+        return over(player, emote.floor(), emote.attack() || EmoteList.stances().contains(emote));
     }
 
     /** floor: the whole body takes the pose, so walking ends it too. air: it may be done in flight. */

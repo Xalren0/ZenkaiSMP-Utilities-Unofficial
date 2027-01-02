@@ -29,9 +29,9 @@ public final class EmoteLogic {
         return Math.max(0, Math.min(1, ending ? weight - step / FADE_OUT : weight + step / FADE_IN));
     }
 
-    /** Animations of DragonMineZ that go on when a player does nothing. */
+    /** Animations of DragonMineZ that go on when a player does nothing, on the ground or in the air. */
     static boolean calm(String animation) {
-        return animation.startsWith("base.idle") || animation.equals("base.tail");
+        return animation.startsWith("base.idle") || animation.equals("base.tail") || animation.equals("base.fly_idle");
     }
 
     /** Ticks at rest before the base pose: a short stop between two steps does not start it. */

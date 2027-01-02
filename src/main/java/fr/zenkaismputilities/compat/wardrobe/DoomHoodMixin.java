@@ -2,6 +2,7 @@ package fr.zenkaismputilities.compat.wardrobe;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import fr.zenkaismputilities.wardrobe.Capes;
+import fr.zenkaismputilities.wardrobe.Horns;
 import fr.zenkaismputilities.wardrobe.PresetLogic;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.ItemRenderer;
@@ -23,7 +24,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
  * Head accessory drawn along with a Doom cape. Doom mask hidden, hood lowered: what is left is drawn in the same place, and the
- * hair comes back (Capes).
+ * hair comes back (Capes). Darkness Crown: its horns alone (Horns).
  */
 @Pseudo
 @Mixin(targets = "com.nonopichy.yggdrasilremake.client.zenkai.cosmetics.WearableRendering", remap = false)
@@ -37,7 +38,7 @@ public abstract class DoomHoodMixin {
                                        Level level, int seed, Player player, String slot, PoseStack outer, MultiBufferSource all,
                                        int glow) {
         if (Capes.bare(player, hat)) return;
-        BakedModel head = Capes.head(player, hat);
+        BakedModel doom = Capes.head(player, hat), head = doom == null ? Horns.head(player, hat) : doom;
         if (head == null) items.renderStatic(hat, context, light, overlay, pose, buffers, level, seed);
         else items.render(hat, context, false, pose, buffers, light, overlay, head);
     }

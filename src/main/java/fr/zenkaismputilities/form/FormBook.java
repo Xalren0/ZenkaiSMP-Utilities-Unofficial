@@ -103,6 +103,13 @@ public final class FormBook {
         return all().stream().map(p -> p.name).toList();
     }
 
+    /** Form of the preset with this name, "group:form", or empty. */
+    public static String formOf(String name) {
+        int at = PresetLogic.find(names(), name);
+        String form = at < 0 ? null : all().get(at).form;
+        return form == null ? "" : form;
+    }
+
     static String command(String name) {
         return "/" + ModCommands.FORM + " " + name;
     }

@@ -15,7 +15,7 @@ public final class BodySettings extends Section {
     /** Forms with their own look, for one account. */
     static final int FORMS = 64;
 
-    /** Per account: the look, and the player's own drawing (Drawing, in Base64). */
+    /** Per account: the look, and the designs made by the player (Design, in Base64). */
     @Kept
     public Map<String, BodyLook> bodyLooks = new HashMap<>();
     /** Per account, then per form ("group:form" in small letters): its own look. */
@@ -51,7 +51,7 @@ public final class BodySettings extends Section {
         }
         bodyBefore.values().removeIf(Objects::isNull);
         bodyBefore.values().forEach(BodyLook::clean);
-        bodyDrawings.values().removeIf(text -> points(text) == null);
+        bodyDrawings.values().removeIf(text -> designs(text) == null);
         bodyBeards.values().removeIf(text -> locks(text) == null);
         bodyMuted.values().removeIf(Objects::isNull);
         bodyOthers = clamp(bodyOthers, ALL, NOTHING);
@@ -66,9 +66,8 @@ public final class BodySettings extends Section {
     }
 
     /** Null for a damaged text. */
-    static byte[] points(String text) {
-        byte[] points = bytes(text);
-        return points != null && points.length == Drawing.BYTES ? points : null;
+    static Map<Integer, Design> designs(String text) {
+        return Design.read(bytes(text));
     }
 
     static List<Lock> locks(String text) {

@@ -42,6 +42,11 @@ public final class SellLogic {
         }
     }
 
+    /** Items still to take out of a vault so that the inventory holds as many whole lots as possible. held: already there. */
+    static int missing(int held, int inside, int lot) {
+        return Math.max(0, (held + inside) / lot * lot - held);
+    }
+
     /** 8000000 becomes "8 000 000": the zeros can be counted at a glance. */
     static String format(long price) {
         String digits = Long.toString(price);

@@ -120,6 +120,12 @@ public final class WardrobeList {
         return all;
     }
 
+    /** The item of this weapon skin, empty when the server has not shown its list yet. */
+    static ItemStack weapon(String id) {
+        if (!id.isEmpty()) for (Piece piece : catalog().getOrDefault(WEAPON, List.of())) if (piece.id().equals(id)) return piece.icon();
+        return ItemStack.EMPTY;
+    }
+
     private static boolean catalogued(String id) {
         try {
             return WardrobeApi.entries().containsKey(id);

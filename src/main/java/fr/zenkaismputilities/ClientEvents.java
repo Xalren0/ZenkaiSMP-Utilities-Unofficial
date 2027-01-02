@@ -37,6 +37,7 @@ import fr.zenkaismputilities.form.FormBook;
 import fr.zenkaismputilities.form.FormScreen;
 import fr.zenkaismputilities.form.Forms;
 import fr.zenkaismputilities.hud.Announce;
+import fr.zenkaismputilities.hud.Banner;
 import fr.zenkaismputilities.hud.CharacterMenu;
 import fr.zenkaismputilities.hud.HudLayout;
 import fr.zenkaismputilities.hud.MasteryBar;
@@ -56,8 +57,10 @@ import fr.zenkaismputilities.market.ListingBook;
 import fr.zenkaismputilities.market.MarketButton;
 import fr.zenkaismputilities.market.PriceBook;
 import fr.zenkaismputilities.market.SellEngine;
+import fr.zenkaismputilities.market.VaultSale;
 import fr.zenkaismputilities.menu.ConfigScreen;
 import fr.zenkaismputilities.quality.Quality;
+import fr.zenkaismputilities.remind.Reminders;
 import fr.zenkaismputilities.render.GlowHoles;
 import fr.zenkaismputilities.render.Warm;
 import fr.zenkaismputilities.render.fast.ItemImages;
@@ -65,7 +68,9 @@ import fr.zenkaismputilities.render.fast.KnownFiles;
 import fr.zenkaismputilities.session.Session;
 import fr.zenkaismputilities.session.SleepMode;
 import fr.zenkaismputilities.session.SessionPanel;
+import fr.zenkaismputilities.session.TimerPanels;
 import fr.zenkaismputilities.session.SessionScreen;
+import fr.zenkaismputilities.slot.SlotPlay;
 import fr.zenkaismputilities.spell.SpellPresets;
 import fr.zenkaismputilities.spell.SpellWheel;
 import fr.zenkaismputilities.travel.AutoJoin;
@@ -83,6 +88,7 @@ import fr.zenkaismputilities.ui.Trophies;
 import fr.zenkaismputilities.ui.Ui;
 import fr.zenkaismputilities.wardrobe.Capes;
 import fr.zenkaismputilities.wardrobe.FinerItems;
+import fr.zenkaismputilities.wardrobe.Horns;
 import fr.zenkaismputilities.wardrobe.Looks;
 import fr.zenkaismputilities.wardrobe.Preview;
 import fr.zenkaismputilities.wardrobe.Skins;
@@ -125,10 +131,11 @@ public final class ClientEvents {
             guard("Quality", Quality::tick), guard("Trophies", Trophies::tick), guard("ChatSave", ChatSave::tick), guard("Heart", Heart::tick),
                     guard("UpdateNotice", UpdateNotice::tick),
             guard("FarmMenus", FarmFocus::menus), guard("Bodies", Bodies::tick), guard("Looks", Looks::tick), guard("Skins", Skins::tick), guard("Forms", Forms::tick),
-            guard("Wardrobe", Wardrobe::tick), guard("Warm", Warm::tick), new Guard("ViewLock", ViewLock::tick),
+            guard("Wardrobe", Wardrobe::tick), guard("SlotPlay", SlotPlay::tick), guard("Warm", Warm::tick), new Guard("ViewLock", ViewLock::tick),
             new Guard("Borderless", Borderless::update),
             new Guard("Keys", ModKeys::first), guard("ServerPack", ServerPack::tick), new Guard("AutoJoin", AutoJoin::tick),
             new Guard("SellEngine", SellEngine::tick, () -> SellEngine.stop(failed())),
+            new Guard("VaultSale", VaultSale::tick, VaultSale::stop),
             new Guard("SmeltEngine", SmeltEngine::tick, () -> SmeltEngine.stop(failed())),
             new Guard("BlockEngine", () -> BlockEngine.tick(Minecraft.getInstance()), () -> BlockEngine.stop(failed())),
             new Guard("KeyForge", KeyForge::tick, () -> KeyForge.stop(failed())),
@@ -139,7 +146,7 @@ public final class ClientEvents {
             new Guard("MoneyTrip", () -> MoneyTrip.tick(Minecraft.getInstance()), MoneyTrip::stop),
             new Guard("MentalTimer", () -> MentalTimer.tick(Minecraft.getInstance()), MentalTimer::stop),
             guard("RiftCall", RiftCall::tick), guard("Dungeons", Dungeons::tick), guard("PartyKeep", PartyKeep::tick),
-            guard("RiftTicket", RiftTicket::tick), guard("SenzuBreak", SenzuBreak::tick), guard("SleepMode", SleepMode::tick),
+            guard("RiftTicket", RiftTicket::tick), guard("SenzuBreak", SenzuBreak::tick), guard("Reminders", Reminders::tick), guard("SleepMode", SleepMode::tick),
             guard("LockKey", LockKey::tick), guard("StatMax", StatMax::tick), guard("Follow", Follow::tick), guard("Announce", Announce::tick),
             new Guard("ChatFilter", ChatFilter::tick), guard("Homes", Homes::tick),
             guard("NightKeep", NightKeep::tick), guard("DragonBalls", DragonBalls::tick), guard("HandRefill", HandRefill::tick),
@@ -201,7 +208,9 @@ public final class ClientEvents {
         modBus.addListener(ModKeys::register);
         modBus.addListener(ClientEvents::onReload);
         modBus.addListener(SessionPanel::register);
+        modBus.addListener(TimerPanels::register);
         modBus.addListener(Capes::onModels);
+        modBus.addListener(Horns::onModels);
         modBus.addListener(FinerItems::onModels);
         modBus.addListener(FinerItems::onBaked);
         modBus.addListener(Senzuwarma::onModels);
@@ -226,7 +235,7 @@ public final class ClientEvents {
         MinecraftForge.EVENT_BUS.register(SpellWheel.class);
         MinecraftForge.EVENT_BUS.register(Notices.class);
         MinecraftForge.EVENT_BUS.register(FightAlert.class);
-        MinecraftForge.EVENT_BUS.register(SenzuBreak.class);
+        MinecraftForge.EVENT_BUS.register(Banner.class);
         MinecraftForge.EVENT_BUS.register(SleepMode.class);
         MinecraftForge.EVENT_BUS.register(DragonBalls.class);
         MinecraftForge.EVENT_BUS.register(Heart.class);

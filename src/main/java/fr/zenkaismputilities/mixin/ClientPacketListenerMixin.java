@@ -2,6 +2,7 @@ package fr.zenkaismputilities.mixin;
 
 import fr.zenkaismputilities.wardrobe.WardrobeList;
 import fr.zenkaismputilities.core.Quick;
+import fr.zenkaismputilities.market.Pay;
 import fr.zenkaismputilities.tips.ChatPages;
 import fr.zenkaismputilities.travel.Dungeons;
 import fr.zenkaismputilities.travel.Homes;
@@ -27,8 +28,14 @@ public abstract class ClientPacketListenerMixin {
         if (level != null && level.getEntity(packet.id()) instanceof Player player) Looks.heard(player);
     }
 
-    @Inject(method = "sendCommand", at = @At("HEAD"), require = 0)
+    @Inject(method = "sendCommand", at = @At("HEAD"), require = 0, cancellable = true)
     private void zenkaismp$command(String command, CallbackInfo ci) {
+        String full = Pay.instead(command);
+        if (full != null) {
+            ci.cancel();
+            if (!full.isEmpty()) ((ClientPacketListener) (Object) this).sendCommand(full);
+            return;
+        }
         NightKeep.sent(command);
         Homes.sent(command);
         WardrobeList.sent(command);
@@ -40,6 +47,11 @@ public abstract class ClientPacketListenerMixin {
     private void zenkaismp$clicked(String command, CallbackInfoReturnable<Boolean> cir) {
         if (Quick.clicked(command) || ChatPages.clicked(command)) {
             cir.setReturnValue(true);
+            return;
+        }
+        String full = Pay.instead(command);
+        if (full != null) {
+            cir.setReturnValue(full.isEmpty() || ((ClientPacketListener) (Object) this).sendUnsignedCommand(full));
             return;
         }
         NightKeep.sent(command);

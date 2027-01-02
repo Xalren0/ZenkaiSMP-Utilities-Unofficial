@@ -2,6 +2,7 @@ package fr.zenkaismputilities.body;
 
 import fr.zenkaismputilities.body.Motif.Region;
 import java.util.function.Function;
+import java.util.function.IntFunction;
 
 /** Puts the drawings of a look on a sheet laid out like a skin. Eight points per pixel of the skin: twice as fine as the server's. */
 final class BodyPaint {
@@ -12,8 +13,14 @@ final class BodyPaint {
     private static final double TORSO_FRONT = 8 / 24.0 * 256;
     private static final int INK = 0x1C1A20, FLESH = 0xB4574A;
 
-    /** Ink of a drawing: how much (alpha) and how light it is, from 0 to 255. */
-    record Mask(int w, int h, byte[] alpha, byte[] light) {}
+    /** Inks of the creator, by number, and the first ones of the palettes. A new one goes at the end. */
+    static final int[] COLORS = {0x1C1A20, 0x4A4A52, 0xB4B4BC, 0xF4F4F4, 0x6E1A1A, 0xC62828, 0xE8792B, 0xF2C230, 0x2E7D32, 0x1E88A8, 0x2B4FB8,
+            0x7B3FB0, 0xD65A9A, 0x3A2416, 0x7A4A24, 0xC48A3C};
+    /** In the place of a color: takes away what is under it. */
+    private static final int ERASE = -2;
+
+    /** Ink of a drawing: how much (alpha) and how light it is, from 0 to 255. colors: of each point, or null for a single ink. */
+    record Mask(int w, int h, byte[] alpha, byte[] light, int[] colors) {}
 
     /** One side of a part of the body: its place on the sheet, and its place on the strip. */
     private record Face(int u, int v, int w, int from, int wide) {}
@@ -62,7 +69,7 @@ final class BodyPaint {
     static int[] sheet(BodyLook look, boolean slim, Function<BodyLook.Layer, Mask> masks) {
         int[] out = new int[SIDE * SIDE];
         for (BodyLook.Layer layer : look.layers) {
-            Motif motif = Motif.of(layer.motif);
+            Motif motif = Design.is(layer.motif) ? Motif.DRAWING : Motif.of(layer.motif);
             Mask mask = motif == null ? null : masks.apply(layer);
             if (mask == null) continue;
             paint(out, layer, motif, mask, slim, layer.region(), layer.turn, layer.flip);
@@ -85,7 +92,8 @@ final class BodyPaint {
         double cx = turn / 256.0 * around, cy = tall / 2 + (layer.height - 32) / 32.0 * (tall / 2 + 2);
         double wide = sleeve ? around : width(layer.size), high = sleeve ? 12 * sleeveHeight(layer.size) : wide * mask.h / mask.w;
         double angle = sleeve ? 0 : layer.angle * Math.PI / 16 * (flip ? -1 : 1), cos = Math.cos(angle), sin = Math.sin(angle);
-        int color = layer.color >= 0 ? layer.color : motif.kind == Motif.Kind.SCAR ? FLESH : INK;
+        boolean colored = layer.color < 0 && mask.colors != null;
+        int color = colored ? BodyLook.AUTO : layer.color >= 0 ? layer.color : motif.kind == Motif.Kind.SCAR ? FLESH : INK;
         double strength = 0.25 + 0.75 * layer.ink / 15;
         for (Face face : faces(region, slim)) {
             int w = face.w * FINE, h = region.tall * FINE;
@@ -96,7 +104,7 @@ final class BodyPaint {
                 if (sleeve) sx -= Math.floor(sx);
                 if (sx < 0 || sy < 0 || sx >= 1 || sy >= 1) continue;
                 blend(out, (face.v * FINE + y) * SIDE + face.u * FINE + x, mask, flip ? 1 - sx : sx, sy, sleeve, color, strength,
-                        0.5 * mask.w / (wide * FINE));
+                        0.5 * mask.w / (wide * FINE), 0.5 * mask.w / (wide * FINE));
             }
         }
     }
@@ -105,22 +113,35 @@ final class BodyPaint {
         return 0.5 + size / 16.0;
     }
 
-    /** reach: points of the mask under one point of the sheet, on each side. */
-    private static void blend(int[] out, int at, Mask mask, double sx, double sy, boolean loop, int color, double strength, double reach) {
-        double mx = sx * mask.w - 0.5, my = sy * mask.h - 0.5, r = Math.max(0.5, reach);
-        int x0 = (int) Math.ceil(mx - r - 0.001), x1 = (int) Math.floor(mx + r + 0.001), y0 = (int) Math.ceil(my - r - 0.001),
-                y1 = (int) Math.floor(my + r + 0.001), n = 0, sum = 0, light = 0;
+    /** reach: points of the mask under one point of the sheet, on each side. color: AUTO for the ones of the mask, or ERASE. */
+    private static void blend(int[] out, int at, Mask mask, double sx, double sy, boolean loop, int color, double strength, double reachX,
+            double reachY) {
+        double mx = sx * mask.w - 0.5, my = sy * mask.h - 0.5, rx = Math.max(0.5, reachX), ry = Math.max(0.5, reachY);
+        int x0 = (int) Math.ceil(mx - rx - 0.001), x1 = (int) Math.floor(mx + rx + 0.001), y0 = (int) Math.ceil(my - ry - 0.001),
+                y1 = (int) Math.floor(my + ry + 0.001), n = 0, sum = 0, light = 0, red = 0, green = 0, blue = 0;
         for (int j = y0; j <= y1; j++) for (int i = x0; i <= x1; i++) {
             n++;
             int x = loop ? Math.floorMod(i, mask.w) : i;
             if (x < 0 || j < 0 || x >= mask.w || j >= mask.h) continue;
             int a = mask.alpha[j * mask.w + x] & 255;
+            if (a == 0) continue;
             sum += a;
+            if (color == BodyLook.AUTO) {
+                int rgb = mask.colors[j * mask.w + x];
+                red += a * (rgb >> 16 & 255);
+                green += a * (rgb >> 8 & 255);
+                blue += a * (rgb & 255);
+            }
             light += a * (mask.light[j * mask.w + x] & 255);
         }
         if (sum == 0 || n == 0) return;
         double a = sum / (255.0 * n) * strength, l = light / (255.0 * sum);
         int under = out[at], ua = under >>> 24;
+        if (color == ERASE) {
+            out[at] = (int) Math.round(ua * (1 - a)) << 24 | under & 0xFFFFFF;
+            return;
+        }
+        if (color == BodyLook.AUTO) color = red / sum << 16 | green / sum << 8 | blue / sum;
         double ub = ua / 255.0 * (1 - a), all = a + ub;
         int argb = (int) Math.round(all * 255) << 24;
         for (int shift = 0; shift <= 16; shift += 8)
@@ -154,22 +175,33 @@ final class BodyPaint {
         return out;
     }
 
-    /** Player's drawing: smooth edges instead of 32 large squares. */
-    static Mask drawing(byte[] points) {
-        int k = 4, side = Drawing.SIDE * k;
-        byte[] alpha = new byte[side * side], light = new byte[side * side];
-        java.util.Arrays.fill(light, (byte) 255);
-        for (int y = 0; y < side; y++) for (int x = 0; x < side; x++) {
-            double px = (x + 0.5) / k - 0.5, py = (y + 0.5) / k - 0.5, sum = 0, weight = 0;
-            for (int j = -1; j <= 2; j++) for (int i = -1; i <= 2; i++) {
-                int ix = (int) Math.floor(px) + i, iy = (int) Math.floor(py) + j;
-                double d = (px - ix) * (px - ix) + (py - iy) * (py - iy), w = Math.exp(-d * 1.9);
-                weight += w;
-                if (ix >= 0 && iy >= 0 && ix < Drawing.SIDE && iy < Drawing.SIDE && Drawing.get(points, ix, iy)) sum += w;
+    /** The design of a player, ARGB, side x side points. shapes: image of each shape, null for one of a later version. */
+    static int[] design(Design design, int side, IntFunction<Mask> shapes) {
+        int[] out = new int[side * side];
+        for (Design.Piece piece : design.pieces) {
+            Mask mask = Shape.known(piece.shape) ? shapes.apply(piece.shape) : null;
+            if (mask == null) continue;
+            double wide = piece.width(), tall = piece.height(), cx = piece.centerX(), cy = piece.centerY(), cos = Math.cos(piece.turn()),
+                    sin = Math.sin(piece.turn()), far = Math.hypot(wide, tall) / 2, reachX = 0.5 * mask.w / (wide * side), reachY = 0.5 * mask.h / (tall * side);
+            int color = piece.color == Design.ERASER ? ERASE : Design.rgb(piece.color);
+            for (Design.Copy copy : Design.copies(piece)) for (int y = 0; y < side; y++) for (int x = 0; x < side; x++) {
+                double px = (x + 0.5) / side, py = (y + 0.5) / side, dx = copy.x(px, py) - cx, dy = copy.y(px, py) - cy;
+                if (Math.abs(dx) > far || Math.abs(dy) > far) continue;
+                double sx = (dx * cos + dy * sin) / wide + 0.5, sy = (dy * cos - dx * sin) / tall + 0.5;
+                if (sx < 0 || sy < 0 || sx >= 1 || sy >= 1) continue;
+                blend(out, y * side + x, mask, piece.flip ? 1 - sx : sx, sy, false, color, 1, reachX, reachY);
             }
-            double v = (sum / weight - 0.38) / 0.16;
-            alpha[y * side + x] = (byte) Math.round(Math.max(0, Math.min(1, v)) * 255);
         }
-        return new Mask(side, side, alpha, light);
+        return out;
+    }
+
+    /** The same one as the ink of a tattoo. */
+    static Mask mask(Design design, IntFunction<Mask> shapes) {
+        int side = 192;
+        int[] argb = design(design, side, shapes);
+        byte[] alpha = new byte[argb.length], light = new byte[argb.length];
+        java.util.Arrays.fill(light, (byte) 255);
+        for (int i = 0; i < argb.length; i++) alpha[i] = (byte) (argb[i] >>> 24);
+        return new Mask(side, side, alpha, light, argb);
     }
 }

@@ -17,6 +17,8 @@ final class WeaponFit {
     /** Middle of the length and width; back side for the thickness. */
     final double[] rest = new double[3];
     final double length, thick, heavy;
+    /** What sticks out of the flat on each side, like a guard: inner face, then outer face. */
+    final double inner, outer;
     final boolean headUp;
 
     /** points: x, y, z in a row, the hand at the origin; weights: the surface of each one. */
@@ -50,6 +52,9 @@ final class WeaponFit {
         out = new double[]{side[2], 0, -side[0]};
         double[] wide = range(points, weights, across, 0), flat = range(points, weights, out, EDGE);
         thick = flat[1] - flat[0];
+        double[] whole = range(points, weights, out, 0);
+        inner = flat[0] - whole[0];
+        outer = whole[1] - flat[1];
         for (int i = 0; i < 3; i++) rest[i] = along[i] * (tall[0] + tall[1]) / 2
                 + across[i] * (headUp ? 0 : (wide[0] + wide[1]) / 2) + out[i] * flat[0];
     }

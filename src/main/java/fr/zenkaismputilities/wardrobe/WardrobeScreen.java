@@ -6,12 +6,12 @@ import fr.zenkaismputilities.camera.PhotoScreen;
 import fr.zenkaismputilities.body.Bodies;
 import fr.zenkaismputilities.core.L;
 import fr.zenkaismputilities.core.Settings;
+import fr.zenkaismputilities.market.GridScreen;
 import fr.zenkaismputilities.market.Market;
 import fr.zenkaismputilities.ui.Mannequin;
 import fr.zenkaismputilities.ui.Sfx;
 import fr.zenkaismputilities.ui.Theme;
 import fr.zenkaismputilities.ui.Ui;
-import fr.zenkaismputilities.ui.ZScreen;
 import fr.zenkaismputilities.wheel.WheelSettings;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -31,7 +31,7 @@ import net.minecraft.world.item.Items;
  * Wardrobe of the Skins tab: preview the server's armour and cosmetics on the character, and keep presets. The preview stays in Preview;
  * only "Wear" and "Apply" ask the server for something (Wardrobe).
  */
-public final class WardrobeScreen extends ZScreen {
+public final class WardrobeScreen extends GridScreen {
     private static final int HEAD = 20, FOOT = 24, CARD_H = 50, GAP = 5, SIDE = 150;
     private static final String PRESETS = "presets";
     private static final String[] TABS = {WardrobeList.ARMOR, PresetLogic.HEAD, PresetLogic.BACK, PresetLogic.SHOULDER, PresetLogic.HALO,
@@ -60,10 +60,9 @@ public final class WardrobeScreen extends ZScreen {
     private WardrobeSettings.SkinPreset preset;
     private boolean sure, leaving;
 
-    private int x, y, w, h, gridX, gridY, gridW, gridH, columns, cardW, sideX, sideY, sideH, buttonsLeft;
-    private float scroll, target, turn = 20, turnTo = 20, zoom = 1;
-    private boolean dragging, turning;
-    private long last = System.nanoTime();
+    private int sideX, sideY, sideH, buttonsLeft;
+    private float turn = 20, turnTo = 20, zoom = 1;
+    private boolean turning;
     private EditBox box;
 
     public WardrobeScreen(Screen parent) {
@@ -468,7 +467,8 @@ public final class WardrobeScreen extends ZScreen {
 
     // ------------------------------------------------------------------ mouse
 
-    private int maxScroll() {
+    @Override
+    protected int maxScroll() {
         if (columns < 1) return 0;
         int rows = (count() + columns - 1) / columns;
         return Math.max(0, rows * (CARD_H + GAP) - GAP - gridH);
@@ -493,23 +493,13 @@ public final class WardrobeScreen extends ZScreen {
         return mx >= sideX && mx < sideX + SIDE && my >= sideY && my < sideY + sideH;
     }
 
-    private void dragTo(double my) {
-        int thumb = Math.max(12, gridH * gridH / (gridH + maxScroll()));
-        double part = (my - gridY - thumb / 2.0) / Math.max(1, gridH - thumb);
-        target = scroll = (float) (Math.max(0, Math.min(1, part)) * maxScroll());
-    }
-
     @Override
     public boolean mouseClicked(double mx, double my, int button) {
         if (super.mouseClicked(mx, my, button)) return true;
         setFocused(null);
         if (button != 0) return false;
         if (onCharacter(mx, my)) return turning = true;
-        if (maxScroll() > 0 && mx >= gridX + gridW - 7 && mx < gridX + gridW + 2 && my >= gridY && my < gridY + gridH) {
-            dragging = true;
-            dragTo(my);
-            return true;
-        }
+        if (grab(mx, my)) return true;
         int i = cardAt(mx, my);
         if (i < 0) return false;
         Sfx.click();
@@ -527,21 +517,19 @@ public final class WardrobeScreen extends ZScreen {
             turnTo = turn -= (float) dx * 1.5f;
             return true;
         }
-        if (!dragging) return super.mouseDragged(mx, my, button, dx, dy);
-        dragTo(my);
-        return true;
+        return super.mouseDragged(mx, my, button, dx, dy);
     }
 
     @Override
     public boolean mouseReleased(double mx, double my, int button) {
-        dragging = turning = false;
+        turning = false;
         return super.mouseReleased(mx, my, button);
     }
 
     @Override
     public boolean mouseScrolled(double mx, double my, double scrollX, double scrollY) {
-        if (onCharacter(mx, my)) zoom = Math.max(0.6f, Math.min(2.5f, zoom + (float) scrollY * 0.12f));
-        else target = Math.max(0, Math.min(maxScroll(), target - (float) scrollY * 38));
+        if (!onCharacter(mx, my)) return super.mouseScrolled(mx, my, scrollX, scrollY);
+        zoom = Math.max(0.6f, Math.min(2.5f, zoom + (float) scrollY * 0.12f));
         return true;
     }
 
@@ -578,12 +566,8 @@ public final class WardrobeScreen extends ZScreen {
 
     @Override
     public void renderBackground(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
-        long now = System.nanoTime();
-        float dt = Math.min(0.1f, (now - last) / 1.0e9f);
-        last = now;
         target = Math.max(0, Math.min(maxScroll(), target));
-        scroll += (target - scroll) * Math.min(1f, dt * 18f);
-        if (Math.abs(target - scroll) < 0.5f) scroll = target;
+        float dt = glide();
         turn += (turnTo - turn) * Math.min(1f, dt * 7f);
 
         backdrop(g);
@@ -631,13 +615,7 @@ public final class WardrobeScreen extends ZScreen {
             else card(g, shown.get(i), cardX(i), cardY(i), i == hover);
         }
         g.disableScissor();
-        int max = maxScroll();
-        if (max > 0) {
-            int thumb = Math.max(12, gridH * gridH / (gridH + max)), bx = gridX + gridW - 6;
-            int ty = gridY + Math.round((gridH - thumb) * Math.min(1f, scroll / max));
-            g.fill(bx, gridY, bx + 6, gridY + gridH, 0x78000000 | Market.LINE & 0xFFFFFF);
-            g.fill(bx, ty, bx + 6, ty + thumb, Market.THUMB);
-        }
+        bar(g);
     }
 
     private void frameCard(GuiGraphics g, int cx, int cy, boolean on, boolean hover) {

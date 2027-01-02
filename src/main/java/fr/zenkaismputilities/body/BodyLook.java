@@ -3,6 +3,8 @@ package fr.zenkaismputilities.body;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Set;
+import java.util.TreeSet;
 
 /** What a player wears on their skin: tattoos and scars, beard, moustache. Kept in the settings, and sent in a few bytes. */
 public final class BodyLook {
@@ -29,6 +31,14 @@ public final class BodyLook {
             both = motif == Motif.WHISKERS || motif == Motif.WAR_PAINT || motif == Motif.FANG_MARK;
         }
 
+        /** A design of the player. */
+        Layer(int slot) {
+            this(Motif.DRAWING);
+            motif = Design.FIRST + slot;
+            // On the chest, where its owner sees it.
+            turn = 85;
+        }
+
         Motif.Region region() {
             return Motif.Region.values()[region];
         }
@@ -53,6 +63,8 @@ public final class BodyLook {
     public int beard, moustache, length = 7, volume = 7, beardColor = AUTO;
     /** Percent of the usual height, width and width of the shoulders: only what is seen. */
     public int tall = 100, wide = 100, shoulders = 100;
+    /** Where the weapon is carried once put away (WeaponPlace); 0: where the server puts it. */
+    public int weapon;
     /** The tattoo chosen at the server is not drawn. */
     public boolean hideServer;
     /** The drawings are kept but not shown. */
@@ -60,7 +72,7 @@ public final class BodyLook {
 
     /** Nothing to draw and nothing to say. */
     boolean plain() {
-        return layers.isEmpty() && beard == 0 && moustache == 0 && !hideServer && usual(tall, wide, shoulders);
+        return layers.isEmpty() && beard == 0 && moustache == 0 && !hideServer && weapon == 0 && usual(tall, wide, shoulders);
     }
 
     private static boolean usual(int... percents) {
@@ -68,9 +80,11 @@ public final class BodyLook {
         return true;
     }
 
-    boolean draws() {
-        for (Layer layer : layers) if (layer.motif == Motif.DRAWING.ordinal()) return true;
-        return false;
+    /** Slots of the designs made by the player that are on this look. */
+    Set<Integer> designs() {
+        Set<Integer> slots = new TreeSet<>();
+        for (Layer layer : layers) if (Design.is(layer.motif)) slots.add(layer.motif - Design.FIRST);
+        return slots;
     }
 
     boolean same(BodyLook other) {
@@ -103,6 +117,7 @@ public final class BodyLook {
         tall = Math.max(SMALL, Math.min(LARGE, tall));
         wide = Math.max(SMALL, Math.min(LARGE, wide));
         shoulders = Math.max(SMALL, Math.min(LARGE, shoulders));
+        weapon = bound(weapon, WeaponPlace.COUNT - 1);
         return this;
     }
 
@@ -127,7 +142,17 @@ public final class BodyLook {
 
     // ------------------------------------------------------------------ in bytes
 
+    /** To keep. What came after the 3.1 is at the end, and only when it is used. */
     byte[] bytes() {
+        byte[] said = said();
+        if (weapon == 0) return said;
+        byte[] out = Arrays.copyOf(said, said.length + 1);
+        out[said.length] = (byte) weapon;
+        return out;
+    }
+
+    /** As the 3.1 reads it: the rest is said in another message (Bodies). */
+    byte[] said() {
         clean();
         byte[] out = new byte[HEAD + layers.size() * LAYER];
         out[0] = (byte) ((hideServer ? 16 : 0) | (hideOwn ? 32 : 0) | layers.size());
@@ -157,8 +182,10 @@ public final class BodyLook {
     static BodyLook read(byte[] in) {
         if (in == null || in.length < HEAD) return null;
         int count = in[0] & 15;
-        if (count > LAYERS || in.length != HEAD + count * LAYER) return null;
+        int end = HEAD + count * LAYER;
+        if (count > LAYERS || in.length != end && in.length != end + 1) return null;
         BodyLook look = new BodyLook();
+        if (in.length > end) look.weapon = in[end];
         look.hideServer = (in[0] & 16) != 0;
         look.hideOwn = (in[0] & 32) != 0;
         look.beard = (in[1] & 255) >> 4;

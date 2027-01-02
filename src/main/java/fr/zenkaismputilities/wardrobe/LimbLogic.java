@@ -11,7 +11,7 @@ public final class LimbLogic {
     private static final int[] POWER = {1, 3, 9, 27};
     public static final int VALUES = 81;
 
-    static int limb(String bone) {
+    public static int limb(String bone) {
         return switch (bone) {
             case "right_arm" -> RIGHT_ARM;
             case "left_arm" -> LEFT_ARM;
@@ -30,13 +30,13 @@ public final class LimbLogic {
     }
 
     /** Vertex: x, y, z, u, v. */
-    static final int SIZE = 5;
+    public static final int SIZE = 5;
 
     /**
      * Keeps from a four-vertex face what is above the cut. above: height of each vertex relative to it. Returns zero, one or two faces of
      * four vertices.
      */
-    static float[] clip(float[] points, int from, float[] above) {
+    public static float[] clip(float[] points, int from, float[] above) {
         float[] kept = new float[SIZE * 6];
         int n = 0;
         for (int i = 0; i < 4; i++) {

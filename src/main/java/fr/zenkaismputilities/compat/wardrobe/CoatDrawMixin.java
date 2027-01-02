@@ -2,6 +2,7 @@ package fr.zenkaismputilities.compat.wardrobe;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import fr.zenkaismputilities.emote.Bends;
 import fr.zenkaismputilities.wardrobe.Coat;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -25,6 +26,6 @@ public abstract class CoatDrawMixin {
             target = "Lcom/mojang/blaze3d/vertex/VertexConsumer;putBulkData(Lcom/mojang/blaze3d/vertex/PoseStack$Pose;Lnet/minecraft/client/renderer/block/model/BakedQuad;FFFFIIZ)V"))
     private static void zenkaismp$face(VertexConsumer to, PoseStack.Pose pose, BakedQuad quad, float r, float g, float b, float a,
             int light, int overlay, boolean colored) {
-        if (!Coat.hides(quad.getVertices())) to.putBulkData(pose, quad, r, g, b, a, light, overlay, colored);
+        if (!Coat.hides(quad.getVertices())) Bends.coat(pose, to).putBulkData(pose, quad, r, g, b, a, light, overlay, colored);
     }
 }

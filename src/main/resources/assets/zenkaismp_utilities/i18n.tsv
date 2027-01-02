@@ -130,7 +130,6 @@ Character	Personnage	Personaje	Personagem
 Take photo	Prendre la photo	Hacer foto	Tirar foto
 Hide panel (H)	Cacher (H)	Ocultar panel (H)	Ocultar painel (H)
 Quit	Quitter	Salir	Sair
-Photo	Photo	Foto	Foto
 Drag to look, move keys to fly	Glisser : regarder, touches : voler	Arrastra para mirar, teclas para volar	Arraste para olhar, teclas para voar
 Wheel: FOV   F2: photo	Molette : FOV   F2 : photo	Rueda: FOV   F2: foto	Rolagem: FOV   F2: foto
 The next stack comes to your hand	Le stack suivant arrive dans ta main	El siguiente stack llega a tu mano	O próximo stack vem para a sua mão
@@ -1318,7 +1317,6 @@ Preview outfit in photo mode	Tenue d'aperçu en mode photo	Ropa de prueba en mod
 Your character wears what you tried on, in the world. Press C to walk with it. Only you see it.	Ton personnage porte ce que tu as essayé, dans le monde. Appuie sur C pour marcher avec. Toi seul la vois.	Tu personaje lleva lo que probaste, en el mundo. Pulsa C para caminar con ello. Solo tú lo ves.	Seu personagem usa o que você experimentou, no mundo. Aperte C para andar com ela. Só você vê.
 Preview outfit	Tenue d'aperçu	Ropa de prueba	Roupa de prévia
 Worn	Porté	Puesto	Em uso
-Off	Non	No	Não
 Your character wears the outfit you tried on. Only you see it, until you leave this mode.	Ton personnage porte la tenue que tu as essayée. Toi seul la vois, jusqu'à la sortie de ce mode.	Tu personaje lleva la ropa que probaste. Solo tú la ves, hasta salir de este modo.	Seu personagem usa a roupa que você experimentou. Só você vê, até sair deste modo.
 Choose the outfit	Choisir la tenue	Elegir la ropa	Escolher a roupa
 Instead of Beerus	Au lieu de Beerus	En vez de Beerus	No lugar do Beerus
@@ -2426,13 +2424,10 @@ Point at an emote	Survole une émote	Pasa por un emote	Passe por um emote
 Emotes and attacks of the server. The attacks are only images: nobody is hit.	Émotes et attaques du serveur. Les attaques ne sont que des images : personne n'est touché.	Emotes y ataques del servidor. Los ataques son solo imágenes: nadie recibe daño.	Emotes e ataques do servidor. Os ataques são só imagens: ninguém é atingido.
 Moment	Moment	Momento	Momento
 Drag to choose the exact moment of the emote. Time stops by itself.	Glisse pour choisir le moment exact de l'émote. Le temps s'arrête tout seul.	Desliza para elegir el momento exacto del emote. El tiempo se detiene solo.	Arraste para escolher o momento exato do emote. O tempo para sozinho.
-Time	Temps	Tiempo	Tempo
-Running	En marche	En marcha	Correndo
 Stops players, monsters, particles and emotes on your screen. The server goes on.	Arrête joueurs, monstres, particules et émotes sur ton écran. Le serveur, lui, continue.	Detiene jugadores, monstruos, partículas y emotes en tu pantalla. El servidor sigue.	Para jogadores, monstros, partículas e emotes na sua tela. O servidor continua.
 Hour	Heure	Hora	Hora
 Server	Serveur	Servidor	Servidor
 All the way to the left: the hour of the server.	Tout à gauche : l'heure du serveur.	Todo a la izquierda: la hora del servidor.	Todo à esquerda: a hora do servidor.
-Weather	Météo	Clima	Clima
 Clear	Beau temps	Despejado	Limpo
 Rain	Pluie	Lluvia	Chuva
 Storm	Orage	Tormenta	Tempestade
@@ -2461,7 +2456,6 @@ Sneak	S'accroupir	Agacharse	Agachar
 Ends an emote that goes on, like sitting.	Arrête une émote qui dure, comme s'asseoir.	Termina un emote que dura, como sentarse.	Encerra um emote contínuo, como sentar.
 The scene of photo mode	La scène du mode photo	La escena del modo foto	A cena do modo foto
 Stop time, choose the hour and the weather, add cherry petals, embers or floating stones. Strike the pose of an attack, like Dragon Fist or Final Explosion, and stop it at the exact moment. Only on your screen.	Arrête le temps, choisis l'heure et la météo, ajoute des pétales de cerisier, des braises ou des pierres flottantes. Prends la pose d'une attaque, comme Dragon Fist ou Final Explosion, et arrête-la au moment exact. Sur ton écran seulement.	Detén el tiempo, elige la hora y el clima, añade pétalos de cerezo, brasas o piedras flotantes. Haz la pose de un ataque, como Dragon Fist o Final Explosion, y detenlo en el momento exacto. Solo en tu pantalla.	Pare o tempo, escolha a hora e o clima, adicione pétalas de cerejeira, brasas ou pedras flutuantes. Faça a pose de um ataque, como Dragon Fist ou Final Explosion, e pare no momento exato. Só na sua tela.
-Left panel: emotes, time, hour, weather and effects.	Panneau de gauche : émotes, temps, heure, météo et effets.	Panel izquierdo: emotes, tiempo, hora, clima y efectos.	Painel esquerdo: emotes, tempo, hora, clima e efeitos.
 Tattoos and beard	Tatouages et barbe	Tatuajes y barba	Tatuagens e barba
 Scars, tattoos, beard, height, shoulders	Cicatrices, tatouages, barbe, taille, épaules	Cicatrices, tatuajes, barba, altura, hombros	Cicatrizes, tatuagens, barba, altura, ombros
 Tattoos, scars, beard and moustache for your character, with their place, size and color. Players who have the 3.1 see them. Also: /zmpubody.	Tatouages, cicatrices, barbe et moustache pour ton personnage, avec leur place, leur taille et leur couleur. Les joueurs qui ont la 3.1 les voient. Aussi : /zmpubody.	Tatuajes, cicatrices, barba y bigote para tu personaje, con su lugar, tamaño y color. Los jugadores que tienen la 3.1 los ven. También: /zmpubody.	Tatuagens, cicatrizes, barba e bigode para o seu personagem, com lugar, tamanho e cor. Os jogadores que têm a 3.1 veem. Também: /zmpubody.
@@ -2572,7 +2566,6 @@ Catch your breath	Reprendre son souffle	Recuperar el aliento	Recuperar o fôlego
 Animations of the server, as images only: no TP, no ki, no effect.	Animations du serveur, en image seulement : ni TP, ni ki, ni effet.	Animaciones del servidor, solo como imagen: sin TP, sin ki, sin efecto.	Animações do servidor, só como imagem: sem TP, sem ki, sem efeito.
 Tattoos	Tatouages	Tatuajes	Tatuagens
 Beard	Barbe	Barba	Barba
-Height and width	Taille	Tamaño	Tamanho
 Width	Corpulence	Anchura	Largura
 Usual size	Taille normale	Tamaño normal	Tamanho normal
 Only what is seen: reach, hits and speed stay the same.	Seulement ce qui se voit : portée, coups et vitesse ne changent pas.	Solo lo que se ve: alcance, golpes y velocidad no cambian.	Só o que se vê: alcance, golpes e velocidade não mudam.
@@ -2588,7 +2581,7 @@ Lounge	Détente	Relajado	Relaxado
 Normal	Normale	Normal	Normal
 Base pose	Pose de base	Pose base	Pose base
 Beast stance	Posture bestiale	Postura bestial	Postura bestial
-How you stand when you do nothing. It stops as soon as you move, fly or fight, and comes back by itself.	Ta façon de te tenir quand tu ne fais rien. Elle s'arrête dès que tu bouges, voles ou te bats, et revient toute seule.	Cómo te quedas cuando no haces nada. Se detiene en cuanto te mueves, vuelas o luchas, y vuelve sola.	Como você fica quando não faz nada. Ela para assim que você se move, voa ou luta, e volta sozinha.
+How you stand when you do nothing. It works in flight too. It stops as soon as you move or fight, and comes back by itself.	Ta façon de te tenir quand tu ne fais rien. Elle marche aussi en vol. Elle s'arrête dès que tu bouges ou te bats, et revient toute seule.	Cómo te quedas cuando no haces nada. También funciona en vuelo. Se detiene en cuanto te mueves o luchas, y vuelve sola.	Como você fica quando não faz nada. Também funciona em voo. Para assim que você se move ou luta, e volta sozinha.
 Its own look	Son apparence	Su apariencia	Aparência própria
 Give it this look	Lui donner cette apparence	Darle esta apariencia	Dar esta aparência
 Remove its look	Retirer son apparence	Quitar su apariencia	Remover a aparência
@@ -2596,3 +2589,241 @@ Previous look	Apparence d'avant	Apariencia anterior	Aparência anterior
 Choose a form or a preset above, then change its tattoos, its beard and its size in the other tabs. This button gives it the look shown here.	Choisis une forme ou un préset au-dessus, puis change ses tatouages, sa barbe et sa taille dans les autres onglets. Ce bouton lui donne l'apparence affichée ici.	Elige una forma o un ajuste arriba y luego cambia sus tatuajes, su barba y su tamaño en las otras pestañas. Este botón le da la apariencia que se ve aquí.	Escolha uma forma ou um conjunto acima e mude as tatuagens, a barba e o tamanho nas outras abas. Este botão dá a ele a aparência mostrada aqui.
 A form without a look of its own takes the one of the base form. A preset without one changes nothing.	Une forme sans apparence à elle prend celle de la forme de base. Un préset sans apparence ne change rien.	Una forma sin apariencia propia usa la de la forma base. Un ajuste sin apariencia no cambia nada.	Uma forma sem aparência própria usa a da forma base. Um conjunto sem aparência não muda nada.
 *Hakaishin*: your ^arm^ shows again in _first person_.	*Hakaishin* : ton ^bras^ s'affiche de nouveau en _première personne_.	*Hakaishin*: tu ^brazo^ se ve de nuevo en _primera persona_.	*Hakaishin*: seu ^braço^ aparece de novo em _primeira pessoa_.
+/pay not sent: this amount is not clear. Write 10m, 1.5b or the whole number.	/pay non envoyé : ce montant n'est pas clair. Écris 10m, 1.5b ou le nombre entier.	/pay no enviado: esta cantidad no está clara. Escribe 10m, 1.5b o el número entero.	/pay não enviado: este valor não está claro. Escreva 10m, 1.5b ou o número inteiro.
+Short amounts in /pay	Montants courts dans /pay	Cantidades cortas en /pay	Valores curtos no /pay
+You write /pay Name 1.5b, the server receives the whole number: 1500000000. k, m, b and t work. An amount that is not clear is not sent.	Tu écris /pay Pseudo 1.5b, le serveur reçoit le nombre entier : 1500000000. k, m, b et t marchent. Un montant qui n'est pas clair n'est pas envoyé.	Escribes /pay Nombre 1.5b, el servidor recibe el número entero: 1500000000. Funcionan k, m, b y t. Una cantidad que no está clara no se envía.	Você escreve /pay Nome 1.5b, o servidor recebe o número inteiro: 1500000000. k, m, b e t funcionam. Um valor que não está claro não é enviado.
+10m, 1.5b: written in full for you	10m, 1.5b : écrits en entier pour toi	10m, 1.5b: escritos enteros por ti	10m, 1.5b: escritos por inteiro para você
+Write /pay Name 10m or 1.5b: the server receives the whole number. An amount that is not clear is not sent.	Écris /pay Pseudo 10m ou 1.5b : le serveur reçoit le nombre entier. Un montant qui n'est pas clair n'est pas envoyé.	Escribe /pay Nombre 10m o 1.5b: el servidor recibe el número entero. Una cantidad que no está clara no se envía.	Escreva /pay Nome 10m ou 1.5b: o servidor recebe o número inteiro. Um valor que não está claro não é enviado.
+Horns without the circlet	Cornes sans le cerclet	Cuernos sin la diadema	Chifres sem a tiara
+With the Darkness Crown: only the two horns and their red light stay. Players who have the 3.2 see it.	Avec la Darkness Crown : il ne reste que les deux cornes et leur lumière rouge. Les joueurs qui ont la 3.2 le voient.	Con la Darkness Crown: solo quedan los dos cuernos y su luz roja. Los jugadores que tienen la 3.2 lo ven.	Com a Darkness Crown: só ficam os dois chifres e a luz vermelha deles. Os jogadores que têm a 3.2 veem.
+With the Darkness Crown	Avec la Darkness Crown	Con la Darkness Crown	Com a Darkness Crown
+Darkness Crown: keep only the two horns and their red light. Players who have the 3.2 see it. Menu > My style.	Darkness Crown : garde seulement les deux cornes et leur lumière rouge. Les joueurs qui ont la 3.2 le voient. Menu > Mon style.	Darkness Crown: quédate solo con los dos cuernos y su luz roja. Los jugadores que tienen la 3.2 lo ven. Menú > Mi estilo.	Darkness Crown: fique só com os dois chifres e a luz vermelha deles. Os jogadores que têm a 3.2 veem. Menu > Meu estilo.
+Timer: %s	Minuteur : %s	Temporizador: %s	Cronômetro: %s
+Turn it on in the dashboard options.	S'active dans les options du tableau de bord.	Se activa en las opciones del panel.	Ative nas opções do painel.
+A small panel of its own on your screen, with the time left. The interface editor moves each one.	Un petit panneau à lui sur ton écran, avec le temps restant. L'éditeur d'interface déplace chacun d'eux.	Un pequeño panel propio en tu pantalla, con el tiempo restante. El editor de interfaz mueve cada uno.	Um pequeno painel só dele na sua tela, com o tempo restante. O editor de interface move cada um.
+One timer per activity	Un minuteur par activité	Un temporizador por actividad	Um cronômetro por atividade
+Money Tournament, time rift, Mental Training, Christmas, Dragon Balls: a small panel each, where you want it. Menu > Adventure > Dashboard.	Money Tournament, timerift, Mental Training, Noël, Dragon Balls : un petit panneau chacun, où tu veux. Menu > Aventure > Tableau de bord.	Money Tournament, grieta temporal, Mental Training, Navidad, Dragon Balls: un pequeño panel para cada uno, donde quieras. Menú > Aventura > Panel.	Money Tournament, fenda temporal, Mental Training, Natal, Dragon Balls: um pequeno painel para cada um, onde quiser. Menu > Aventura > Painel.
+Taking your items out of the vaults...	Je sors tes objets des vaults...	Sacando tus objetos de los vaults...	Tirando seus itens dos vaults...
+Not now: free two inventory slots, and wait for the end of the other actions.	Pas maintenant : libère deux cases d'inventaire et attends la fin des autres actions.	Ahora no: libera dos huecos del inventario y espera el final de las otras acciones.	Agora não: libere dois espaços do inventário e espere o fim das outras ações.
+No whole lot of your saved items in your vaults.	Aucun lot entier de tes objets enregistrés dans tes vaults.	Ningún lote entero de tus objetos guardados en tus vaults.	Nenhum lote inteiro dos seus itens salvos nos seus vaults.
+From your vaults: %s lots sold	Depuis tes vaults : %s lots vendus	Desde tus vaults: %s lotes vendidos	Dos seus vaults: %s lotes vendidos
+Sell my vaults	Vendre mes vaults	Vender mis vaults	Vender meus vaults
+Takes your saved items out of your vaults and sells them, lot after lot, at your prices. With an item chosen: only this one. The vaults you left out are not opened. Keep this menu open.	Sort tes objets enregistrés de tes vaults et les vend, lot après lot, à tes prix. Avec un objet choisi : seulement lui. Les vaults que tu as exclus ne sont pas ouverts. Garde ce menu ouvert.	Saca tus objetos guardados de tus vaults y los vende, lote tras lote, a tus precios. Con un objeto elegido: solo ese. Los vaults que excluiste no se abren. Deja este menú abierto.	Tira seus itens salvos dos vaults e os vende, lote após lote, pelos seus preços. Com um item escolhido: só ele. Os vaults que você excluiu não são abertos. Deixe este menu aberto.
+In the sell menu, one button takes your saved items out of your vaults and sells them, lot after lot, at your prices. Keep the menu open.	Dans le menu de vente, un bouton sort tes objets enregistrés de tes vaults et les vend, lot après lot, à tes prix. Garde le menu ouvert.	En el menú de venta, un botón saca tus objetos guardados de tus vaults y los vende, lote tras lote, a tus precios. Deja el menú abierto.	No menu de venda, um botão tira seus itens salvos dos vaults e os vende, lote após lote, pelos seus preços. Deixe o menu aberto.
+Time rift	Timerift	Grieta temporal	Fenda temporal
+Tattoo creator	Créateur de tatouages	Creador de tatuajes	Criador de tatuagens
+Lay shapes, letters and drawings on your skin, repeat them around the middle, and wear your own tattoo. Surprise! makes one for you, any color with the sliders, zoom with the wheel, and a short code gives yours to a friend. Players who have the 3.2 see it. /zmpubody, then the + in the list.	Pose des formes, des lettres et des dessins sur ta peau, répète-les autour du milieu, et porte ton propre tatouage. Surprise ! en fait un pour toi, toutes les couleurs avec les curseurs, le zoom avec la molette, et un petit code donne le tien à un ami. Les joueurs qui ont la 3.2 le voient. /zmpubody, puis le + dans la liste.	Pon formas, letras y dibujos en tu piel, repítelos alrededor del centro y lleva tu propio tatuaje. ¡Sorpresa! hace uno por ti, cualquier color con las barras, zoom con la rueda, y un código corto da el tuyo a un amigo. Los jugadores que tienen la 3.2 lo ven. /zmpubody, luego el + de la lista.	Coloque formas, letras e desenhos na sua pele, repita em volta do centro e use sua própria tatuagem. Surpresa! faz uma para você, qualquer cor com as barras, zoom com a roda, e um código curto passa a sua para um amigo. Os jogadores que têm a 3.2 veem. /zmpubody, depois o + da lista.
+Beard creator	Créateur de barbe	Creador de barba	Criador de barba
+Take a lock of the beard or the moustache with the mouse, and move it, bend it or make it longer. Players who have the mod see it. /zmpubody, then Beard.	Prends une mèche de la barbe ou de la moustache avec la souris, et déplace-la, courbe-la ou allonge-la. Les joueurs qui ont le mod la voient. /zmpubody, puis Barbe.	Toma un mechón de la barba o del bigote con el ratón y muévelo, dóblalo o alárgalo. Los jugadores que tienen el mod lo ven. /zmpubody, luego Barba.	Pegue uma mecha da barba ou do bigode com o mouse e mova, curve ou alongue. Os jogadores que têm o mod veem. /zmpubody, depois Barba.
+Disc	Disque	Disco	Disco
+Ring	Anneau	Anillo	Anel
+Square	Carré	Cuadrado	Quadrado
+Frame	Cadre	Marco	Moldura
+Triangle	Triangle	Triángulo	Triângulo
+Hollow triangle	Triangle vide	Triángulo vacío	Triângulo vazado
+Diamond	Losange	Rombo	Losango
+Sparkle	Éclat	Destello	Brilho
+Heart	Cœur	Corazón	Coração
+Drop	Goutte	Gota	Gota
+Blade	Lame	Hoja	Lâmina
+Stroke	Trait	Trazo	Traço
+Wave	Vague	Ola	Onda
+Spiral	Spirale	Espiral	Espiral
+Horn	Corne	Cuerno	Chifre
+Eye	Œil	Ojo	Olho
+Wing	Aile	Ala	Asa
+Crown	Couronne	Corona	Coroa
+Paw	Patte	Pata	Pata
+Ear	Oreille	Oreja	Orelha
+Sword	Épée	Espada	Espada
+Arrow	Flèche	Flecha	Seta
+Half disc	Demi-disque	Medio disco	Meio disco
+Dots	Points	Puntos	Pontos
+Left and right	Gauche et droite	Izquierda y derecha	Esquerda e direita
+Top and bottom	Haut et bas	Arriba y abajo	Cima e baixo
+Four sides	Quatre côtés	Cuatro lados	Quatro lados
+3 around	3 en rond	3 en círculo	3 em círculo
+4 around	4 en rond	4 en círculo	4 em círculo
+6 around	6 en rond	6 en círculo	6 em círculo
+8 around	8 en rond	8 en círculo	8 em círculo
+Change this tattoo	Modifier ce tatouage	Cambiar este tatuaje	Mudar esta tatuagem
+Move its locks	Bouger ses mèches	Mover sus mechones	Mover as mechas
+Make my own	Créer la mienne	Crear la mía	Criar a minha
+Takes the beard and the moustache you wear now, and lets you move each lock with the mouse.	Prend la barbe et la moustache que tu portes, et te laisse bouger chaque mèche à la souris.	Toma la barba y el bigote que llevas y te deja mover cada mechón con el ratón.	Pega a barba e o bigode que você usa e deixa mover cada mecha com o mouse.
+My tattoo	Mon tatouage	Mi tatuaje	Minha tatuagem
+16 tattoos at most: empty one first.	16 tatouages au maximum : vides-en un d'abord.	16 tatuajes como máximo: vacía uno antes.	16 tatuagens no máximo: esvazie uma antes.
+Create a tattoo	Créer un tatouage	Crear un tatuaje	Criar uma tatuagem
+%s shapes at most: remove one first.	%s formes au maximum : enlèves-en une d'abord.	%s formas como máximo: quita una antes.	%s formas no máximo: tire uma antes.
+No tattoo code was copied.	Aucun code de tatouage n'a été copié.	No se copió ningún código de tatuaje.	Nenhum código de tatuagem foi copiado.
+Shapes	Formes	Formas	Formas
+Letters	Lettres	Letras	Letras
+Drawings	Dessins	Dibujos	Desenhos
+Repeat	Répéter	Repetir	Repetir
+The same shape several times, around the middle: what you do on one is done on all of them.	La même forme plusieurs fois, autour du milieu : ce que tu fais sur l'une se fait sur toutes.	La misma forma varias veces, alrededor del centro: lo que haces en una se hace en todas.	A mesma forma várias vezes, em volta do centro: o que você faz em uma vale para todas.
+Flip	Retourner	Voltear	Virar
+Same one again	La même en plus	Otra igual	Mais uma igual
+Above	Au-dessus	Encima	Acima
+Below	En dessous	Debajo	Abaixo
+Remove this shape	Enlever cette forme	Quitar esta forma	Tirar esta forma
+Copy its code	Copier son code	Copiar su código	Copiar o código
+Code copied: paste it to a friend.	Code copié : envoie-le à un ami.	Código copiado: envíalo a un amigo.	Código copiado: envie para um amigo.
+A short text with your whole tattoo. Your friends paste it here to have the same one.	Un petit texte avec tout ton tatouage. Tes amis le collent ici pour avoir le même.	Un texto corto con todo tu tatuaje. Tus amigos lo pegan aquí para tener el mismo.	Um texto curto com toda a sua tatuagem. Seus amigos colam aqui para ter a mesma.
+Paste a code	Coller un code	Pegar un código	Colar um código
+Surprise!	Surprise !	¡Sorpresa!	Surpresa!
+A tattoo made by chance. Click until you like one, then change it.	Un tatouage fait au hasard. Clique jusqu'à en aimer un, puis modifie-le.	Un tatuaje hecho al azar. Haz clic hasta que te guste uno y luego cámbialo.	Uma tatuagem feita ao acaso. Clique até gostar de uma e depois mude.
+Wear it	Le porter	Llevarlo	Usar
+Choose a shape on the right	Choisis une forme à droite	Elige una forma a la derecha	Escolha uma forma à direita
+Orange corner: size and angle. Arrows: small steps, Shift: turn and resize.	Coin orange : taille et angle. Flèches : petits pas, Maj : tourner et agrandir.	Esquina naranja: tamaño y ángulo. Flechas: pasos cortos, Mayús: girar y agrandar.	Canto laranja: tamanho e ângulo. Setas: passos curtos, Shift: girar e aumentar.
+Or try Surprise!	Ou essaie Surprise !	O prueba ¡Sorpresa!	Ou tente Surpresa!
+Wheel: zoom. Drag next to the shapes: move the view. Right click: remove.	Molette : zoom. Glisse à côté des formes : déplacer la vue. Clic droit : enlever.	Rueda: zoom. Arrastra junto a las formas: mover la vista. Clic derecho: quitar.	Roda: zoom. Arraste ao lado das formas: mover a vista. Clique direito: tirar.
+Eraser: this shape makes a hole in those below.	Gomme : cette forme fait un trou dans celles du dessous.	Goma: esta forma hace un agujero en las de abajo.	Borracha: esta forma faz um buraco nas de baixo.
+Start from	Partir de	Partir de	Partir de
+With	Avec	Con	Com
+Takes the locks of a ready-made beard. Undo brings yours back.	Prend les mèches d'une barbe toute faite. Annuler ramène la tienne.	Toma los mechones de una barba ya hecha. Deshacer devuelve la tuya.	Pega as mechas de uma barba pronta. Desfazer traz a sua de volta.
+Takes the locks of a ready-made moustache. Undo brings yours back.	Prend les mèches d'une moustache toute faite. Annuler ramène la tienne.	Toma los mechones de un bigote ya hecho. Deshacer devuelve el tuyo.	Pega as mechas de um bigode pronto. Desfazer traz o seu de volta.
+Add a lock	Ajouter une mèche	Añadir un mechón	Adicionar uma mecha
+Front	De face	De frente	De frente
+Side	De côté	De lado	De lado
+End	Pointe	Punta	Ponta
+Thickness	Épaisseur	Grosor	Espessura
+Click a lock. Beside it: turns the head.	Clique sur une mèche. À côté : tourne la tête.	Haz clic en un mechón. Al lado: gira la cabeza.	Clique em uma mecha. Ao lado: vira a cabeça.
+White: moves. Blue: bends. Orange: length and way.	Blanc : déplace. Bleu : courbe. Orange : longueur et sens.	Blanco: mueve. Azul: dobla. Naranja: largo y dirección.	Branco: move. Azul: curva. Laranja: comprimento e direção.
+Muscle show	Concours de muscles	Concurso de músculos	Concurso de músculos
+Salute	Salut militaire	Saludo militar	Continência
+Thumbs up	Pouce levé	Pulgar arriba	Joinha
+Shadow boxing	Boxe dans le vide	Boxeo de sombra	Boxe com a sombra
+Jumping jacks	Sauts écartés	Saltos de tijera	Polichinelos
+Air guitar	Guitare imaginaire	Guitarra imaginaria	Guitarra imaginária
+Robot dance	Danse du robot	Baile del robot	Dança do robô
+Stretch	S'étirer	Estirarse	Alongar-se
+Beg	Supplier	Suplicar	Implorar
+Spin	Pirouette	Pirueta	Pirueta
+Open arms	Bras ouverts	Brazos abiertos	Braços abertos
+Hands in pockets	Mains dans les poches	Manos en los bolsillos	Mãos nos bolsos
+Martial artist	Combattant	Artista marcial	Artista marcial
+Crane stance	Posture de la grue	Postura de la grulla	Postura da garça
+Ready to draw	Prêt à dégainer	Listo para desenvainar	Pronto para sacar
+Hands joined	Mains jointes	Manos juntas	Mãos unidas
+Nap in the air	Sieste en l'air	Siesta en el aire	Soneca no ar
+Tyrant	Tyran	Tirano	Tirano
+Angel's manners	Manières d'ange	Modales de ángel	Modos de anjo
+Ascension	Ascension	Ascensión	Ascensão
+Camera	Caméra	Cámara	Câmera
+Pose	Pose	Pose	Pose
+Sky	Ciel	Cielo	Céu
+Portrait	Portrait	Retrato	Retrato
+Back view	De dos	De espaldas	De costas
+The mouse wheel changes it too.	La molette le change aussi.	La rueda del ratón también lo cambia.	A rolagem do mouse também muda.
+Guide lines	Lignes de repère	Líneas de guía	Linhas de guia
+Thirds of the picture, to place your character. Never on the photo.	Les tiers de l'image, pour placer ton personnage. Jamais sur la photo.	Los tercios de la imagen, para colocar a tu personaje. Nunca en la foto.	Os terços da imagem, para posicionar seu personagem. Nunca na foto.
+All the emotes, by name	Toutes les émotes, par nom	Todos los emotes, por nombre	Todos os emotes, por nome
+Dawn	Aube	Amanecer	Amanhecer
+Noon	Midi	Mediodía	Meio-dia
+Sunset	Coucher	Atardecer	Pôr do sol
+Night	Nuit	Noche	Noite
+Weather of the server	Météo du serveur	Clima del servidor	Clima do servidor
+Stop time	Arrêter le temps	Parar el tiempo	Parar o tempo
+Tabs on the left: camera, pose, character, sky and effects.	Onglets à gauche : caméra, pose, personnage, ciel et effets.	Pestañas a la izquierda: cámara, pose, personaje, cielo y efectos.	Abas à esquerda: câmera, pose, personagem, céu e efeitos.
+Elbows, knees and 20 more emotes	Coudes, genoux et 20 émotes de plus	Codos, rodillas y 20 emotes más	Cotovelos, joelhos e mais 20 emotes
+10 new emotes, like shadow boxing or air guitar, and 10 new base poses, like martial artist or crane stance. Arms and legs now bend. Base poses also work in flight: stay still and you take yours.	10 nouvelles émotes, comme la boxe ou la guitare, et 10 nouvelles poses de base, comme le combattant ou la grue. Les bras et les jambes se plient. Les poses de base marchent aussi en vol : reste immobile et tu prends la tienne.	10 emotes nuevos, como el boxeo o la guitarra, y 10 poses base nuevas, como el artista marcial o la grulla. Los brazos y las piernas se doblan. Las poses base también funcionan en vuelo: quédate quieto y tomas la tuya.	10 emotes novos, como o boxe ou a guitarra, e 10 poses base novas, como o artista marcial ou a garça. Os braços e as pernas dobram. As poses base também funcionam em voo: fique parado e você assume a sua.
+Base pose: the last tab of the emotes menu.	Pose de base : le dernier onglet du menu des émotes.	Pose base: la última pestaña del menú de emotes.	Pose base: a última aba do menu de emotes.
+New photo menu	Nouveau menu photo	Nuevo menú de foto	Novo menu de foto
+One subject at a time, on the left: camera, pose, character, sky and effects. Ready views, a click on an emote, guide lines, and one big button for the photo.	Un sujet à la fois, à gauche : caméra, pose, personnage, ciel et effets. Des vues toutes prêtes, un clic sur une émote, des lignes de repère, et un gros bouton pour la photo.	Un tema a la vez, a la izquierda: cámara, pose, personaje, cielo y efectos. Vistas listas, un clic en un emote, líneas de guía y un botón grande para la foto.	Um assunto por vez, à esquerda: câmera, pose, personagem, céu e efeitos. Vistas prontas, um clique em um emote, linhas de guia e um botão grande para a foto.
+Close a tab	Fermer un onglet	Cerrar una pestaña	Fechar uma aba
+Click it again: nothing is left in front of your character.	Reclique dessus : plus rien devant ton personnage.	Haz clic otra vez: nada queda delante de tu personaje.	Clique de novo: nada fica na frente do seu personagem.
+Off	Non	No	Não
+Size and weapon	Taille et arme	Tamaño y arma	Tamanho e arma
+Back, left shoulder	Dos, épaule gauche	Espalda, hombro izquierdo	Costas, ombro esquerdo
+Back, right shoulder	Dos, épaule droite	Espalda, hombro derecho	Costas, ombro direito
+Upright on the back	Droite dans le dos	Recta en la espalda	Reta nas costas
+Across the waist	En travers de la taille	Cruzada en la cintura	Atravessada na cintura
+Belt, left	Ceinture, gauche	Cinturón, izquierda	Cinto, esquerda
+Belt, right	Ceinture, droite	Cinturón, derecha	Cinto, direita
+Usual place	Place habituelle	Lugar habitual	Lugar habitual
+Weapon, once put away	Arme, une fois rangée	Arma, una vez guardada	Arma, depois de guardada
+Lock width	Largeur	Anchura	Largura
+%s: race, class and looks need a reset. Open the character slots to use one.	%s : la race, la classe et l'apparence demandent un reset. Ouvre les slots de personnages pour en utiliser un.	%s: la raza, la clase y el aspecto necesitan un reset. Abre las ranuras de personajes para usar uno.	%s: a raça, a classe e a aparência precisam de um reset. Abra os slots de personagens para usar um.
+Aura	Aura	Aura	Aura
+Body and skin	Corps et peau	Cuerpo y piel	Corpo e pele
+Body type	Type de corps	Tipo de cuerpo	Tipo de corpo
+Changes right away	Change tout de suite	Cambia al instante	Muda na hora
+Character slots	Slots de personnages	Ranuras de personajes	Slots de personagens
+Class	Classe	Clase	Classe
+Class and Ki color	Classe et Ki	Clase y Ki	Classe e Ki
+Class change	Changement de classe	Cambio de clase	Troca de classe
+Colors	Couleurs	Colores	Cores
+Dungeon shop	Boutique donjon	Tienda de mazmorra	Loja da masmorra
+Duplicate	Dupliquer	Duplicar	Duplicar
+Edit	Modifier	Editar	Editar
+Equipped now	Équipés en ce moment	Equipados ahora	Equipados agora
+Eyes	Yeux	Ojos	Olhos
+Face	Visage	Cara	Rosto
+Form preset	Préset de forme	Preset de forma	Preset de forma
+Hair and head	Cheveux et tête	Pelo y cabeza	Cabelo e cabeça
+Its own	À lui	Propio	Próprio
+Keep your whole character here: race, looks, outfit, tattoos, form and spells. Then make others, and go from one to the other.	Garde ici ton personnage entier : race, apparence, tenue, tatouages, forme et sorts. Crées-en ensuite d'autres, et passe de l'un à l'autre.	Guarda aquí tu personaje entero: raza, aspecto, atuendo, tatuajes, forma y técnicas. Luego crea otros y pasa de uno a otro.	Guarde aqui seu personagem inteiro: raça, aparência, traje, tatuagens, forma e técnicas. Depois crie outros e troque de um para o outro.
+Ki color	Couleur du Ki	Color del Ki	Cor do Ki
+Left	Gauche	Izquierda	Esquerda
+Marks	Marques	Marcas	Marcas
+Me, now	Moi	Yo, ahora	Eu, agora
+Mouth	Bouche	Boca	Boca
+Needs a class change	Demande un changement de classe	Necesita un cambio de clase	Precisa de uma troca de classe
+Needs a race reset	Demande un Race Reset	Necesita un Race Reset	Precisa de um Race Reset
+No character named %s	Aucun personnage nommé %s	Ningún personaje llamado %s	Nenhum personagem chamado %s
+None left? They are sold in the Utility page of the dungeon shop. This menu never buys anything.	Tu n'en as plus ? Ils se vendent dans la boutique des donjons, page Utility. Ce menu n'achète jamais rien.	¿No te quedan? Se venden en la tienda de mazmorras, página Utility. Este menú nunca compra nada.	Não tem mais? São vendidos na loja das masmorras, página Utility. Este menu nunca compra nada.
+Nose	Nez	Nariz	Nariz
+Nothing: you already have this race and these looks.	Rien : tu as déjà cette race et cette apparence.	Nada: ya tienes esta raza y este aspecto.	Nada: você já tem esta raça e esta aparência.
+Only what changes now	Seulement l'immédiat	Solo lo inmediato	Só o que muda já
+Outfit	Tenue	Atuendo	Traje
+Outfit, tattoos and beard, spells and form.	Tenue, tatouages et barbe, sorts et forme.	Atuendo, tatuajes y barba, técnicas y forma.	Traje, tatuagens e barba, técnicas e forma.
+Play this character	Jouer ce personnage	Jugar este personaje	Jogar este personagem
+Race	Race	Raza	Raça
+Race reset	Race Reset	Race Reset	Race Reset
+Right	Droite	Derecha	Direita
+Save my character	Enregistrer mon personnage	Guardar mi personaje	Salvar meu personagem
+Sure? Click again to delete	Sûr ? Reclique pour supprimer	¿Seguro? Clic para eliminar	Certeza? Clique para excluir
+The character of DragonMineZ cannot be read right now.	Le personnage de DragonMineZ ne peut pas être lu pour le moment.	El personaje de DragonMineZ no se puede leer ahora.	O personagem do DragonMineZ não pode ser lido agora.
+The server opens its class menu, with the class of this character already chosen. You confirm there.	Le serveur ouvre son menu de classe, avec la classe de ce personnage déjà choisie. Tu confirmes là-bas.	El servidor abre su menú de clase, con la clase de este personaje ya elegida. Confirmas allí.	O servidor abre o menu de classe, com a classe deste personagem já escolhida. Você confirma lá.
+This uses one of your race resets. Your stats, TP, skills, techniques and forms are kept. The creation screen opens already filled in: you check it and confirm there.	Cela utilise un de tes Race Reset. Tes stats, TP, compétences, techniques et formes sont gardés. L'écran de création s'ouvre déjà rempli : tu vérifies et tu confirmes là-bas.	Esto usa uno de tus Race Reset. Conservas stats, TP, habilidades, técnicas y formas. La pantalla de creación se abre ya rellena: la revisas y confirmas allí.	Isto usa um dos seus Race Reset. Seus stats, TP, habilidades, técnicas e formas ficam. A tela de criação abre já preenchida: você confere e confirma lá.
+Use a class change...	Changer de classe...	Usar un cambio de clase...	Usar uma troca de classe...
+Use a race reset...	Utiliser un Race Reset...	Usar un Race Reset...	Usar um Race Reset...
+Use one of my class changes	Utiliser un changement de classe	Usar un cambio de clase	Usar uma troca de classe
+Use one of my race resets	Utiliser un de mes Race Reset	Usar uno de mis Race Reset	Usar um dos meus Race Reset
+You are now %s	Tu es maintenant %s	Ahora eres %s	Agora você é %s
+Whole characters, side by side	Des personnages entiers, côte à côte	Personajes enteros, lado a lado	Personagens inteiros, lado a lado
+Save whole characters: race, body, face, hair, colors, class, outfit, tattoos, form and spells. See each one in full, then become it. Race, class and looks need a race reset, and nothing is used before you say yes. Also: /zmpuslots.	Enregistre des personnages entiers : race, corps, visage, cheveux, couleurs, classe, tenue, tatouages, forme et sorts. Regarde chacun en grand, puis deviens-le. La race, la classe et l'apparence demandent un Race Reset, et rien n'est utilisé avant ton accord. Aussi : /zmpuslots.	Guarda personajes enteros: raza, cuerpo, cara, pelo, colores, clase, atuendo, tatuajes, forma y técnicas. Mira cada uno en grande y conviértete en él. La raza, la clase y el aspecto necesitan un Race Reset, y nada se usa sin tu sí. También: /zmpuslots.	Salve personagens inteiros: raça, corpo, rosto, cabelo, cores, classe, traje, tatuagens, forma e técnicas. Veja cada um por inteiro e vire ele. Raça, classe e aparência precisam de um Race Reset, e nada é usado sem o seu sim. Também: /zmpuslots.
+Worn now	Porté	Puesto	Vestido
+As is	Inchangé	Igual	Igual
+This body is your Minecraft skin: choose another body to see the face.	Ce corps est ton skin Minecraft : choisis un autre corps pour voir le visage.	Este cuerpo es tu skin de Minecraft: elige otro cuerpo para ver la cara.	Este corpo é a sua skin do Minecraft: escolha outro corpo para ver o rosto.
+Place of your weapon	Place de ton arme	Lugar de tu arma	Lugar da sua arma
+Once put away: on the back, upright, across the waist, at the belt on the left or the right, or hidden. Players who have the 3.2 see it. /zmpubody, then Size and weapon.	Une fois rangée : dans le dos, droite, en travers de la taille, à la ceinture à gauche ou à droite, ou cachée. Les joueurs qui ont la 3.2 la voient. /zmpubody, puis Taille et arme.	Una vez guardada: en la espalda, recta, cruzada en la cintura, en el cinturón a la izquierda o a la derecha, u oculta. Los jugadores que tienen la 3.2 la ven. /zmpubody, luego Tamaño y arma.	Depois de guardada: nas costas, reta, atravessada na cintura, no cinto à esquerda ou à direita, ou escondida. Os jogadores que têm a 3.2 veem. /zmpubody, depois Tamanho e arma.
+Not shown	Cachée	Oculta	Escondida
+My reminders	Mes rappels	Mis recordatorios	Meus lembretes
+Your text, when you want it	Ton texte, quand tu veux	Tu texto, cuando quieras	Seu texto, quando você quiser
+Your own text, after the delay you want, once or again and again, in the Senzuwarma banner. Never during a fight, and only you see it. Also: /zmpuremind.	Ton propre texte, après le délai que tu veux, une fois ou en boucle, dans la bannière du Senzuwarma. Jamais pendant un combat, et toi seul le vois. Aussi : /zmpuremind.	Tu propio texto, tras el tiempo que quieras, una vez o en bucle, en el cartel del Senzuwarma. Nunca durante un combate, y solo lo ves tú. También: /zmpuremind.	Seu próprio texto, depois do tempo que você quiser, uma vez ou em repetição, no aviso do Senzuwarma. Nunca durante uma luta, e só você vê. Também: /zmpuremind.
+Write your own text and choose the delay, once or again and again: it comes in the Senzuwarma banner, with the icon you want. Menu > Settings > My reminders, or /zmpuremind.	Écris ton propre texte et choisis le délai, une fois ou en boucle : il arrive dans la bannière du Senzuwarma, avec l'icône que tu veux. Menu > Réglages > Mes rappels, ou /zmpuremind.	Escribe tu propio texto y elige el tiempo, una vez o en bucle: aparece en el cartel del Senzuwarma, con el icono que quieras. Menú > Ajustes > Mis recordatorios, o /zmpuremind.	Escreva seu próprio texto e escolha o tempo, uma vez ou em repetição: ele aparece no aviso do Senzuwarma, com o ícone que você quiser. Menu > Ajustes > Meus lembretes, ou /zmpuremind.
+In 20 minutes, the banner says senzu. 2h works too.	Dans 20 minutes, la bannière dit senzu. 2h marche aussi.	En 20 minutos, el cartel dice senzu. 2h también funciona.	Em 20 minutos, o aviso diz senzu. 2h também funciona.
+Reminder: %s	Rappel : %s	Recordatorio: %s	Lembrete: %s
+Your reminder	Ton rappel	Tu recordatorio	Seu lembrete
+Your reminder, every %s	Ton rappel, toutes les %s	Tu recordatorio, cada %s	Seu lembrete, a cada %s
+Write a delay in minutes, then your text: %s	Écris un délai en minutes, puis ton texte : %s	Escribe un tiempo en minutos y luego tu texto: %s	Escreva um tempo em minutos e depois seu texto: %s
+Reminder in %s: %s	Rappel dans %s : %s	Recordatorio en %s: %s	Lembrete em %s: %s
+New reminder	Nouveau rappel	Nuevo recordatorio	Novo lembrete
+Drink some water	Bois un peu d'eau	Bebe un poco de agua	Beba um pouco de água
+My text	Mon texte	Mi texto	Meu texto
+Again and again	En boucle	En bucle	Repetir sempre
+ON: it comes back after each delay, as long as you play. OFF: only once.	OUI : il revient après chaque délai, tant que tu joues. NON : une seule fois.	SÍ: vuelve tras cada espera, mientras juegues. NO: solo una vez.	SIM: ele volta depois de cada espera, enquanto você joga. NÃO: só uma vez.
+Counting	Compte à rebours	Cuenta atrás	Contagem
+Turned on again, it starts from the whole delay.	Remis en marche, il repart du délai entier.	Al activarlo de nuevo, empieza desde el tiempo completo.	Ao ligar de novo, ele recomeça do tempo inteiro.
+See it	Le voir	Verlo	Ver
+Closes this page and shows the banner now.	Ferme cette page et montre la bannière maintenant.	Cierra esta página y muestra el cartel ahora.	Fecha esta página e mostra o aviso agora.
+Your text, when you want it, in the Senzuwarma banner.	Ton texte, quand tu veux, dans la bannière du Senzuwarma.	Tu texto, cuando quieras, en el cartel del Senzuwarma.	Seu texto, quando você quiser, no aviso do Senzuwarma.
+Faster, in the chat: %s	Plus vite, dans le chat : %s	Más rápido, en el chat: %s	Mais rápido, no chat: %s
+in %s	dans %s	en %s	em %s
+Paused	En pause	En pausa	Em pausa
+Delay	Délai	Tiempo	Tempo
+Hue	Teinte	Tono	Matiz
+Saturation	Saturation	Saturación	Saturação
+Any color, with sliders.	N'importe quelle couleur, avec des curseurs.	Cualquier color, con barras.	Qualquer cor, com barras.
+Too many shapes: the others will not see all your tattoos.	Trop de formes : les autres ne verront pas tous tes tatouages.	Demasiadas formas: los demás no verán todos tus tatuajes.	Formas demais: os outros não verão todas as suas tatuagens.
+Center	Recentrer	Centrar	Centralizar

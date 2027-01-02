@@ -2,7 +2,6 @@ package fr.zenkaismputilities.market;
 
 import fr.zenkaismputilities.core.L;
 import fr.zenkaismputilities.core.Settings;
-import fr.zenkaismputilities.ui.ZScreen;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.ChatFormatting;
@@ -10,7 +9,7 @@ import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.world.item.ItemStack;
 
 /** The sale screen, without its buttons or drawing: saved items, player's choices, places of the cards and slots. */
-abstract class SellState extends ZScreen {
+abstract class SellState extends GridScreen {
     static final int HEAD = 20, FOOT = 24, CARD_H = 70, GAP = 5, SIDE = 146, SLOT = 18;
 
     static String price = "", search = "";
@@ -28,8 +27,7 @@ abstract class SellState extends ZScreen {
     int chosenLots, allLots;
     long chosenSum, allSum;
 
-    int x, y, w, h, gridX, gridY, gridW, gridH, columns, cardW, countRight, slotsX, slotsY, formX, formW;
-    float scroll, target;
+    int slotsX, slotsY, formX, formW;
     EditBox searchBox, priceBox;
 
     SellState() {
@@ -104,7 +102,7 @@ abstract class SellState extends ZScreen {
 
     /** Modifies a rule: impossible during a sale. */
     static boolean idle() {
-        return !SellEngine.running();
+        return !SellEngine.running() && !VaultSale.running();
     }
 
     /** True when the right column has room for a large icon. */
@@ -158,7 +156,8 @@ abstract class SellState extends ZScreen {
         }
     }
 
-    final int maxScroll() {
+    @Override
+    protected int maxScroll() {
         if (adding || columns < 1) return 0;
         int rows = (items.size() + columns - 1) / columns;
         return Math.max(0, rows * (CARD_H + GAP) - GAP - gridH);

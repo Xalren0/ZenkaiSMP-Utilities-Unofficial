@@ -19,8 +19,8 @@ public final class PresetLogic {
     /** Worn on the server, in the order they are changed. The weapon last: it must be in hand. */
     public static final List<String> WORN = List.of(CAPE, HEAD, BACK, SHOULDER, HALO, AURA, WEAPON);
     /** Settings of the Skins tab, kept with the preset. */
-    static final String CHAMPA = "champa", NO_MASK = "nomask", HOOD_DOWN = "hooddown";
-    private static final Set<String> KNOWN = Set.of(HEAD, BACK, SHOULDER, HALO, CAPE, AURA, WEAPON, CHAMPA, NO_MASK, HOOD_DOWN);
+    static final String CHAMPA = "champa", NO_MASK = "nomask", HOOD_DOWN = "hooddown", HORNS = "horns";
+    private static final Set<String> KNOWN = Set.of(HEAD, BACK, SHOULDER, HALO, CAPE, AURA, WEAPON, CHAMPA, NO_MASK, HOOD_DOWN, HORNS);
     /** Start of the identifier of a DragonMineZ 3D aura, free and set on this PC. */
     public static final String FREE_3D = "3d:";
 

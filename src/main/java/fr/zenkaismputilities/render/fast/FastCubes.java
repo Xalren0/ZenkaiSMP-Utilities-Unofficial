@@ -4,6 +4,7 @@ import com.google.common.collect.MapMaker;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import fr.zenkaismputilities.emote.Bends;
 import fr.zenkaismputilities.wardrobe.BigBody;
 import fr.zenkaismputilities.wardrobe.Limbs;
 import java.lang.invoke.MethodHandle;
@@ -70,7 +71,18 @@ public final class FastCubes {
         CubeShape cut = Limbs.hidden() ? Limbs.cut(bone) : null;
         if (cut != null && !fast(cut, bone, renderer, stack, consumer, light, overlay, r, g, b, a))
             Limbs.emit(cut, stack, consumer, light, overlay, r, g, b, a);
+        if (cut == null && bent(bone, stack, consumer, light, overlay, r, g, b, a)) return true;
         return cut != null || fast(null, bone, renderer, stack, consumer, light, overlay, r, g, b, a);
+    }
+
+    /** Elbow or knee of an emote: the faces are cut and written one by one. */
+    private static boolean bent(Object bone, PoseStack stack, VertexConsumer consumer, int light, int overlay, float r, float g,
+            float b, float a) throws Throwable {
+        VertexConsumer to = bone instanceof Bone ? Bends.cubes(bone, stack, consumer) : null;
+        CubeShape shape = to == null ? null : shape((Bone) bone, (List<?>) CUBES.invokeExact(bone));
+        if (shape == null) return false;
+        Limbs.emit(shape, stack, to, light, overlay, r, g, b, a);
+        return true;
     }
 
     private static boolean fast(CubeShape shape, Object bone, Object renderer, PoseStack stack, VertexConsumer consumer, int light,

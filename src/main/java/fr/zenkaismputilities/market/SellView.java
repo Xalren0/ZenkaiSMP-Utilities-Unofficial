@@ -15,7 +15,6 @@ import net.minecraft.world.item.TooltipFlag;
 
 /** The drawing of the sale screen: cards, column of the chosen item and adding page. */
 abstract class SellView extends SellState {
-    private long last = System.nanoTime();
     private SellRules.Rule hovered;
     private List<Component> tooltip = List.of();
 
@@ -39,11 +38,7 @@ abstract class SellView extends SellState {
 
     @Override
     public void renderBackground(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
-        long now = System.nanoTime();
-        float dt = Math.min(0.1f, (now - last) / 1.0e9f);
-        last = now;
-        scroll += (target - scroll) * Math.min(1f, dt * 18f);
-        if (Math.abs(target - scroll) < 0.5f) scroll = target;
+        glide();
 
         g.fill(0, 0, width, height, Theme.veil(0x78000000));
         Market.frame(g, x, y, w, h, L.t("Sell"));
@@ -55,9 +50,9 @@ abstract class SellView extends SellState {
     }
 
     final void header(GuiGraphics g) {
-        String status = SellEngine.status(), text = message;
+        String vaults = VaultSale.status(), status = vaults.isEmpty() ? SellEngine.status() : vaults, text = message;
         int color = good ? Market.GREEN : Market.RED;
-        if (SellEngine.running() || text.isEmpty() && !status.isEmpty()) {
+        if (!idle() || text.isEmpty() && !status.isEmpty()) {
             text = status;
             color = Market.GOLD;
         }
@@ -94,13 +89,7 @@ abstract class SellView extends SellState {
                 if (cy + CARD_H > gridY && cy < gridY + gridH) card(g, i, cardX(i), cy, i == hover, mouseX, mouseY);
             }
             g.disableScissor();
-            int max = maxScroll();
-            if (max > 0) {
-                int thumb = Math.max(12, gridH * gridH / (gridH + max)), bx = gridX + gridW - 6;
-                int ty = gridY + Math.round((gridH - thumb) * Math.min(1f, scroll / max));
-                g.fill(bx, gridY, bx + 6, gridY + gridH, 0x78000000 | Market.LINE & 0xFFFFFF);
-                g.fill(bx, ty, bx + 6, ty + thumb, Market.THUMB);
-            }
+            bar(g);
         }
         if (selected != null) side(g, x + w - 8 - SIDE, y + HEAD + 4);
     }

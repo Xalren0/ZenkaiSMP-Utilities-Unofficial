@@ -7,7 +7,6 @@ import fr.zenkaismputilities.menu.ConfigScreen;
 import fr.zenkaismputilities.ui.Sfx;
 import fr.zenkaismputilities.ui.Theme;
 import fr.zenkaismputilities.ui.Ui;
-import fr.zenkaismputilities.ui.ZScreen;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -24,7 +23,7 @@ import org.lwjgl.glfw.GLFW;
  * "Listings" page of the sale menu: which items to show in the chat when someone lists them, and from which unit price a sound warns.
  * Sorting the announcements remains the job of ListingBook.
  */
-public final class ListingScreen extends ZScreen {
+public final class ListingScreen extends GridScreen {
     static final int TAB = 74;
     private static final int HEAD = 20, FOOT = 24, CARD_H = 58, GAP = 5, SIDE = 146;
     private static final float SMALL = 0.75f;
@@ -41,10 +40,6 @@ public final class ListingScreen extends ZScreen {
     private String price = "", message = "";
     private boolean good;
 
-    private int x, y, w, h, gridX, gridY, gridW, gridH, columns, cardW, countRight;
-    private float scroll, target;
-    private boolean dragging;
-    private long last = System.nanoTime();
     private EditBox searchBox, priceBox;
 
     /** fromMarket: the sale menu comes from the auction house, Back returns there. */
@@ -257,7 +252,8 @@ public final class ListingScreen extends ZScreen {
 
     // ------------------------------------------------------------------ mouse
 
-    private int maxScroll() {
+    @Override
+    protected int maxScroll() {
         if (columns < 1) return 0;
         int rows = (items.size() + columns - 1) / columns;
         return Math.max(0, rows * (CARD_H + GAP) - GAP - gridH);
@@ -279,22 +275,12 @@ public final class ListingScreen extends ZScreen {
         return mx < cardX(i) + cardW && my < cardY(i) + CARD_H ? i : -1;
     }
 
-    private void dragTo(double my) {
-        int thumb = Math.max(12, gridH * gridH / (gridH + maxScroll()));
-        double part = (my - gridY - thumb / 2.0) / Math.max(1, gridH - thumb);
-        target = scroll = (float) (Math.max(0, Math.min(1, part)) * maxScroll());
-    }
-
     @Override
     public boolean mouseClicked(double mx, double my, int button) {
         if (super.mouseClicked(mx, my, button)) return true;
         setFocused(null);
         if (button != 0) return false;
-        if (maxScroll() > 0 && mx >= gridX + gridW - 7 && mx < gridX + gridW + 2 && my >= gridY && my < gridY + gridH) {
-            dragging = true;
-            dragTo(my);
-            return true;
-        }
+        if (grab(mx, my)) return true;
         int i = cardAt(mx, my);
         if (i < 0) return false;
         Sfx.click();
@@ -303,34 +289,11 @@ public final class ListingScreen extends ZScreen {
         return true;
     }
 
-    @Override
-    public boolean mouseDragged(double mx, double my, int button, double dx, double dy) {
-        if (!dragging) return super.mouseDragged(mx, my, button, dx, dy);
-        dragTo(my);
-        return true;
-    }
-
-    @Override
-    public boolean mouseReleased(double mx, double my, int button) {
-        dragging = false;
-        return super.mouseReleased(mx, my, button);
-    }
-
-    @Override
-    public boolean mouseScrolled(double mx, double my, double scrollX, double scrollY) {
-        target = Math.max(0, Math.min(maxScroll(), target - (float) scrollY * 38));
-        return true;
-    }
-
     // ------------------------------------------------------------------ drawing
 
     @Override
     public void renderBackground(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
-        long now = System.nanoTime();
-        float dt = Math.min(0.1f, (now - last) / 1.0e9f);
-        last = now;
-        scroll += (target - scroll) * Math.min(1f, dt * 18f);
-        if (Math.abs(target - scroll) < 0.5f) scroll = target;
+        glide();
 
         backdrop(g);
         g.fill(0, 0, width, height, Theme.veil(0x78000000));
@@ -364,13 +327,7 @@ public final class ListingScreen extends ZScreen {
                 end = Math.min(items.size(), first + (gridH / pitch + 2) * columns);
         for (int i = first; i < end; i++) card(g, items.get(i), cardX(i), cardY(i), i == hover);
         g.disableScissor();
-        int max = maxScroll();
-        if (max > 0) {
-            int thumb = Math.max(12, gridH * gridH / (gridH + max)), bx = gridX + gridW - 6;
-            int ty = gridY + Math.round((gridH - thumb) * Math.min(1f, scroll / max));
-            g.fill(bx, gridY, bx + 6, gridY + gridH, 0x78000000 | Market.LINE & 0xFFFFFF);
-            g.fill(bx, ty, bx + 6, ty + thumb, Market.THUMB);
-        }
+        bar(g);
     }
 
     private void card(GuiGraphics g, ListingBook.Entry entry, int cx, int cy, boolean hover) {

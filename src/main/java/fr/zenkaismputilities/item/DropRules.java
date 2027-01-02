@@ -3,10 +3,6 @@ package fr.zenkaismputilities.item;
 import fr.zenkaismputilities.core.Busy;
 import fr.zenkaismputilities.core.Popup;
 import fr.zenkaismputilities.core.Settings;
-import fr.zenkaismputilities.craft.BlockEngine;
-import fr.zenkaismputilities.craft.KeyForge;
-import fr.zenkaismputilities.craft.SmeltEngine;
-import fr.zenkaismputilities.market.SellEngine;
 import fr.zenkaismputilities.travel.MoneyTrip;
 import java.util.List;
 import net.minecraft.client.Minecraft;
@@ -41,8 +37,7 @@ public final class DropRules {
         if (!s.item.dropOn || player == null || get().isEmpty()) return;
         // Open menu, sale, smelting or travel: items are already moving for another reason.
         if (!Popup.room(mc) || player.isSpectator() || player.isDeadOrDying() || player.containerMenu != player.inventoryMenu
-                || !player.inventoryMenu.getCarried().isEmpty() || SellEngine.running() || SmeltEngine.running() || BlockEngine.running()
-                || KeyForge.running() || VaultRun.running()
+                || !player.inventoryMenu.getCarried().isEmpty() || Busy.sorting()
                 || !MoneyTrip.idle() || !Busy.settled()) return;
         long now = System.currentTimeMillis();
         if (!PACE.free(now)) return;

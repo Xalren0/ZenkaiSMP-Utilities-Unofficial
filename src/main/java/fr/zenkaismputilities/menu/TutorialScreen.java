@@ -104,7 +104,7 @@ public final class TutorialScreen extends ZScreen {
                         new Features.Tip(L.t("Drag and move keys"),
                                 L.t("Look and fly around your character.")),
                         new Features.Tip("C", L.t("Control your character, the camera stays still. %s: back.").formatted(key(ModKeys.PHOTO))),
-                        new Features.Tip(L.t("Scene"), L.t("Left panel: emotes, time, hour, weather and effects.")),
+                        new Features.Tip(L.t("Scene"), L.t("Tabs on the left: camera, pose, character, sky and effects.")),
                         new Features.Tip("H / F2", L.t("Hide the panel / take a clean photo."))),
                 new Page(L.t("Bonus"), "minecraft:chest", false,
                         new Features.Tip(L.t("Auto join"), L.t("In Automations. Hold Shift at launch to stay on the main menu.")),

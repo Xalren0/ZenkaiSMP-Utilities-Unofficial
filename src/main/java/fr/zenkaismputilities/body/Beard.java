@@ -46,6 +46,34 @@ final class Beard {
         }
     }
 
+    /** How much longer the locks are for this length of the beard. */
+    private static double longer(int length) {
+        return 0.4 + length / 7.0 * 0.6 + Math.max(0, length - 7) * 0.13;
+    }
+
+    private static int parts(double tall, double bend) {
+        int parts = (int) Math.round(Math.max(tall / 1.4, bend / 15));
+        return Math.max(tall < 1.2 ? 1 : 2, Math.min(6, parts));
+    }
+
+    /** Points of a lock from its root to its end, in pixels of the head, as it is drawn. half: 1, or -1 for the other half of the face. */
+    static double[][] path(Lock lock, int half, int length) {
+        double longer = longer(length), x = lock.get(Field.X) * half, y = lock.get(Field.Y), z = lock.get(Field.Z), tall = lock.get(Field.TALL),
+                turn = lock.get(Field.TURN), curl = lock.get(Field.CURL);
+        if (y < 0) y *= longer;
+        int parts = parts(tall, Math.abs(turn) + Math.abs(curl));
+        double[][] path = new double[parts + 1][];
+        for (int i = 0; ; i++) {
+            path[i] = new double[]{x, y, z};
+            if (i == parts) return path;
+            double t = parts == 1 ? 0.5 : i / (double) (parts - 1), s = Math.toRadians(lock.get(Field.SIDE) + turn * t),
+                    o = Math.toRadians(lock.get(Field.OUT) + curl * t), step = tall * longer / parts;
+            x += Math.sin(s) * Math.cos(o) * step * half;
+            y -= Math.cos(s) * Math.cos(o) * step;
+            z -= Math.sin(o) * step;
+        }
+    }
+
     /** Turns locks into faces. */
     private static final class Shape {
         private float[] out = new float[4096];
@@ -57,7 +85,7 @@ final class Beard {
         private final boolean far;
 
         Shape(int length, int volume, boolean far) {
-            this.length = 0.4 + length / 7.0 * 0.6 + Math.max(0, length - 7) * 0.13;
+            this.length = longer(length);
             this.volume = 0.65 + volume / 7.0 * 0.35 + Math.max(0, volume - 7) * 0.05;
             this.far = far;
         }
@@ -80,8 +108,7 @@ final class Beard {
             int face = Math.abs(x) > 3.7 && z > -3.8 ? x > 0 ? 1 : 2 : 0;
             group = face * Sway.PHASES + Math.floorMod(Math.round(x * 3 + z), Sway.PHASES);
             double bend = Math.abs(turn) + Math.abs(curl);
-            int parts = (int) Math.round(Math.max(tall / 1.4, bend / 15));
-            parts = Math.max(tall < 1.2 ? 1 : 2, Math.min(6, parts));
+            int parts = parts(tall, bend);
             if (far) parts = Math.max(1, Math.min(3, (int) Math.round(bend / 30)));
             tall *= length;
             double step = tall / parts;
@@ -163,7 +190,7 @@ final class Beard {
     static float[] shape(int beard, int moustache, List<Lock> own, int length, int volume, boolean far) {
         Shape shape = new Shape(length, volume, far);
         if (beard == OWN) own.forEach(shape::grow);
-        else {
+        if (beard != OWN || moustache != 0) {
             Styles styles = new Styles();
             beard(styles, beard);
             styles.locks.forEach(shape::grow);

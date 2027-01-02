@@ -7,7 +7,9 @@ import fr.zenkaismputilities.combat.FightAlert;
 import fr.zenkaismputilities.craft.BlockEngine;
 import fr.zenkaismputilities.craft.KeyForge;
 import fr.zenkaismputilities.craft.SmeltEngine;
+import fr.zenkaismputilities.item.VaultRun;
 import fr.zenkaismputilities.market.SellEngine;
+import fr.zenkaismputilities.market.VaultSale;
 import fr.zenkaismputilities.travel.DungeonLogic;
 import fr.zenkaismputilities.ui.Ui;
 import java.lang.reflect.Method;
@@ -137,7 +139,12 @@ public final class Busy {
 
     /** One of our item lists is running: it needs the player to stay where they are. */
     private static boolean working() {
-        return SellEngine.running() || SmeltEngine.running() || BlockEngine.running() || KeyForge.running();
+        return SellEngine.running() || SmeltEngine.running() || BlockEngine.running() || KeyForge.running() || VaultSale.running();
+    }
+
+    /** Items of the inventory are moved by one of our actions: what changes there does not come from the player. */
+    public static boolean sorting() {
+        return working() || VaultRun.running();
     }
 
     public static boolean now(Minecraft mc) {

@@ -2,6 +2,7 @@ package fr.zenkaismputilities.emote;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import fr.zenkaismputilities.ZenkaiSMPUtilities;
+import fr.zenkaismputilities.camera.PhotoScene;
 import fr.zenkaismputilities.core.Reflect;
 import fr.zenkaismputilities.emote.Stunt.Shape;
 import java.lang.reflect.Method;
@@ -33,14 +34,31 @@ public final class Stunts {
 
     private static final double BEAM = 30, FLIGHT = 18;
     private static final float BLAST_LIFE = 25;
+    /** DragonMineZ makes the dome at least this many times larger than the ball that comes before it. */
+    private static final double GROWTH = 5;
     private static boolean broken;
     private static int ids = -3_000_000;
+    /** Part of a tick of the picture being drawn, negative outside of our drawings. */
+    private static float moment = -1;
 
     /** The pictures of one emote in progress. */
     static final class Scene {
         private Entity ki, blast;
+        /** How the blast is set up: its colours, then its size. */
+        private Object[] look;
+        private float size;
         /** Where the ball or the beam stops: a wall, or its range. */
         private double reach = -1;
+    }
+
+    /** The models of GeckoLib read the clock of the game: ours has its own, or it trembles, even with the time stopped. */
+    public static float partial(float real) {
+        return moment < 0 ? real : moment;
+    }
+
+    /** The attack shakes at random on every frame: a stopped picture must not. */
+    public static float shake(float random) {
+        return moment >= 0 && PhotoScene.frozen() ? 0.5f : random;
     }
 
     /** Height gained by the body, in blocks: a Final Explosion is charged above the ground. */
@@ -158,9 +176,11 @@ public final class Stunts {
             }
             case BURST -> {
                 double end = Mth.clamp((stunt.castTicks() + stunt.fireTicks() - ticks) / 8, 0, 1);
-                set(ki, "setSize", float.class, (float) (2 * Mth.clamp(ticks / 10, 0, 1) * end));
-                set(ki, "setMaxRadius", float.class, (float) (((Number) stunt.values()[0]).floatValue() * end));
                 double lift = 1.5 * Mth.clamp(ticks / (stunt.castTicks() / 2), 0, 1) * end;
+                // The camera stays outside of the dome, or the whole screen would be white.
+                double dome = mc.gameRenderer.getMainCamera().getPosition().distanceTo(player.position().add(0, player.getBbHeight() / 2 + lift, 0)) * 0.7;
+                set(ki, "setSize", float.class, (float) (Math.min(2, dome / GROWTH) * Mth.clamp(ticks / 10, 0, 1) * end));
+                set(ki, "setMaxRadius", float.class, (float) (Math.min(((Number) stunt.values()[0]).floatValue(), dome) * end));
                 ki.setPos(player.getX(), player.getY() + player.getBbHeight() / 2 + lift, player.getZ());
                 return end > 0;
             }
@@ -240,11 +260,15 @@ public final class Stunts {
         if (scene.blast == null) {
             scene.blast = create(mc, "ki_explosion_visual");
             int[] c = stunt.blast();
-            Object[] look = c != null ? new Object[]{c[0], c[1], c[2], (float) c[3]} : new Object[]{Reflect.call(scene.ki, "getColor"),
+            scene.look = c != null ? new Object[]{c[0], c[1], c[2], (float) c[3]} : new Object[]{Reflect.call(scene.ki, "getColor"),
                     Reflect.call(scene.ki, "getColorBorder"), Reflect.call(scene.ki, "getColorOutline"),
                     Math.max(2, ((Number) Reflect.call(scene.ki, "getSize")).floatValue())};
-            Reflect.any(scene.blast.getClass(), "setupExplosion", 4).invoke(scene.blast, look);
+            scene.size = (Float) scene.look[3];
         }
+        // Too close, or seen from inside, the blast would be a flash over the whole screen.
+        double away = mc.gameRenderer.getMainCamera().getPosition().distanceTo(at);
+        scene.look[3] = (float) Math.min(scene.size, away * 0.45);
+        Reflect.any(scene.blast.getClass(), "setupExplosion", 4).invoke(scene.blast, scene.look);
         scene.blast.setPos(at.x, at.y, at.z);
         draw(mc, scene.blast, age, pose);
     }
@@ -257,7 +281,12 @@ public final class Stunts {
         Vec3 at = entity.position().subtract(mc.gameRenderer.getMainCamera().getPosition());
         pose.pushPose();
         pose.translate(at.x, at.y, at.z);
-        renderer.render(entity, entity.getYRot(), (float) (age - (int) age), pose, mc.renderBuffers().bufferSource(), LightTexture.FULL_BRIGHT);
-        pose.popPose();
+        moment = (float) (age - (int) age);
+        try {
+            renderer.render(entity, entity.getYRot(), moment, pose, mc.renderBuffers().bufferSource(), LightTexture.FULL_BRIGHT);
+        } finally {
+            moment = -1;
+            pose.popPose();
+        }
     }
 }

@@ -45,6 +45,7 @@ public final class Wardrobe {
         worn.put(PresetLogic.CHAMPA, s.wardrobe.champaSkin ? "1" : "0");
         worn.put(PresetLogic.NO_MASK, s.wardrobe.doomNoMask ? "1" : "0");
         worn.put(PresetLogic.HOOD_DOWN, s.wardrobe.doomHoodDown ? "1" : "0");
+        worn.put(PresetLogic.HORNS, s.wardrobe.hornsOnly ? "1" : "0");
         for (int i = 0; i < LookLogic.PARTS; i++) worn.put(LookLogic.slot(i), Skins.whole() ? "" : Looks.chosen(i));
         if (me == null) return worn;
         WardrobeApi.equipped(worn, me);
@@ -80,10 +81,11 @@ public final class Wardrobe {
         Settings s = Settings.get();
         s.wardrobe.lastPreset = preset.name;
         String champa = preset.slots.get(PresetLogic.CHAMPA), mask = preset.slots.get(PresetLogic.NO_MASK);
-        String hood = preset.slots.get(PresetLogic.HOOD_DOWN);
+        String hood = preset.slots.get(PresetLogic.HOOD_DOWN), horns = preset.slots.get(PresetLogic.HORNS);
         if (champa != null) s.wardrobe.champaSkin = champa.equals("1");
         if (mask != null) s.wardrobe.doomNoMask = mask.equals("1");
         if (hood != null) s.wardrobe.doomHoodDown = hood.equals("1");
+        if (horns != null) s.wardrobe.hornsOnly = horns.equals("1");
         for (int i = 0; i < LookLogic.PARTS; i++)
             if (preset.slots.containsKey(LookLogic.slot(i))) Looks.choose(i, preset.slots.get(LookLogic.slot(i)));
         Bodies.outfit(preset.body);

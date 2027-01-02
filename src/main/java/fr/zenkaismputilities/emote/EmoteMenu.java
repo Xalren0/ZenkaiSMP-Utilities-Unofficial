@@ -52,7 +52,7 @@ public final class EmoteMenu extends ZScreen {
         addRenderableWidget(new Ui.Btn(left + 12 + (tab + GAP) * 2, top + 28, tab, L.t("Attacks"), "", () -> tab(ATTACKS)).lit(page == ATTACKS)
                 .tip(L.t("Attacks of the server, as images only: nobody is hit and nothing is sent. They open photo mode.")));
         addRenderableWidget(new Ui.Btn(left + 12 + (tab + GAP) * 3, top + 28, tab, L.t("Base pose"), "", () -> tab(STANCE)).lit(page == STANCE)
-                .tip(L.t("How you stand when you do nothing. It stops as soon as you move, fly or fight, and comes back by itself.")));
+                .tip(L.t("How you stand when you do nothing. It works in flight too. It stops as soon as you move or fight, and comes back by itself.")));
         addRenderableWidget(new Ui.Btn(left + 12, top + H - 22, half, L.t("Stop the emote"), "", EmotePlay::stop));
         addRenderableWidget(new Ui.Btn(left + 12 + half + GAP, top + H - 22, half, L.t("Back"), "", this::onClose));
     }

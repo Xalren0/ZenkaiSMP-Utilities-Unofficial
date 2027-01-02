@@ -87,7 +87,7 @@ public final class Stance {
     }
 
     private static boolean rests(Player player) {
-        return EmotePlay.of(player) == null && !player.isCrouching() && !player.isUsingItem() && player.onGround()
-                && !EmotePlay.over(player, true, false) && DmzPlayer.idle(player);
+        return EmotePlay.of(player) == null && !player.isCrouching() && !player.isUsingItem() && (player.onGround() || DmzPlayer.flying(player))
+                && !EmotePlay.over(player, true, true) && DmzPlayer.idle(player);
     }
 }

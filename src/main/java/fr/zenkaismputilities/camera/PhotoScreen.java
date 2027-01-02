@@ -3,11 +3,9 @@ package fr.zenkaismputilities.camera;
 import com.mojang.blaze3d.platform.InputConstants;
 import fr.zenkaismputilities.ModKeys;
 import fr.zenkaismputilities.core.L;
-import fr.zenkaismputilities.core.Settings;
 import fr.zenkaismputilities.emote.EmoteMenu;
 import fr.zenkaismputilities.hud.HudEraser;
 import fr.zenkaismputilities.ui.Ui;
-import fr.zenkaismputilities.wardrobe.Preview;
 import fr.zenkaismputilities.wardrobe.WardrobeScreen;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.gui.GuiGraphics;
@@ -17,9 +15,8 @@ import org.lwjgl.glfw.GLFW;
 
 /** Photo mode settings. The scene stays sharp: no veil is drawn behind. */
 public final class PhotoScreen extends Screen {
-    private static final int W = 130, H = 236;
-    private boolean looking, dressing;
-    private ScenePanel scene;
+    private boolean looking, waiting;
+    private PhotoPanel settings;
     private long last = System.nanoTime();
 
     public PhotoScreen() {
@@ -34,55 +31,37 @@ public final class PhotoScreen extends Screen {
     @Override
     protected void init() {
         if (!PhotoMode.panel()) return;
-        scene = new ScenePanel(height, this::addRenderableWidget, this::act, this::rebuildWidgets);
-        int x = width - W - 2, y = (height - H) / 2 + 22, w = W - 8;
-        addRenderableWidget(new Ui.Slider(x, y, w, "FOV", PhotoMode.fov(), 10, 120,
-                v -> PhotoMode.fov(v), Ui::whole));
-        addRenderableWidget(new Ui.Slider(x, y + 18, w, L.t("Tilt"), PhotoMode.roll(), -45, 45,
-                v -> PhotoMode.roll(v), v -> Math.round(v) + "°"));
-        addRenderableWidget(new Ui.Slider(x, y + 36, w, L.t("Brightness"),
-                minecraft.options.gamma().get(), 0, 1,
-                v -> minecraft.options.gamma().set(v), Ui::percent));
-        addRenderableWidget(new Ui.Btn(x, y + 54, w, L.t("Character"),
-                PhotoMode.showPlayer() ? L.t("Shown") : L.t("Hidden"), () -> {
-            PhotoMode.showPlayer(!PhotoMode.showPlayer());
-            rebuildWidgets();
-        }));
-        addRenderableWidget(new Ui.Btn(x, y + 72, w, L.t("Move it (C)"), "", PhotoMode::play)
-                .tip(L.t("The camera stays still and you control your character: walk, jump, attack, animations.")));
-        addRenderableWidget(new Ui.Btn(x, y + 90, w, L.t("Aura stones"),
-                Settings.get().effects.hideAuraRocks ? L.t("Hidden") : L.t("Shown"), () -> {
-            Settings.get().effects.hideAuraRocks = !Settings.get().effects.hideAuraRocks;
-            Settings.get().save();
-            rebuildWidgets();
-        }).tip(L.t("The small stones that your aura tears from the ground.")));
-        addRenderableWidget(new Ui.Btn(x, y + 108, w, L.t("Preview outfit"), Preview.inWorld() ? L.t("Worn") : L.t("Off"), () -> {
-            // Nothing is being previewed: something must be chosen first.
-            if (!Preview.inWorld() && Preview.empty()) dress();
-            else {
-                Preview.inWorld(!Preview.inWorld());
+        settings = new PhotoPanel(height, this::addRenderableWidget, new PhotoPanel.Actions() {
+            @Override
+            public void rebuild() {
                 rebuildWidgets();
             }
-        }).tip(L.t("Your character wears the outfit you tried on. Only you see it, until you leave this mode.")));
-        addRenderableWidget(new Ui.Btn(x, y + 126, w, L.t("Choose the outfit"), "", this::dress));
-        addRenderableWidget(new Ui.Btn(x, y + 150, w, L.t("Take photo"), "", () -> {
+
+            @Override
+            public void emotes() {
+                cover(new EmoteMenu());
+            }
+
+            @Override
+            public void dress() {
+                cover(new WardrobeScreen(null));
+            }
+        });
+        int y = height - PhotoCell.Shutter.SIZE - 6, side = Math.min(96, width / 2 - 30);
+        addRenderableWidget(new PhotoCell.Shutter(width / 2, y, L.t("Take photo"), () -> {
             PhotoMode.capture();
             rebuildWidgets();
         }));
-        addRenderableWidget(new Ui.Btn(x, y + 168, w, L.t("Hide panel (H)"), "", this::togglePanel));
-        addRenderableWidget(new Ui.Btn(x, y + 186, w, L.t("Quit"), "", this::onClose));
+        addRenderableWidget(new Ui.Btn(width / 2 - 22 - side, y + 8, side, L.t("Move it (C)"), "", PhotoMode::play)
+                .tip(L.t("The camera stays still and you control your character: walk, jump, attack, animations.")));
+        addRenderableWidget(new Ui.Btn(width / 2 + 22, y + 8, side, L.t("Hide panel (H)"), "", this::togglePanel));
+        addRenderableWidget(new Ui.Btn(width - 64, 4, 60, L.t("Quit"), "", this::onClose));
     }
 
-    /** The emotes menu too. */
-    private void act() {
-        dressing = true;
-        minecraft.setScreen(new EmoteMenu());
-    }
-
-    /** The wardrobe opens on top: photo mode waits behind. */
-    private void dress() {
-        dressing = true;
-        minecraft.setScreen(new WardrobeScreen(null));
+    /** Another menu opens on top: photo mode waits behind. */
+    private void cover(Screen menu) {
+        waiting = true;
+        minecraft.setScreen(menu);
     }
 
     private void togglePanel() {
@@ -121,16 +100,20 @@ public final class PhotoScreen extends Screen {
         HudEraser.inHud(false);
         fly();
         if (System.currentTimeMillis() < PhotoMode.flashUntil()) g.fill(0, 0, width, height, 0x60FFFFFF);
+        if (PhotoMode.lines() && !PhotoMode.capturing()) lines(g);
         if (!PhotoMode.panel()) return;
         // The "Photo" button rebuilds the panel after the capture.
         if (children().isEmpty()) rebuildWidgets();
-        int x = width - W - 6, y = (height - H) / 2;
-        Ui.frame(g, x, y, W, H);
-        Ui.banner(g, x + W / 2, y + 4, W - 8, L.t("Photo"));
-        if (scene != null) scene.draw(g, mouseX, mouseY);
-        Ui.center(g, L.t("Drag to look, move keys to fly"),
-                width / 2, height - 22, Ui.TEXT);
-        Ui.center(g, L.t("Wheel: FOV   F2: photo"), width / 2, height - 11, Ui.VALUE);
+        if (settings != null) settings.draw(g);
+        Ui.center(g, L.t("Drag to look, move keys to fly"), width / 2, 6, width - 140, Ui.TEXT);
+        Ui.center(g, L.t("Wheel: FOV   F2: photo"), width / 2, 17, width - 140, Ui.VALUE);
+    }
+
+    private void lines(GuiGraphics g) {
+        for (int i = 1; i < 3; i++) {
+            g.fill(width * i / 3, 0, width * i / 3 + 1, height, 0x60FFFFFF);
+            g.fill(0, height * i / 3, width, height * i / 3 + 1, 0x60FFFFFF);
+        }
     }
 
     @Override
@@ -138,13 +121,13 @@ public final class PhotoScreen extends Screen {
         if (minecraft.player == null || minecraft.player.hurtTime > 0 || minecraft.player.isDeadOrDying()) {
             // Under attack: control is given back at once.
             onClose();
-        } else if (scene != null && !isDragging() && scene.stale() && PhotoMode.panel()) rebuildWidgets();
+        } else if (settings != null && !isDragging() && settings.stale() && PhotoMode.panel()) rebuildWidgets();
     }
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         if (super.mouseClicked(mouseX, mouseY, button)) return true;
-        if (PhotoMode.panel() && scene != null && scene.clicked(mouseX, mouseY)) return true;
+        if (PhotoMode.panel() && settings != null && settings.covers(mouseX, mouseY)) return true;
         looking = true;
         return true;
     }
@@ -164,8 +147,11 @@ public final class PhotoScreen extends Screen {
 
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
+        if (PhotoMode.panel() && settings != null && settings.covers(mouseX, mouseY)) {
+            if (settings.scrolled(scrollY)) rebuildWidgets();
+            return true;
+        }
         PhotoMode.fov(Math.max(10, Math.min(120, PhotoMode.fov() - scrollY * 3)));
-        rebuildWidgets();
         return true;
     }
 
@@ -191,6 +177,6 @@ public final class PhotoScreen extends Screen {
     @Override
     public void removed() {
         // Closed to control the character: photo mode goes on without a panel.
-        if (!PhotoMode.playing() && !dressing) PhotoMode.stop();
+        if (!PhotoMode.playing() && !waiting) PhotoMode.stop();
     }
 }

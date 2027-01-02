@@ -17,6 +17,8 @@ A client-side companion for players of the ZenkaiSMP server. It adds a smooth th
 - A held zoom key, and a photo mode with a free camera and no interface.
 - Smaller or hidden ki weapons in first person (only on your screen).
 - Off by default: hide the stones that rise around auras (also in photo mode), and your own aura in first person, always or only while you fly.
+- 20 more emotes and base poses, with arms and legs that bend, and base poses in flight.
+- A photo menu with one subject at a time, ready views and guide lines.
 
 **Smoother in a crowd**
 - Places full of players, like the spawn, take much less work to draw, above all with shaders: characters, hair, capes, worn items, aura particles. No effect is removed: the picture stays the same. It turns itself off if the other mods are not the versions it knows.
@@ -28,6 +30,10 @@ A client-side companion for players of the ZenkaiSMP server. It adds a smooth th
 - Hide the names, the tags or the titles above every player.
 - Hide the dust under every aura, the red skin of the Kaioken or its aura: three options, off by default. They follow you: players who have the 3.0 see you as you chose.
 - Menu themes with the scenery of your Legendary trophies, or your own two colors.
+- One small timer per activity (Money Tournament, time rift, Mental Training, Christmas, Dragon Balls), where you want it. Off by default.
+- My reminders (`/zmpuremind`): your own text, after the delay you want, once or again and again.
+- Short amounts in `/pay`: `/pay Name 10m` sends the whole number. An amount that is not clear is not sent.
+- Sell my vaults: one button of the sell menu takes your saved items out of your vaults and sells them at your prices.
 
 **Menu**
 - Seven Dragon Balls, one per subject: click a ball, then a function to open its settings.
@@ -49,6 +55,10 @@ A client-side companion for players of the ZenkaiSMP server. It adds a smooth th
 - A cape no longer goes through a long coat worn under it.
 - Hide a forearm, an arm, a lower leg or a leg of your character: nothing is drawn there. Other players of the mod see it too.
 - Your weapon skin on your back, and all your cosmetics on the character of the DragonMineZ menu, with a button to turn the Zenkai card animation off.
+- Character slots (`/zmpuslots`): prepare several characters and go from one to another. The outfit, tattoos, spells and form change right away. The race, class and looks use one of your own race or class resets, only after you confirm, and nothing is ever bought for you.
+- Tattoo creator and beard creator (`/zmpubody`): lay shapes, letters and drawings on your skin in any color, turn a picture into a tattoo code with the web app (https://xalren0.github.io/ZenkaiSMP-Utilities-Unofficial/), or move the locks of your beard with the mouse. Players who have the 3.2 see your tattoos.
+- Place of your weapon once put away: on the back, across the waist, at the belt, or hidden.
+- Darkness Crown: keep only the horns and their red light, without the circlet.
 
 **Shortcut wheel**
 - Up to 20 wheels of commands, in three styles. Release the key or click to choose, scroll to change wheel.

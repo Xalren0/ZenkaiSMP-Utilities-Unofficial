@@ -12,7 +12,7 @@ import net.minecraft.world.entity.player.Player;
 public final class Traits {
     private Traits() {}
 
-    public static final int NO_TINT = 1, NO_KAIOKEN_AURA = 2, NO_DUST = 4, NO_STONES = 8, CHAMPA = 16, HOOD_DOWN = 32;
+    public static final int NO_TINT = 1, NO_KAIOKEN_AURA = 2, NO_DUST = 4, NO_STONES = 8, CHAMPA = 16, HOOD_DOWN = 32, HORNS_ONLY = 64;
     /** Seven choices fit in one message. */
     static final int VALUES = 128;
 
@@ -21,7 +21,7 @@ public final class Traits {
         return (s.effects.hideKaiokenTint ? NO_TINT : 0) | (s.effects.hideKaiokenAura ? NO_KAIOKEN_AURA : 0) | (s.effects.hideAuraDust
                 ? NO_DUST : 0)
                 | (s.effects.hideAuraRocks ? NO_STONES : 0) | (s.wardrobe.champaSkin ? CHAMPA : 0) | (s.wardrobe.doomHoodDown
-                ? HOOD_DOWN : 0);
+                ? HOOD_DOWN : 0) | (s.wardrobe.hornsOnly ? HORNS_ONLY : 0);
     }
 
     /** True when this player made at least one of these choices. */

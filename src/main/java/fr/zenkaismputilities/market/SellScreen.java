@@ -18,7 +18,6 @@ public final class SellScreen extends SellView {
     /** Width of the button beside the price. */
     private static final int USUAL = 50;
 
-    private boolean dragging;
     /** True when the screen comes from the auction house: Back returns there. */
     private final boolean fromMarket;
 
@@ -44,7 +43,7 @@ public final class SellScreen extends SellView {
         h = Math.min(295, height - Market.ABOVE - Market.BELOW - 2);
         x = (width - w) / 2;
         y = Market.ABOVE + (height - Market.ABOVE - Market.BELOW - h) / 2;
-        wasRunning = SellEngine.running();
+        wasRunning = !idle();
         if (wasRunning) adding = false;
         if (!SellRules.get().contains(selected)) selected = null;
         searchBox = priceBox = null;
@@ -94,8 +93,11 @@ public final class SellScreen extends SellView {
             target = 0;
         }).check().lit(() -> s.market.sellStockOnly).tip(L.t("Only what you have in your inventory."));
 
-        int addW = Math.min(110, gridW / 2);
-        searchBox = Market.input(gridX, top + 19, gridW - addW - 4, L.t("Search"),
+        int addW = Math.min(100, gridW / 3), vaultW = addW;
+        button(gridX + gridW - addW - vaultW - 4, top + 19, vaultW, 16, () -> L.t("Sell my vaults"), () -> VaultSale.start(selected))
+                .usable(() -> idle() && !items.isEmpty()).tip(L.t(
+                "Takes your saved items out of your vaults and sells them, lot after lot, at your prices. With an item chosen: only this one. The vaults you left out are not opened. Keep this menu open."));
+        searchBox = Market.input(gridX, top + 19, gridW - addW - vaultW - 8, L.t("Search"),
                 L.t("Search by name..."), 40);
         searchBox.setValue(search);
         searchBox.setResponder(v -> {
@@ -201,7 +203,10 @@ public final class SellScreen extends SellView {
         }
         if (wasRunning) {
             button(bx - 2 * bw - 4, by, 2 * bw + 4, 16, () -> L.t("STOP"),
-                    () -> SellEngine.stop(L.t("Stopped"))).look(Market.Look.RED);
+                    () -> {
+                if (VaultSale.running()) VaultSale.stop();
+                else SellEngine.stop(L.t("Stopped"));
+            }).look(Market.Look.RED);
         } else {
             button(bx - bw, by, bw, 16, () -> L.t("Sell chosen (%s)").formatted(chosenLots),
                     () -> SellEngine.start(SellEngine.plan(false))).look(Market.Look.GOLD)
@@ -231,7 +236,7 @@ public final class SellScreen extends SellView {
     public void tick() {
         refresh();
         // The bottom buttons change when a sale starts or ends.
-        if (SellEngine.running() != wasRunning) rebuildWidgets();
+        if (idle() == wasRunning) rebuildWidgets();
     }
 
     @Override
@@ -248,17 +253,6 @@ public final class SellScreen extends SellView {
             return true;
         }
         return super.keyPressed(keyCode, scanCode, modifiers);
-    }
-
-    private boolean overScrollbar(double mx, double my) {
-        return !adding && maxScroll() > 0 && mx >= gridX + gridW - 7 && mx < gridX + gridW + 2
-                && my >= gridY && my < gridY + gridH;
-    }
-
-    private void dragTo(double my) {
-        int thumb = Math.max(12, gridH * gridH / (gridH + maxScroll()));
-        double part = (my - gridY - thumb / 2.0) / Math.max(1, gridH - thumb);
-        target = scroll = (float) (Math.max(0, Math.min(1, part)) * maxScroll());
     }
 
     private void click() {
@@ -286,11 +280,7 @@ public final class SellScreen extends SellView {
             setFocused(priceBox);
             return true;
         }
-        if (overScrollbar(mx, my)) {
-            dragging = true;
-            dragTo(my);
-            return true;
-        }
+        if (!adding && grab(mx, my)) return true;
         int i = cardAt(mx, my);
         if (i < 0) return false;
         SellRules.Rule rule = rule(items.get(i));
@@ -302,25 +292,6 @@ public final class SellScreen extends SellView {
             choose(rule, hasShiftDown() ? (step < 0 ? 0 : Integer.MAX_VALUE) : rule.chosen + step);
             refresh();
         }
-        return true;
-    }
-
-    @Override
-    public boolean mouseDragged(double mx, double my, int button, double dx, double dy) {
-        if (!dragging) return super.mouseDragged(mx, my, button, dx, dy);
-        dragTo(my);
-        return true;
-    }
-
-    @Override
-    public boolean mouseReleased(double mx, double my, int button) {
-        dragging = false;
-        return super.mouseReleased(mx, my, button);
-    }
-
-    @Override
-    public boolean mouseScrolled(double mx, double my, double scrollX, double scrollY) {
-        target = Math.max(0, Math.min(maxScroll(), target - (float) scrollY * 38));
         return true;
     }
 }

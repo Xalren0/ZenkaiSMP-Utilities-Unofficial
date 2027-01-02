@@ -31,6 +31,7 @@ final class FeatureList {
 
     static List<Feature> all() {
         List<Feature> list = new ArrayList<>();
+        v3_2(list);
         v3_1(list);
         v3_0(list);
         v2_7(list);
@@ -50,6 +51,46 @@ final class FeatureList {
         v2_0(list);
         v1_3(list);
         return list;
+    }
+
+    private static void v3_2(List<Feature> list) {
+        Settings s = Settings.get();
+        list.add(new Feature("3.2", "minecraft:player_head", L.t("Character slots"),
+                L.t("Save whole characters: race, body, face, hair, colors, class, outfit, tattoos, form and spells. See each one in full, then become it. Race, class and looks need a race reset, and nothing is used before you say yes. Also: /zmpuslots."),
+                null, null));
+        list.add(new Feature("3.2", "minecraft:gold_nugget", L.t("Short amounts in /pay"),
+                L.t("Write /pay Name 10m or 1.5b: the server receives the whole number. An amount that is not clear is not sent."),
+                null, new Choice(() -> s.market.payShort, v -> s.market.payShort = v)));
+        list.add(new Feature("3.2", "minecraft:ender_chest", L.t("Sell my vaults"),
+                L.t("In the sell menu, one button takes your saved items out of your vaults and sells them, lot after lot, at your prices. Keep the menu open."),
+                null, null));
+        list.add(new Feature("3.2", "minecraft:clock", L.t("One timer per activity"),
+                L.t("Money Tournament, time rift, Mental Training, Christmas, Dragon Balls: a small panel each, where you want it. Menu > Adventure > Dashboard."),
+                null, null));
+        list.add(new Feature("3.2", "minecraft:bell", L.t("My reminders"),
+                L.t("Write your own text and choose the delay, once or again and again: it comes in the Senzuwarma banner, with the icon you want. Menu > Settings > My reminders, or /zmpuremind."),
+                null, null,
+                new Tip("/zmpuremind 20 senzu", L.t("In 20 minutes, the banner says senzu. 2h works too."))));
+        list.add(new Feature("3.2", "minecraft:nether_wart", L.t("Horns without the circlet"),
+                L.t("Darkness Crown: keep only the two horns and their red light. Players who have the 3.2 see it. Menu > My style."),
+                null, new Choice(() -> s.wardrobe.hornsOnly, v -> s.wardrobe.hornsOnly = v)));
+        list.add(new Feature("3.2", "minecraft:brush", L.t("Tattoo creator"),
+                L.t("Lay shapes, letters and drawings on your skin, repeat them around the middle, and wear your own tattoo. Surprise! makes one for you, any color with the sliders, zoom with the wheel, and a short code gives yours to a friend. Players who have the 3.2 see it. /zmpubody, then the + in the list."),
+                null, null));
+        list.add(new Feature("3.2", "minecraft:iron_sword", L.t("Place of your weapon"),
+                L.t("Once put away: on the back, upright, across the waist, at the belt on the left or the right, or hidden. Players who have the 3.2 see it. /zmpubody, then Size and weapon."),
+                null, null));
+        list.add(new Feature("3.2", "minecraft:shears", L.t("Beard creator"),
+                L.t("Take a lock of the beard or the moustache with the mouse, and move it, bend it or make it longer. Players who have the mod see it. /zmpubody, then Beard."),
+                null, null));
+        list.add(new Feature("3.2", "minecraft:jukebox", L.t("Elbows, knees and 20 more emotes"),
+                L.t("10 new emotes, like shadow boxing or air guitar, and 10 new base poses, like martial artist or crane stance. Arms and legs now bend. Base poses also work in flight: stay still and you take yours."),
+                null, null,
+                new Tip("/zmpuemote", L.t("Base pose: the last tab of the emotes menu."))));
+        list.add(new Feature("3.2", "minecraft:spyglass", L.t("New photo menu"),
+                L.t("One subject at a time, on the left: camera, pose, character, sky and effects. Ready views, a click on an emote, guide lines, and one big button for the photo."),
+                null, null,
+                new Tip(L.t("Close a tab"), L.t("Click it again: nothing is left in front of your character."))));
     }
 
     private static void v3_1(List<Feature> list) {

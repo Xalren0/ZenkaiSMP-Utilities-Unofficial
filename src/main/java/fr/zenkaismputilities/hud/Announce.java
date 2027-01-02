@@ -3,6 +3,7 @@ package fr.zenkaismputilities.hud;
 import fr.zenkaismputilities.camera.CameraController;
 import fr.zenkaismputilities.core.Settings;
 import fr.zenkaismputilities.item.SenzuBreak;
+import fr.zenkaismputilities.remind.Reminders;
 import fr.zenkaismputilities.travel.MoneyTrip;
 import fr.zenkaismputilities.travel.RiftCall;
 import net.minecraft.client.Minecraft;
@@ -26,7 +27,7 @@ public final class Announce {
         // A hit stays visible for ten ticks: no need to look on every one.
         if (++ticks % 4 != 0 || mc.player == null || mc.level == null) return;
         if (untouched() && !CameraController.calm() && !MoneyTrip.watching() && !RiftCall.watching()
-                && !SenzuBreak.watching()) return;
+                && !SenzuBreak.watching() && !Reminders.watching()) return;
         if (mc.player.hurtTime > 0 || hitting(mc)) lastHit = System.currentTimeMillis();
     }
 

@@ -10,6 +10,7 @@ import fr.zenkaismputilities.craft.KeyForge;
 import fr.zenkaismputilities.craft.SmeltEngine;
 import fr.zenkaismputilities.market.Market;
 import fr.zenkaismputilities.market.SellEngine;
+import fr.zenkaismputilities.market.VaultSale;
 import fr.zenkaismputilities.travel.MoneyTrip;
 import fr.zenkaismputilities.ui.Ui;
 import java.util.ArrayList;
@@ -35,13 +36,22 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 
 /**
  * Vaults filled or emptied without opening them by hand. Store: the items chosen by the player go into their vaults, from the first to
- * the last. Empty: a vault goes into the open chest, through the inventory. The mod writes /vault, clicks the vault in the server menu
+ * the last. Empty: a vault goes into the open chest, through the inventory. Errand: another feature chooses what comes out. The mod writes /vault, clicks the vault in the server menu
  * and moves the stacks with normal clicks. At the slightest doubt, it stops: nothing is ever thrown away.
  */
 public final class VaultRun {
     private VaultRun() {}
 
     private enum State { SEND, MENU, PICK, VAULT, MOVE, CLOSE, CHEST, FILL }
+
+    /** Another feature that needs items from the vaults. */
+    public interface Errand {
+        /** Place in this vault of the next stack to take out, or -1. */
+        int pick(List<ItemStack> vault);
+
+        /** False as soon as the player gave up. */
+        boolean goes();
+    }
 
     public static final ItemList LIST = new ItemList("vault", false);
     static final int[] STACKS = {0, 1, 3, 6, 9, 18, 27};
@@ -71,6 +81,9 @@ public final class VaultRun {
     private static final List<Integer> CARRIED = new ArrayList<>();
     private static BlockHitResult chest;
     private static boolean emptied;
+    private static Errand errand;
+    /** The last errand reached its end, and the inventory was full before the last vault. */
+    private static boolean fetched, packed;
 
     public static boolean running() {
         return running;
@@ -146,7 +159,7 @@ public final class VaultRun {
             OWNED.clear();
             later = streak = 0;
         }
-        if (!s.item.vaultOn || ++ticks % 20 != 0 || LIST.get().isEmpty() || !free(player) || taken(mc)
+        if (!s.item.vaultOn || ++ticks % 20 != 0 || VaultSale.running() || LIST.get().isEmpty() || !free(player) || taken(mc)
                 || player.containerMenu != player.inventoryMenu
                 || System.currentTimeMillis() - ended < REST_MS || !ready(player)) return;
         store();
@@ -172,6 +185,30 @@ public final class VaultRun {
         }
     }
 
+    public static boolean fetched() {
+        return fetched;
+    }
+
+    public static boolean packed() {
+        return packed;
+    }
+
+    /** Last vault opened. */
+    public static int vault() {
+        return vault;
+    }
+
+    /** Opens the vaults one by one from this number, and takes out what the errand picks. False: not now. */
+    public static boolean fetch(Errand wanted, int from) {
+        LocalPlayer player = Minecraft.getInstance().player;
+        if (!free(player) || player.containerMenu != player.inventoryMenu || spare(player).size() < 2) return false;
+        store();
+        errand = wanted;
+        asked = true;
+        vault = from - 1;
+        return true;
+    }
+
     private static void store() {
         begin();
         pour = false;
@@ -185,7 +222,8 @@ public final class VaultRun {
         menu = null;
         hidden = null;
         wait = vault = moved = failed = tries = 0;
-        emptied = false;
+        emptied = fetched = packed = false;
+        errand = null;
         FULL.clear();
         BLOCKED.clear();
         CARRIED.clear();
@@ -334,12 +372,20 @@ public final class VaultRun {
             aside();
             return;
         }
+        if (errand != null && !errand.goes()) {
+            stop(L.t("Stopped: menu closed"));
+            return;
+        }
         if (wait > 0) {
             wait--;
             return;
         }
         ticks++;
-        int patience = 60 + lag();
+        advance(mc, 60 + lag());
+    }
+
+    /** patience: ticks given to the server to open what was asked. */
+    private static void advance(Minecraft mc, int patience) {
         switch (state) {
             case SEND -> {
                 if (owner.containerMenu != owner.inventoryMenu) return;
@@ -358,42 +404,53 @@ public final class VaultRun {
                 if (menu != null && menu.getStateId() != 0) {
                     tries = 0;
                     next(State.MOVE, 1);
-                } else if (ticks > patience) {
-                    // Not unlocked: the menu stays open or the server closed it.
-                    SHUT.add(vault);
-                    if (pour) {
-                        failed++;
-                        stop(L.t("Vault #%s did not open.").formatted(vault));
-                        return;
-                    }
-                    if (owner.containerMenu != owner.inventoryMenu) {
-                        menu = owner.containerMenu;
-                        close();
-                    }
-                    next(State.SEND, SEND_WAIT);
-                }
+                } else if (ticks > patience) shut();
             }
             case MOVE -> {
                 if (pour) take(mc);
+                else if (errand != null) fetch(mc);
                 else put(mc);
             }
             case CLOSE -> {
                 close();
                 if (pour) next(State.CHEST, 4);
-                else if (matching(owner).isEmpty()) stop("");
+                else if (errand != null && packed) ready();
+                else if (errand == null && matching(owner).isEmpty()) stop("");
                 else next(State.SEND, SEND_WAIT);
             }
-            case CHEST -> {
-                if (menu != null) {
-                    if (menu.getStateId() != 0) next(State.FILL, 1);
-                    else if (ticks > patience) lost();
-                } else if (ticks == 1 || ticks == 1 + patience / 2) {
-                    if (owner.getEyePosition().distanceTo(chest.getLocation()) > 5 || owner.isShiftKeyDown()) lost();
-                    else mc.gameMode.useItemOn(owner, InteractionHand.MAIN_HAND, chest);
-                } else if (ticks > patience) lost();
-            }
+            case CHEST -> chest(mc, patience);
             case FILL -> fill(mc);
         }
+    }
+
+    /** This vault did not open: not unlocked, its menu stays open or the server closed it. */
+    private static void shut() {
+        SHUT.add(vault);
+        if (pour) {
+            failed++;
+            stop(L.t("Vault #%s did not open.").formatted(vault));
+            return;
+        }
+        if (owner.containerMenu != owner.inventoryMenu) {
+            menu = owner.containerMenu;
+            close();
+        }
+        next(State.SEND, SEND_WAIT);
+    }
+
+    /** The chest of the player is opened again, twice at most. */
+    private static void chest(Minecraft mc, int patience) {
+        if (menu != null && menu.getStateId() != 0) next(State.FILL, 1);
+        else if (menu == null && (ticks == 1 || ticks == 1 + patience / 2)) {
+            if (owner.getEyePosition().distanceTo(chest.getLocation()) > 5 || owner.isShiftKeyDown()) lost();
+            else mc.gameMode.useItemOn(owner, InteractionHand.MAIN_HAND, chest);
+        } else if (ticks > patience) lost();
+    }
+
+    /** The errand is over: its owner goes on. */
+    private static void ready() {
+        fetched = true;
+        stop(null);
     }
 
     private static void lost() {
@@ -424,7 +481,13 @@ public final class VaultRun {
             stop(L.t("You don't have vault #%s.").formatted(vault));
             return;
         }
-        if (!pour) {
+        if (errand != null) {
+            vault = VaultLogic.after(OWNED, vault, Settings.get().item.vaultSkip);
+            if (vault == 0) {
+                ready();
+                return;
+            }
+        } else if (!pour) {
             Set<Integer> closed = new HashSet<>(FULL), wants = wants(owner);
             closed.addAll(SHUT);
             vault = VaultLogic.first(slots.keySet(), closed, Settings.get().item.vaultSkip, wants);
@@ -478,6 +541,28 @@ public final class VaultRun {
         if (tries == 1) tries = 2;
     }
 
+    private static void fetch(Minecraft mc) {
+        List<Integer> spare = spare(owner);
+        List<ItemStack> box = menu.slots.subList(0, menu.slots.size() - INVENTORY).stream().map(slot -> slot.getItem()).toList();
+        int from = ticks > 2000 ? -1 : errand.pick(box);
+        // One slot stays free: the sale needs it to cut the lots.
+        packed = from >= 0 && spare.size() < 2;
+        if (from < 0 || packed) {
+            next(State.CLOSE, lag());
+            return;
+        }
+        grab(mc, from, spare.get(0));
+        moved++;
+        wait = 1;
+    }
+
+    /** A whole stack, from the open vault to this precise empty slot. */
+    private static void grab(Minecraft mc, int from, int to) {
+        mc.gameMode.handleInventoryMouseClick(menu.containerId, from, 0, ClickType.PICKUP, owner);
+        mc.gameMode.handleInventoryMouseClick(menu.containerId, inMenu(to), 0, ClickType.PICKUP, owner);
+        if (!menu.getCarried().isEmpty()) mc.gameMode.handleInventoryMouseClick(menu.containerId, from, 0, ClickType.PICKUP, owner);
+    }
+
     private static void take(Minecraft mc) {
         List<Integer> spare = spare(owner);
         int from = -1;
@@ -494,9 +579,7 @@ public final class VaultRun {
         }
         int to = spare.get(0);
         // Into one precise empty slot: these stacks, and only these, will go into the chest.
-        mc.gameMode.handleInventoryMouseClick(menu.containerId, from, 0, ClickType.PICKUP, owner);
-        mc.gameMode.handleInventoryMouseClick(menu.containerId, inMenu(to), 0, ClickType.PICKUP, owner);
-        if (!menu.getCarried().isEmpty()) mc.gameMode.handleInventoryMouseClick(menu.containerId, from, 0, ClickType.PICKUP, owner);
+        grab(mc, from, to);
         CARRIED.add(to);
         wait = 1;
     }

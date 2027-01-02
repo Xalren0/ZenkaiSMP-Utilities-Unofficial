@@ -1,7 +1,11 @@
 package fr.zenkaismputilities.core;
 
+import fr.zenkaismputilities.remind.Reminder;
+import fr.zenkaismputilities.remind.ReminderLogic;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.regex.Pattern;
 
@@ -29,6 +33,9 @@ public final class GeneralSettings extends Section {
     /** TIME TO EAT A SENZUWARMA, after this many hours in a row (SenzuBreak). */
     public boolean senzuBreak = true;
     public double senzuBreakHours = 2;
+    /** Reminders written by the player (Reminders). */
+    @Kept
+    public List<Reminder> reminders = new ArrayList<>();
     /** Button of the sleep mode at the bottom right of the menu (SleepMode). */
     public boolean sleepButton = true;
     /** One chat line per launch when a newer version is out (UpdateNotice). */
@@ -43,6 +50,14 @@ public final class GeneralSettings extends Section {
         if (!Arrays.asList(L.CODES).contains(language)) language = "en";
         senzuBreakHours = clamp(senzuBreakHours, 0.5, 6);
         azertyKeys = clamp(azertyKeys, -1, 1);
+        if (reminders == null) reminders = new ArrayList<>();
+        reminders.removeIf(r -> r == null || ReminderLogic.clean(r.text).isEmpty());
+        cut(reminders, ReminderLogic.MAX);
+        for (Reminder r : reminders) {
+            r.text = ReminderLogic.clean(r.text);
+            if (r.icon == null) r.icon = "";
+            r.minutes = clamp(r.minutes, 1, ReminderLogic.MAX_MINUTES);
+        }
         if (keys == null) keys = new HashMap<>();
     }
 

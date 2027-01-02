@@ -44,6 +44,8 @@ public final class MarketSettings extends Section {
     public List<String> itemColors = new ArrayList<>();
     /** Usual price in the item tooltips, and the discount of a bargain in the chat (PriceBook). */
     public boolean priceTip = true, priceBargains = true;
+    /** /pay Name 10m sent with the whole number. */
+    public boolean payShort = true;
     /** Auto sell button in /ah. */
     public boolean marketButton = true;
     /** Confirmation of a market purchase, from this price on. */

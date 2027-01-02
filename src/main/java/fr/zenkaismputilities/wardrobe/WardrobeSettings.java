@@ -39,7 +39,7 @@ public final class WardrobeSettings extends Section {
     @Kept
     public String lastPreset = "";
     /** beerusHd: joined armorsHd in the 3.0, no longer read. */
-    public boolean beerusHd = true, armorsHd = true, champaSkin, doomNoMask, doomHoodDown;
+    public boolean beerusHd = true, armorsHd = true, champaSkin, doomNoMask, doomHoodDown, hornsOnly;
     /** Look of the Senzu Bean, 0 for the plain one (Senzuwarma), and whether the page to choose it was already shown. */
     public int senzuwarmaPick = Senzuwarma.DEFAULT;
     @Kept

@@ -40,6 +40,15 @@ public final class SellEngine {
         return running;
     }
 
+    /** Lots sold by the last sale, and whether it reached its end. */
+    static int sold() {
+        return sold;
+    }
+
+    static boolean complete() {
+        return !running && sold == planned;
+    }
+
     public static String status() {
         return status;
     }

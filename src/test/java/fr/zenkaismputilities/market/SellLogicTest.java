@@ -33,4 +33,13 @@ public class SellLogicTest {
             else assertEquals(price, SellLogic.parsePrice(brief));
         }
     }
+
+    @Test
+    public void onlyWholeLotsLeaveTheVaults() {
+        assertEquals(16, SellLogic.missing(0, 20, 16));
+        assertEquals(12, SellLogic.missing(4, 20, 16));
+        assertEquals(0, SellLogic.missing(4, 11, 16));
+        assertEquals(0, SellLogic.missing(32, 0, 16));
+        assertEquals(64, SellLogic.missing(0, 64, 1));
+    }
 }

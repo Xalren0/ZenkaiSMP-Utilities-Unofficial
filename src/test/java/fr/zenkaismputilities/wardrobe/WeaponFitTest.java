@@ -28,6 +28,7 @@ public class WeaponFitTest {
             assertFalse(fit.headUp);
             assertEquals(1.4, fit.length, 0.02);
             assertEquals(0.1, fit.thick, 0.02);
+            assertEquals("nothing sticks out of a plain blade", 0, fit.inner + fit.outer, 0.02);
             assertEquals("edge on the side that moves away", Math.cos(turn), fit.across[0], 0.05);
             assertEquals(Math.sin(turn), fit.across[2], 0.05);
             // Right-handed axes: along x across = out.

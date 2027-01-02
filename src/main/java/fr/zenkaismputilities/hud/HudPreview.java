@@ -4,6 +4,7 @@ import fr.zenkaismputilities.ZenkaiSMPUtilities;
 import fr.zenkaismputilities.core.L;
 import fr.zenkaismputilities.core.Settings;
 import fr.zenkaismputilities.session.SessionPanel;
+import fr.zenkaismputilities.session.TimerPanels;
 import fr.zenkaismputilities.ui.Theme;
 import fr.zenkaismputilities.ui.Ui;
 import java.util.HashMap;
@@ -162,6 +163,9 @@ public final class HudPreview {
         activities("zenkaiextra:", needed);
         put(ZenkaiSMPUtilities.ID + ":" + SessionPanel.ELEMENT, L.t("Dashboard panel"), L.t("Turn it on in the dashboard."), Kind.PANEL, false,
                 SessionPanel::place);
+        for (TimerPanels.Kind timer : TimerPanels.ALL)
+            put(ZenkaiSMPUtilities.ID + ":" + timer.id(), L.t("Timer: %s").formatted(timer.name().get()), L.t("Turn it on in the dashboard options."),
+                    Kind.PANEL, false, (w, h) -> TimerPanels.place(timer, w, h));
     }
 
     private static void minecraft(String m, String needed) {

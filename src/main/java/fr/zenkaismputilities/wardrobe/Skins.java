@@ -26,7 +26,7 @@ public final class Skins {
     private Skins() {}
 
     static final int CHAMPA = 16;
-    private static final int SPEAKS = 0x80, OUTFIT = 0x3E;
+    static final int SPEAKS = 0x80, OUTFIT = 0x3E;
     private static final String TAG = "ZmpuSkin";
     private static final Map<String, ResourceLocation> TEXTURES = new HashMap<>();
     /** Server armour left in low definition in its pack, redrawn in its HD style. */
@@ -109,7 +109,7 @@ public final class Skins {
         return !player.getItemBySlot(EquipmentSlot.CHEST).isEmpty() && !player.getItemBySlot(EquipmentSlot.LEGS).isEmpty();
     }
 
-    private static int heard(Player player) {
+    static int heard(Player player) {
         return player.getEntityData().get(PlayerPartsAccess.zenkaismp$parts()) & 0xFF;
     }
 

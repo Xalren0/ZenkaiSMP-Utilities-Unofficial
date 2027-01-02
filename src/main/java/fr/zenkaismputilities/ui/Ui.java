@@ -410,7 +410,7 @@ public final class Ui {
     }
 
     /** Settings row laid on the panel: no frame, just a light background on hover. */
-    private static void flatRow(GuiGraphics g, int x, int y, int w, int h, boolean lit) {
+    public static void flatRow(GuiGraphics g, int x, int y, int w, int h, boolean lit) {
         if (lit) g.fill(x, y, x + w, y + h, HOVER);
     }
 

@@ -78,7 +78,7 @@ public final class BodyDraw {
                 Layout layout = layout();
                 boolean thin = layout == null && "female".equalsIgnoreCase((String) Reflect.call(sheet, "getGender"))
                         && THIN.contains(String.valueOf(Reflect.call(sheet, "getRenderLogicKey")));
-                ResourceLocation image = BodyTextures.sheet(MenuTwin.real(player).getUUID(), look, Bodies.drawing(player), thin, layout);
+                ResourceLocation image = BodyTextures.sheet(MenuTwin.real(player).getUUID(), look, Bodies.designs(player), thin, layout);
                 if (image != null) layer.accept(image, WHITE);
             }
             if (look.beard == Beard.STUBBLE) {
@@ -252,12 +252,16 @@ public final class BodyDraw {
     private static final Matrix4f POSE = new Matrix4f();
     private static final Matrix3f NORMAL = new Matrix3f();
     private static AbstractClientPlayer head;
+    /** Place of the head on the screen, for the pages that come closer to it or that move the locks: kept while watched is set. */
+    static boolean watched, stiff;
+    static final Matrix4f SEEN = new Matrix4f();
     /** Lock being edited, shown in another color on the player's own character; -1 for none. */
     static int picked = -1;
 
     /** The head has just been placed. */
     public static void head(AbstractClientPlayer player, PoseStack pose) {
         head = null;
+        if (watched) SEEN.set(pose.last().pose());
         if (broken || Bodies.of(player) == null) return;
         POSE.set(pose.last().pose());
         NORMAL.set(pose.last().normal());
@@ -279,7 +283,8 @@ public final class BodyDraw {
             if (ape(sheet)) return;
             float[] color = color(player, sheet, look);
             VertexConsumer to = buffers.getBuffer(RenderType.entityCutoutNoCull(HAIR));
-            float[] sway = sway(player, away);
+            // In their page, the locks stay where the mouse takes them.
+            float[] sway = stiff ? null : sway(player, away);
             List<Lock> own = look.beard == Beard.OWN ? Bodies.beard(player) : List.of();
             if (picked >= 0 && picked < own.size() && MenuTwin.real(player) == mc.player) {
                 List<Lock> others = new ArrayList<>(own);

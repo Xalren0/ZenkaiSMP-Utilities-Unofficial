@@ -49,7 +49,11 @@ import fr.zenkaismputilities.market.ListingScreen;
 import fr.zenkaismputilities.market.SellRules;
 import fr.zenkaismputilities.market.SellScreen;
 import fr.zenkaismputilities.quality.QualityScreen;
+import fr.zenkaismputilities.remind.ReminderScreen;
 import fr.zenkaismputilities.session.SessionScreen;
+import fr.zenkaismputilities.session.TimerPanels;
+import fr.zenkaismputilities.slot.SlotBook;
+import fr.zenkaismputilities.slot.SlotScreen;
 import fr.zenkaismputilities.spell.SpellColorScreen;
 import fr.zenkaismputilities.spell.SpellLogic;
 import fr.zenkaismputilities.spell.SpellPresetScreen;
@@ -532,6 +536,9 @@ public abstract class ConfigTabs extends ConfigRows {
         toggle(L.t("Dashboard on screen"), s.session.dashPanel, L.t(
                 "Keeps a small panel on your screen while you play. The interface editor moves it."),
                 () -> s.session.dashPanel = !s.session.dashPanel);
+        for (TimerPanels.Kind timer : TimerPanels.ALL)
+            toggle(L.t("Timer: %s").formatted(timer.name().get()), TimerPanels.on(timer), L.t(
+                    "A small panel of its own on your screen, with the time left. The interface editor moves each one."), () -> TimerPanels.toggle(timer));
         keyRow(L.t("Dashboard key"), L.t("Opens the dashboard. No key at first. Delete: removes the key."), ModKeys.DASH);
         toggle(L.t("Planet tracker"), s.world.planetTracker, L.t("Remembers every planet you destroy and its loot, from one session to the next."),
                 () -> s.world.planetTracker = !s.world.planetTracker);
@@ -559,6 +566,9 @@ public abstract class ConfigTabs extends ConfigRows {
         if (s.general.senzuBreak) slider(L.t("Time between breaks"), s.general.senzuBreakHours, 0.5, 6,
                 L.t("Time played in a row. Changing lobby does not stop it; 15 minutes away do."),
                 v -> s.general.senzuBreakHours = Math.round(v * 2) / 2.0, v -> String.format("%.1f h", v));
+        button(L.t("My reminders"), String.valueOf(s.general.reminders.size()), L.t(
+                "Your own text, after the delay you want, once or again and again, in the Senzuwarma banner. Never during a fight, and only you see it. Also: /zmpuremind."),
+                () -> open(new ReminderScreen(this)));
         toggle(L.t("Refill my hand"), s.item.handRefill, L.t(
                 "The slot you hold shows how many you have in your whole inventory. When the stack runs out, another stack of the same item takes its place. Both hands."),
                 () -> s.item.handRefill = !s.item.handRefill);
@@ -582,6 +592,9 @@ public abstract class ConfigTabs extends ConfigRows {
         toggle(L.t("Mark the bargains"), s.market.priceBargains, L.t(
                 "In the chat, a listing at least 25% under the usual price ends with its discount, in green. Five sellers must be known."),
                 () -> s.market.priceBargains = !s.market.priceBargains);
+        toggle(L.t("Short amounts in /pay"), s.market.payShort, L.t(
+                "You write /pay Name 1.5b, the server receives the whole number: 1500000000. k, m, b and t work. An amount that is not clear is not sent."),
+                () -> s.market.payShort = !s.market.payShort);
         toggle(L.t("Confirm big purchases"), s.market.buyAsk, L.t(
                 "In /ah, buying a listing at the chosen price or more first asks if you are sure. Nothing is bought until you click Yes."),
                 () -> s.market.buyAsk = !s.market.buyAsk);
@@ -756,6 +769,9 @@ public abstract class ConfigTabs extends ConfigRows {
         button(L.t("Tattoos and beard"), "", L.t(
                 "Tattoos, scars, beard and moustache for your character, with their place, size and color. Players who have the 3.1 see them. Also: /zmpubody."),
                 () -> open(new BodyScreen(this)));
+        button(L.t("Character slots"), String.valueOf(SlotBook.all().size()), L.t(
+                "Save whole characters: race, body, face, hair, colors, class, outfit, tattoos, form and spells. See each one in full, then become it. Race, class and looks need a race reset, and nothing is used before you say yes. Also: /zmpuslots."),
+                () -> open(new SlotScreen(this)));
         button(L.t("Tattoos of the others"), s.body.bodyOthers == BodySettings.NOTHING ? L.t("Hidden") : L.t("Visible"), L.t(
                 "The tattoos, scars and beards that the other players made with this mod. The tattoos of the server stay."),
                 () -> s.body.bodyOthers = s.body.bodyOthers == BodySettings.NOTHING ? BodySettings.ALL : BodySettings.NOTHING);
@@ -771,7 +787,7 @@ public abstract class ConfigTabs extends ConfigRows {
                 "Wave, sit, dance... and the attacks of the server in photo mode. Also: /zmpuemote, in the wheel or the chat."),
                 () -> open(new EmoteMenu()));
         button(L.t("Base pose"), Stance.name(), L.t(
-                "How you stand when you do nothing. It stops as soon as you move, fly or fight, and comes back by itself."),
+                "How you stand when you do nothing. It works in flight too. It stops as soon as you move or fight, and comes back by itself."),
                 () -> open(EmoteMenu.stances()));
         toggle(L.t("Emotes of the others"), s.emote.emoteOthers, L.t(
                 "You see the emotes of the other players of the mod, live."), () -> s.emote.emoteOthers = !s.emote.emoteOthers);
@@ -790,6 +806,9 @@ public abstract class ConfigTabs extends ConfigRows {
         toggle(L.t("Hood down"), s.wardrobe.doomHoodDown, L.t(
                 "With a Doom cape: the hood rests on your back and your hair comes back. Players who have the 3.0 see it. Your crowns and hats now show with the cape."),
                 () -> s.wardrobe.doomHoodDown = !s.wardrobe.doomHoodDown);
+        toggle(L.t("Horns without the circlet"), s.wardrobe.hornsOnly, L.t(
+                "With the Darkness Crown: only the two horns and their red light stay. Players who have the 3.2 see it."),
+                () -> s.wardrobe.hornsOnly = !s.wardrobe.hornsOnly);
         toggle(L.t("Hair for male Majins"), s.wardrobe.majinHair, L.t(
                 "Male Majins can wear hair too: choose it at Mr. Popo (Haircut) or when you customize your character. Players who have the 3.0 see it. The forms without hair stay without hair."), () -> s.wardrobe.majinHair = !s.wardrobe.majinHair);
         button("Senzuwarma", Senzuwarma.title(s.wardrobe.senzuwarmaPick), L.t(

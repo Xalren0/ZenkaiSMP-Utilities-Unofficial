@@ -17,6 +17,11 @@ import fr.zenkaismputilities.menu.ConfigScreen;
 import fr.zenkaismputilities.menu.ToolsScreen;
 import fr.zenkaismputilities.session.SessionScreen;
 import fr.zenkaismputilities.quality.QualityScreen;
+import fr.zenkaismputilities.remind.ReminderScreen;
+import fr.zenkaismputilities.remind.Reminders;
+import fr.zenkaismputilities.slot.SlotBook;
+import fr.zenkaismputilities.slot.SlotPlay;
+import fr.zenkaismputilities.slot.SlotScreen;
 import fr.zenkaismputilities.spell.SpellPresets;
 import fr.zenkaismputilities.tips.ChatPages;
 import fr.zenkaismputilities.tips.Rules;
@@ -47,7 +52,7 @@ public final class ModCommands {
             PLANETS = "zmpuplanets", SAGA = "zmpusaga", NPC = "zmpunpc", OFF = "zmpuoff",
             SKINS = "zmpuskins", PRESET = "zmpupreset", SPELL_PRESET = "zmpuspells", KEYCRAFT = "zmpukeys", FORM = "zmpuform", DASH = "zmpudash", QUALITY = "zmpuquality",
             EMOTE = "zmpuemote",
-            BODY = "zmpubody", TIPS = "zmputips", RULES = "rules", HELP = "help";
+            BODY = "zmpubody", SLOTS = "zmpuslots", REMIND = "zmpuremind", TIPS = "zmputips", RULES = "rules", HELP = "help";
     /** Screen to open on the next tick: the chat closes right after the command and would close it too. */
     private static Supplier<Screen> asked;
 
@@ -77,6 +82,8 @@ public final class ModCommands {
         }));
         to.register(screen(SKINS, () -> new WardrobeScreen(null)));
         to.register(screen(BODY, () -> new BodyScreen(null)));
+        to.register(named(screen(SLOTS, () -> new SlotScreen(null)), SlotBook::names, SlotPlay::launch));
+        to.register(named(screen(REMIND, () -> new ReminderScreen(null)), List::of, Reminders::typed));
         to.register(screen(KEYCRAFT, KeyForgeScreen::new));
         // Without a name: the forms menu, or the next preset.
         to.register(named(screen(FORM, () -> new FormScreen(null)), FormBook::names, Forms::launch));

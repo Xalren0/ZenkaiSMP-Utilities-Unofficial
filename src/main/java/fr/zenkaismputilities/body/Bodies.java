@@ -7,12 +7,14 @@ import fr.zenkaismputilities.wardrobe.Looks;
 import fr.zenkaismputilities.wardrobe.LongMail;
 import fr.zenkaismputilities.wardrobe.Skins;
 import fr.zenkaismputilities.wardrobe.Wardrobe;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.TreeMap;
 import java.util.UUID;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.AbstractClientPlayer;
@@ -24,13 +26,13 @@ public final class Bodies {
 
     private static final int HEARD_MAX = 256;
     private static final BodyLook NOTHING = new BodyLook();
-    private static final byte[] BLANK = new byte[Drawing.BYTES];
 
     /** What a player said. */
     private static final class Other {
         private final LongMail.Ear ear = new LongMail.Ear();
         private BodyLook look;
-        private byte[] drawing;
+        /** A new object on each change, like the look: this is how the drawing knows it. */
+        private Map<Integer, Design> designs = Map.of();
         private List<Lock> beard = List.of();
     }
 
@@ -44,9 +46,11 @@ public final class Bodies {
     private static final Set<UUID> SERVED = new HashSet<>();
     /** Worn now, of the base form, of the last form preset (or null), and shown in the page (or null). */
     private static BodyLook mine = NOTHING, base = NOTHING, held, shown;
+    /** Designs of a whole look that is only tried on (show), or null. */
+    private static Map<Integer, Design> triedDesigns;
     private static String form = "", stack = "";
-    private static byte[] drawing = BLANK;
-    private static List<Lock> beard = List.of();
+    private static Map<Integer, Design> designs = Map.of();
+    private static List<Lock> beard = List.of(), tried;
     /** Said to the others: made again on a change only. */
     private static byte[][] contents;
     private static UUID account;
@@ -54,6 +58,8 @@ public final class Bodies {
     private static long ticks;
     /** Something was said since the game started: removing everything must be said too. */
     private static boolean once;
+    /** A place of weapon was said: going back to the usual one must be said too. */
+    private static boolean armed;
 
     // ------------------------------------------------------------------ the player's own
 
@@ -61,8 +67,9 @@ public final class Bodies {
         return mine;
     }
 
-    static byte[] drawing() {
-        return drawing;
+    /** Designs made by the player, by slot. */
+    static Map<Integer, Design> designs() {
+        return designs;
     }
 
     private static String key() {
@@ -132,6 +139,40 @@ public final class Bodies {
         return BodySettings.text(base.bytes());
     }
 
+    /** Everything at once, for a character slot: the look of the base form, its own designs and its own beard. */
+    public static String whole() {
+        return BodyPack.write(base, designs, beard);
+    }
+
+    /** A whole look with nothing in it: no tattoo, no beard, the usual size. */
+    public static String nothing() {
+        return BodyPack.write(new BodyLook(), Map.of(), List.of());
+    }
+
+    /** Puts a whole look on. Designs already there are used again, the others take a free slot. False for a damaged text. */
+    public static boolean wearWhole(String text) {
+        BodyPack pack = BodyPack.read(text);
+        if (pack == null || account == null) return false;
+        Map<Integer, Design> all = new TreeMap<>(designs);
+        BodyLook look = pack.into(all);
+        for (Map.Entry<Integer, Design> entry : all.entrySet()) if (!designs.containsKey(entry.getKey())) keep(entry.getKey(), entry.getValue());
+        if (!pack.beard().isEmpty()) grow(pack.beard());
+        wear(look);
+        return true;
+    }
+
+    /** Read once: the same look is drawn on every frame by the character slots. */
+    private static final Map<String, BodyPack> PACKS = new HashMap<>();
+
+    /** Shows a whole look on the character, on this screen only; null to stop. */
+    public static void tryWhole(String text) {
+        if (PACKS.size() > 64) PACKS.clear();
+        BodyPack pack = text == null ? null : PACKS.computeIfAbsent(text, BodyPack::read);
+        shown = pack == null ? null : pack.look();
+        triedDesigns = pack == null ? null : pack.designs();
+        tried = pack == null || pack.beard().isEmpty() ? null : pack.beard();
+    }
+
     /** True when there is a look worth keeping in a preset. */
     public static boolean worn() {
         return !base.plain();
@@ -163,12 +204,21 @@ public final class Bodies {
         choose();
     }
 
-    static void draw(byte[] points) {
+    /** Keeps a design; null or an empty one frees its slot. */
+    static void keep(int slot, Design design) {
         if (account == null) return;
-        drawing = points.clone();
+        Map<Integer, Design> all = new TreeMap<>(designs);
+        if (design == null || design.empty()) all.remove(slot);
+        else all.put(slot, design.copy().settle());
+        designs = Collections.unmodifiableMap(all);
         contents = null;
-        if (Drawing.empty(drawing)) Settings.get().body.bodyDrawings.remove(key());
-        else Settings.get().body.bodyDrawings.put(key(), BodySettings.text(drawing));
+        if (all.isEmpty()) Settings.get().body.bodyDrawings.remove(key());
+        else Settings.get().body.bodyDrawings.put(key(), BodySettings.text(Design.write(all)));
+    }
+
+    /** Beard being made in its page, shown in the place of the one that is kept; null outside of it. */
+    static void tried(List<Lock> locks) {
+        tried = locks == null ? null : List.copyOf(locks);
     }
 
     static void grow(List<Lock> locks) {
@@ -186,8 +236,8 @@ public final class Bodies {
         held = null;
         form = stack = "";
         choose();
-        byte[] points = BodySettings.points(s.bodyDrawings.get(key()));
-        drawing = points == null ? BLANK : points;
+        Map<Integer, Design> kept = BodySettings.designs(s.bodyDrawings.get(key()));
+        designs = kept == null ? Map.of() : Collections.unmodifiableMap(kept);
         List<Lock> locks = BodySettings.locks(s.bodyBeards.get(key()));
         beard = locks == null ? List.of() : List.copyOf(locks);
         contents = null;
@@ -210,18 +260,26 @@ public final class Bodies {
         return other.look;
     }
 
-    /** Drawing made by this player; empty when it is not to be seen. */
-    static byte[] drawing(Player player) {
-        Player real = MenuTwin.real(player);
-        if (real == Minecraft.getInstance().player) return drawing;
-        Other other = Settings.get().body.bodyOthers == BodySettings.ALL ? HEARD.get(real.getUUID()) : null;
-        return other == null || other.drawing == null ? BLANK : other.drawing;
+    /** Where this player carries their weapon (WeaponPlace). */
+    public static int weapon(Player player) {
+        BodyLook look = of(player);
+        return look == null ? 0 : look.weapon;
     }
+
+    /** Designs made by this player; none when they are not to be seen. */
+    static Map<Integer, Design> designs(Player player) {
+        Player real = MenuTwin.real(player);
+        if (real == Minecraft.getInstance().player) return triedDesigns != null ? triedDesigns : designs;
+        Other other = Settings.get().body.bodyOthers == BodySettings.ALL ? HEARD.get(real.getUUID()) : null;
+        return other == null ? NONE : other.designs;
+    }
+
+    private static final Map<Integer, Design> NONE = Map.of();
 
     /** Locks of the beard made by this player. */
     static List<Lock> beard(Player player) {
         Player real = MenuTwin.real(player);
-        if (real == Minecraft.getInstance().player) return beard;
+        if (real == Minecraft.getInstance().player) return tried != null ? tried : beard;
         Other other = HEARD.get(real.getUUID());
         return other == null ? List.of() : other.beard;
     }
@@ -257,9 +315,12 @@ public final class Bodies {
         }
         if (!other.ear.hear(code)) return;
         BodyLook read = BodyLook.read(other.ear.content(Courier.LOOK));
-        if (read != null) other.look = read;
-        byte[] drawn = Drawing.unpack(other.ear.content(Courier.DRAWING));
-        if (drawn != null) other.drawing = drawn;
+        if (read != null) {
+            read.weapon = Math.min(WeaponPlace.COUNT - 1, Design.weapon(other.ear.content(Courier.MORE)));
+            other.look = read;
+        }
+        Map<Integer, Design> drawn = Design.read(other.ear.content(Courier.DRAWING), other.ear.content(Courier.MORE));
+        if (drawn != null) other.designs = drawn;
         List<Lock> locks = Lock.read(other.ear.content(Courier.BEARD));
         if (locks != null) other.beard = List.copyOf(locks);
     }
@@ -285,8 +346,14 @@ public final class Bodies {
         follow();
         once |= speaks();
         if (!once) return;
-        if (contents == null) contents = new byte[][]{mine.bytes(), mine.draws() && !Drawing.empty(drawing) ? Drawing.pack(drawing) : null,
-                mine.beard == Beard.OWN ? Lock.write(beard) : null};
+        if (contents == null) {
+            Map<Integer, Design> worn = new TreeMap<>(designs);
+            worn.keySet().retainAll(mine.designs());
+            byte[][] parts = Design.mail(worn, LongMail.MOST);
+            armed |= mine.weapon != 0;
+            if (armed) parts[1] = Design.with(parts[1], mine.weapon);
+            contents = new byte[][]{mine.said(), parts[0], mine.beard == Beard.OWN ? Lock.write(beard) : null, parts[1]};
+        }
         COURIER.want(contents, ticks);
         if (ticks % 20 == 0) {
             SERVED.removeIf(id -> mc.getConnection().getPlayerInfo(id) == null && mc.level.getPlayerByUUID(id) == null);

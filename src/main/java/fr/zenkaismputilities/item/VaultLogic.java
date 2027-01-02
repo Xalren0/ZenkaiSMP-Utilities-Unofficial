@@ -70,6 +70,11 @@ public final class VaultLogic {
         return best;
     }
 
+    /** Next vault after this one, in order, without those left out; 0 at the end. */
+    static int after(Collection<Integer> owned, int last, Set<Integer> skip) {
+        return owned.stream().filter(vault -> vault > last && !skip.contains(vault)).min(Integer::compare).orElse(0);
+    }
+
     /** Wait before a new attempt, in milliseconds: nothing after a success, then from 30 seconds to 10 minutes. */
     public static long retry(int failures) {
         return failures <= 0 ? 0 : Math.min(600_000, 30_000L << Math.min(5, failures - 1));

@@ -74,6 +74,49 @@ public final class Preview {
         capeHood = null;
     }
 
+    /** Outfit of a preset, ready to be drawn on many frames. */
+    public static final class Costume {
+        private final Map<String, String> look = new HashMap<>();
+        private ItemStack[] armor;
+        private ItemStack weapon = ItemStack.EMPTY;
+
+        public Costume(Map<String, String> slots) {
+            for (String slot : PresetLogic.WORN)
+                if (slots.containsKey(slot) && !slot.equals(PresetLogic.WEAPON)) look.put(slot, slots.get(slot));
+            for (int i = 0; i < LookLogic.PARTS; i++) {
+                String id = slots.getOrDefault(LookLogic.slot(i), "");
+                if (!Looks.has(id, i)) continue;
+                if (armor == null) armor = new ItemStack[LookLogic.PARTS];
+                armor[i] = Looks.piece(id, i);
+            }
+            weapon = WardrobeList.weapon(slots.getOrDefault(PresetLogic.WEAPON, ""));
+        }
+
+        private Costume() {}
+
+        /** Nothing at all: to see the body, the face and the hair. */
+        public static Costume bare() {
+            Costume bare = new Costume();
+            for (String slot : PresetLogic.WORN) if (!slot.equals(PresetLogic.WEAPON)) bare.look.put(slot, "");
+            bare.armor = new ItemStack[LookLogic.PARTS];
+            Arrays.fill(bare.armor, ItemStack.EMPTY);
+            return bare;
+        }
+
+        public String aura() {
+            return look.getOrDefault(PresetLogic.AURA, "");
+        }
+    }
+
+    /** The costume is previewed until another one, or until clear. */
+    public static void put(Costume costume) {
+        clear();
+        if (costume == null) return;
+        LOOK.putAll(costume.look);
+        armor = costume.armor;
+        weapon = costume.weapon;
+    }
+
     static void wear(String id, ItemStack[] pieces) {
         armorId = id;
         armor = pieces;

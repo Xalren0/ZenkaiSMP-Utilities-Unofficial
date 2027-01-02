@@ -53,8 +53,8 @@ public class EmoteLogicTest {
 
     @Test
     public void basePoseGivesWayToEverything() {
-        assertTrue(EmoteLogic.calm("base.idle") && EmoteLogic.calm("base.idle_ozaru") && EmoteLogic.calm("base.tail"));
-        for (String busy : new String[]{"base.walk", "base.block", "base.ki_charge_saiyan", "base.eat", "base.fly_idle", "transf.ssj", "base.stunned"})
+        assertTrue(EmoteLogic.calm("base.idle") && EmoteLogic.calm("base.fly_idle") && EmoteLogic.calm("base.idle_ozaru") && EmoteLogic.calm("base.tail"));
+        for (String busy : new String[]{"base.walk", "base.block", "base.ki_charge_saiyan", "base.eat", "base.fly_front", "base.fly_fast", "transf.ssj", "base.stunned"})
             assertFalse(busy, EmoteLogic.calm(busy));
         assertFalse(EmoteLogic.settled(1));
         assertTrue(EmoteLogic.settled(20));

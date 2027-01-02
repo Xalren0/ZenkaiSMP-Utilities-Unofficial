@@ -80,6 +80,11 @@ public final class SpellPresets {
         since = System.currentTimeMillis();
     }
 
+    /** True while the spells are being changed. */
+    public static boolean busy() {
+        return wanted != null;
+    }
+
     private static boolean ready() {
         if (send != null) return true;
         try {

@@ -3,6 +3,7 @@ package fr.zenkaismputilities.menu;
 import com.google.gson.Gson;
 import fr.zenkaismputilities.core.L;
 import fr.zenkaismputilities.core.Settings;
+import fr.zenkaismputilities.session.TimerPanels;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -39,6 +40,9 @@ public class MenuMapTest {
         while (found.find()) written.add(found.group(1));
         // The name of the version changes: this one says its place itself.
         written.remove("Version %s is out");
+        // One line for all the timers.
+        assertTrue(written.remove("Timer: %s"));
+        for (TimerPanels.Kind timer : TimerPanels.ALL) written.add("Timer: " + L.english(timer.name()));
         assertEquals(written, names);
     }
 

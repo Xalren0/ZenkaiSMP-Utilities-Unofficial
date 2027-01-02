@@ -10,7 +10,7 @@ import java.util.List;
  * at each arrival, and once more when the server did not pass everything on. Time is in ticks.
  */
 final class Courier {
-    static final int LOOK = 0, DRAWING = 1, BEARD = 2, KINDS = 3;
+    static final int LOOK = 0, DRAWING = 1, BEARD = 2, MORE = 3, KINDS = 4;
     /** Between the last change and its message; between two full messages for newcomers; before the check of what came back. */
     static final int SETTLE = 30, AGAIN = 2400, CHECK = 40;
     /** Between two changes: transforming again and again does not fill the line, and going back to what was said costs nothing. */

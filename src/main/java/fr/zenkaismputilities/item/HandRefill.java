@@ -1,11 +1,8 @@
 package fr.zenkaismputilities.item;
 
+import fr.zenkaismputilities.core.Busy;
 import fr.zenkaismputilities.core.Popup;
 import fr.zenkaismputilities.core.Settings;
-import fr.zenkaismputilities.craft.BlockEngine;
-import fr.zenkaismputilities.craft.KeyForge;
-import fr.zenkaismputilities.craft.SmeltEngine;
-import fr.zenkaismputilities.market.SellEngine;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.InteractionHand;
@@ -36,8 +33,7 @@ public final class HandRefill {
         boolean ready = player != null && player == owner && Settings.get().item.handRefill;
         owner = player;
         // Open screen or items moved by our automatic actions: what changes in hand does not come from the player.
-        boolean busy = !ready || !Popup.room(mc) || SellEngine.running() || SmeltEngine.running() || BlockEngine.running()
-                || KeyForge.running() || VaultRun.running()
+        boolean busy = !ready || !Popup.room(mc) || Busy.sorting()
                 || player.isSpectator() || player.isDeadOrDying();
         for (Hand hand : HANDS) {
             hand.total = ready && Settings.get().item.handTotal ? hand.sum(player) : 0;

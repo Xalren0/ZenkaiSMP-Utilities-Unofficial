@@ -3,13 +3,13 @@ package fr.zenkaismputilities.craft;
 import fr.zenkaismputilities.core.L;
 import fr.zenkaismputilities.core.Settings;
 import fr.zenkaismputilities.item.ChestBook;
+import fr.zenkaismputilities.market.GridScreen;
 import fr.zenkaismputilities.market.Market;
 import fr.zenkaismputilities.menu.ConfigScreen;
 import fr.zenkaismputilities.menu.ToolsScreen;
 import fr.zenkaismputilities.ui.Sfx;
 import fr.zenkaismputilities.ui.Theme;
 import fr.zenkaismputilities.ui.Ui;
-import fr.zenkaismputilities.ui.ZScreen;
 import fr.zenkaismputilities.world.PlanetLogic;
 import java.util.List;
 import java.util.function.BooleanSupplier;
@@ -27,7 +27,7 @@ import net.minecraft.world.item.ItemStack;
  * Workshop: smelting (SmeltEngine), packing into blocks and recipes (BlockEngine), chest counts (ChestBook), with the same cards. The
  * engine of the tab does the work; for blocks, quantities are blocks.
  */
-public final class SmeltScreen extends ZScreen {
+public final class SmeltScreen extends GridScreen {
     private static final int HEAD = 22, FOOT = 24, CARD_H = 70, GAP = 5, SIDE = 146, TAB = 64;
     /** Step of the - and + buttons; 0: a whole stack. */
     private static final int[] STEPS = {0, 32, 16, 8, 1};
@@ -52,10 +52,7 @@ public final class SmeltScreen extends ZScreen {
     /** Slide of the cards on tab change: 1 at the start, 0 in place. */
     private float slide;
     private int from;
-    private boolean confirmAll, confirmDelete, wasRunning, dragging, typing;
-    private int x, y, w, h, gridX, gridY, gridW, gridH, columns, cardW, countRight;
-    private float scroll, target;
-    private long last = System.nanoTime();
+    private boolean confirmAll, confirmDelete, wasRunning, typing;
     private EditBox amountBox, searchBox;
 
     public SmeltScreen() {
@@ -299,7 +296,8 @@ public final class SmeltScreen extends ZScreen {
 
     // ------------------------------------------------------------------ mouse
 
-    private int maxScroll() {
+    @Override
+    protected int maxScroll() {
         if (columns < 1) return 0;
         int rows = (entries().size() + columns - 1) / columns;
         return Math.max(0, rows * (CARD_H + GAP) - GAP - gridH);
@@ -326,22 +324,12 @@ public final class SmeltScreen extends ZScreen {
         return mx < cardX(i) + 18 ? -1 : mx >= cardX(i) + cardW - 18 ? 1 : 0;
     }
 
-    private void dragTo(double my) {
-        int thumb = Math.max(12, gridH * gridH / (gridH + maxScroll()));
-        double part = (my - gridY - thumb / 2.0) / Math.max(1, gridH - thumb);
-        target = scroll = (float) (Math.max(0, Math.min(1, part)) * maxScroll());
-    }
-
     @Override
     public boolean mouseClicked(double mx, double my, int button) {
         if (super.mouseClicked(mx, my, button)) return true;
         setFocused(null);
         if (button != 0) return false;
-        if (maxScroll() > 0 && mx >= gridX + gridW - 7 && mx < gridX + gridW + 2 && my >= gridY && my < gridY + gridH) {
-            dragging = true;
-            dragTo(my);
-            return true;
-        }
+        if (grab(mx, my)) return true;
         int i = cardAt(mx, my);
         if (i < 0) return false;
         SmeltEngine.Entry entry = entries().get(i);
@@ -357,25 +345,6 @@ public final class SmeltScreen extends ZScreen {
         return true;
     }
 
-    @Override
-    public boolean mouseDragged(double mx, double my, int button, double dx, double dy) {
-        if (!dragging) return super.mouseDragged(mx, my, button, dx, dy);
-        dragTo(my);
-        return true;
-    }
-
-    @Override
-    public boolean mouseReleased(double mx, double my, int button) {
-        dragging = false;
-        return super.mouseReleased(mx, my, button);
-    }
-
-    @Override
-    public boolean mouseScrolled(double mx, double my, double scrollX, double scrollY) {
-        target = Math.max(0, Math.min(maxScroll(), target - (float) scrollY * 38));
-        return true;
-    }
-
     // ------------------------------------------------------------------ drawing
 
     @Override
@@ -388,11 +357,7 @@ public final class SmeltScreen extends ZScreen {
 
     @Override
     public void renderBackground(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
-        long now = System.nanoTime();
-        float dt = Math.min(0.1f, (now - last) / 1.0e9f);
-        last = now;
-        scroll += (target - scroll) * Math.min(1f, dt * 18f);
-        if (Math.abs(target - scroll) < 0.5f) scroll = target;
+        float dt = glide();
         slide = Math.max(0, slide - dt * 6f);
 
         g.fill(0, 0, width, height, Theme.veil(0x78000000));
@@ -436,13 +401,7 @@ public final class SmeltScreen extends ZScreen {
             if (cy + CARD_H > gridY && cy < gridY + gridH) card(g, i, cardX(i), cy, i == hover, mouseX, mouseY);
         }
         g.disableScissor();
-        int max = maxScroll();
-        if (max > 0) {
-            int thumb = Math.max(12, gridH * gridH / (gridH + max)), bx = gridX + gridW - 6;
-            int ty = gridY + Math.round((gridH - thumb) * Math.min(1f, scroll / max));
-            g.fill(bx, gridY, bx + 6, gridY + gridH, 0x78000000 | Market.LINE & 0xFFFFFF);
-            g.fill(bx, ty, bx + 6, ty + thumb, Market.THUMB);
-        }
+        bar(g);
     }
 
     private void card(GuiGraphics g, int i, int cx, int cy, boolean hover, int mouseX, int mouseY) {

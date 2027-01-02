@@ -3,13 +3,13 @@ package fr.zenkaismputilities.world;
 import fr.zenkaismputilities.core.L;
 import fr.zenkaismputilities.core.Settings;
 import fr.zenkaismputilities.craft.SmeltScreen;
+import fr.zenkaismputilities.market.GridScreen;
 import fr.zenkaismputilities.market.Market;
 import fr.zenkaismputilities.menu.ConfigScreen;
 import fr.zenkaismputilities.menu.ToolsScreen;
 import fr.zenkaismputilities.ui.Sfx;
 import fr.zenkaismputilities.ui.Theme;
 import fr.zenkaismputilities.ui.Ui;
-import fr.zenkaismputilities.ui.ZScreen;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -25,7 +25,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 
 /** History of destroyed planets, in the style of the sale menu: by planet, by loot, or in order. */
-public final class PlanetScreen extends ZScreen {
+public final class PlanetScreen extends GridScreen {
     private static final int HEAD = 20, FOOT = 24, GAP = 5, SIDE = 146, PLANETS = 0, LOOT = 1, HISTORY = 2;
     /** Days of each period; 0: everything. */
     private static final int[] DAYS = {1, 7, 30, 0};
@@ -45,11 +45,9 @@ public final class PlanetScreen extends ZScreen {
     private final PlanetLogic.Total all = new PlanetLogic.Total();
     /** Card open on the right, or null. item: it is an item, not a planet. */
     private String selected;
-    private boolean item, dragging;
-    private int x, y, w, h, gridX, gridY, gridW, gridH, columns, cardW, countRight, version = -1;
+    private boolean item;
+    private int version = -1;
     private LocalDate today;
-    private float scroll, target;
-    private long last = System.nanoTime();
 
     public PlanetScreen(int wanted) {
         this();
@@ -191,7 +189,8 @@ public final class PlanetScreen extends ZScreen {
         return view == HISTORY ? lines.size() : cards.size();
     }
 
-    private int maxScroll() {
+    @Override
+    protected int maxScroll() {
         if (columns < 1) return 0;
         int rows = (count() + columns - 1) / columns, gap = view == HISTORY ? 2 : GAP;
         return Math.max(0, rows * (rowH() + gap) - gap - gridH);
@@ -216,22 +215,12 @@ public final class PlanetScreen extends ZScreen {
         return mx < cardX(i) + cardW && my < cardY(i) + rowH() ? i : -1;
     }
 
-    private void dragTo(double my) {
-        int thumb = Math.max(12, gridH * gridH / (gridH + maxScroll()));
-        double part = (my - gridY - thumb / 2.0) / Math.max(1, gridH - thumb);
-        target = scroll = (float) (Math.max(0, Math.min(1, part)) * maxScroll());
-    }
-
     @Override
     public boolean mouseClicked(double mx, double my, int button) {
         if (super.mouseClicked(mx, my, button)) return true;
         setFocused(null);
         if (button != 0) return false;
-        if (maxScroll() > 0 && mx >= gridX + gridW - 7 && mx < gridX + gridW + 2 && my >= gridY && my < gridY + gridH) {
-            dragging = true;
-            dragTo(my);
-            return true;
-        }
+        if (grab(mx, my)) return true;
         int i = cardAt(mx, my);
         if (i < 0) return false;
         Sfx.click();
@@ -240,34 +229,11 @@ public final class PlanetScreen extends ZScreen {
         return true;
     }
 
-    @Override
-    public boolean mouseDragged(double mx, double my, int button, double dx, double dy) {
-        if (!dragging) return super.mouseDragged(mx, my, button, dx, dy);
-        dragTo(my);
-        return true;
-    }
-
-    @Override
-    public boolean mouseReleased(double mx, double my, int button) {
-        dragging = false;
-        return super.mouseReleased(mx, my, button);
-    }
-
-    @Override
-    public boolean mouseScrolled(double mx, double my, double scrollX, double scrollY) {
-        target = Math.max(0, Math.min(maxScroll(), target - (float) scrollY * 38));
-        return true;
-    }
-
     // ------------------------------------------------------------------ drawing
 
     @Override
     public void renderBackground(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
-        long now = System.nanoTime();
-        float dt = Math.min(0.1f, (now - last) / 1.0e9f);
-        last = now;
-        scroll += (target - scroll) * Math.min(1f, dt * 18f);
-        if (Math.abs(target - scroll) < 0.5f) scroll = target;
+        glide();
 
         g.fill(0, 0, width, height, Theme.veil(0x78000000));
         Market.frame(g, x, y, w, h, L.t("Planets"));
@@ -305,13 +271,7 @@ public final class PlanetScreen extends ZScreen {
             else card(g, cards.get(i), cardX(i), cardY(i), i == hover);
         }
         g.disableScissor();
-        int max = maxScroll();
-        if (max > 0) {
-            int thumb = Math.max(12, gridH * gridH / (gridH + max)), bx = gridX + gridW - 6;
-            int ty = gridY + Math.round((gridH - thumb) * Math.min(1f, scroll / max));
-            g.fill(bx, gridY, bx + 6, gridY + gridH, 0x78000000 | Market.LINE & 0xFFFFFF);
-            g.fill(bx, ty, bx + 6, ty + thumb, Market.THUMB);
-        }
+        bar(g);
     }
 
     private void card(GuiGraphics g, Card card, int cx, int cy, boolean hover) {

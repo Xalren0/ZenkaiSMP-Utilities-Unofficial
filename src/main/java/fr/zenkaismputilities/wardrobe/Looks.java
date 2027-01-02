@@ -391,6 +391,7 @@ public final class Looks {
     /** Codes said by this player, read as soon as the server passes them on: two may arrive during the same tick. */
     public static void heard(Player player) {
         int code = Skins.spoken(player);
+        Layers.read(player, Skins.heard(player));
         Bodies.heard(player, code);
         if (player == Minecraft.getInstance().player) {
             heardMyself |= code != 0;

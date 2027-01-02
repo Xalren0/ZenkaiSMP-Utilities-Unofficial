@@ -32,6 +32,6 @@ public abstract class BackWeaponMixin {
     private void zenkaismp$skin(@Coerce Object model, String anchor, @Coerce Object body, PoseStack pose,
             MultiBufferSource buffers, AbstractClientPlayer player,
                                 RenderType type, float partialTick, int light, float scale, CallbackInfo ci) {
-        if (BackWeapon.replace(anchor, pose, buffers, light)) ci.cancel();
+        if (BackWeapon.replace(player, anchor, pose, buffers, light)) ci.cancel();
     }
 }

@@ -53,7 +53,7 @@ public final class SessionScreen extends ZScreen {
         }
         for (int i = 0; i < waits.size() && i < rows(); i++) {
             Session.Wait wait = waits.get(i);
-            if (wait.key() == null) continue;
+            if (!wait.clickable()) continue;
             button(left + columnL - GO - 4, top + i * ROW + 3, GO, () -> L.t("Go"), () -> go(wait.key()))
                     .usable(() -> wait.key().equals(Session.RIFT) || wait.ready(System.currentTimeMillis())).tip(tip(wait.key()));
         }
@@ -169,7 +169,7 @@ public final class SessionScreen extends ZScreen {
         boolean ready = wait.ready(now);
         Market.box(g, left, cy, columnL, ROW - 2, Market.CARD, ready ? Market.GOLD_DARK : Market.LINE);
         Ui.drawIcon(g, wait.icon(), left + 3, cy + 3);
-        int room = columnL - 26 - (wait.key() == null ? 0 : GO + 6);
+        int room = columnL - 26 - (wait.clickable() ? GO + 6 : 0);
         Ui.fit(g, wait.name(), left + 23, cy + 3, room, Market.TEXT);
         Ui.fit(g, ready ? L.t("Ready") : SessionLogic.time(wait.at() - now), left + 23, cy + 12, room, ready ? Market.GREEN : Market.DIM);
     }

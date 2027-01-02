@@ -30,7 +30,7 @@ public class CourierTest {
     @Test
     public void onlyTheLastStateOfAnEditIsSaid() {
         for (int i = 0; i < 100; i++, now++) {
-            courier.want(new byte[][]{new byte[]{(byte) i, 1}, null, null}, now);
+            courier.want(new byte[][]{new byte[]{(byte) i, 1}, null, null, null}, now);
             courier.tick(now);
             assertNull(courier.next());
         }
@@ -41,7 +41,7 @@ public class CourierTest {
 
     @Test
     public void newcomersAreToldTogether() {
-        courier.want(new byte[][]{{7}, {8}, null}, now);
+        courier.want(new byte[][]{{7}, {8}, null, null}, now);
         courier.newcomer();
         assertEquals("those who were there heard the first message", 2, pass(1000, 0));
         other = new LongMail.Ear();
@@ -59,12 +59,12 @@ public class CourierTest {
     public void lostPiecesAreSaidAgainButNotForever() {
         byte[] long1 = new byte[61];
         java.util.Arrays.fill(long1, (byte) 0x5C);
-        courier.want(new byte[][]{long1, null, null}, now);
+        courier.want(new byte[][]{long1, null, null, null}, now);
         pass(3000, 50);
         assertArrayEquals(long1, other.content(Courier.LOOK));
         // A server that gives nothing back: four more tries, then silence.
         Courier alone = new Courier();
-        alone.want(new byte[][]{new byte[]{1}, null, null}, 0);
+        alone.want(new byte[][]{new byte[]{1}, null, null, null}, 0);
         int said = 0;
         for (long t = 0; t < 5000; t++) {
             alone.tick(t);
@@ -77,7 +77,7 @@ public class CourierTest {
 
     @Test
     public void anotherServerHearsEverythingAgain() {
-        courier.want(new byte[][]{new byte[]{1}, null, null}, now);
+        courier.want(new byte[][]{new byte[]{1}, null, null, null}, now);
         pass(400, 0);
         other = new LongMail.Ear();
         courier.restart(now);
@@ -90,11 +90,11 @@ public class CourierTest {
     public void transformingOftenDoesNotFillTheLine() {
         int said = 0;
         for (int i = 0; i < 60; i++) {
-            courier.want(new byte[][]{{(byte) (i % 2)}, null, null}, now);
+            courier.want(new byte[][]{{(byte) (i % 2)}, null, null, null}, now);
             said += pass(50, 0);
         }
         assertTrue("messages: " + said, said > 2 && said <= 15);
-        courier.want(new byte[][]{{1}, null, null}, now);
+        courier.want(new byte[][]{{1}, null, null, null}, now);
         pass(600, 0);
         assertArrayEquals(new byte[]{1}, other.content(Courier.LOOK));
     }

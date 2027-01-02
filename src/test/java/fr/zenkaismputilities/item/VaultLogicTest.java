@@ -45,4 +45,12 @@ public class VaultLogicTest {
         assertEquals(1, VaultLogic.first(OWNED, Set.of(), Set.of(), List.of(0, 4)));
         assertEquals(4, VaultLogic.first(OWNED, Set.of(1, 2, 3), Set.of(), List.of(0, 4)));
     }
+
+    @Test
+    public void vaultsAreVisitedInOrder() {
+        java.util.List<Integer> owned = java.util.List.of(4, 1, 3, 2);
+        assertEquals(1, VaultLogic.after(owned, 0, java.util.Set.of()));
+        assertEquals(3, VaultLogic.after(owned, 1, java.util.Set.of(2)));
+        assertEquals(0, VaultLogic.after(owned, 4, java.util.Set.of()));
+    }
 }
