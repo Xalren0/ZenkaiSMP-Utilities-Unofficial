@@ -51,12 +51,12 @@ public final class BuyConfirm {
     public static boolean holds(String listing) {
         Settings s = Settings.get();
         Screen screen = Minecraft.getInstance().screen;
-        if (passing || !s.buyAsk || screen == null || !screen.getClass().getName().equals(MarketButton.MARKET)) return false;
+        if (passing || !s.market.buyAsk || screen == null || !screen.getClass().getName().equals(MarketButton.MARKET)) return false;
         id = listing;
         item = ItemStack.EMPTY;
         price = -1;
         read();
-        if (!BuyLogic.asks(true, price, s.buyAskFrom)) return false;
+        if (!BuyLogic.asks(true, price, s.market.buyAskFrom)) return false;
         asked = screen;
         since = System.currentTimeMillis();
         yes = new Market.Button(0, 0, (W - 28) / 2, 20, () -> L.t("Yes, buy"), BuyConfirm::buy).look(Market.Look.RED);
@@ -159,7 +159,7 @@ public final class BuyConfirm {
         no.render(g, event.getMouseX(), event.getMouseY(), event.getPartialTick());
         yes.render(g, event.getMouseX(), event.getMouseY(), event.getPartialTick());
         g.fill(x + 10, y + 95, x + W - 10, y + 96, Market.LINE);
-        Market.center(g, L.t("Asked from %s $. Change it at the top of the market.").formatted(BuyLogic.brief(Settings.get().buyAskFrom)),
+        Market.center(g, L.t("Asked from %s $. Change it at the top of the market.").formatted(BuyLogic.brief(Settings.get().market.buyAskFrom)),
                 x + W / 2, y + 104, W - 16, Market.DIM);
         g.flush();
         g.pose().popPose();
@@ -221,7 +221,8 @@ public final class BuyConfirm {
         Screen screen = event.getScreen();
         if (!screen.getClass().getName().equals(MarketButton.MARKET)) return;
         Settings s = Settings.get();
-        int w = MarketButton.width(screen), left = MarketButton.left(screen) + 10 + Ui.width(title()) + 10, y = MarketButton.top(screen) + 5;
+        int w = MarketButton.width(screen), left = MarketButton.left(screen) + 10 + Ui.width(title()) + 10,
+                y = MarketButton.top(screen) + 5;
         // On the right: the cross, the bell, then the player's money.
         int free = MarketButton.left(screen) + w - 56 - Ui.width("999.99M $") - 10 - left;
         String label = L.t("Confirm from");
@@ -232,15 +233,15 @@ public final class BuyConfirm {
         int check = named ? sure : 16, total = check + 4 + (track > 0 ? track + 4 : 0) + fieldW, x = left + (free - total) / 2;
         String tip = L.t("Asks if you are sure before you buy a listing at this price or more. Write 100M, 1.5B or the full number. Added by %s.")
                 .formatted(ZenkaiSMPUtilities.NAME);
-        event.addListener(new Market.Button(x, y, check, 16, () -> named ? label : "", () -> s.buyAsk = !s.buyAsk).check()
-                .lit(() -> s.buyAsk).tip(tip));
+        event.addListener(new Market.Button(x, y, check, 16, () -> named ? label : "", () -> s.market.buyAsk = !s.market.buyAsk).check()
+                .lit(() -> s.market.buyAsk).tip(tip));
         field = Market.input(x + total - fieldW, y, fieldW, L.t("Amount"), "100M", 24);
-        field.setValue(BuyLogic.brief(s.buyAskFrom));
+        field.setValue(BuyLogic.brief(s.market.buyAskFrom));
         field.setTooltip(Tooltip.create(Ui.text(tip)));
         field.setResponder(text -> {
             long value = SellLogic.parsePrice(text);
             field.setTextColor(value < 1 ? Market.RED : Market.TEXT);
-            if (value > 0) s.buyAskFrom = value;
+            if (value > 0) s.market.buyAskFrom = value;
         });
         event.addListener(new Track(x + check + 4, y, track, field, tip));
         event.addListener(field);
@@ -280,8 +281,8 @@ public final class BuyConfirm {
         private void choose(double mouseX) {
             Settings s = Settings.get();
             int index = (int) Math.round((mouseX - getX() - 4) / (getWidth() - 8) * BuyLogic.LAST);
-            s.buyAskFrom = BuyLogic.step(index);
-            box.setValue(BuyLogic.brief(s.buyAskFrom));
+            s.market.buyAskFrom = BuyLogic.step(index);
+            box.setValue(BuyLogic.brief(s.market.buyAskFrom));
         }
 
         @Override
@@ -298,17 +299,17 @@ public final class BuyConfirm {
         public void renderWidget(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
             Settings s = Settings.get();
             // The field is no longer being written: it shows the amount kept.
-            if (shown != s.buyAskFrom) text = BuyLogic.brief(shown = s.buyAskFrom);
+            if (shown != s.market.buyAskFrom) text = BuyLogic.brief(shown = s.market.buyAskFrom);
             if (!box.isFocused() && !box.getValue().equals(text)) box.setValue(text);
-            active = s.buyAsk;
+            active = s.market.buyAsk;
             Market.field(g, box);
             int w = getWidth();
             if (w <= 0) return;
-            int x = getX(), y = getY() + 7, knob = x + 1 + Math.round((w - 8) * BuyLogic.index(s.buyAskFrom) / (float) BuyLogic.LAST);
+            int x = getX(), y = getY() + 7, knob = x + 1 + Math.round((w - 8) * BuyLogic.index(s.market.buyAskFrom) / (float) BuyLogic.LAST);
             Market.box(g, x, y, w, 3, Market.CARD, Market.LINE);
-            g.fill(x + 1, y + 1, knob + 2, y + 2, s.buyAsk ? Market.GOLD : Market.DIM);
-            Market.box(g, knob, y - 4, 6, 11, !s.buyAsk ? Market.HOVER : isHoveredOrFocused() ? Market.GOLD_HOVER : Market.GOLD,
-                    s.buyAsk ? Market.GOLD_DARK : Market.LINE);
+            g.fill(x + 1, y + 1, knob + 2, y + 2, s.market.buyAsk ? Market.GOLD : Market.DIM);
+            Market.box(g, knob, y - 4, 6, 11, !s.market.buyAsk ? Market.HOVER : isHoveredOrFocused() ? Market.GOLD_HOVER : Market.GOLD,
+                    s.market.buyAsk ? Market.GOLD_DARK : Market.LINE);
         }
     }
 }

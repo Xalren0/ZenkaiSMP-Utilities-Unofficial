@@ -383,6 +383,7 @@ Menu from the wheel	Le menu depuis la roue	El menú desde la rueda	O menu pela r
 Look around your character without turning it. The wheel zooms. Hold the zoom key to turn its head.	Regarde autour de ton personnage sans le faire tourner. La molette zoome. Maintiens la touche de zoom pour tourner sa tête.	Mira alrededor de tu personaje sin girarlo. La rueda hace zoom. Mantén la tecla de zoom para girar su cabeza.	Olhe em volta do seu personagem sem virá-lo. A roda dá zoom. Segure a tecla de zoom para virar a cabeça dele.
 Key to hold while scrolling to zoom. In free view, it turns the head.	Touche à maintenir pendant la molette pour zoomer. En vue libre, elle tourne la tête.	Tecla que mantienes con la rueda para hacer zoom. En vista libre, gira la cabeza.	Tecla para segurar com a roda e dar zoom. Na visão livre, vira a cabeça.
 Event fight	Combat d'événement	Combate de evento	Luta de evento
+Christmas	Noël	Navidad	Natal
 You can fight again!	Tu peux recombattre !	¡Puedes volver a pelear!	Você já pode lutar de novo!
 %s: back to the camera	%s : retour à la caméra	%s: volver a la cámara	%s: voltar para a câmera
 F2: photo	F2 : photo	F2: foto	F2: foto
@@ -942,7 +943,7 @@ Your hand refills itself	Ta main se recharge toute seule	Tu mano se recarga sola
 Two stacks of senzus? Your hand shows 128. And when a stack runs out, the next one comes to your hand. Not if you drop it or put it away yourself.	Deux stacks de senzus ? Ta main affiche 128. Et dès qu'un stack est fini, le suivant arrive en main. Pas si tu le jettes ou le ranges toi-même.	¿Dos stacks de senzus? Tu mano muestra 128. Y cuando un stack se acaba, el siguiente llega a tu mano. No si lo tiras o lo guardas tú.	Dois stacks de senzus? Sua mão mostra 128. E quando um stack acaba, o próximo vem para a sua mão. Não se você jogar fora ou guardar.
 On by default. Menu > Adventure > DMZ party.	Activé par défaut. Menu > Aventure > DMZ party.	Activado por defecto. Menú > Aventura > DMZ party.	Ativado por padrão. Menu > Aventura > DMZ party.
 Keep the chat between lobbies	Garder le chat entre les lobbys	Conservar el chat entre lobbies	Manter o chat entre lobbies
-Changing lobby or teleporting no longer empties the chat. It also stays if you leave and come back, until you close the game.	Changer de lobby ou te téléporter ne vide plus le chat. Il reste aussi si tu pars et reviens, jusqu'à la fermeture du jeu.	Cambiar de lobby o teletransportarte ya no vacía el chat. También se queda si sales y vuelves, hasta que cierres el juego.	Trocar de lobby ou se teleportar não esvazia mais o chat. Ele também fica se você sair e voltar, até fechar o jogo.
+Changing lobby or teleporting no longer empties the chat. It also stays if you leave and come back.	Changer de lobby ou se téléporter ne vide plus le chat. Il reste aussi si tu quittes puis reviens.	Cambiar de lobby o teletransportarte ya no vacía el chat. También se queda si sales y vuelves.	Trocar de lobby ou se teleportar não esvazia mais o chat. Ele também fica se você sair e voltar.
 The chat follows you	Le chat te suit	El chat te sigue	O chat te segue
 Steady camera	Caméra sans tremblement	Cámara sin temblor	Câmera sem tremor
 The camera no longer moves at each step, nor when you take a hit or charge your ki. Also works without the mod camera.	La caméra ne bouge plus à chaque pas, ni quand tu prends un coup ou charges ton ki. Marche aussi sans la caméra du mod.	La cámara ya no se mueve en cada paso, ni al recibir un golpe o cargar tu ki. También funciona sin la cámara del mod.	A câmera não se move mais a cada passo, nem quando você leva um golpe ou carrega seu ki. Também funciona sem a câmera do mod.
@@ -1566,7 +1567,7 @@ No skins preset yet.	Pas encore de préset de skins.	Aún no hay ajustes de skin
 Not unlocked yet.	Pas encore débloqué.	Aún no desbloqueado.	Ainda não desbloqueado.
 On top	Par-dessus	Encima	Por cima
 One key to go from one preset to the next, in the order of the list. Delete removes it.	Une seule touche pour passer d'un préset au suivant, dans l'ordre de la liste. Suppr l'enlève.	Una tecla para pasar de un ajuste al siguiente, en el orden de la lista. Supr la quita.	Uma tecla para passar de um conjunto ao próximo, na ordem da lista. Delete tira a tecla.
-Released power. Below the maximum, the limit of DragonMineZ is set to this percentage; at the maximum, it is removed.	Puissance libérée. Sous le maximum, la limite de DragonMineZ est réglée sur ce pourcentage ; au maximum, elle est enlevée.	Poder liberado. Por debajo del máximo, el límite de DragonMineZ se fija en este porcentaje; al máximo, se quita.	Poder liberado. Abaixo do máximo, o limite do DragonMineZ fica nesta porcentagem; no máximo, ele é retirado.
+Released power. At 0%, your Ki goes down to nothing once the form is on: it no longer drains. Below the maximum, the limit of DragonMineZ is set to this percentage; at the maximum, it is removed.	Puissance libérée. À 0 %, ton Ki descend jusqu'à rien une fois la forme mise : elle ne te vide plus. Sous le maximum, la limite de DragonMineZ est réglée sur ce pourcentage ; au maximum, elle est enlevée.	Poder liberado. Con 0%, tu Ki baja a nada cuando la forma está puesta: ya no te drena. Por debajo del máximo, el límite de DragonMineZ se fija en este porcentaje; al máximo, se quita.	Poder liberado. Em 0%, seu Ki desce até nada com a forma ativa: ela não drena mais. Abaixo do máximo, o limite do DragonMineZ fica nesta porcentagem; no máximo, ele é retirado.
 Right now	En ce moment	Ahora mismo	Agora
 Skins preset put on at the same time. Click for the next one. They are made in Menu > My style > Outfit presets.	Préset de skins mis en même temps. Clique pour passer au suivant. Ils se font dans Menu > Mon style > Présets de tenues.	Ajuste de skins que se pone a la vez. Clic para el siguiente. Se hacen en Menú > Mi estilo > Presets de atuendos.	Conjunto de skins colocado ao mesmo tempo. Clique para o próximo. São feitos em Menu > Meu estilo > Presets de trajes.
 Takes your current form and Kaioken.	Prend ta forme et ton Kaioken du moment.	Toma tu forma y tu Kaioken actuales.	Pega sua forma e seu Kaioken atuais.
@@ -1676,8 +1677,6 @@ Empty vault #%s	Vider vault #%s	Vaciar vault #%s	Esvaziar vault #%s
 Auto vault	Vaults auto	Vaults automáticos	Vaults automáticos
 Store by itself	Ranger tout seul	Guardar solo	Guardar sozinho
 The items of your list go into your vaults by themselves, from the first to the last one you have. In the background, whatever you are doing.	Les objets de ta liste vont tout seuls dans tes vaults, du premier au dernier que tu as. En arrière-plan, quoi que tu fasses.	Los objetos de tu lista van solos a tus vaults, del primero al último que tengas. En segundo plano, hagas lo que hagas.	Os itens da sua lista vão sozinhos para seus vaults, do primeiro ao último que você tem. Em segundo plano, faça o que fizer.
-From %s stacks	Dès %s stacks	Desde %s stacks	A partir de %s stacks
-How many stacks of your list must be in your inventory before it goes.	Combien de stacks de ta liste il faut dans ton inventaire avant qu'il parte.	Cuántos stacks de tu lista debe haber en tu inventario antes de que vaya.	Quantos stacks da sua lista precisam estar no inventário antes de ir.
 Hotbar too	Barre aussi	Barra también	Barra também
 OFF: nothing leaves your hotbar. The item you hold never moves.	NON : rien ne quitte ta barre 1-9. L'objet que tu tiens ne bouge jamais.	NO: nada sale de tu barra 1-9. El objeto que llevas en la mano nunca se mueve.	NÃO: nada sai da sua barra 1-9. O item na sua mão nunca se move.
 Store now	Ranger maintenant	Guardar ahora	Guardar agora
@@ -1827,11 +1826,11 @@ Opens the page of the mod.	Ouvre la page du mod.	Abre la página del mod.	Abre a
 New versions	Nouvelles versions	Nuevas versiones	Novas versões
 One line in the chat when a newer version is on CurseForge, with its link. Nothing is downloaded by the mod. It works from the 3.0 on. Menu > Settings > News and help.	Une ligne dans le chat quand une version plus récente est sur CurseForge, avec son lien. Le mod ne télécharge rien. Marche à partir de la 3.0. Menu > Réglages > Nouveautés et aide.	Una línea en el chat cuando hay una versión más nueva en CurseForge, con su enlace. El mod no descarga nada. Funciona a partir de la 3.0. Menú > Ajustes > Novedades y ayuda.	Uma linha no chat quando há uma versão mais nova no CurseForge, com o link. O mod não baixa nada. Funciona a partir da 3.0. Menu > Ajustes > Novidades e ajuda.
 Hood down	Capuche baissée	Capucha bajada	Capuz abaixado
-With a Doom cape: the hood rests on your back and your hair comes back. Players who have the 3.0 see it.	Avec une cape de Doom : la capuche repose dans ton dos et tes cheveux reviennent. Les joueurs qui ont la 3.0 le voient.	Con una capa de Doom: la capucha descansa en tu espalda y tu pelo vuelve. Los jugadores que tienen la 3.0 lo ven.	Com uma capa do Doom: o capuz fica nas suas costas e seu cabelo volta. Os jogadores que têm a 3.0 veem isso.
+With a Doom cape: the hood rests on your back and your hair comes back. Players who have the 3.0 see it. Your crowns and hats now show with the cape.	Avec une cape de Doom : la capuche repose dans ton dos et tes cheveux reviennent. Les joueurs qui ont la 3.0 le voient. Tes couronnes et chapeaux se voient maintenant avec la cape.	Con una capa de Doom: la capucha descansa en tu espalda y tu pelo vuelve. Los jugadores que tienen la 3.0 lo ven. Tus coronas y sombreros ahora se ven con la capa.	Com uma capa do Doom: o capuz fica nas suas costas e seu cabelo volta. Os jogadores que têm a 3.0 veem isso. Suas coroas e chapéus agora aparecem com a capa.
 The whole wardrobe in HD	Toute la garde-robe en HD	Todo el guardarropa en HD	Todo o guarda-roupa em HD
 Armors, capes, hats, back and shoulder accessories, weapons and tools of the server, redrawn in the style of the others. The cape of King Vegeta no longer flickers. Menu > My style > HD skins.	Armures, capes, chapeaux, accessoires de dos et d'épaule, armes et outils du serveur, redessinés dans le style des autres. La cape de King Vegeta ne clignote plus. Menu > Mon style > Skins HD.	Armaduras, capas, sombreros, accesorios de espalda y hombro, armas y herramientas del servidor, redibujados en el estilo de los demás. La capa de King Vegeta ya no parpadea. Menú > Mi estilo > Skins HD.	Armaduras, capas, chapéus, acessórios de costas e ombro, armas e ferramentas do servidor, redesenhados no estilo dos outros. A capa do King Vegeta não pisca mais. Menu > Meu estilo > Skins HD.
 Doom hood down	Capuche de Doom baissée	Capucha de Doom bajada	Capuz do Doom abaixado
-With a Doom cape, the hood can rest on your back, with or without the mask. Players who have the 3.0 see it. Menu > My style > Doctor Doom capes.	Avec une cape de Doom, la capuche peut reposer dans ton dos, avec ou sans le masque. Les joueurs qui ont la 3.0 le voient. Menu > Mon style > Capes Doctor Doom.	Con una capa de Doom, la capucha puede descansar en tu espalda, con o sin la máscara. Los jugadores que tienen la 3.0 lo ven. Menú > Mi estilo > Capas de Doctor Doom.	Com uma capa do Doom, o capuz pode ficar nas suas costas, com ou sem a máscara. Os jogadores que têm a 3.0 veem isso. Menu > Meu estilo > Capas do Doctor Doom.
+With a Doom cape, the hood can rest on your back, with or without the mask. Players who have the 3.0 see it. Menu > My style > Doctor Doom capes. Your crowns and hats now show with the cape.	Avec une cape de Doom, la capuche peut reposer dans ton dos, avec ou sans le masque. Les joueurs qui ont la 3.0 le voient. Menu > Mon style > Capes Doctor Doom. Tes couronnes et chapeaux se voient maintenant avec la cape.	Con una capa de Doom, la capucha puede descansar en tu espalda, con o sin la máscara. Los jugadores que tienen la 3.0 lo ven. Menú > Mi estilo > Capas de Doctor Doom. Tus coronas y sombreros ahora se ven con la capa.	Com uma capa do Doom, o capuz pode ficar nas suas costas, com ou sem a máscara. Os jogadores que têm a 3.0 veem isso. Menu > Meu estilo > Capas do Doctor Doom. Suas coroas e chapéus agora aparecem com a capa.
 The Senzu Bean looks like a shawarma, in HD: five to choose from, or the plain bean. The other players of the mod see yours in your hands. For the server, it is still a Senzu Bean.	Le Senzu ressemble à un shawarma, en HD : cinq au choix, ou le Senzu de base. Les autres joueurs du mod voient le tien dans tes mains. Pour le serveur, c'est toujours un Senzu.	El Senzu parece un shawarma, en HD: cinco para elegir, o el Senzu normal. Los demás jugadores del mod ven el tuyo en tus manos. Para el servidor, sigue siendo un Senzu.	O Senzu parece um shawarma, em HD: cinco para escolher, ou o Senzu normal. Os outros jogadores do mod veem o seu nas suas mãos. Para o servidor, ele continua sendo um Senzu.
 Choose your Senzu: the other players of the mod will see it in your hands.	Choisis ton Senzu : les autres joueurs du mod le verront dans tes mains.	Elige tu Senzu: los demás jugadores del mod lo verán en tus manos.	Escolha o seu Senzu: os outros jogadores do mod vão vê-lo nas suas mãos.
 The generous one	Le généreux	El generoso	O generoso
@@ -1968,7 +1967,7 @@ To the enemy you sent flying	Vers l'ennemi projeté	Hacia el enemigo lanzado	At�
 Tournament teleport	TP au tournoi	TP al torneo	TP para o torneio
 Tournaments and fights	Tournois et combats	Torneos y combates	Torneios e combates
 Try every armor and cosmetic	Essaie toutes les armures et cosmétiques	Prueba todas las armaduras y cosméticos	Experimente todas as armaduras e cosméticos
-Tutorial, features, the author	Tutoriel, fonctions, l'auteur	Tutorial, funciones, el autor	Tutorial, funções, o autor
+Tips, tutorial, features, the author	Astuces, tutoriel, fonctions, l'auteur	Trucos, tutorial, funciones, el autor	Dicas, tutorial, funções, o autor
 View & screen	Vue et écran	Vista y pantalla	Visão e tela
 Wardrobe, HD skins, themes	Garde-robe, skins en HD, thèmes	Guardarropa, skins en HD, temas	Guarda-roupa, skins em HD, temas
 Wheel, keys, language, help	Roue, touches, langue, aide	Rueda, teclas, idioma, ayuda	Roda, teclas, idioma, ajuda
@@ -2014,5 +2013,586 @@ All the automated menus in one place	Tous les menus automatisés réunis	Todos l
 What you destroyed, and the loot	Ce que tu as détruit, et les loots	Lo que destruiste, y el botín	O que você destruiu, e o loot
 Chosen items go to your vaults	Les objets choisis vont dans tes vaults	Los objetos elegidos van a tus vaults	Os itens escolhidos vão para os seus vaults
 Their settings: automatic blocks, buttons, vaults.	Leurs réglages : blocs automatiques, boutons, vaults.	Sus ajustes: bloques automáticos, botones, vaults.	Os ajustes deles: blocos automáticos, botões, vaults.
-Click to open, drag to move	Clique pour ouvrir, glisse pour déplacer	Clic para abrir, arrastra para mover	Clique para abrir, arraste para mover
 *Auto menus*: selling, workshop, chests, vaults, ^all in one place^. On the home page, on your wheel, or with _/zmpuauto_.	*Menus auto* : vente, atelier, coffres, vaults, ^tout au même endroit^. À l'accueil, dans ta roue, ou avec _/zmpuauto_.	*Menús auto*: venta, taller, cofres, vaults, ^todo en un solo lugar^. En el inicio, en tu rueda, o con _/zmpuauto_.	*Menus auto*: venda, oficina, baús, vaults, ^tudo em um só lugar^. No início, na sua roda, ou com _/zmpuauto_.
+Usual price: $%s each	Prix habituel : $%s l'unité	Precio habitual: $%s cada uno	Preço habitual: $%s cada
+This stack: about $%s	Ce stack : environ $%s	Este stack: unos $%s	Este stack: cerca de $%s
+From $%s to $%s, %s sellers seen	De $%s à $%s, %s vendeurs vus	De $%s a $%s, %s vendedores vistos	De $%s a $%s, %s vendedores vistos
+Usual: %s	Habituel : %s	Habitual: %s	Habitual: %s
+Usual prices	Prix habituels	Precios habituales	Preços habituais
+On each item, and in the chat	Sur chaque objet, et dans le chat	En cada objeto y en el chat	Em cada item e no chat
+Usual price of items	Prix habituel des objets	Precio habitual de los objetos	Preço habitual dos itens
+Under the name of an item, everywhere: the price it is usually listed at, from the listings you saw in the chat and in /ah. Never sets a price for you.	Sous le nom d'un objet, partout : le prix auquel il est vendu d'habitude, d'après les annonces que tu as vues dans le chat et dans /ah. Ne fixe jamais un prix à ta place.	Bajo el nombre de un objeto, en todas partes: el precio al que se suele vender, según los anuncios que viste en el chat y en /ah. Nunca pone un precio por ti.	Embaixo do nome de um item, em todo lugar: o preço em que ele costuma ser vendido, segundo os anúncios que você viu no chat e no /ah. Nunca define um preço por você.
+Mark the bargains	Signaler les bonnes affaires	Marcar las gangas	Marcar as pechinchas
+In the chat, a listing at least 25% under the usual price ends with its discount, in green. Five sellers must be known.	Dans le chat, une annonce au moins 25 % sous le prix habituel se termine par sa réduction, en vert. Il faut connaître cinq vendeurs.	En el chat, un anuncio al menos un 25% por debajo del precio habitual termina con su descuento, en verde. Hacen falta cinco vendedores conocidos.	No chat, um anúncio pelo menos 25% abaixo do preço habitual termina com o desconto, em verde. É preciso conhecer cinco vendedores.
+Dashboard	Tableau de bord	Panel de sesión	Painel da sessão
+Your timers, your gains per hour	Tes délais, tes gains par heure	Tus tiempos, tus ganancias por hora	Seus tempos, seus ganhos por hora
+Your timers (Money Tournament, mental training, time rifts) and your gains since the start: money, TP, mastery, per hour. Also: /zmpudash.	Tes délais (Money Tournament, mental training, timerifts) et tes gains depuis le début : argent, TP, mastery, par heure. Aussi : /zmpudash.	Tus tiempos (Money Tournament, mental training, time rifts) y tus ganancias desde el inicio: dinero, TP, maestría, por hora. También: /zmpudash.	Seus tempos (Money Tournament, mental training, time rifts) e seus ganhos desde o início: dinheiro, TP, maestria, por hora. Também: /zmpudash.
+Dashboard on screen	Tableau de bord à l'écran	Panel en pantalla	Painel na tela
+Dashboard panel	Tableau de bord	Panel de sesión	Painel da sessão
+Turn it on in the dashboard.	Il s'active dans le tableau de bord.	Se activa en el panel de sesión.	Ele é ativado no painel da sessão.
+Keeps a small panel on your screen while you play. The interface editor moves it.	Garde un petit panneau à l'écran pendant que tu joues. L'éditeur d'interface le déplace.	Deja un pequeño panel en la pantalla mientras juegas. El editor de interfaz lo mueve.	Mantém um pequeno painel na tela enquanto você joga. O editor de interface o move.
+Dashboard key	Touche du tableau de bord	Tecla del panel de sesión	Tecla do painel da sessão
+Opens the dashboard. No key at first. Delete: removes the key.	Ouvre le tableau de bord. Aucune touche au départ. Suppr : enlève la touche.	Abre el panel de sesión. Sin tecla al principio. Supr: quita la tecla.	Abre o painel da sessão. Sem tecla no início. Delete: remove a tecla.
+Next time rift	Prochaine timerift	Próxima time rift	Próxima time rift
+Restart	Recommencer	Reiniciar	Recomeçar
+Go	Aller	Ir	Ir
+Money	Argent	Dinero	Dinheiro
+Mastery	Mastery	Maestría	Maestria
+Timers	Délais	Tiempos	Tempos
+On screen	À l'écran	En pantalla	Na tela
+%s/h	%s/h	%s/h	%s/h
+%s per hour	%s par heure	%s por hora	%s por hora
+Spent: %s	Dépensé : %s	Gastado: %s	Gasto: %s
+Mastered	Au maximum	Al máximo	No máximo
+Full in %s	Au maximum dans %s	Al máximo en %s	No máximo em %s
+%s this session	%s cette session	%s esta sesión	%s nesta sessão
+What comes next	Ce qui arrive	Lo que viene	O que vem a seguir
+This session: %s	Cette session : %s	Esta sesión: %s	Esta sessão: %s
+The session counts again from zero. Nothing changes in the game.	La session repart de zéro. Rien ne change dans le jeu.	La sesión vuelve a empezar de cero. Nada cambia en el juego.	A sessão recomeça do zero. Nada muda no jogo.
+Teleports you to the NPC of the Money Tournament.	Te téléporte au PNJ du Money Tournament.	Te teletransporta al PNJ del Money Tournament.	Teleporta você ao NPC do Money Tournament.
+Teleports you to the time rifts.	Te téléporte aux timerifts.	Te teletransporta a las time rifts.	Teleporta você às time rifts.
+Opens the mental training.	Ouvre le mental training.	Abre el mental training.	Abre o mental training.
+Join the server: your gains appear here.	Rejoins le serveur : tes gains s'affichent ici.	Entra en el servidor: tus ganancias aparecen aquí.	Entre no servidor: seus ganhos aparecem aqui.
+The last 7 days	Les 7 derniers jours	Los últimos 7 días	Os últimos 7 dias
+Dashboard and prices	Tableau de bord et prix	Panel y precios	Painel e preços
+What comes next and what you earned, on one page: Mental Training, time rifts, Money Tournament, money, TP and mastery per hour, and your last 7 days. Menu > Adventure > Dashboard, or /zmpudash.	Ce qui arrive et ce que tu as gagné, sur une page : Mental Training, timerifts, Money Tournament, argent, TP et mastery par heure, et tes 7 derniers jours. Menu > Aventure > Tableau de bord, ou /zmpudash.	Lo que viene y lo que ganaste, en una página: Mental Training, time rifts, Money Tournament, dinero, TP y maestría por hora, y tus últimos 7 días. Menú > Aventura > Panel de sesión, o /zmpudash.	O que vem a seguir e o que você ganhou, em uma página: Mental Training, time rifts, Money Tournament, dinheiro, TP e maestria por hora, e seus últimos 7 dias. Menu > Aventura > Painel da sessão, ou /zmpudash.
+Opens the dashboard. It can also have its own key or a place on your wheel.	Ouvre le tableau de bord. Il peut aussi avoir sa touche ou une place dans ta roue.	Abre el panel. También puede tener su tecla o un lugar en tu rueda.	Abre o painel. Ele também pode ter sua tecla ou um lugar na sua roda.
+Keeps a small panel while you play. Move it with the interface editor.	Garde un petit panneau pendant que tu joues. Déplace-le avec l'éditeur d'interface.	Deja un pequeño panel mientras juegas. Muévelo con el editor de interfaz.	Mantém um pequeno painel enquanto você joga. Mova-o com o editor de interface.
+Hover an item: its usual price on the market, learnt from the listings you see in the chat and in /ah. The auto sell page shows it too. Menu > Items & money > Usual prices.	Survole un objet : son prix habituel sur le marché, appris des annonces que tu vois dans le chat et dans /ah. La page de vente auto le montre aussi. Menu > Objets, argent > Prix habituels.	Pasa el cursor sobre un objeto: su precio habitual en el mercado, aprendido de los anuncios que ves en el chat y en /ah. La página de venta automática también lo muestra. Menú > Objetos, dinero > Precios habituales.	Passe o mouse sobre um item: seu preço habitual no mercado, aprendido dos anúncios que você vê no chat e no /ah. A página de venda automática também mostra. Menu > Itens, dinheiro > Preços habituais.
+It needs three different sellers. The more you play, the more items it knows.	Il faut trois vendeurs différents. Plus tu joues, plus il connaît d'objets.	Necesita tres vendedores distintos. Cuanto más juegas, más objetos conoce.	Precisa de três vendedores diferentes. Quanto mais você joga, mais itens ele conhece.
+Bargains in the chat	Bonnes affaires dans le chat	Gangas en el chat	Pechinchas no chat
+A listing well below the usual price gets a green mark, like -35%, at the end of its line. Nothing is bought for you.	Une annonce bien en dessous du prix habituel reçoit une marque verte, comme -35%, au bout de sa ligne. Rien n'est acheté à ta place.	Un anuncio muy por debajo del precio habitual recibe una marca verde, como -35%, al final de su línea. No se compra nada por ti.	Um anúncio bem abaixo do preço habitual recebe uma marca verde, como -35%, no fim da linha. Nada é comprado por você.
+*Dashboard*: what _comes next_, what you ^earn per hour^, and your last 7 days. (Menu > Adventure > Dashboard, or /zmpudash)	*Tableau de bord* : ce qui _arrive_, ce que tu ^gagnes par heure^, et tes 7 derniers jours. (Menu > Aventure > Tableau de bord, ou /zmpudash)	*Panel de sesión*: lo que _viene_, lo que ^ganas por hora^ y tus últimos 7 días. (Menú > Aventura > Panel de sesión, o /zmpudash)	*Painel da sessão*: o que _vem a seguir_, o que você ^ganha por hora^ e seus últimos 7 dias. (Menu > Aventura > Painel da sessão, ou /zmpudash)
+*Usual prices*: hover an item to see what it _really sells for_. The mod learns from the market you see.	*Prix habituels* : survole un objet pour voir à combien il _se vend vraiment_. Le mod apprend du marché que tu vois.	*Precios habituales*: pasa el cursor sobre un objeto para ver a cuánto _se vende de verdad_. El mod aprende del mercado que ves.	*Preços habituais*: passe o mouse sobre um item para ver por quanto ele _realmente vende_. O mod aprende com o mercado que você vê.
+*Bargains*: a listing far below its usual price gets a ^green mark^ in the chat.	*Bonnes affaires* : une annonce loin sous son prix habituel reçoit une ^marque verte^ dans le chat.	*Gangas*: un anuncio muy por debajo de su precio habitual recibe una ^marca verde^ en el chat.	*Pechinchas*: um anúncio bem abaixo do preço habitual recebe uma ^marca verde^ no chat.
+Usual price	Prix habituel	Precio habitual	Preço habitual
+Usual	Habituel	Habitual	Habitual
+Writes the usual price of this lot. You can still change it before saving.	Écrit le prix habituel de ce lot. Tu peux encore le changer avant d'enregistrer.	Escribe el precio habitual de este lote. Aún puedes cambiarlo antes de guardar.	Escreve o preço habitual deste lote. Você ainda pode mudar antes de salvar.
+Vault #%s has no room or is not yours: %s stacks stay with you. It will try again by itself.	Le vault #%s n'a plus de place ou n'est pas à toi : %s stacks restent sur toi. Il réessaiera tout seul.	El vault #%s no tiene espacio o no es tuyo: %s stacks se quedan contigo. Lo intentará de nuevo solo.	O vault #%s não tem espaço ou não é seu: %s stacks ficam com você. Ele tentará de novo sozinho.
+Vaults used: all	Vaults utilisés : tous	Vaults usados: todos	Vaults usados: todos
+Vaults left out: %s	Vaults évités : %s	Vaults excluidos: %s	Vaults de fora: %s
+Choose the vaults this storage may fill.	Choisis les vaults que ce rangement a le droit de remplir.	Elige los vaults que este guardado puede llenar.	Escolha os vaults que este armazenamento pode encher.
+Click a vault to leave it out	Clique sur un vault pour l'éviter	Haz clic en un vault para excluirlo	Clique em um vault para deixá-lo de fora
+Vault of this item. Any: the first one with room. Otherwise it goes only there. Click the arrows or use the wheel.	Vault de cet objet. N'importe : le premier qui a de la place. Sinon il va seulement là. Clique sur les flèches ou utilise la molette.	Vault de este objeto. Cualquiera: el primero con espacio. Si no, va solo ahí. Haz clic en las flechas o usa la rueda.	Vault deste item. Qualquer: o primeiro com espaço. Senão ele vai só para lá. Clique nas setas ou use a roda.
+Any	N'importe	Cualquiera	Qualquer
+Items	Objets	Objetos	Itens
+A vault for each item	Un vault pour chaque objet	Un vault para cada objeto	Um vault para cada item
+Auto vault now obeys you: give an item its own vault, and leave out the vaults it must never touch. Menu > Items & money > Vaults.	L'auto vault t'obéit : donne son propre vault à un objet, et évite les vaults qu'il ne doit jamais toucher. Menu > Objets, argent > Vaults.	El auto vault te obedece: dale su propio vault a un objeto y excluye los vaults que nunca debe tocar. Menú > Objetos, dinero > Vaults.	O auto vault obedece você: dê a um item seu próprio vault e deixe de fora os que ele nunca deve tocar. Menu > Itens, dinheiro > Vaults.
+Any, next to an item	N'importe, à côté d'un objet	Cualquiera, junto a un objeto	Qualquer, ao lado de um item
+Click the arrows or use the wheel: the item then goes only into that vault.	Clique sur les flèches ou utilise la molette : l'objet va alors seulement dans ce vault.	Haz clic en las flechas o usa la rueda: el objeto va entonces solo a ese vault.	Clique nas setas ou use a roda: o item vai então só para esse vault.
+Vaults used	Vaults utilisés	Vaults usados	Vaults usados
+Click a number to leave that vault out.	Clique sur un numéro pour éviter ce vault.	Haz clic en un número para excluir ese vault.	Clique em um número para deixar esse vault de fora.
+Form presets at 0% of Ki	Présets de forme à 0 % de Ki	Ajustes de forma al 0% de Ki	Conjuntos de forma com 0% de Ki
+The Ki of a preset can now go down to 0%, apart from unchanged: the form comes on, then your Ki goes down by itself. Menu > Combat > Form presets.	Le Ki d'un préset peut maintenant descendre à 0 %, en plus d'inchangé : la forme se met, puis ton Ki descend tout seul. Menu > Combat > Présets de forme.	El Ki de un ajuste ya puede bajar al 0%, aparte de sin cambios: la forma se activa y luego tu Ki baja solo. Menú > Combate > Ajustes de forma.	O Ki de um conjunto agora pode descer a 0%, além de sem mudança: a forma ativa e depois seu Ki desce sozinho. Menu > Combate > Conjuntos de forma.
+A bonus while you talk	Un bonus pendant que tu parles	Un bonus mientras hablas	Um bônus enquanto você fala
+A brain, a chip, a seal: these items summon bosses. This page says which ones go together.	Un cerveau, une puce, un sceau : ces objets invoquent des boss. Cette page dit lesquels vont ensemble.	Un cerebro, un chip, un sello: estos objetos invocan jefes. Esta página dice cuáles van juntos.	Um cérebro, um chip, um selo: esses itens invocam chefes. Esta página diz quais combinam.
+A form preset puts on your form, your Kaioken, your Ki and your outfit together. Give it a key.	Un préset de forme met ta forme, ton Kaioken, ton Ki et ta tenue ensemble. Donne-lui une touche.	Un ajuste de forma pone tu forma, tu Kaioken, tu Ki y tu traje a la vez. Dale una tecla.	Um conjunto de forma coloca sua forma, seu Kaioken, seu Ki e seu traje juntos. Dê uma tecla a ele.
+A free reward every day	Une récompense gratuite par jour	Una recompensa gratis al día	Uma recompensa grátis por dia
+A worm before you train	Un ver avant l'entraînement	Un gusano antes de entrenar	Uma minhoca antes de treinar
+After the Daima Saga, only his lessons fill the mastery of divine forms. Right-click him, then open DIVINE MASTERY.	Après la saga Daima, seules ses leçons remplissent la maîtrise des formes divines. Clic droit sur lui, puis ouvre DIVINE MASTERY.	Tras la saga Daima, solo sus lecciones llenan la maestría de las formas divinas. Clic derecho en él y abre DIVINE MASTERY.	Depois da saga Daima, só as lições dele enchem a maestria das formas divinas. Clique com o direito nele e abra DIVINE MASTERY.
+After your last rebirth	Après ta dernière renaissance	Tras tu último renacimiento	Depois do seu último renascimento
+Breathe up there	Respire là-haut	Respira allí arriba	Respire lá em cima
+Chores done for you	Les corvées se font seules	Las tareas se hacen solas	As tarefas se fazem sozinhas
+Divine forms: go see Whis	Formes divines : va voir Whis	Formas divinas: ve a ver a Whis	Formas divinas: vá ver o Whis
+Dungeon bosses mark danger zones before they strike. Leave the zone first, hit after.	Les boss de donjon marquent des zones de danger avant de frapper. Sors de la zone d'abord, tape ensuite.	Los jefes marcan zonas de peligro antes de golpear. Sal de la zona primero y pega después.	Os chefes marcam zonas de perigo antes de atacar. Saia da zona primeiro, bata depois.
+Dungeons are easier together	Les donjons sont plus faciles à plusieurs	Las mazmorras son más fáciles en grupo	Masmorras são mais fáceis em grupo
+Empty your stash	Vide ta réserve	Vacía tu reserva	Esvazie seu estoque
+Fight in the farms to collect orbs, then right-click them to trade them for TP.	Combats dans les farms pour ramasser des orbes, puis clic droit dessus pour les échanger contre des TP.	Combate en las granjas para reunir orbes y haz clic derecho para cambiarlos por TP.	Lute nas fazendas para juntar orbes e clique com o direito para trocá-los por TP.
+First steps	Premiers pas	Primeros pasos	Primeiros passos
+Fishing pays	La pêche rapporte	La pesca da dinero	Pescar dá dinheiro
+Fly to the very top of a survival world. Touch a planet to land on it.	Vole tout en haut d'un monde de survie. Touche une planète pour y atterrir.	Vuela a lo más alto de un mundo de supervivencia. Toca un planeta para aterrizar.	Voe até o topo de um mundo de sobrevivência. Toque em um planeta para pousar.
+Free items to start. Come back when their delay is over.	Des objets gratuits pour débuter. Reviens quand leur délai est fini.	Objetos gratis para empezar. Vuelve cuando acabe su espera.	Itens grátis para começar. Volte quando o tempo de espera acabar.
+Get stronger	Devenir plus fort	Hacerse fuerte	Ficar mais forte
+In the Money Tournament, each fight pays 75% of the one before. After 24 hours the count resets and it pays fully again.	Au Money Tournament, chaque combat paie 75 % du précédent. Au bout de 24 heures, le compteur repart et il paie de nouveau au maximum.	En el Money Tournament, cada combate paga el 75% del anterior. Tras 24 horas el contador se reinicia y vuelve a pagar completo.	No Money Tournament, cada luta paga 75% da anterior. Depois de 24 horas a contagem reinicia e paga tudo de novo.
+Items on the ground disappear	Les objets au sol disparaissent	Los objetos del suelo desaparecen	Os itens no chão somem
+Learn from the Masters	Apprends chez les Maîtres	Aprende con los Maestros	Aprenda com os Mestres
+Look before you sell	Regarde avant de vendre	Mira antes de vender	Olhe antes de vender
+Never lose your base	Ne perds jamais ta base	Nunca pierdas tu base	Nunca perca sua base
+One key, full power	Une touche, pleine puissance	Una tecla, todo el poder	Uma tecla, poder total
+Open the market and search for your item: you see what the others ask for it.	Ouvre le marché et cherche ton objet : tu vois combien les autres en demandent.	Abre el mercado y busca tu objeto: verás cuánto piden los demás.	Abra o mercado e procure seu item: você vê quanto os outros pedem.
+Reach space	Rejoins l'espace	Llega al espacio	Chegue ao espaço
+Rewards are waiting	Des récompenses t'attendent	Te esperan recompensas	Recompensas esperam por você
+Right-click it in space: pick a planet, press TRACK and follow the arrow. Upgraded, it also shows the resources of planets.	Clic droit dans l'espace : choisis une planète, appuie sur TRACK et suis la flèche. Amélioré, il montre aussi les ressources des planètes.	Clic derecho en el espacio: elige un planeta, pulsa TRACK y sigue la flecha. Mejorado, también muestra los recursos de los planetas.	Clique com o direito no espaço: escolha um planeta, aperte TRACK e siga a seta. Melhorado, também mostra os recursos dos planetas.
+Smelt, craft blocks, sell, tidy chests, fill vaults: it is all on this page.	Cuire, faire des blocs, vendre, ranger les coffres, remplir les vaults : tout est sur cette page.	Fundir, hacer bloques, vender, ordenar cofres, llenar vaults: todo está en esta página.	Fundir, fazer blocos, vender, arrumar baús, encher vaults: está tudo nesta página.
+Space	Espace	Espacio	Espaço
+Start with the story	Commence par l'histoire	Empieza por la historia	Comece pela história
+Stats at their maximum?	Statistiques au maximum ?	¿Estadísticas al máximo?	Atributos no máximo?
+Strange parts are worth keeping	Garde les pièces étranges	Guarda las piezas raras	Guarde as peças estranhas
+Summon old villains on a survival server with /enemys: each win gives Villain Points, to spend with the Masters on techniques.	Invoque d'anciens ennemis sur un serveur survie avec /enemys : chaque victoire donne des Villain Points, à dépenser chez les Maîtres en techniques.	Invoca a viejos villanos en un servidor de supervivencia con /enemys: cada victoria da Villain Points, para gastar en técnicas con los Maestros.	Invoque vilões antigos em um servidor de sobrevivência com /enemys: cada vitória dá Villain Points, para gastar em técnicas com os Mestres.
+Super Dragon Balls	Super Dragon Balls	Super Dragon Balls	Super Dragon Balls
+TP in the farms	Des TP dans les farms	TP en las granjas	TP nas fazendas
+Take your kits	Prends tes kits	Coge tus kits	Pegue seus kits
+The Astro Radar	L'Astro Radar	El Astro Radar	O Astro Radar
+The Time Chamber trains form mastery past its limit. ESC > Time Chamber shows what you still need.	La Salle du Temps entraîne la maîtrise au-delà de sa limite. ESC > Time Chamber montre ce qu'il te manque.	La Sala del Tiempo entrena la maestría más allá de su límite. ESC > Time Chamber muestra lo que te falta.	A Sala do Tempo treina a maestria além do limite. ESC > Time Chamber mostra o que ainda falta.
+The ant Medi-Bug gives back 85% of your health, Ki and stamina, every 48 seconds. Not against players.	Le Medi-Bug fourmi rend 85 % de ta vie, de ton Ki et de ton endurance, toutes les 48 secondes. Pas contre des joueurs.	El Medi-Bug hormiga devuelve el 85% de tu vida, Ki y resistencia, cada 48 segundos. No contra jugadores.	O Medi-Bug formiga devolve 85% da sua vida, Ki e stamina, a cada 48 segundos. Não contra jogadores.
+The ant saves lives	La fourmi sauve des vies	La hormiga salva vidas	A formiga salva vidas
+The chat says when someone opens one: you can join it. Ask in the chat, many players look for a team.	Le chat annonce quand quelqu'un en ouvre un : tu peux le rejoindre. Demande dans le chat, beaucoup cherchent une équipe.	El chat avisa cuando alguien abre una: puedes unirte. Pregunta en el chat, muchos buscan equipo.	O chat avisa quando alguém abre uma: você pode entrar. Pergunte no chat, muitos procuram equipe.
+The dashboard shows what is ready: Mental Training, time rifts, Money Tournament. One click takes you there.	Le tableau de bord montre ce qui est prêt : Mental Training, timerifts, Money Tournament. Un clic t'y emmène.	El panel muestra lo que está listo: Mental Training, time rifts, Money Tournament. Un clic te lleva.	O painel mostra o que está pronto: Mental Training, time rifts, Money Tournament. Um clique leva você até lá.
+The first fight pays most	Le premier combat rapporte le plus	El primer combate paga más	A primeira luta paga mais
+The mastery of a form grows while you wear it. The more you master it, the stronger it is and the less Ki it costs.	La maîtrise d'une forme monte quand tu la portes. Plus tu la maîtrises, plus elle est forte et moins elle coûte de Ki.	La maestría de una forma sube mientras la llevas. Cuanto más la dominas, más fuerte es y menos Ki cuesta.	A maestria de uma forma cresce enquanto você a usa. Quanto mais você domina, mais forte ela fica e menos Ki custa.
+The server clears the ground regularly. Pick up your loot right away.	Le serveur nettoie le sol régulièrement. Ramasse ton butin tout de suite.	El servidor limpia el suelo a menudo. Recoge tu botín enseguida.	O servidor limpa o chão com frequência. Pegue seu loot na hora.
+The story guides you from the first fights to the strongest forms. Goku waits for you at the Masters, then follow ESC > Story Saga.	L'histoire te mène des premiers combats aux formes les plus fortes. Goku t'attend chez les Maîtres, puis suis ESC > Story Saga.	La historia te lleva de los primeros combates a las formas más fuertes. Goku te espera con los Maestros; luego sigue ESC > Story Saga.	A história leva você das primeiras lutas às formas mais fortes. Goku espera por você com os Mestres; depois siga ESC > Story Saga.
+The worm Medi-Bug gives 50% more form mastery for 15 minutes. Eat it just before a long session. It also works for the lessons of Whis.	Le Medi-Bug ver donne 50 % de maîtrise de forme en plus pendant 15 minutes. Mange-le juste avant une longue séance. Il marche aussi pour les leçons de Whis.	El Medi-Bug gusano da un 50% más de maestría de forma durante 15 minutos. Cómelo justo antes de una sesión larga. También sirve para las lecciones de Whis.	O Medi-Bug minhoca dá 50% mais maestria de forma por 15 minutos. Coma logo antes de uma sessão longa. Também funciona para as lições de Whis.
+They open at every full hour. In a BEAM CLASH, right-click once per pass, when the marker is in the window.	Elles ouvrent à chaque heure pile. Pendant un BEAM CLASH, un clic droit par passage, quand le repère est dans la fenêtre.	Se abren a cada hora en punto. En un BEAM CLASH, un clic derecho por pasada, cuando la marca está en la ventana.	Elas abrem a cada hora cheia. Em um BEAM CLASH, um clique direito por passada, quando o marcador está na janela.
+Time rifts: on the hour	Timerifts : à l'heure pile	Time rifts: a la hora en punto	Time rifts: na hora cheia
+Train with your form on	Entraîne-toi transformé	Entrena transformado	Treine transformado
+Trophies give rewards, but you have to claim them yourself. Look at this page from time to time.	Les trophées donnent des récompenses, mais il faut les récupérer toi-même. Regarde cette page de temps en temps.	Los trofeos dan recompensas, pero tienes que recogerlas tú. Mira esta página de vez en cuando.	Os troféus dão recompensas, mas você precisa pegá-las. Olhe esta página de vez em quando.
+Type /limitbreak: your stats can grow again. It asks for money and materials, so keep some.	Tape /limitbreak : tes statistiques peuvent encore monter. Il demande de l'argent et des matériaux, gardes-en.	Escribe /limitbreak: tus estadísticas pueden volver a subir. Pide dinero y materiales, guarda algunos.	Digite /limitbreak: seus atributos podem crescer de novo. Ele pede dinheiro e materiais, guarde alguns.
+Type /sethome base where you live: /home base brings you back from anywhere. Do the same at your favorite spots.	Tape /sethome base là où tu vis : /home base t'y ramène de partout. Fais pareil à tes endroits préférés.	Escribe /sethome base donde vives: /home base te lleva de vuelta desde cualquier sitio. Haz lo mismo en tus lugares favoritos.	Digite /sethome base onde você mora: /home base leva você de volta de qualquer lugar. Faça o mesmo nos seus lugares favoritos.
+Watch the ground	Regarde le sol	Mira el suelo	Olhe para o chão
+What do I do now?	Je fais quoi maintenant ?	¿Qué hago ahora?	O que eu faço agora?
+What you buy on the market waits for you in the stash. It is not in your inventory until you take it.	Ce que tu achètes au marché t'attend dans la réserve. Ce n'est pas dans ton inventaire tant que tu ne l'as pas pris.	Lo que compras en el mercado te espera en la reserva. No está en tu inventario hasta que lo recoges.	O que você compra no mercado espera no estoque. Não está no seu inventário até você pegar.
+With this mod	Avec ce mod	Con este mod	Com este mod
+Yajirobe buys your fish and gives orders every day. Aquarion, Pelagia and Glacia are fishing planets: stand in a circle and right-click.	Yajirobé achète tes poissons et donne des commandes chaque jour. Aquarion, Pelagia et Glacia sont des planètes de pêche : place-toi dans un cercle et fais clic droit.	Yajirobe compra tus peces y da encargos cada día. Aquarion, Pelagia y Glacia son planetas de pesca: ponte en un círculo y haz clic derecho.	Yajirobe compra seus peixes e dá pedidos todo dia. Aquarion, Pelagia e Glacia são planetas de pesca: fique em um círculo e clique com o direito.
+Your own chests, everywhere	Tes coffres, partout	Tus cofres, en todas partes	Seus baús, em todo lugar
+Your vaults open from anywhere. Put away what you would hate to lose.	Tes vaults s'ouvrent de partout. Mets-y ce que tu détesterais perdre.	Tus vaults se abren desde cualquier sitio. Guarda ahí lo que odiarías perder.	Seus vaults abrem de qualquer lugar. Guarde lá o que você odiaria perder.
+%s of %s known. Click a tip once you know it.	%s sur %s connues. Clique sur une astuce quand tu la connais.	%s de %s conocidos. Haz clic en un truco cuando lo sepas.	%s de %s conhecidas. Clique em uma dica quando souber.
+*Form presets*: the Ki can go down to ^0%^.	*Présets de forme* : le Ki peut descendre à ^0 %^.	*Ajustes de forma*: el Ki puede bajar al ^0%^.	*Conjuntos de forma*: o Ki pode descer a ^0%^.
+Look good, stay protected	Stylé et protégé	Con estilo y protegido	Com estilo e protegido
+The small armor icon in your inventory opens the cosmetic slots: wear the outfit you like over your real armor.	La petite icône d'armure de ton inventaire ouvre les cases cosmétiques : porte la tenue que tu aimes par-dessus ta vraie armure.	El pequeño icono de armadura de tu inventario abre las casillas cosméticas: lleva el traje que te guste sobre tu armadura real.	O pequeno ícone de armadura do seu inventário abre os espaços cosméticos: use o traje que quiser por cima da sua armadura real.
+Raise your stats in a flash	Monte tes stats en un éclair	Sube tus stats en un instante	Suba seus stats num instante
+In the stats menu, click the button of a stat, then hold Space: it goes up by itself. Raise the multiplier to go even faster.	Dans le menu des stats, clique sur le bouton d'une stat, puis garde Espace appuyé : elle monte toute seule. Augmente le multiplicateur pour aller encore plus vite.	En el menú de stats, haz clic en el botón de una stat y mantén Espacio: sube sola. Aumenta el multiplicador para ir aún más rápido.	No menu de stats, clique no botão de um stat e segure Espaço: ele sobe sozinho. Aumente o multiplicador para ir ainda mais rápido.
+Side quests come back	Les quêtes annexes reviennent	Las misiones secundarias vuelven	As missões secundárias voltam
+Some characters give side quests that come back every day. Many of them wait for you at the Masters.	Certains personnages donnent des quêtes annexes qui reviennent chaque jour. Beaucoup t'attendent chez les Maîtres.	Algunos personajes dan misiones secundarias que vuelven cada día. Muchos te esperan con los Maestros.	Alguns personagens dão missões secundárias que voltam todo dia. Muitos esperam por você nos Mestres.
+Make a wish	Fais un vœu	Pide un deseo	Faça um pedido
+Gather the seven Dragon Balls: Shenron grants you one wish. They return to the world 30 minutes later.	Réunis les sept Dragon Balls : Shenron exauce un vœu. Elles reviennent dans le monde 30 minutes plus tard.	Reúne las siete Dragon Balls: Shenron te concede un deseo. Vuelven al mundo 30 minutos después.	Reúna as sete Dragon Balls: Shenron realiza um pedido. Elas voltam ao mundo 30 minutos depois.
+Planets are full of ore	Les planètes sont pleines de minerais	Los planetas están llenos de minerales	Os planetas estão cheios de minérios
+Practice on a dummy	Entraîne-toi sur un mannequin	Practica con un muñeco	Pratique num boneco
+At the Combat Training, Gohan gives lessons: Shift + right-click him. Do the same on your dummy to set it up.	Au Combat Training, Gohan donne des leçons : Maj + clic droit sur lui. Fais pareil sur ton mannequin pour le régler.	En el Combat Training, Gohan da lecciones: Shift + clic derecho sobre él. Haz lo mismo con tu muñeco para ajustarlo.	No Combat Training, Gohan dá lições: Shift + clique direito nele. Faça o mesmo no seu boneco para ajustá-lo.
+Solar Flare, your first friend	Solar Flare, ta première amie	Solar Flare, tu primera amiga	Solar Flare, sua primeira amiga
+Idea of %s, on Discord	Idée de %s, sur Discord	Idea de %s, en Discord	Ideia de %s, no Discord
+Kaioken, just for the shot	Le Kaioken, juste pour le tir	El Kaioken, solo para el disparo	O Kaioken, só para o tiro
+To destroy a planet, turn Kaioken on right before you fire and off right after: you keep its power and lose much less health.	Pour détruire une planète, active le Kaioken juste avant de tirer et coupe-le juste après : tu gardes sa puissance et tu perds beaucoup moins de vie.	Para destruir un planeta, activa el Kaioken justo antes de disparar y quítalo justo después: conservas su poder y pierdes mucha menos vida.	Para destruir um planeta, ative o Kaioken logo antes de atirar e desligue logo depois: você mantém o poder e perde muito menos vida.
+Where to mine	Où miner	Dónde minar	Onde minerar
+Big Gete Star has every ore except coal, even ancient debris. For coal, go to Vampa.	Big Gete Star a tous les minerais sauf le charbon, même des débris antiques. Pour le charbon, va sur Vampa.	Big Gete Star tiene todos los minerales menos el carbón, incluso escombros ancestrales. Para el carbón, ve a Vampa.	Big Gete Star tem todos os minérios menos carvão, até detritos ancestrais. Para carvão, vá a Vampa.
+Guide	Guide	Guía	Guia
+See-through menus	Menus transparents	Menús transparentes	Menus transparentes
+How much of the game you see behind the menus of the mod. 0%: as before. 100%: no veil at all, and light panels.	Ce que tu vois du jeu derrière les menus du mod. 0 % : comme avant. 100 % : aucun voile, et des panneaux légers.	Cuánto ves del juego detrás de los menús del mod. 0 %: como antes. 100 %: sin velo y con paneles ligeros.	Quanto do jogo você vê atrás dos menus do mod. 0%: como antes. 100%: sem véu e com painéis leves.
+You now see the game behind the menus of the mod, and you choose how much. Menu > My style > Themes, sounds, icons.	Tu vois maintenant le jeu derrière les menus du mod, et tu choisis à quel point. Menu > Mon style > Thèmes, sons, icônes.	Ahora ves el juego detrás de los menús del mod, y eliges cuánto. Menú > Mi estilo > Temas, sonidos, iconos.	Agora você vê o jogo atrás dos menus do mod, e escolhe quanto. Menu > Meu estilo > Temas, sons, ícones.
+*See-through menus*: you _see the game_ behind them, and you choose ^how much^. (Menu > My style > Themes)	*Menus transparents* : tu _vois le jeu_ derrière, et tu choisis ^à quel point^. (Menu > Mon style > Thèmes)	*Menús transparentes*: _ves el juego_ detrás, y eliges ^cuánto^. (Menú > Mi estilo > Temas)	*Menus transparentes*: você _vê o jogo_ atrás, e escolhe ^quanto^. (Menu > Meu estilo > Temas)
+What to do, how to get stronger, and all the useful commands. Also: /zmputips.	Quoi faire, comment devenir plus fort, et toutes les commandes utiles. Aussi : /zmputips.	Qué hacer, cómo hacerte más fuerte y todos los comandos útiles. También: /zmputips.	O que fazer, como ficar mais forte e todos os comandos úteis. Também: /zmputips.
+New here? Say what you want to do: the guide answers with short tips, a button that takes you there, and the list of the useful commands. Golden button of the menu, or /zmputips.	Nouveau ici ? Dis ce que tu veux faire : le guide répond par des astuces courtes, un bouton qui t'y emmène, et la liste des commandes utiles. Bouton doré du menu, ou /zmputips.	¿Nuevo aquí? Di qué quieres hacer: la guía responde con consejos cortos, un botón que te lleva y la lista de los comandos útiles. Botón dorado del menú, o /zmputips.	Novo aqui? Diga o que quer fazer: o guia responde com dicas curtas, um botão que te leva lá e a lista dos comandos úteis. Botão dourado do menu, ou /zmputips.
+*Guide*: new here? _Say what you want to do_. Tips, some shared by players on Discord, all the useful commands, and the ^rules of the server^. (Golden button of the menu, /zmputips, /help or /rules)	*Guide* : nouveau ici ? _Dis ce que tu veux faire_. Des astuces, dont celles de joueurs du Discord, toutes les commandes utiles, et les ^règles du serveur^. (Bouton doré du menu, /zmputips, /help ou /rules)	*Guía*: ¿nuevo aquí? _Di qué quieres hacer_. Consejos, algunos de jugadores de Discord, todos los comandos útiles y las ^reglas del servidor^. (Botón dorado del menú, /zmputips, /help o /rules)	*Guia*: novo aqui? _Diga o que quer fazer_. Dicas, algumas de jogadores do Discord, todos os comandos úteis e as ^regras do servidor^. (Botão dourado do menu, /zmputips, /help ou /rules)
+Travel	Se déplacer	Viajar	Viajar
+The list of places you can go to.	La liste des lieux où aller.	La lista de lugares a los que ir.	A lista de lugares para ir.
+Takes you to a place of that list.	T'emmène à un lieu de cette liste.	Te lleva a un lugar de esa lista.	Te leva a um lugar dessa lista.
+Back to the spawn.	Retour au spawn.	Vuelta al spawn.	Volta ao spawn.
+Saves the spot where you stand.	Enregistre l'endroit où tu es.	Guarda el sitio donde estás.	Salva o lugar onde você está.
+Takes you back to a saved spot.	Te ramène à un endroit enregistré.	Te devuelve a un sitio guardado.	Te leva de volta a um lugar salvo.
+The list of your saved spots.	La liste de tes endroits enregistrés.	La lista de tus sitios guardados.	A lista dos seus lugares salvos.
+Somewhere random in the Overworld, to settle down.	Un endroit au hasard de l'Overworld, pour t'installer.	Un sitio al azar del Overworld, para instalarte.	Um lugar aleatório do Overworld, para se instalar.
+Asks a player to let you come to them.	Demande à un joueur de te laisser venir à lui.	Pide a un jugador que te deje ir con él.	Pede a um jogador para ir até ele.
+Money and items	Argent et objets	Dinero y objetos	Dinheiro e itens
+What the other players sell.	Ce que vendent les autres joueurs.	Lo que venden los demás jugadores.	O que os outros jogadores vendem.
+Sells the item in your hand.	Vend l'objet que tu tiens en main.	Vende el objeto de tu mano.	Vende o item da sua mão.
+What you bought, and what did not sell.	Ce que tu as acheté, et ce qui ne s'est pas vendu.	Lo que compraste y lo que no se vendió.	O que você comprou e o que não vendeu.
+Crate keys, skins, claim blocks and outfits, for gems.	Clés de caisse, skins, claim blocks et tenues, contre des gemmes.	Llaves de caja, skins, claim blocks y trajes, por gemas.	Chaves de caixa, skins, claim blocks e roupas, por gemas.
+Free items, again after a delay.	Des objets gratuits, de nouveau après un délai.	Objetos gratis, otra vez tras un tiempo.	Itens grátis, de novo após um tempo.
+The free reward of the day.	La récompense gratuite du jour.	La recompensa gratis del día.	A recompensa grátis do dia.
+Your own chests, from anywhere.	Tes coffres à toi, de n'importe où.	Tus propios cofres, desde cualquier sitio.	Seus próprios baús, de qualquer lugar.
+Gives money to a player.	Donne de l'argent à un joueur.	Da dinero a un jugador.	Dá dinheiro a um jogador.
+The richest players.	Les joueurs les plus riches.	Los jugadores más ricos.	Os jogadores mais ricos.
+Your character	Ton personnage	Tu personaje	Seu personagem
+The farms, to collect TP orbs.	Les farms, pour ramasser des orbes de TP.	Las granjas, para recoger orbes de TP.	As fazendas, para pegar orbes de TP.
+Goes past the limit of your stats. It asks for money and materials.	Dépasse la limite de tes stats. Il faut de l'argent et des matériaux.	Supera el límite de tus stats. Pide dinero y materiales.	Passa do limite dos seus stats. Pede dinheiro e materiais.
+The techniques of the Masters.	Les techniques des Maîtres.	Las técnicas de los Maestros.	As técnicas dos Mestres.
+The training of the day for divine forms.	L'entraînement du jour pour les formes divines.	El entrenamiento del día para las formas divinas.	O treino do dia para as formas divinas.
+Your trophies, and their rewards to claim.	Tes trophées, et leurs récompenses à prendre.	Tus trofeos y sus recompensas por reclamar.	Seus troféus e as recompensas para pegar.
+The Dragon Balls that are in the world.	Les Dragon Balls présentes dans le monde.	Las Dragon Balls que hay en el mundo.	As Dragon Balls que estão no mundo.
+The skins you own.	Les skins que tu possèdes.	Las skins que tienes.	As skins que você tem.
+Your page, seen by the other players.	Ta page, vue par les autres joueurs.	Tu página, vista por los demás jugadores.	Sua página, vista pelos outros jogadores.
+The best players of the server.	Les meilleurs joueurs du serveur.	Los mejores jugadores del servidor.	Os melhores jogadores do servidor.
+How long you have played.	Ton temps de jeu.	Cuánto tiempo has jugado.	Quanto tempo você jogou.
+The dungeons, and those you can join.	Les donjons, et ceux que tu peux rejoindre.	Las mazmorras y las que puedes unirte.	As masmorras e as que você pode entrar.
+Leaves a dungeon or a time rift.	Quitte un donjon ou une time rift.	Sale de una mazmorra o de una time rift.	Sai de uma masmorra ou de uma time rift.
+The bosses, and what summons them.	Les boss, et ce qui les fait venir.	Los jefes y lo que los invoca.	Os chefes e o que os invoca.
+Asks a player for a duel.	Propose un duel à un joueur.	Propone un duelo a un jugador.	Propõe um duelo a um jogador.
+With the others	Avec les autres	Con los demás	Com os outros
+A private message.	Un message privé.	Un mensaje privado.	Uma mensagem privada.
+Your clan, or how to join one.	Ton clan, ou comment en rejoindre un.	Tu clan, o cómo unirte a uno.	Seu clã, ou como entrar em um.
+Invites a player to your party.	Invite un joueur dans ta party.	Invita a un jugador a tu party.	Convida um jogador para a sua party.
+What is new on the server.	Les nouveautés du serveur.	Las novedades del servidor.	As novidades do servidor.
+The rules of the server. This page comes from the mod.	Les règles du serveur. Cette page vient du mod.	Las reglas del servidor. Esta página viene del mod.	As regras do servidor. Esta página vem do mod.
+The menu of the mod.	Le menu du mod.	El menú del mod.	O menu do mod.
+What is ready now, and what you earn.	Ce qui est prêt maintenant, et ce que tu gagnes.	Lo que está listo ahora y lo que ganas.	O que está pronto agora e o que você ganha.
+Sell, smelt, craft, tidy up: all the automatic menus.	Vendre, cuire, fabriquer, ranger : tous les menus automatiques.	Vender, fundir, fabricar, ordenar: todos los menús automáticos.	Vender, fundir, fabricar, arrumar: todos os menus automáticos.
+Destroyed planets and Dragon Balls.	Planètes détruites et Dragon Balls.	Planetas destruidos y Dragon Balls.	Planetas destruídos e Dragon Balls.
+Try every armor and cosmetic.	Essaie toutes les armures et tous les cosmétiques.	Prueba todas las armaduras y cosméticos.	Experimente todas as armaduras e cosméticos.
+Stops the automatic trips at once.	Coupe d'un coup les trajets automatiques.	Detiene de golpe los viajes automáticos.	Para de uma vez as viagens automáticas.
+Commands	Commandes	Comandos	Comandos
+Rules	Règles	Reglas	Regras
+I have just arrived	Je viens d'arriver	Acabo de llegar	Acabei de chegar
+I want to be stronger	Je veux devenir plus fort	Quiero ser más fuerte	Quero ficar mais forte
+I want money	Je veux de l'argent	Quiero dinero	Quero dinheiro
+I want to win my fights	Je veux gagner mes combats	Quiero ganar mis combates	Quero vencer minhas lutas
+I want to go to space	Je veux aller dans l'espace	Quiero ir al espacio	Quero ir ao espaço
+What can the mod do for me?	Que peut faire le mod pour moi ?	¿Qué puede hacer el mod por mí?	O que o mod pode fazer por mim?
+All the useful commands	Toutes les commandes utiles	Todos los comandos útiles	Todos os comandos úteis
+The rules of the server	Les règles du serveur	Las reglas del servidor	As regras do servidor
+What to do first: kits, home, vaults	Par où commencer : kits, home, vaults	Por dónde empezar: kits, home, vaults	Por onde começar: kits, home, vaults
+TP, stats, forms, masters, wishes	TP, stats, formes, maîtres, vœux	TP, stats, formas, maestros, deseos	TP, stats, formas, mestres, desejos
+Tournament, market, planets, fishing	Tournoi, marché, planètes, pêche	Torneo, mercado, planetas, pesca	Torneio, mercado, planetas, pesca
+Dungeons, time rifts, bosses, dodging	Donjons, time rifts, boss, esquive	Mazmorras, time rifts, jefes, esquiva	Masmorras, time rifts, chefes, esquiva
+Suit, radar, planets, ores	Tenue, radar, planètes, minerais	Traje, radar, planetas, minerales	Traje, radar, planetas, minérios
+Dashboard, automatic menus, presets	Tableau de bord, menus automatiques, présets	Panel, menús automáticos, presets	Painel, menus automáticos, presets
+What each one does, also with /help	Ce que fait chacune, aussi avec /help	Lo que hace cada uno, también con /help	O que cada um faz, também com /help
+The official text, also with /rules	Le texte officiel, aussi avec /rules	El texto oficial, también con /rules	O texto oficial, também com /rules
+The commands, in one list	Les commandes, en une seule liste	Los comandos, en una sola lista	Os comandos, em uma só lista
+What each command does, in plain words, with a button to use it. Only those the server really has.	Ce que fait chaque commande, en mots simples, avec un bouton pour s'en servir. Seulement celles que le serveur a vraiment.	Lo que hace cada comando, en palabras sencillas, con un botón para usarlo. Solo los que el servidor tiene de verdad.	O que cada comando faz, em palavras simples, com um botão para usar. Só os que o servidor realmente tem.
+Search the guide: ki, sell, warp...	Chercher dans le guide : ki, vendre, warp...	Buscar en la guía: ki, vender, warp...	Buscar no guia: ki, vender, warp...
+Nothing found. Try another word.	Rien trouvé. Essaie un autre mot.	Nada encontrado. Prueba otra palabra.	Nada encontrado. Tente outra palavra.
+What do you want to do?	Que veux-tu faire ?	¿Qué quieres hacer?	O que você quer fazer?
+Write: the command goes into your chat, and you send it yourself.	Écrire : la commande va dans ton chat, et tu l'envoies toi-même.	Escribir: el comando va a tu chat y lo envías tú.	Escrever: o comando vai para o seu chat e você mesmo envia.
+Copied from the Discord on %s. Only the Discord counts.	Copiées du Discord le %s. Seul le Discord fait foi.	Copiadas de Discord el %s. Solo cuenta Discord.	Copiadas do Discord em %s. Só vale o Discord.
+Open	Ouvrir	Abrir	Abrir
+Write	Écrire	Escribir	Escrever
+This list. It comes from the mod.	Cette liste. Elle vient du mod.	Esta lista. Viene del mod.	Esta lista. Ela vem do mod.
+Chat of last time, until %s	Chat de la dernière fois, jusqu'au %s	Chat de la última vez, hasta el %s	Chat da última vez, até %s
+Keep the chat after closing the game	Garder le chat après la fermeture du jeu	Conservar el chat tras cerrar el juego	Manter o chat depois de fechar o jogo
+Next time you play, the messages of last time are still there, in their tabs: mentions, private messages... Up to 7 days, and only on this PC. Needs the option above.	La prochaine fois que tu joues, les messages de la dernière fois sont encore là, dans leurs onglets : mentions, messages privés... Jusqu'à 7 jours, et seulement sur ce PC. Il faut l'option du dessus.	La próxima vez que juegues, los mensajes de la última vez siguen ahí, en sus pestañas: menciones, mensajes privados... Hasta 7 días y solo en este PC. Necesita la opción de arriba.	Na próxima vez que jogar, as mensagens da última vez ainda estão lá, nas suas abas: menções, mensagens privadas... Até 7 dias e só neste PC. Precisa da opção acima.
+Erase the saved chat	Effacer le chat enregistré	Borrar el chat guardado	Apagar o chat salvo
+Empties the chat and deletes its file from this PC. Private messages included.	Vide le chat et supprime son fichier de ce PC. Messages privés compris.	Vacía el chat y borra su archivo de este PC. Mensajes privados incluidos.	Esvazia o chat e apaga o arquivo deste PC. Mensagens privadas incluídas.
+The chat of last time	Le chat de la dernière fois	El chat de la última vez	O chat da última vez
+Close the game, play again: your messages are still there, mentions and private messages included. Only on your PC, for 7 days, and you can erase it. Menu > Chat > History and time.	Ferme le jeu, relance-le : tes messages sont encore là, mentions et messages privés compris. Seulement sur ton PC, pendant 7 jours, et tu peux l'effacer. Menu > Chat > Historique et heure.	Cierra el juego y vuelve a jugar: tus mensajes siguen ahí, menciones y mensajes privados incluidos. Solo en tu PC, durante 7 días, y puedes borrarlo. Menú > Chat > Historial y hora.	Feche o jogo e jogue de novo: suas mensagens ainda estão lá, menções e mensagens privadas incluídas. Só no seu PC, por 7 dias, e você pode apagar. Menu > Chat > Histórico e hora.
+*The chat of last time*: close the game, and your messages are ^still there^ when you come back. Only on your PC. (Menu > Chat > History and time)	*Le chat de la dernière fois* : ferme le jeu, et tes messages sont ^encore là^ quand tu reviens. Seulement sur ton PC. (Menu > Chat > Historique et heure)	*El chat de la última vez*: cierra el juego y tus mensajes ^siguen ahí^ cuando vuelves. Solo en tu PC. (Menú > Chat > Historial y hora)	*O chat da última vez*: feche o jogo e suas mensagens ^ainda estão lá^ quando você volta. Só no seu PC. (Menu > Chat > Histórico e hora)
+HELP	AIDE	AYUDA	AJUDA
+Click: writes it in your chat.	Clic : l'écrit dans ton chat.	Clic: lo escribe en tu chat.	Clique: escreve no seu chat.
+First person sound	Son à la première personne	Sonido en primera persona	Som em primeira pessoa
+F5 as loud as first person	F5 aussi fort qu'à la première personne	F5 tan alto como en primera persona	F5 tão alto quanto em primeira pessoa
+In third person, you hear everything as loud as in first person: the sounds are heard from your character, not from the camera behind it. Left and right still follow your screen.	À la troisième personne, tu entends tout aussi fort qu'à la première : les sons sont entendus depuis ton personnage, pas depuis la caméra derrière lui. La gauche et la droite suivent toujours ton écran.	En tercera persona oyes todo tan alto como en primera: los sonidos se oyen desde tu personaje, no desde la cámara que está detrás. La izquierda y la derecha siguen tu pantalla.	Em terceira pessoa você ouve tudo tão alto quanto em primeira: os sons são ouvidos a partir do seu personagem, não da câmera atrás dele. A esquerda e a direita continuam seguindo sua tela.
+In third person, you hear everything as loud as in first person: the sounds are heard from your character, not from the camera behind it. Off by default. Menu > View & screen > First person sound.	À la troisième personne, tu entends tout aussi fort qu'à la première : les sons sont entendus depuis ton personnage, pas depuis la caméra derrière lui. Désactivé au départ. Menu > Vue et écran > Son à la première personne.	En tercera persona oyes todo tan alto como en primera: los sonidos se oyen desde tu personaje, no desde la cámara que está detrás. Desactivado al principio. Menú > Vista y pantalla > Sonido en primera persona.	Em terceira pessoa você ouve tudo tão alto quanto em primeira: os sons são ouvidos a partir do seu personagem, não da câmera atrás dele. Desativado no início. Menu > Visão e tela > Som em primeira pessoa.
+*First person sound*: in F5, you hear everything ^as loud as in first person^. Off by default. (Menu > View & screen)	*Son à la première personne* : en F5, tu entends tout ^aussi fort qu'à la première personne^. Désactivé au départ. (Menu > Vue et écran)	*Sonido en primera persona*: en F5 oyes todo ^tan alto como en primera persona^. Desactivado al principio. (Menú > Vista y pantalla)	*Som em primeira pessoa*: em F5 você ouve tudo ^tão alto quanto em primeira pessoa^. Desativado no início. (Menu > Visão e tela)
+%s hours in a row, and it is %s. Stretch, drink some water, rest your eyes. The Ki can wait!	%s heures d'affilée, et il est %s. Étire-toi, bois de l'eau, repose tes yeux. Le Ki peut attendre !	%s horas seguidas, y son las %s. Estírate, bebe agua, descansa los ojos. ¡El Ki puede esperar!	%s horas seguidas, e são %s. Alongue-se, beba água, descanse os olhos. O Ki pode esperar!
+Stretch, drink some water, look at the time.	Étire-toi, bois de l'eau, regarde l'heure.	Estírate, bebe agua, mira la hora.	Alongue-se, beba água, olhe a hora.
+Not enough Senzu Beans!	Pas assez de senzus !	¡Faltan semillas Senzu!	Faltam Senzus!
+No, go back	Non, revenir	No, volver	Não, voltar
+Go in anyway	Entrer quand même	Entrar igualmente	Entrar mesmo assim
+Do not check my Senzu Beans anymore	Ne plus vérifier mes senzus	No comprobar más mis Senzu	Não verificar mais meus Senzus
+You will go in without this question. To bring it back, or to change the number: search senzu in the mod menu.	Tu entreras sans cette question. Pour la retrouver, ou changer le nombre : cherche senzu dans le menu du mod.	Entrarás sin esta pregunta. Para recuperarla o cambiar el número: busca senzu en el menú del mod.	Você vai entrar sem esta pergunta. Para trazê-la de volta ou mudar o número: procure senzu no menu do mod.
+You have no Senzu Bean on you.	Tu n'as aucun senzu sur toi.	No llevas ninguna semilla Senzu.	Você não tem nenhum Senzu com você.
+You only have 1 Senzu Bean on you.	Tu n'as qu'un senzu sur toi.	Solo llevas 1 semilla Senzu.	Você só tem 1 Senzu com você.
+You only have %s Senzu Beans on you.	Tu n'as que %s senzus sur toi.	Solo llevas %s semillas Senzu.	Você só tem %s Senzus com você.
+You asked to be told below %s.	Tu veux être prévenu en dessous de %s.	Pediste un aviso por debajo de %s.	Você pediu um aviso abaixo de %s.
+Check my Senzu Beans	Vérifier mes senzus	Comprobar mis Senzu	Verificar meus Senzus
+Before a time rift or the Money Tournament, a window asks first if you have too few Senzu Beans on you. You can still go in.	Avant un timerift ou le Money Tournament, une fenêtre demande d'abord si tu as trop peu de senzus sur toi. Tu peux entrer quand même.	Antes de un timerift o del Money Tournament, una ventana pregunta primero si llevas muy pocas semillas Senzu. Puedes entrar igualmente.	Antes de um timerift ou do Money Tournament, uma janela pergunta primeiro se você tem poucos Senzus. Você ainda pode entrar.
+Senzu Beans needed	Senzus voulus	Semillas Senzu necesarias	Senzus necessários
+Below this number, the window asks. Your whole inventory counts, off hand included.	En dessous de ce nombre, la fenêtre demande. Tout ton inventaire compte, main gauche comprise.	Por debajo de este número, la ventana pregunta. Cuenta todo tu inventario, mano izquierda incluida.	Abaixo deste número, a janela pergunta. Todo o seu inventário conta, mão esquerda incluída.
+Senzuwarma break	Pause Senzuwarma	Pausa Senzuwarma	Pausa Senzuwarma
+After two hours in a row, a silly banner and one line in your chat remind you to stretch, drink some water and look at the time. Never during a fight, and only you see it.	Après deux heures d'affilée, une bannière idiote et une ligne dans ton chat te rappellent de t'étirer, de boire de l'eau et de regarder l'heure. Jamais pendant un combat, et toi seul la vois.	Tras dos horas seguidas, un cartel tonto y una línea en tu chat te recuerdan estirarte, beber agua y mirar la hora. Nunca durante un combate, y solo tú lo ves.	Depois de duas horas seguidas, uma faixa boba e uma linha no seu chat lembram você de se alongar, beber água e olhar a hora. Nunca durante uma luta, e só você vê.
+Time between breaks	Temps entre les pauses	Tiempo entre pausas	Tempo entre as pausas
+Time played in a row. Changing lobby does not stop it; 15 minutes away do.	Temps de jeu d'affilée. Changer de lobby ne l'arrête pas ; 15 minutes d'absence, oui.	Tiempo de juego seguido. Cambiar de lobby no lo detiene; 15 minutos fuera, sí.	Tempo de jogo seguido. Trocar de lobby não o interrompe; 15 minutos fora, sim.
+Stretch every two hours	S'étirer toutes les deux heures	Estirarse cada dos horas	Alongar-se a cada duas horas
+Enough Senzu Beans?	Assez de senzus ?	¿Suficientes Senzu?	Senzus suficientes?
+Before a time rift or the Money Tournament, a window asks first if you have fewer than 16 Senzu Beans on you. You can still go in, and choose the number. Menu > Adventure > Time rifts.	Avant un timerift ou le Money Tournament, une fenêtre demande d'abord si tu as moins de 16 senzus sur toi. Tu peux entrer quand même, et choisir le nombre. Menu > Aventure > Timerifts.	Antes de un timerift o del Money Tournament, una ventana pregunta primero si llevas menos de 16 semillas Senzu. Puedes entrar igualmente y elegir el número. Menú > Aventura > Timerifts.	Antes de um timerift ou do Money Tournament, uma janela pergunta primeiro se você tem menos de 16 Senzus. Você ainda pode entrar e escolher o número. Menu > Aventura > Timerifts.
+Time to eat a Senzuwarma	L'heure du Senzuwarma	Hora del Senzuwarma	Hora do Senzuwarma
+After two hours in a row, a silly banner reminds you to stretch, drink some water and look at the time. Never during a fight. Menu > Settings > Senzuwarma break.	Après deux heures d'affilée, une bannière idiote te rappelle de t'étirer, de boire de l'eau et de regarder l'heure. Jamais pendant un combat. Menu > Réglages > Pause Senzuwarma.	Tras dos horas seguidas, un cartel tonto te recuerda estirarte, beber agua y mirar la hora. Nunca durante un combate. Menú > Ajustes > Pausa Senzuwarma.	Depois de duas horas seguidas, uma faixa boba lembra você de se alongar, beber água e olhar a hora. Nunca durante uma luta. Menu > Ajustes > Pausa Senzuwarma.
+*Enough Senzu Beans?* A window asks before a time rift or the Money Tournament when you have ^fewer than 16^. You choose the number. (Menu > Adventure > Time rifts)	*Assez de senzus ?* Une fenêtre demande avant un timerift ou le Money Tournament quand tu en as ^moins de 16^. Tu choisis le nombre. (Menu > Aventure > Timerifts)	*¿Suficientes Senzu?* Una ventana pregunta antes de un timerift o del Money Tournament cuando llevas ^menos de 16^. Tú eliges el número. (Menú > Aventura > Timerifts)	*Senzus suficientes?* Uma janela pergunta antes de um timerift ou do Money Tournament quando você tem ^menos de 16^. Você escolhe o número. (Menu > Aventura > Timerifts)
+*TIME TO EAT A SENZUWARMA!* Every ^two hours^ in a row, a reminder to stretch and drink some water. (Menu > Settings)	*TIME TO EAT A SENZUWARMA !* Toutes les ^deux heures^ d'affilée, un rappel pour t'étirer et boire de l'eau. (Menu > Réglages)	*¡TIME TO EAT A SENZUWARMA!* Cada ^dos horas^ seguidas, un recordatorio para estirarte y beber agua. (Menú > Ajustes)	*TIME TO EAT A SENZUWARMA!* A cada ^duas horas^ seguidas, um lembrete para se alongar e beber água. (Menu > Ajustes)
+Play 30 minutes, then claim it. Coming back every day, up to seven days in a row, gives extra rewards.	Joue 30 minutes, puis récupère-la. Revenir chaque jour, jusqu'à sept de suite, donne des récompenses en plus.	Juega 30 minutos y reclámala. Volver cada día, hasta siete seguidos, da recompensas extra.	Jogue 30 minutos e resgate. Voltar todo dia, até sete seguidos, dá recompensas extras.
+Stats full? Keep the orbs	Stats pleines ? Garde les orbes	¿Estadísticas llenas? Guarda los orbes	Atributos cheios? Guarde os orbes
+Your TP have a limit too: 10T today. Once full, orbs cannot be traded: put them in a vault, they fill your next limit break at once.	Tes TP ont aussi une limite : 10T aujourd'hui. Une fois pleins, les orbes ne s'échangent plus : range-les dans un vault, ils remplissent d'un coup ta prochaine limit break.	Tus TP también tienen un límite: 10T hoy. Cuando están llenos, los orbes no se pueden cambiar: guárdalos en un vault y llenarán tu próximo limit break de golpe.	Seus TP também têm um limite: 10T hoje. Quando estão cheios, os orbes não podem ser trocados: guarde-os em um vault e eles enchem seu próximo limit break de uma vez.
+Destroy a planet with your Ki: its resources go to your inventory. Your saga decides which ones you can break: if your shots do nothing, try another.	Détruis une planète avec ton Ki : ses ressources vont dans ton inventaire. Ta saga décide lesquelles tu peux casser : si tes tirs ne font rien, essaie une autre.	Destruye un planeta con tu Ki: sus recursos van a tu inventario. Tu saga decide cuáles puedes romper: si tus disparos no hacen nada, prueba con otro.	Destrua um planeta com seu Ki: os recursos vão para o seu inventário. Sua saga decide quais você pode quebrar: se seus tiros não fazem nada, tente outro.
+Link your account with /discord link, then stay in a voice call of their Discord while you play: +5% TP and +5% dungeon money.	Relie ton compte avec /discord link, puis reste dans un salon vocal de leur Discord pendant que tu joues : +5 % de TP et +5 % d'argent des donjons.	Vincula tu cuenta con /discord link y quédate en una llamada de voz de su Discord mientras juegas: +5% de TP y +5% de dinero de mazmorras.	Vincule sua conta com /discord link e fique em uma chamada de voz do Discord deles enquanto joga: +5% de TP e +5% de dinheiro das masmorras.
+It stuns enemies for a few seconds, enough to hit or to heal. Krillin teaches it: do his side quest Mountain Training, in the Saiyan Saga.	Elle étourdit les ennemis quelques secondes, assez pour frapper ou te soigner. Krilin l'apprend : fais sa quête annexe Mountain Training, dans la saga Saiyan.	Aturde a los enemigos unos segundos, lo justo para golpear o curarte. Krilin la enseña: haz su misión secundaria Mountain Training, en la Saiyan Saga.	Ela atordoa os inimigos por alguns segundos, o bastante para bater ou se curar. Kuririn ensina: faça a missão secundária Mountain Training dele, na Saiyan Saga.
+Bulma's Space Suit is in the dungeon shop: its helmet keeps your oxygen, and the suit makes you fly faster up there.	Le Bulma's Space Suit est dans la boutique des donjons : son casque garde ton oxygène, et la combinaison te fait voler plus vite là-haut.	El Bulma's Space Suit está en la tienda de mazmorras: su casco conserva tu oxígeno y el traje te hace volar más rápido allí arriba.	O Bulma's Space Suit está na loja das masmorras: o capacete mantém seu oxigênio e o traje faz você voar mais rápido lá em cima.
+After the Daima Saga, seven giant ones float in the galaxy, only for you. Fly through one to take it. One wish every seven days.	Après la saga Daima, sept boules géantes flottent dans la galaxie, rien que pour toi. Passe à travers pour les prendre. Un vœu tous les sept jours.	Tras la Daima Saga, siete bolas gigantes flotan en la galaxia, solo para ti. Atraviesa una para cogerla. Un deseo cada siete días.	Depois da Daima Saga, sete esferas gigantes flutuam na galáxia, só para você. Atravesse uma para pegá-la. Um desejo a cada sete dias.
+God form, even alone	La forme divine, même seul	La forma divina, incluso solo	A forma divina, mesmo sozinho
+At the Masters, a character does the God ritual with you. With five other players, you can also do it together: ask in the chat.	Chez les Maîtres, un personnage fait le rituel divin avec toi. Avec cinq autres joueurs, vous pouvez aussi le faire ensemble : demande dans le chat.	Con los Maestros, un personaje hace el ritual divino contigo. Con otros cinco jugadores también podéis hacerlo juntos: pregunta en el chat.	Com os Mestres, um personagem faz o ritual divino com você. Com outros cinco jogadores, vocês também podem fazer juntos: peça no chat.
+Put charges on your armor	Mets des charges sur ton armure	Pon cargas en tu armadura	Coloque cargas na sua armadura
+Place a charge next to an armor piece in a crafting grid: it makes you stronger. Careful, /chargeclear removes charges and does not give them back.	Pose une charge à côté d'une pièce d'armure dans une grille de fabrication : elle te rend plus fort. Attention, /chargeclear enlève les charges et ne les rend pas.	Coloca una carga junto a una pieza de armadura en una cuadrícula de fabricación: te hace más fuerte. Cuidado, /chargeclear quita las cargas y no las devuelve.	Coloque uma carga ao lado de uma peça de armadura em uma grade de criação: ela deixa você mais forte. Cuidado, /chargeclear remove as cargas e não as devolve.
+Before a rebirth	Avant un rebirth	Antes de un rebirth	Antes de um rebirth
+It resets your stats, your limit breaks, your sagas, your forms and your mastery. Keep money and orbs aside first: you climb back much faster.	Il remet à zéro tes stats, tes limit breaks, tes sagas, tes formes et ta mastery. Mets d'abord de l'argent et des orbes de côté : tu remontes bien plus vite.	Reinicia tus estadísticas, tus limit breaks, tus sagas, tus formas y tu mastery. Guarda antes dinero y orbes: volverás a subir mucho más rápido.	Ele zera seus atributos, limit breaks, sagas, formas e mastery. Guarde dinheiro e orbes antes: você sobe de novo bem mais rápido.
+Where the money is	Là où est l'argent	Dónde está el dinero	Onde está o dinheiro
+To the same question, players always answer: dungeons with a team, the Money Tournament and fishing.	À cette question, les joueurs répondent toujours : les donjons en équipe, le Money Tournament et la pêche.	A esta pregunta, los jugadores siempre responden: mazmorras en equipo, el Money Tournament y la pesca.	A essa pergunta, os jogadores sempre respondem: masmorras em equipe, o Money Tournament e a pesca.
+Keys you do not open	Les clés que tu n'ouvres pas	Las llaves que no abres	As chaves que você não abre
+Many players buy Daily Crate Keys. When you are short of a limit break, sell yours on the market.	Beaucoup de joueurs achètent des Daily Crate Keys. S'il te manque de quoi faire une limit break, vends la tienne au marché.	Muchos jugadores compran Daily Crate Keys. Si te falta dinero para un limit break, vende la tuya en el mercado.	Muitos jogadores compram Daily Crate Keys. Se faltar dinheiro para um limit break, venda a sua no mercado.
+Save the palace	Sauve le palais	Salva el palacio	Salve o palácio
+When the chat says that Enma's palace is invaded, type /invasion: everyone defends it together.	Quand le chat dit que le palais d'Enma est envahi, tape /invasion : tout le monde le défend ensemble.	Cuando el chat diga que invaden el palacio de Enma, escribe /invasion: todos lo defienden juntos.	Quando o chat disser que o palácio de Enma foi invadido, digite /invasion: todos o defendem juntos.
+A free cloud to ride	Un nuage gratuit	Una nube gratis	Uma nuvem grátis
+Talk to Korin at the Masters: he gives you a nimbus. Press R on it to dash.	Parle à Karin chez les Maîtres : il te donne un nimbus. Appuie sur R dessus pour foncer.	Habla con Karin en los Maestros: te da una nimbus. Pulsa R encima para acelerar.	Fale com Karin nos Mestres: ele te dá uma nimbus. Aperte R em cima dela para disparar.
+Let the farm click	Laisse la farm cliquer	Deja que la granja haga clic	Deixe a farm clicar
+In a farm, press B: the server's own autoclick hits for you. It only works there.	Dans une farm, appuie sur B : l'autoclick du serveur frappe pour toi. Il ne marche que là.	En una granja, pulsa B: el autoclick del servidor golpea por ti. Solo funciona allí.	Em uma farm, aperte B: o autoclick do servidor bate por você. Só funciona lá.
+Safe when you arrive	À l'abri en arrivant	A salvo al llegar	Protegido ao chegar
+After a teleport, you are protected for a moment: use it to look around. It ends as soon as you attack.	Après une téléportation, tu es protégé un moment : profites-en pour regarder autour de toi. Cela finit dès que tu attaques.	Tras un teletransporte, estás protegido un momento: aprovecha para mirar alrededor. Termina en cuanto atacas.	Depois de um teleporte, você fica protegido por um momento: aproveite para olhar em volta. Acaba assim que você atacar.
+One or the other	L'une ou l'autre	Una u otra	Uma ou outra
+The Majin Mark and the Kaioshin's Blessing both make you stronger, but they do not add up. Read the two texts before you pay.	La Majin Mark et la Kaioshin's Blessing te rendent toutes les deux plus fort, mais elles ne s'additionnent pas. Lis les deux textes avant de payer.	La Majin Mark y la Kaioshin's Blessing te hacen más fuerte, pero no se suman. Lee los dos textos antes de pagar.	A Majin Mark e a Kaioshin's Blessing deixam você mais forte, mas não se somam. Leia os dois textos antes de pagar.
+Stats to the max	Stats au maximum	Atributos al máximo	Atributos no máximo
+Shift + click on the + of a stat	Shift + clic sur le + d'une stat	Shift + clic en el + de un atributo	Shift + clique no + de um atributo
+%s to the max: a click spends your TP on it, until they run out or the stat is full.	%s au maximum : un clic y dépense tes TP, jusqu'à ce qu'il n'y en ait plus ou que la stat soit pleine.	%s al máximo: un clic gasta tus TP en él, hasta que se acaben o el atributo esté lleno.	%s no máximo: um clique gasta seus TP nele, até acabarem ou o atributo ficar cheio.
+Character menu: hold Shift, a red + appears on each stat that can go up. One click raises that stat as far as your TP and its cap allow, whatever the multiplier.	Menu du personnage : tiens Shift, un + rouge apparaît sur chaque stat qui peut monter. Un clic la monte autant que tes TP et sa limite le permettent, quel que soit le multiplicateur.	Menú del personaje: mantén Shift y aparece un + rojo en cada atributo que puede subir. Un clic lo sube todo lo que permiten tus TP y su límite, sea cual sea el multiplicador.	Menu do personagem: segure Shift e um + vermelho aparece em cada atributo que pode subir. Um clique o sobe até onde seus TP e o limite permitem, seja qual for o multiplicador.
+Glowstone and quartz in everything	Glowstone et quartz avec le reste	Piedra luminosa y cuarzo con todo	Pedra luminosa e quartzo com tudo
+Glowstone and quartz also go into Everything into blocks and automatic blocks. Their blocks can never be turned back into 4 items: off, you choose them yourself in the Blocks tab.	La glowstone et le quartz vont aussi dans « Tout en blocs » et les blocs automatiques. Leurs blocs ne redonnent jamais les 4 objets : sur NON, tu les choisis toi-même dans l'onglet Blocs.	La piedra luminosa y el cuarzo también van en "Todo en bloques" y en los bloques automáticos. Sus bloques nunca devuelven los 4 objetos: en NO, los eliges tú en la pestaña Bloques.	A pedra luminosa e o quartzo também vão em "Tudo em blocos" e nos blocos automáticos. Os blocos deles nunca devolvem os 4 itens: em NÃO, você os escolhe na aba Blocos.
+In the character menu, hold Shift: a red + appears on each stat that can go up. One click raises it as far as your TP and its cap allow, without changing the multiplier. Menu > Combat > Stats to the max.	Dans le menu du personnage, tiens Shift : un + rouge apparaît sur chaque stat qui peut monter. Un clic la monte autant que tes TP et sa limite le permettent, sans changer le multiplicateur. Menu > Combat > Stats au maximum.	En el menú del personaje, mantén Shift: aparece un + rojo en cada atributo que puede subir. Un clic lo sube todo lo que permiten tus TP y su límite, sin cambiar el multiplicador. Menú > Combate > Atributos al máximo.	No menu do personagem, segure Shift: um + vermelho aparece em cada atributo que pode subir. Um clique o sobe até onde seus TP e o limite permitem, sem mudar o multiplicador. Menu > Combate > Atributos no máximo.
+Glowstone and quartz into blocks	Glowstone et quartz en blocs	Piedra luminosa y cuarzo en bloques	Pedra luminosa e quartzo em blocos
+They are now in the Blocks tab of the workshop. Their blocks can never be turned back into items, so they only go if you choose them. An option adds them to everything and to automatic blocks. Menu > Items & money > Workshop.	Ils sont maintenant dans l'onglet Blocs de l'atelier. Leurs blocs ne redonnent jamais les objets : ils n'y vont donc que si tu les choisis. Une option les ajoute à « Tout en blocs » et aux blocs automatiques. Menu > Objets, argent > Atelier.	Ahora están en la pestaña Bloques del taller. Sus bloques nunca devuelven los objetos, así que solo van si los eliges. Una opción los añade a "Todo en bloques" y a los bloques automáticos. Menú > Objetos, dinero > Taller.	Agora estão na aba Blocos da oficina. Os blocos deles nunca devolvem os itens, então só vão se você escolher. Uma opção os adiciona a "Tudo em blocos" e aos blocos automáticos. Menu > Itens, dinheiro > Oficina.
+Ultimate in the form appearance	Ultimate dans l'apparence de la forme	Ultimate en la apariencia de la forma	Ultimate na aparência da forma
+Form appearance now has Ultimate: the hair of Super Saiyan 2 over your real form, without any change to your body. Menu > Combat > Form presets.	L'apparence de la forme propose maintenant Ultimate : les cheveux du Super Saiyan 2 par-dessus ta vraie forme, sans rien changer à ton corps. Menu > Combat > Présets de forme.	La apariencia de la forma ahora tiene Ultimate: el pelo del Super Saiyan 2 sobre tu forma real, sin cambiar nada de tu cuerpo. Menú > Combate > Ajustes de forma.	A aparência da forma agora tem Ultimate: o cabelo do Super Saiyan 2 sobre a sua forma real, sem mudar nada no seu corpo. Menu > Combate > Conjuntos de forma.
+*Stats to the max*: in the character menu, hold ^Shift^ and click the ~red +~ of a stat. It goes up _as far as your TP allow_.	*Stats au maximum* : dans le menu du personnage, tiens ^Shift^ et clique sur le ~+ rouge~ d'une stat. Elle monte _autant que tes TP le permettent_.	*Atributos al máximo*: en el menú del personaje, mantén ^Shift^ y haz clic en el ~+ rojo~ de un atributo. Sube _todo lo que permiten tus TP_.	*Atributos no máximo*: no menu do personagem, segure ^Shift^ e clique no ~+ vermelho~ de um atributo. Ele sobe _até onde seus TP permitem_.
+*Glowstone and quartz*: now in the ^Blocks tab^ of the workshop, _when you choose them_.	*Glowstone et quartz* : maintenant dans l'^onglet Blocs^ de l'atelier, _quand tu les choisis_.	*Piedra luminosa y cuarzo*: ahora en la ^pestaña Bloques^ del taller, _cuando los eliges_.	*Pedra luminosa e quartzo*: agora na ^aba Blocos^ da oficina, _quando você os escolhe_.
+*Form appearance*: ^Ultimate^ is in the list. The hair of Super Saiyan 2, and _nothing else_ changes.	*Apparence de la forme* : ^Ultimate^ est dans la liste. Les cheveux du Super Saiyan 2, et _rien d'autre_ ne change.	*Apariencia de la forma*: ^Ultimate^ está en la lista. El pelo del Super Saiyan 2, y _nada más_ cambia.	*Aparência da forma*: ^Ultimate^ está na lista. O cabelo do Super Saiyan 2, e _nada mais_ muda.
+Sleep mode	Mode veille	Modo reposo	Modo repouso
+Farm behind another window	Farmer derrière une autre fenêtre	Farmear detrás de otra ventana	Farmar atrás de outra janela
+Sleep mode button	Bouton du mode veille	Botón del modo reposo	Botão do modo repouso
+At the bottom right of this menu. The game goes on without drawing the world, to free your PC: farm, vaults and chat still work. Escape to stop.	En bas à droite de ce menu. Le jeu continue sans dessiner le monde, pour libérer ton PC : farm, vaults et chat marchent toujours. Échap pour arrêter.	Abajo a la derecha de este menú. El juego sigue sin dibujar el mundo, para liberar tu PC: farm, vaults y chat siguen funcionando. Escape para parar.	No canto inferior direito deste menu. O jogo continua sem desenhar o mundo, para liberar seu PC: farm, vaults e chat continuam funcionando. Esc para parar.
+For long farms behind another window: the world is no longer drawn and your PC is free. Your farm, your vaults and your chat go on, and you see the orbs you gained. Button at the bottom right of the menu, Escape to stop.	Pour les longs farms derrière une autre fenêtre : le monde n'est plus dessiné et ton PC est libre. Ton farm, tes vaults et ton chat continuent, et tu vois les orbes gagnées. Bouton en bas à droite du menu, Échap pour arrêter.	Para farmeos largos detrás de otra ventana: el mundo ya no se dibuja y tu PC queda libre. Tu farm, tus vaults y tu chat siguen, y ves los orbes ganados. Botón abajo a la derecha del menú, Escape para parar.	Para farms longos atrás de outra janela: o mundo não é mais desenhado e seu PC fica livre. Seu farm, seus vaults e seu chat continuam, e você vê os orbes ganhos. Botão no canto inferior direito do menu, Esc para parar.
+*Sleep mode*: farm behind another window with your ^PC free^, and see the _orbs you gained_. (Button at the bottom right of the menu, Escape to stop)	*Mode veille* : farme derrière une autre fenêtre avec ton ^PC libre^, et vois les _orbes gagnées_. (Bouton en bas à droite du menu, Échap pour arrêter)	*Modo reposo*: farmea detrás de otra ventana con tu ^PC libre^, y mira los _orbes ganados_. (Botón abajo a la derecha del menú, Escape para parar)	*Modo repouso*: farme atrás de outra janela com seu ^PC livre^, e veja os _orbes ganhos_. (Botão no canto inferior direito do menu, Esc para parar)
+SLEEP MODE	MODE VEILLE	MODO REPOSO	MODO REPOUSO
+The game goes on without its picture. Escape: stop. The chat still works.	Le jeu continue sans image. Échap : arrêter. Le chat marche toujours.	El juego sigue sin imagen. Escape: parar. El chat sigue funcionando.	O jogo continua sem imagem. Esc: parar. O chat continua funcionando.
+Farming for %s	Farm depuis %s	Farmeando desde hace %s	Farmando há %s
+Asleep for %s, farm autoclick off	En veille depuis %s, autoclick du farm coupé	En reposo desde hace %s, autoclick del farm apagado	Em repouso há %s, autoclick do farm desligado
+Earned: $%s and %s TP	Gagné : $%s et %s TP	Ganado: $%s y %s TP	Ganho: $%s e %s TP
+Orbs: %s, worth %s TP	Orbes : %s, soit %s TP	Orbes: %s, valen %s TP	Orbes: %s, valem %s TP
+Orbs: %s	Orbes : %s	Orbes: %s	Orbes: %s
+Health: %s%%, free slots: %s	Vie : %s %%, cases libres : %s	Vida: %s%%, huecos libres: %s	Vida: %s%%, espaços livres: %s
+Auto vault: storing	Vault auto : rangement en cours	Vault automático: guardando	Vault automático: guardando
+Auto vault: on	Vault auto : activé	Vault automático: activado	Vault automático: ligado
+Auto vault: off	Vault auto : coupé	Vault automático: apagado	Vault automático: desligado
+A window is open in the game.	Une fenêtre est ouverte dans le jeu.	Hay una ventana abierta en el juego.	Uma janela está aberta no jogo.
+Stop the sleep mode	Arrêter la veille	Parar el reposo	Parar o repouso
+%s: +%s points, %s%%	%s : +%s points, %s%%	%s: +%s puntos, %s%%	%s: +%s pontos, %s%%
+About %s s left. Closing this menu stops it.	Encore %s s environ. Fermer ce menu l'arrête.	Quedan unos %s s. Cerrar este menú lo detiene.	Faltam uns %s s. Fechar este menu para tudo.
+Make room first	Fais d'abord de la place	Haz sitio primero	Abra espaço primeiro
+Your inventory is full and items are still on this crafting table. Make room before closing it, or they fall on the ground.	Ton inventaire est plein et il reste des objets sur cet établi. Fais de la place avant de le fermer, sinon ils tombent par terre.	Tu inventario está lleno y quedan objetos en esta mesa de trabajo. Haz sitio antes de cerrarla o caerán al suelo.	Seu inventário está cheio e ainda há itens nesta bancada. Abra espaço antes de fechá-la, senão eles caem no chão.
+From 1 item	Dès 1 objet	Desde 1 objeto	A partir de 1 item
+From 1 full stack	Dès 1 stack plein	Desde 1 stack lleno	A partir de 1 stack cheio
+From %s full stacks	Dès %s stacks pleins	Desde %s stacks llenos	A partir de %s stacks cheios
+What your inventory must hold before it goes. A full stack: 64 of the same item, or 16 or 1 when it stacks less. It also goes when your inventory is full.	Ce que ton inventaire doit contenir avant le rangement. Un stack plein : 64 du même objet, ou 16 ou 1 s'il s'empile moins. Le rangement part aussi quand ton inventaire est plein.	Lo que debe haber en tu inventario antes de guardar. Un stack lleno: 64 del mismo objeto, o 16 o 1 si se apila menos. También se guarda cuando tu inventario está lleno.	O que seu inventário precisa ter antes de guardar. Um stack cheio: 64 do mesmo item, ou 16 ou 1 se ele empilha menos. Também guarda quando o inventário está cheio.
+Click to open, drag to move. The switches turn on and off.	Clique pour ouvrir, glisse pour déplacer. Les interrupteurs se cliquent.	Clic para abrir, arrastra para mover. Los interruptores se pulsan.	Clique para abrir, arraste para mover. Os botões ON/OFF também clicam.
+Put back my wheels from before	Remettre mes roues d'avant	Recuperar mis ruedas de antes	Voltar às minhas rodas de antes
+Take the new first wheel	Prendre la nouvelle première roue	Usar la nueva primera rueda	Usar a nova primeira roda
+Version 3.1 brought a new first wheel and moved yours after it. One click puts all your wheels back as they were, another one brings the new ones back.	La version 3.1 a ajouté une nouvelle première roue et décalé les tiennes après. Un clic remet toutes tes roues comme avant, un autre ramène les nouvelles.	La versión 3.1 trajo una nueva primera rueda y movió las tuyas después. Un clic deja todas tus ruedas como antes, otro trae de vuelta las nuevas.	A versão 3.1 trouxe uma nova primeira roda e moveu as suas para depois. Um clique deixa todas como antes, outro traz as novas de volta.
+Wheels from before 3.1	Roues d'avant la 3.1	Ruedas de antes de la 3.1	Rodas de antes da 3.1
+In use	En place	En uso	Em uso
+Put back	Remettre	Recuperar	Restaurar
+Fluid or Pretty	Fluide ou Joli	Fluido o Bonito	Fluido ou Bonito
+Fluid	Fluide	Fluido	Fluido
+Pretty	Joli	Bonito	Bonito
+FPS first. No shader, light effects.	Les FPS d'abord. Sans shader, effets légers.	Los FPS primero. Sin shader, efectos ligeros.	FPS primeiro. Sem shader, efeitos leves.
+The view first, as far as your PC allows.	La vue d'abord, autant que ton PC le permet.	La vista primero, hasta donde permita tu PC.	O visual primeiro, até onde seu PC aguenta.
+View distance	Distance de vue	Distancia de visión	Distância de visão
+The one you chose in Oculus. The image freezes for a few seconds while it loads.	Celui que tu as choisi dans Oculus. L'image se fige quelques secondes pendant qu'il charge.	El que elegiste en Oculus. La imagen se congela unos segundos mientras carga.	O que você escolheu no Oculus. A imagem trava por alguns segundos enquanto carrega.
+Find the best for my PC	Trouver le mieux pour mon PC	Buscar lo mejor para mi PC	Achar o melhor para meu PC
+Tries several view distances where you stand, for about a minute, and keeps the farthest one that stays smooth.	Essaie plusieurs distances de vue là où tu es, environ une minute, et garde la plus grande qui reste fluide.	Prueba varias distancias de visión donde estás, cerca de un minuto, y se queda con la mayor que siga fluida.	Testa várias distâncias de visão onde você está, por cerca de um minuto, e fica com a maior que continua fluida.
+My settings from before	Mes réglages d'avant	Mis ajustes de antes	Minhas configurações de antes
+Everything back to what you had before your first choice here, shader included.	Tout redevient comme avant ton premier choix ici, shader compris.	Todo vuelve a como estaba antes de tu primera elección aquí, shader incluido.	Tudo volta ao que era antes da sua primeira escolha aqui, shader incluído.
+Your PC: %s	Ton PC : %s	Tu PC: %s	Seu PC: %s
+strong	puissant	potente	potente
+good	bon	bueno	bom
+modest	modeste	modesto	modesto
+Loading: the image may freeze for a few seconds	Chargement : l'image peut se figer quelques secondes	Cargando: la imagen puede congelarse unos segundos	Carregando: a imagem pode travar por alguns segundos
+Searching your settings: %s/%s. Stay where you are, about a minute.	Recherche de tes réglages : %s/%s. Reste sur place, environ une minute.	Buscando tus ajustes: %s/%s. Quédate donde estás, cerca de un minuto.	Procurando suas configurações: %s/%s. Fique onde está, cerca de um minuto.
+Settings found: %s chunks of view distance, %s FPS here.	Réglages trouvés : %s chunks de distance de vue, %s FPS ici.	Ajustes encontrados: %s chunks de distancia de visión, %s FPS aquí.	Configurações encontradas: %s chunks de distância de visão, %s FPS aqui.
+It is the lightest, with your shader. Without it, you would have many more FPS.	C'est le plus léger avec ton shader. Sans lui, tu aurais bien plus de FPS.	Es lo más ligero con tu shader. Sin él tendrías muchos más FPS.	É o mais leve com o seu shader. Sem ele, você teria bem mais FPS.
+It is the lightest one. Fluid will be faster.	C'est le plus léger. Le mode Fluide ira plus vite.	Es lo más ligero. El modo Fluido irá más rápido.	É o mais leve. O modo Fluido será mais rápido.
+It is the lightest one already.	C'est déjà le plus léger.	Ya es lo más ligero.	Já é o mais leve.
+The whole game on FPS or on beauty, in one click, as your PC allows. One button puts your settings back. Also: /zmpuquality.	Tout le jeu réglé pour les FPS ou pour la beauté, en un clic, selon ton PC. Un bouton remet tes réglages. Aussi : /zmpuquality.	Todo el juego ajustado a los FPS o a la belleza, en un clic, según tu PC. Un botón recupera tus ajustes. También: /zmpuquality.	O jogo todo ajustado para FPS ou beleza, em um clique, conforme seu PC. Um botão devolve suas configurações. Também: /zmpuquality.
+FPS or beauty, as your PC allows	FPS ou beauté, selon ton PC	FPS o belleza, según tu PC	FPS ou beleza, conforme seu PC
+More FPS or a prettier game, in one click: the settings follow what your PC can do, and a search finds the best ones in a minute. One button puts yours back. Menu > View & screen, or /zmpuquality.	Plus de FPS ou un jeu plus beau, en un clic : les réglages suivent ton PC, et une recherche trouve les meilleurs en une minute. Un bouton remet les tiens. Menu > Vue et écran, ou /zmpuquality.	Más FPS o un juego más bonito, en un clic: los ajustes siguen lo que puede tu PC, y una búsqueda encuentra los mejores en un minuto. Un botón recupera los tuyos. Menú > Vista y pantalla, o /zmpuquality.	Mais FPS ou um jogo mais bonito, em um clique: as configurações seguem seu PC, e uma busca acha as melhores em um minuto. Um botão devolve as suas. Menu > Visão e tela, ou /zmpuquality.
+*Fluid or Pretty*: ^more FPS^ or a _prettier game_ in one click, as your PC allows. One button puts your settings back. (Menu > View & screen, or /zmpuquality)	*Fluide ou Joli* : ^plus de FPS^ ou un _jeu plus beau_ en un clic, selon ton PC. Un bouton remet tes réglages. (Menu > Vue et écran, ou /zmpuquality)	*Fluido o Bonito*: ^más FPS^ o un _juego más bonito_ en un clic, según tu PC. Un botón recupera tus ajustes. (Menú > Vista y pantalla, o /zmpuquality)	*Fluido ou Bonito*: ^mais FPS^ ou um _jogo mais bonito_ em um clique, conforme seu PC. Um botão devolve suas configurações. (Menu > Visão e tela, ou /zmpuquality)
+*First wheel*: ^new shortcuts^ for everyone. Yours is now the _second one_, and a button of the wheel editor puts your old wheels back.	*Première roue* : de ^nouveaux raccourcis^ pour tous. La tienne est maintenant la _deuxième_, et un bouton de l'éditeur de roue remet tes anciennes roues.	*Primera rueda*: ^nuevos accesos^ para todos. La tuya es ahora la _segunda_, y un botón del editor de la rueda recupera tus ruedas de antes.	*Primeira roda*: ^novos atalhos^ para todos. A sua agora é a _segunda_, e um botão do editor da roda devolve suas rodas antigas.
+*Auto menus*: the ^ON / OFF switches^ can be _clicked_ right there. (/zmpuauto)	*Menus auto* : les ^interrupteurs ON / OFF^ se _cliquent_ directement. (/zmpuauto)	*Menús auto*: los ^interruptores ON / OFF^ se _pulsan_ ahí mismo. (/zmpuauto)	*Menus auto*: os ^botões ON / OFF^ podem ser _clicados_ ali mesmo. (/zmpuauto)
+*Blocks by themselves*: with a full inventory, the loot of a planet no longer ~falls into space~.	*Blocs automatiques* : avec l'inventaire plein, le butin d'une planète ne ~tombe plus dans l'espace~.	*Bloques automáticos*: con el inventario lleno, el botín de un planeta ya no ~cae al espacio~.	*Blocos automáticos*: com o inventário cheio, os itens de um planeta não ~caem mais no espaço~.
+*New PC*: presets, chests, recipes and planets ^follow your Minecraft folder^.	*Nouveau PC* : présets, coffres, recettes et planètes ^suivent ton dossier Minecraft^.	*PC nuevo*: ajustes de forma, cofres, recetas y planetas ^siguen tu carpeta de Minecraft^.	*PC novo*: predefinições, baús, receitas e planetas ^seguem sua pasta do Minecraft^.
+*Auto vault*: an item can have ^its own vault^, and it starts from _one item_ or from ^real full stacks^, as you choose.	*Vaults auto* : un objet peut avoir ^son propre vault^, et ça part dès _un objet_ ou dès de ^vrais stacks pleins^, à toi de choisir.	*Vaults auto*: un objeto puede tener ^su propio vault^, y empieza desde _un objeto_ o desde ^stacks llenos de verdad^, tú eliges.	*Vaults auto*: um item pode ter ^seu próprio vault^, e começa com _um item_ ou com ^stacks cheios de verdade^, você escolhe.
+New first wheel	Nouvelle première roue	Nueva primera rueda	Nova primeira roda
+Vault, home, spawn, auto menus, auction, emotes, menu and forms. A wheel you had changed becomes the second one. To go back: wheel editor, button at the bottom.	Vault, home, spawn, menus auto, vente, émotes, menu et formes. Une roue que tu avais changée devient la deuxième. Pour revenir en arrière : éditeur de roue, bouton du bas.	Vault, home, spawn, menús auto, subasta, emotes, menú y formas. Una rueda que habías cambiado pasa a ser la segunda. Para volver atrás: editor de la rueda, botón de abajo.	Vault, home, spawn, menus auto, leilão, emotes, menu e formas. Uma roda que você tinha mudado vira a segunda. Para voltar: editor da roda, botão de baixo.
+Switches of the auto menus	Interrupteurs des menus auto	Interruptores de los menús auto	Botões dos menus auto
+In /zmpuauto, each ON / OFF turns its feature on or off without opening its page.	Dans /zmpuauto, chaque ON / OFF allume ou éteint sa fonction sans ouvrir sa page.	En /zmpuauto, cada ON / OFF activa o desactiva su función sin abrir su página.	Em /zmpuauto, cada ON / OFF liga ou desliga sua função sem abrir a página.
+Emotes	Émotes	Emotes	Emotes
+Attacks	Attaques	Ataques	Ataques
+Hello	Coucou	Hola	Olá
+Bow	Révérence	Reverencia	Reverência
+Applause	Applaudir	Aplaudir	Aplaudir
+Laugh	Rire	Reír	Rir
+Cry	Pleurer	Llorar	Chorar
+Facepalm	Facepalm	Facepalm	Facepalm
+Point	Montrer du doigt	Señalar	Apontar
+Arms crossed	Bras croisés	Brazos cruzados	Braços cruzados
+Sit	S'asseoir	Sentarse	Sentar
+Nap	Sieste	Siesta	Soneca
+Victory	Victoire	Victoria	Vitória
+Dance	Danse	Baile	Dança
+Arm swing dance	Danse des bras	Baile de brazos	Dança dos braços
+Push-ups	Pompes	Flexiones	Flexões
+Think	Réfléchir	Pensar	Pensar
+Shrug	Hausser les épaules	Encogerse de hombros	Dar de ombros
+Kneel	S'agenouiller	Arrodillarse	Ajoelhar
+Come at me	Viens te battre	Ven a pelear	Vem pra cima
+No emote with this name.	Aucune émote de ce nom.	Ningún emote con ese nombre.	Nenhum emote com esse nome.
+No emote during a fight.	Pas d'émote pendant un combat.	Sin emotes durante un combate.	Sem emotes durante uma luta.
+Stop the emote	Arrêter l'émote	Parar el emote	Parar o emote
+Attacks of the server, as images only: nobody is hit and nothing is sent. They open photo mode.	Les attaques du serveur, en image seulement : personne n'est touché et aucune attaque n'est envoyée. Elles ouvrent le mode photo.	Los ataques del servidor, solo en imagen: nadie recibe daño y no se envía ningún ataque. Abren el modo foto.	Os ataques do servidor, só em imagem: ninguém é atingido e nenhum ataque é enviado. Eles abrem o modo foto.
+Point at an emote	Survole une émote	Pasa por un emote	Passe por um emote
+Emotes and attacks of the server. The attacks are only images: nobody is hit.	Émotes et attaques du serveur. Les attaques ne sont que des images : personne n'est touché.	Emotes y ataques del servidor. Los ataques son solo imágenes: nadie recibe daño.	Emotes e ataques do servidor. Os ataques são só imagens: ninguém é atingido.
+Moment	Moment	Momento	Momento
+Drag to choose the exact moment of the emote. Time stops by itself.	Glisse pour choisir le moment exact de l'émote. Le temps s'arrête tout seul.	Desliza para elegir el momento exacto del emote. El tiempo se detiene solo.	Arraste para escolher o momento exato do emote. O tempo para sozinho.
+Time	Temps	Tiempo	Tempo
+Running	En marche	En marcha	Correndo
+Stops players, monsters, particles and emotes on your screen. The server goes on.	Arrête joueurs, monstres, particules et émotes sur ton écran. Le serveur, lui, continue.	Detiene jugadores, monstruos, partículas y emotes en tu pantalla. El servidor sigue.	Para jogadores, monstros, partículas e emotes na sua tela. O servidor continua.
+Hour	Heure	Hora	Hora
+Server	Serveur	Servidor	Servidor
+All the way to the left: the hour of the server.	Tout à gauche : l'heure du serveur.	Todo a la izquierda: la hora del servidor.	Todo à esquerda: a hora do servidor.
+Weather	Météo	Clima	Clima
+Clear	Beau temps	Despejado	Limpo
+Rain	Pluie	Lluvia	Chuva
+Storm	Orage	Tormenta	Tempestade
+Snow	Neige	Nieve	Neve
+Scene	Scène	Escena	Cena
+Cherry petals	Pétales de cerisier	Pétalos de cerezo	Pétalas de cerejeira
+Autumn leaves	Feuilles d'automne	Hojas de otoño	Folhas de outono
+Snowflakes	Flocons	Copos de nieve	Flocos de neve
+White feathers	Plumes blanches	Plumas blancas	Penas brancas
+Embers	Braises	Brasas	Brasas
+Rising ki	Ki qui monte	Ki ascendente	Ki subindo
+Floating stones	Pierres flottantes	Piedras flotantes	Pedras flutuantes
+Fireflies	Lucioles	Luciérnagas	Vaga-lumes
+Golden dust	Poussière d'or	Polvo dorado	Poeira dourada
+Ki sparks	Éclairs de ki	Chispas de ki	Faíscas de ki
+Seen by the players of the mod	Vues par les joueurs du mod	Los ven los jugadores del mod	Vistos pelos jogadores do mod
+Emotes menu	Menu des émotes	Menú de emotes	Menu de emotes
+Wave, sit, dance... and the attacks of the server in photo mode. Also: /zmpuemote, in the wheel or the chat.	Salue, assieds-toi, danse... et les attaques du serveur en mode photo. Aussi : /zmpuemote, dans la roue ou le chat.	Saluda, siéntate, baila... y los ataques del servidor en modo foto. También: /zmpuemote, en la rueda o el chat.	Acene, sente, dance... e os ataques do servidor no modo foto. Também: /zmpuemote, na roda ou no chat.
+Emotes of the others	Émotes des autres	Emotes de los demás	Emotes dos outros
+You see the emotes of the other players of the mod, live.	Tu vois les émotes des autres joueurs du mod, en direct.	Ves los emotes de los demás jugadores del mod, en directo.	Você vê os emotes dos outros jogadores do mod, ao vivo.
+Third person for my emotes	Troisième personne pour mes émotes	Tercera persona para mis emotes	Terceira pessoa nos meus emotes
+An emote launched in first person shows your character, then gives your view back.	Une émote lancée en première personne montre ton personnage, puis te rend ta vue.	Un emote lanzado en primera persona muestra a tu personaje y luego te devuelve la vista.	Um emote iniciado em primeira pessoa mostra seu personagem e depois devolve a sua visão.
+Wave, sit, dance, meditate: 39 emotes that the other players of the mod see live. Choose a base pose too, like arms crossed: you take it whenever you stand still. You keep walking and flying, and a fight always ends them. Menu > View & screen > Emotes, or /zmpuemote.	Salue, assieds-toi, danse, médite : 39 émotes que les autres joueurs du mod voient en direct. Choisis aussi une pose de base, comme les bras croisés : tu la prends dès que tu ne bouges plus. Tu peux toujours marcher et voler, et un combat les arrête toujours. Menu > Vue et écran > Émotes, ou /zmpuemote.	Saluda, siéntate, baila, medita: 39 emotes que los demás jugadores del mod ven en directo. Elige también una pose base, como los brazos cruzados: la tomas en cuanto te quedas quieto. Puedes seguir caminando y volando, y un combate siempre los termina. Menú > Vista y pantalla > Emotes, o /zmpuemote.	Acene, sente, dance, medite: 39 emotes que os outros jogadores do mod veem ao vivo. Escolha também uma pose base, como os braços cruzados: você a assume sempre que fica parado. Você continua andando e voando, e uma luta sempre os encerra. Menu > Visão e tela > Emotes, ou /zmpuemote.
+Opens the emotes. With a name, launches one: /zmpuemote wave. With stop, ends it.	Ouvre les émotes. Avec un nom, en lance une : /zmpuemote wave. Avec stop, l'arrête.	Abre los emotes. Con un nombre, lanza uno: /zmpuemote wave. Con stop, lo termina.	Abre os emotes. Com um nome, inicia um: /zmpuemote wave. Com stop, encerra.
+Sneak	S'accroupir	Agacharse	Agachar
+Ends an emote that goes on, like sitting.	Arrête une émote qui dure, comme s'asseoir.	Termina un emote que dura, como sentarse.	Encerra um emote contínuo, como sentar.
+The scene of photo mode	La scène du mode photo	La escena del modo foto	A cena do modo foto
+Stop time, choose the hour and the weather, add cherry petals, embers or floating stones. Strike the pose of an attack, like Dragon Fist or Final Explosion, and stop it at the exact moment. Only on your screen.	Arrête le temps, choisis l'heure et la météo, ajoute des pétales de cerisier, des braises ou des pierres flottantes. Prends la pose d'une attaque, comme Dragon Fist ou Final Explosion, et arrête-la au moment exact. Sur ton écran seulement.	Detén el tiempo, elige la hora y el clima, añade pétalos de cerezo, brasas o piedras flotantes. Haz la pose de un ataque, como Dragon Fist o Final Explosion, y detenlo en el momento exacto. Solo en tu pantalla.	Pare o tempo, escolha a hora e o clima, adicione pétalas de cerejeira, brasas ou pedras flutuantes. Faça a pose de um ataque, como Dragon Fist ou Final Explosion, e pare no momento exato. Só na sua tela.
+Left panel: emotes, time, hour, weather and effects.	Panneau de gauche : émotes, temps, heure, météo et effets.	Panel izquierdo: emotes, tiempo, hora, clima y efectos.	Painel esquerdo: emotes, tempo, hora, clima e efeitos.
+Tattoos and beard	Tatouages et barbe	Tatuajes y barba	Tatuagens e barba
+Scars, tattoos, beard, height, shoulders	Cicatrices, tatouages, barbe, taille, épaules	Cicatrices, tatuajes, barba, altura, hombros	Cicatrizes, tatuagens, barba, altura, ombros
+Tattoos, scars, beard and moustache for your character, with their place, size and color. Players who have the 3.1 see them. Also: /zmpubody.	Tatouages, cicatrices, barbe et moustache pour ton personnage, avec leur place, leur taille et leur couleur. Les joueurs qui ont la 3.1 les voient. Aussi : /zmpubody.	Tatuajes, cicatrices, barba y bigote para tu personaje, con su lugar, tamaño y color. Los jugadores que tienen la 3.1 los ven. También: /zmpubody.	Tatuagens, cicatrizes, barba e bigode para o seu personagem, com lugar, tamanho e cor. Os jogadores que têm a 3.1 veem. Também: /zmpubody.
+Tattoos of the others	Tatouages des autres	Tatuajes de los demás	Tatuagens dos outros
+The tattoos, scars and beards that the other players made with this mod. The tattoos of the server stay.	Les tatouages, cicatrices et barbes que les autres joueurs ont faits avec ce mod. Les tatouages du serveur restent.	Los tatuajes, cicatrices y barbas que los demás jugadores hicieron con este mod. Los tatuajes del servidor se quedan.	As tatuagens, cicatrizes e barbas que os outros jogadores fizeram com este mod. As tatuagens do servidor ficam.
+48 tattoos and scars, 11 beards and 7 moustaches for your character, with the place, size and color you want. Height, width and shoulders from 75 to 125%, only for the eyes. A different look for each form and preset. Players who have the 3.1 see them. Menu > My style > Tattoos and beard, or /zmpubody.	48 tatouages et cicatrices, 11 barbes et 7 moustaches pour ton personnage, à la place, la taille et la couleur que tu veux. Hauteur, corpulence et épaules de 75 à 125 %, seulement pour les yeux. Une apparence différente par forme et par préset. Les joueurs qui ont la 3.1 les voient. Menu > Mon style > Tatouages et barbe, ou /zmpubody.	48 tatuajes y cicatrices, 11 barbas y 7 bigotes para tu personaje, con el lugar, tamaño y color que quieras. Altura, anchura y hombros de 75 a 125 %, solo para la vista. Una apariencia distinta por forma y por ajuste. Los jugadores que tienen la 3.1 los ven. Menú > Mi estilo > Tatuajes y barba, o /zmpubody.	48 tatuagens e cicatrizes, 11 barbas e 7 bigodes para o seu personagem, com o lugar, tamanho e cor que quiser. Altura, largura e ombros de 75 a 125%, só para os olhos. Uma aparência diferente por forma e por conjunto. Os jogadores que têm a 3.1 veem. Menu > Meu estilo > Tatuagens e barba, ou /zmpubody.
+On	Sur	En	Em
+Around	Autour	Alrededor	Em volta
+Ink	Encre	Tinta	Tinta
+Angle	Angle	Ángulo	Ângulo
+Both sides	Des deux côtés	Ambos lados	Dos dois lados
+Mirrored	En miroir	En espejo	Espelhado
+Choose another	En choisir un autre	Elegir otro	Escolher outro
+Length	Longueur	Longitud	Comprimento
+A: the color of your hair, even when you transform.	A : la couleur de tes cheveux, même transformé.	A: el color de tu pelo, incluso transformado.	A: a cor do seu cabelo, mesmo transformado.
+Eight at most: remove one first.	Huit au plus : retires-en un d'abord.	Ocho como máximo: quita uno primero.	Oito no máximo: tire um primeiro.
+Click a drawing to wear it. Above: yours.	Clique sur un dessin pour le porter. Au-dessus : les tiens.	Haz clic en un dibujo para llevarlo. Arriba: los tuyos.	Clique em um desenho para usar. Acima: os seus.
+My drawing	Mon dessin	Mi dibujo	Meu desenho
+Three claws on the eye	Trois griffes sur l'œil	Tres garras en el ojo	Três garras no olho
+Cut on the eye	Entaille sur l'œil	Corte en el ojo	Corte no olho
+Cross scar	Cicatrice en croix	Cicatriz en cruz	Cicatriz em cruz
+Stitches	Points de suture	Puntos de sutura	Pontos
+Great gash	Grande balafre	Gran tajo	Grande talho
+Cracks	Fissures	Grietas	Rachaduras
+Dragon	Dragon	Dragón	Dragão
+Wings	Ailes	Alas	Asas
+Tribal back	Dos tribal	Espalda tribal	Costas tribais
+Tribal chest	Torse tribal	Pecho tribal	Peito tribal
+Spine	Colonne vertébrale	Columna vertebral	Coluna
+Tribal swirl	Spirale tribale	Espiral tribal	Espiral tribal
+Sun	Soleil	Sol	Sol
+Moon	Lune	Luna	Lua
+Lotus	Lotus	Loto	Lótus
+Four-star ball	Boule à quatre étoiles	Bola de cuatro estrellas	Esfera de quatro estrelas
+Flame	Flamme	Llama	Chama
+Lightning bolt	Éclair	Rayo	Raio
+Seal	Sceau	Sello	Selo
+Three commas	Trois virgules	Tres comas	Três vírgulas
+Cherry blossom	Cerisier en fleur	Flor de cerezo	Cerejeira em flor
+Skull	Crâne	Calavera	Caveira
+Third eye	Troisième œil	Tercer ojo	Terceiro olho
+Tiger stripes	Rayures de tigre	Rayas de tigre	Listras de tigre
+Chevrons	Chevrons	Galones	Divisas
+Dragon sleeve	Manche dragon	Manga de dragón	Manga de dragão
+Snake sleeve	Manche serpent	Manga de serpiente	Manga de serpente
+Tribal sleeve	Manche tribale	Manga tribal	Manga tribal
+Flame sleeve	Manche de flammes	Manga de llamas	Manga de chamas
+Wave sleeve	Manche de vagues	Manga de olas	Manga de ondas
+Black bands	Bandes noires	Bandas negras	Faixas pretas
+Thorn band	Bande d'épines	Banda de espinas	Faixa de espinhos
+Rune band	Bande de runes	Banda de runas	Faixa de runas
+Chain	Chaîne	Cadena	Corrente
+Circuit	Circuit	Circuito	Circuito
+Kanji: power	Kanji : force	Kanji: fuerza	Kanji: força
+Kanji: heaven	Kanji : ciel	Kanji: cielo	Kanji: céu
+Kanji: fire	Kanji : feu	Kanji: fuego	Kanji: fogo
+Kanji: heart	Kanji : cœur	Kanji: corazón	Kanji: coração
+Kanji: king	Kanji : roi	Kanji: rey	Kanji: rei
+Kanji: warrior	Kanji : guerrier	Kanji: guerrero	Kanji: guerreiro
+Kanji: god	Kanji : dieu	Kanji: dios	Kanji: deus
+Kanji: demon	Kanji : démon	Kanji: demonio	Kanji: demônio
+Whiskers	Moustaches de fauve	Bigotes de felino	Bigodes de felino
+War paint	Peinture de guerre	Pintura de guerra	Pintura de guerra
+Forehead mark	Marque sur le front	Marca en la frente	Marca na testa
+Fangs under the eyes	Crocs sous les yeux	Colmillos bajo los ojos	Presas sob os olhos
+Curse marks	Marques maudites	Marcas malditas	Marcas da maldição
+Torso	Torse	Torso	Tronco
+Stubble	Barbe de 3 jours	Barba de 3 días	Barba por fazer
+Goatee	Bouc	Perilla	Cavanhaque
+Circle	Tour de bouche	Candado	Cavanhaque cheio
+Short	Courte	Corta	Curta
+Long	Longue	Larga	Longa
+Old master	Vieux maître	Viejo maestro	Velho mestre
+Braid	Tresse	Trenza	Trança
+Mutton chops	Favoris	Patillas	Costeletas
+Two points	Deux pointes	Dos puntas	Duas pontas
+Wild	Sauvage	Salvaje	Selvagem
+My beard	Ma barbe	Mi barba	Minha barba
+No beard	Sans barbe	Sin barba	Sem barba
+Thin	Fine	Fino	Fino
+Thick	Épaisse	Grueso	Grosso
+Handlebar	En guidon	Manillar	Guidão
+Chevron	Chevron	Chevrón	Chevron
+Horseshoe	Fer à cheval	Herradura	Ferradura
+Falling	Tombante	Caído	Caído
+Walrus	Morse	Morsa	Morsa
+No moustache	Sans moustache	Sin bigote	Sem bigode
+Height	Hauteur	Altura	Altura
+Server tattoo	Tatouage du serveur	Tatuaje del servidor	Tatuagem do servidor
+The tattoo chosen at the server. Off: no longer drawn on you, for you and for the players who have the 3.1.	Le tatouage choisi sur le serveur. Coupé : il n'est plus dessiné sur toi, pour toi et pour les joueurs qui ont la 3.1.	El tatuaje elegido en el servidor. Desactivado: ya no se dibuja sobre ti, para ti y para los jugadores que tienen la 3.1.	A tatuagem escolhida no servidor. Desligado: não é mais desenhada em você, para você e para os jogadores que têm a 3.1.
+My tattoos	Mes tatouages	Mis tatuajes	Minhas tatuagens
+The tattoos and scars chosen here. Off: they stay chosen, but are not drawn.	Les tatouages et cicatrices choisis ici. Coupé : ils restent choisis, mais ne sont plus dessinés.	Los tatuajes y cicatrices elegidos aquí. Desactivado: siguen elegidos, pero no se dibujan.	As tatuagens e cicatrizes escolhidas aqui. Desligado: continuam escolhidas, mas não são desenhadas.
+*Emotes*: wave, sit, dance, ^39 of them^, and the players who have the 3.1 _see yours live_. (On your wheel, or /zmpuemote)	*Émotes* : salue, assieds-toi, danse, ^il y en a 39^, et les joueurs qui ont la 3.1 _voient les tiennes en direct_. (Sur ta roue, ou /zmpuemote)	*Emotes*: saluda, siéntate, baila, ^hay 39^, y los jugadores que tienen la 3.1 _ven los tuyos en directo_. (En tu rueda, o /zmpuemote)	*Emotes*: acene, sente, dance, ^são 39^, e os jogadores que têm a 3.1 _veem os seus ao vivo_. (Na sua roda, ou /zmpuemote)
+*Tattoos and beard*: ^48 tattoos and scars^, beards and moustaches, in the _place, size and color_ you want. Height, width and shoulders too. Players who have the 3.1 see them. (Menu > My style, or /zmpubody)	*Tatouages et barbe* : ^48 tatouages et cicatrices^, des barbes et des moustaches, à la _place, la taille et la couleur_ que tu veux. Taille, corpulence et épaules aussi. Les joueurs qui ont la 3.1 les voient. (Menu > Mon style, ou /zmpubody)	*Tatuajes y barba*: ^48 tatuajes y cicatrices^, barbas y bigotes, con el _lugar, tamaño y color_ que quieras. También altura, anchura y hombros. Los jugadores que tienen la 3.1 los ven. (Menú > Mi estilo, o /zmpubody)	*Tatuagens e barba*: ^48 tatuagens e cicatrizes^, barbas e bigodes, no _lugar, tamanho e cor_ que quiser. Altura, largura e ombros também. Os jogadores que têm a 3.1 veem. (Menu > Meu estilo, ou /zmpubody)
+*Photo mode*: stop time, choose ^the hour and the weather^, and strike _the pose of an attack_.	*Mode photo* : arrête le temps, choisis ^l'heure et la météo^, et prends _la pose d'une attaque_.	*Modo foto*: para el tiempo, elige ^la hora y el clima^, y haz _la pose de un ataque_.	*Modo foto*: pare o tempo, escolha ^a hora e o clima^, e faça _a pose de um ataque_.
+Pointed	Pointue	Puntiaguda	Pontuda
+Meditation	Méditation	Meditación	Meditação
+Guard	Garde	Guardia	Guarda
+Ki charge	Charge de ki	Carga de ki	Carga de ki
+Ki overcharge	Surcharge de ki	Sobrecarga de ki	Sobrecarga de ki
+Cry of rage	Cri de rage	Grito de rabia	Grito de raiva
+Transformation	Transformation	Transformación	Transformação
+Fusion, left	Fusion, à gauche	Fusión, izquierda	Fusão, esquerda
+Fusion, right	Fusion, à droite	Fusión, derecha	Fusão, direita
+Knocked out	K.-O.	Noqueado	Nocauteado
+Eat a senzu	Manger un senzu	Comer un senzu	Comer um senzu
+Catch your breath	Reprendre son souffle	Recuperar el aliento	Recuperar o fôlego
+Animations of the server, as images only: no TP, no ki, no effect.	Animations du serveur, en image seulement : ni TP, ni ki, ni effet.	Animaciones del servidor, solo como imagen: sin TP, sin ki, sin efecto.	Animações do servidor, só como imagem: sem TP, sem ki, sem efeito.
+Tattoos	Tatouages	Tatuajes	Tatuagens
+Beard	Barbe	Barba	Barba
+Height and width	Taille	Tamaño	Tamanho
+Width	Corpulence	Anchura	Largura
+Usual size	Taille normale	Tamaño normal	Tamanho normal
+Only what is seen: reach, hits and speed stay the same.	Seulement ce qui se voit : portée, coups et vitesse ne changent pas.	Solo lo que se ve: alcance, golpes y velocidad no cambian.	Só o que se vê: alcance, golpes e velocidade não mudam.
+Shoulders	Épaules	Hombros	Ombros
+Heroic pose	Pose héroïque	Pose heroica	Pose heroica
+Champion pose	Pose de champion	Pose de campeón	Pose de campeão
+Defeated	Vaincu	Derrotado	Derrotado
+Hands behind the back	Mains dans le dos	Manos en la espalda	Mãos nas costas
+The thinker	Le penseur	El pensador	O pensador
+Lean back, arms crossed	Adossé, bras croisés	Apoyado, brazos cruzados	Encostado, braços cruzados
+Float, arms crossed	Flotter, bras croisés	Flotar, brazos cruzados	Flutuar, braços cruzados
+Lounge	Détente	Relajado	Relaxado
+Normal	Normale	Normal	Normal
+Base pose	Pose de base	Pose base	Pose base
+Beast stance	Posture bestiale	Postura bestial	Postura bestial
+How you stand when you do nothing. It stops as soon as you move, fly or fight, and comes back by itself.	Ta façon de te tenir quand tu ne fais rien. Elle s'arrête dès que tu bouges, voles ou te bats, et revient toute seule.	Cómo te quedas cuando no haces nada. Se detiene en cuanto te mueves, vuelas o luchas, y vuelve sola.	Como você fica quando não faz nada. Ela para assim que você se move, voa ou luta, e volta sozinha.
+Its own look	Son apparence	Su apariencia	Aparência própria
+Give it this look	Lui donner cette apparence	Darle esta apariencia	Dar esta aparência
+Remove its look	Retirer son apparence	Quitar su apariencia	Remover a aparência
+Previous look	Apparence d'avant	Apariencia anterior	Aparência anterior
+Choose a form or a preset above, then change its tattoos, its beard and its size in the other tabs. This button gives it the look shown here.	Choisis une forme ou un préset au-dessus, puis change ses tatouages, sa barbe et sa taille dans les autres onglets. Ce bouton lui donne l'apparence affichée ici.	Elige una forma o un ajuste arriba y luego cambia sus tatuajes, su barba y su tamaño en las otras pestañas. Este botón le da la apariencia que se ve aquí.	Escolha uma forma ou um conjunto acima e mude as tatuagens, a barba e o tamanho nas outras abas. Este botão dá a ele a aparência mostrada aqui.
+A form without a look of its own takes the one of the base form. A preset without one changes nothing.	Une forme sans apparence à elle prend celle de la forme de base. Un préset sans apparence ne change rien.	Una forma sin apariencia propia usa la de la forma base. Un ajuste sin apariencia no cambia nada.	Uma forma sem aparência própria usa a da forma base. Um conjunto sem aparência não muda nada.
+*Hakaishin*: your ^arm^ shows again in _first person_.	*Hakaishin* : ton ^bras^ s'affiche de nouveau en _première personne_.	*Hakaishin*: tu ^brazo^ se ve de nuevo en _primera persona_.	*Hakaishin*: seu ^braço^ aparece de novo em _primeira pessoa_.

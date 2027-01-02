@@ -1,10 +1,11 @@
 package fr.zenkaismputilities.menu;
 
-import fr.zenkaismputilities.ClientEvents;
+import fr.zenkaismputilities.ModKeys;
 import fr.zenkaismputilities.core.L;
 import fr.zenkaismputilities.core.Settings;
 import fr.zenkaismputilities.ui.Theme;
 import fr.zenkaismputilities.ui.Ui;
+import fr.zenkaismputilities.wheel.WheelSettings;
 import fr.zenkaismputilities.wheel.WheelSkin;
 import net.minecraft.client.gui.GuiGraphics;
 import static fr.zenkaismputilities.ui.Sketch.*;
@@ -14,7 +15,7 @@ final class SetupPages {
     private SetupPages() {}
 
     /** Highlighted slice of the wheel, without a new array on every frame. */
-    private static final float[] LIT = new float[Settings.MAX_SHORTCUTS];
+    private static final float[] LIT = new float[WheelSettings.MAX_SHORTCUTS];
 
     static void language(GuiGraphics g, int x, int y, double t, double since) {
         for (int i = 0; i < 4; i++) {
@@ -34,21 +35,21 @@ final class SetupPages {
         // F5 is pressed every 1.8 s and the view changes.
         int step = (int) (since / 1.8);
         boolean pressed = since % 1.8 < 0.2 && step > 0;
-        int view = s.cameraModule ? (step % 2 == 0 ? 0 : 1) : step % 3;
+        int view = s.camera.cameraModule ? (step % 2 == 0 ? 0 : 1) : step % 3;
         // 0: back, 1: first person, 2: front
-        int sway = s.cameraModule ? (int) (Math.sin(t * 1.3) * 26) : 0;
+        int sway = s.camera.cameraModule ? (int) (Math.sin(t * 1.3) * 26) : 0;
         scene(g, x + 70, y + 8, 156, 94, sway);
         if (view == 1) {
             g.fill(x + 190, y + 74, x + 214, y + 102, 0xFFE0A070);
             g.fill(x + 188, y + 92, x + 216, y + 102, 0xFFE8741C);
             crosshair(g, x + 148, y + 55);
         } else {
-            int size = s.cameraModule ? 4 : 5;
+            int size = s.camera.cameraModule ? 4 : 5;
             fighter(g, x + 148 + sway / 2, y + 100, size, view == 2 ? FRONT : BACK);
         }
         keycap(g, "F5", x + 36, y + 55, pressed);
         Ui.center(g, view == 1 ? "1" : view == 2 ? "3" : "2", x + 260, y + 45, Ui.ORANGE);
-        Ui.center(g, "/ " + (s.cameraModule ? 2 : 3), x + 260, y + 57, Ui.MUTED);
+        Ui.center(g, "/ " + (s.camera.cameraModule ? 2 : 3), x + 260, y + 57, Ui.MUTED);
     }
 
     static void freeView(GuiGraphics g, int x, int y, double t, double since) {
@@ -69,15 +70,15 @@ final class SetupPages {
         // The warrior does not turn: we see his back, then his face.
         fighter(g, cx, y + 92, 4, behind ? FRONT : BACK);
         if (!behind) eye(g, ex, ey);
-        boolean down = s.freeViewToggle ? (cycle > 0.3 && cycle < 0.55) || cycle > 3.5 && cycle < 3.75 : orbit;
-        keycap(g, key(ClientEvents.FREE), x + 44, y + 90, down);
+        boolean down = s.camera.freeViewToggle ? (cycle > 0.3 && cycle < 0.55) || cycle > 3.5 && cycle < 3.75 : orbit;
+        keycap(g, key(ModKeys.FREE), x + 44, y + 90, down);
     }
 
     static void wheels(GuiGraphics g, int x, int y, double t, double since) {
         Settings s = Settings.get();
         int cx = x + 148;
-        boolean two = s.wheels.size() > 1 && since % 3.6 > 1.8;
-        var list = s.wheels.get(two ? 1 : 0);
+        boolean two = s.wheel.wheels.size() > 1 && since % 3.6 > 1.8;
+        var list = s.wheel.wheels.get(two ? 1 : 0);
         scene(g, cx - 62, y + 4, 124, 102, 0);
         int lit = (int) (t * 2.2) % Math.max(1, list.size());
         for (int i = 0; i < LIT.length; i++) LIT[i] = i == lit ? 1 : 0;
@@ -85,10 +86,11 @@ final class SetupPages {
         g.pose().pushPose();
         g.pose().translate(cx, y + 55, 0);
         g.pose().scale(0.52f, 0.52f, 1f);
-        WheelSkin.draw(g, s.wheelStyle, list, LIT, (float) (0.8 + 0.2 * Math.min(1, (since % 1.8) / 0.25)), s.wheelOpacity / 0.6, false);
+        WheelSkin.draw(g, s.wheel.wheelStyle, list, LIT, (float) (0.8 + 0.2 * Math.min(1, (since % 1.8) / 0.25)),
+                s.wheel.wheelOpacity / 0.6, false);
         g.pose().popPose();
         Ui.center(g, two ? "2" : "1", cx, y + 51, Ui.VALUE);
-        keycap(g, key(ClientEvents.WHEEL), x + 42, y + 56, true);
+        keycap(g, key(ModKeys.WHEEL), x + 42, y + 56, true);
         Ui.center(g, "+", x + 222, y + 51, Ui.TEXT);
         mouse(g, x + 246, y + 36, two && since % 1.8 < 0.3);
     }
@@ -99,7 +101,7 @@ final class SetupPages {
         crosshair(g, x + 148, y + 50);
         // The arm, then the scythe that shrinks towards the hand with the setting.
         int hx = x + 204, hy = y + 90;
-        double k = s.kiWeaponView / 100.0;
+        double k = s.effects.kiWeaponView / 100.0;
         if (k > 0) {
             int glow = (int) (Math.sin(t * 4) * 20);
             int tipX = hx - (int) (62 * k), tipY = hy - (int) (58 * k);
@@ -112,7 +114,7 @@ final class SetupPages {
             }
         }
         g.fill(hx - 8, hy - 4, hx + 14, y + 104, 0xFFE0A070);
-        Ui.center(g, s.kiWeaponView + "%", x + 30, y + 51, Ui.VALUE);
+        Ui.center(g, s.effects.kiWeaponView + "%", x + 30, y + 51, Ui.VALUE);
     }
 
     static void itemBar(GuiGraphics g, int x, int y, double t, double since, long moved) {
@@ -120,7 +122,7 @@ final class SetupPages {
         scene(g, x + 50, y + 6, 196, 98, 0);
         // The bar slides to its new place on each change.
         double k = ease(Math.min(1, (System.currentTimeMillis() - moved) / 600.0));
-        double pulse = s.hotbarVertical ? k : 1 - k;
+        double pulse = s.hud.hotbarVertical ? k : 1 - k;
         for (int i = 0; i < 9; i++) {
             int ax = x + 92 + i * 13, ay = y + 88;
             int bx = x + 56, by = y + 12 + i * 10;
@@ -140,26 +142,26 @@ final class SetupPages {
         g.fill(a, y + 54, c, y + 56, 0xFF3A3632);
         portal(g, a, y + 55, t);
         portal(g, c, y + 55, t + 1);
-        g.fill(b - 22, y + 36, b + 22, y + 74, s.riftReturn ? 0xFFEF323D : 0xFF356030);
+        g.fill(b - 22, y + 36, b + 22, y + 74, s.travel.riftReturn ? 0xFFEF323D : 0xFF356030);
         g.renderOutline(b - 22, y + 36, 44, 38, Ui.MUTED);
-        if (!s.riftReturn) g.renderItem(Ui.icon("minecraft:grass_block"), b - 8, y + 47);
+        if (!s.travel.riftReturn) g.renderItem(Ui.icon("minecraft:grass_block"), b - 8, y + 47);
         else {
             g.renderOutline(b - 16, y + 60, 32, 6, 0xFFFFFFFF);
             g.fill(b - 14, y + 62, b - 14 + (int) (28 * Math.min(1, since % 2.4 / 2.0)), y + 64, 0xFFFFFFFF);
         }
         double k = (since % 2.4) / 2.0;
-        double reach = s.riftReturn ? Math.min(1, k) : Math.min(0.5, k);
+        double reach = s.travel.riftReturn ? Math.min(1, k) : Math.min(0.5, k);
         fighter(g, a + (int) ((c - a) * reach), y + 68, 2, FRONT);
         Ui.center(g, "Timerift", a, y + 82, Ui.TEXT);
-        Ui.center(g, s.riftReturn ? "/exit" : "Spawn", b, y + 82, Ui.VALUE);
-        Ui.center(g, s.riftReturn ? "Timerift" : "...", c, y + 82, Ui.TEXT);
+        Ui.center(g, s.travel.riftReturn ? "/exit" : "Spawn", b, y + 82, Ui.VALUE);
+        Ui.center(g, s.travel.riftReturn ? "Timerift" : "...", c, y + 82, Ui.TEXT);
     }
 
     static void join(GuiGraphics g, int x, int y, double t, double since) {
         Settings s = Settings.get();
         int cx = x + 148;
         double k = since % 3.0;
-        if (s.autoJoin) {
+        if (s.general.autoJoin) {
             g.renderItem(Ui.icon("minecraft:grass_block"), x + 34, y + 46);
             g.fill(x + 76, y + 50, x + 210, y + 60, 0xFF2A2622);
             g.fill(x + 78, y + 52, x + 78 + (int) (130 * Math.min(1, k / 1.6)), y + 58, Ui.ORANGE);
@@ -192,7 +194,7 @@ final class SetupPages {
             int alpha = (int) (200 * (1 - (flash - 1.8) / 0.25));
             g.fill(x + 70, y + 8, x + 226, y + 102, alpha << 24 | 0xFFFFFF);
         }
-        keycap(g, key(ClientEvents.PHOTO), x + 36, y + 55, flash > 1.7 && flash < 1.95);
+        keycap(g, key(ModKeys.PHOTO), x + 36, y + 55, flash > 1.7 && flash < 1.95);
         keycap(g, "F2", x + 260, y + 55, false);
     }
 
@@ -208,6 +210,6 @@ final class SetupPages {
             g.fill(px - 5, py - 4, px - 3, py - 2, 0xC0FFFFFF);
         }
         fighter(g, cx, y + 92 + (int) (Math.sin(t * 2) * 2), 5, FRONT);
-        keycap(g, key(ClientEvents.MENU), x + 36, y + 98, false);
+        keycap(g, key(ModKeys.MENU), x + 36, y + 98, false);
     }
 }

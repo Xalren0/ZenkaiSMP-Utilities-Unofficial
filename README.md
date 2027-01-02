@@ -32,6 +32,10 @@ A client-side companion for players of the ZenkaiSMP server. It adds a smooth th
 **Menu**
 - Seven Dragon Balls, one per subject: click a ball, then a function to open its settings.
 - Search any setting from the home page, keep your favorites there, and drag the balls in your order.
+- Guide: say what you want to do, and it answers with tips for new players and the list of the useful commands. The golden button of the menu, or `/zmputips`.
+- `/help` opens the list of the useful commands.
+- `/rules` shows the rules of the server, copied word for word from its Discord, with the date of the copy.
+- See-through menus: a slider sets how much of the game you see behind them.
 - Three profiles (Simple, Combat, Complete), animations you can reduce, and a button to report a bug.
 
 **Skins**
@@ -66,6 +70,8 @@ A client-side companion for players of the ZenkaiSMP server. It adds a smooth th
 
 **Small helps for ZenkaiSMP**
 - Keeps the server resource pack loaded between two connections.
+- Dashboard (`/zmpudash`): the time left for Mental Training, the time rifts and the Money Tournament, and your money, TP and mastery per hour, with your last 7 days. A small panel can stay on your screen.
+- Usual price of an item when you hover it, learnt on your PC from the listings you see in the chat and in `/ah`. A listing well below it gets a green mark. Nothing is bought for you.
 - Banner and sound when you can fight again.
 - A history of the planets you destroyed and their loot.
 - A Dragon Ball tracker: position, arrow, and the delay of the dragons. The teleport to your closest known point starts only when you click.
@@ -92,7 +98,7 @@ They only use the normal commands and clicks a player has.
 - **Farm in the background:** while the server's own auto click is on in `/farms`, the pause menu no longer opens when you switch to another window, like the game's F3+P. The mod does not click by itself. On by default, on/off in the menu.
 - **Vaults:** Escape in a vault sends `/vault` to go back to the list. On by default, on/off in the menu.
 - **Chests:** a button sorts the open chest, shulker or vault with normal clicks, and another empties the vault you choose into the open chest. An option, off by default, sorts as soon as a chest opens.
-- **Auto vault:** puts the items *you* chose into your free vaults, in the background. Off by default.
+- **Auto vault:** puts the items *you* chose into your free vaults, in the background. An item can have its own vault, and some vaults can be left out. Off by default.
 - **Money Tournament:** when your next fight is ready, a window offers to take you to its character on the lobby map; it only goes there if you click. On by default, on/off in the menu. An option, off by default, goes there without asking and holds your movement keys until you arrive.
 - **Dungeons:** three options, all off by default. One sends `/exit` when the dungeon is won, after a delay you choose (0 to 5 seconds). The others read `/dungeon` in the background, only while a dungeon you have the key of is open, and join the one a member of your party, or of your clan, is in. Your key is used.
 - **Mental training alert:** a banner and a sound when mental training is available again.

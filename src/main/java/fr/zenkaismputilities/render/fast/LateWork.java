@@ -214,7 +214,8 @@ public abstract class LateWork implements Runnable {
         private final long[] at = new long[CrowdTargets.MAX];
         private final int[] room = new int[CrowdTargets.MAX], colors = new int[CrowdTargets.MAX], overlays = new int[CrowdTargets.MAX],
                 lights = new int[CrowdTargets.MAX];
-        private final boolean[] extended = new boolean[CrowdTargets.MAX], masked = new boolean[CrowdTargets.MAX], up = new boolean[CrowdTargets.MAX];
+        private final boolean[] extended = new boolean[CrowdTargets.MAX], masked = new boolean[CrowdTargets.MAX],
+                up = new boolean[CrowdTargets.MAX];
         /** Place of the body to grow (AngelMask), and what it must cover: the places are the same in each buffer. */
         private final float[][] places = new float[CrowdTargets.MAX][];
         private final float[] seen = new float[6], corners = new float[12];
@@ -235,7 +236,8 @@ public abstract class LateWork implements Runnable {
         }
 
         private void measure() {
-            for (int i = 0; i < count; i++) if (places[i] != null) AngelMask.measure(seen, at[i], written[i], extended[i] ? FastVertex.SIZE : 36);
+            for (int i = 0; i < count; i++) if (places[i] != null)
+                AngelMask.measure(seen, at[i], written[i], extended[i] ? FastVertex.SIZE : 36);
         }
 
         private void widen() {
@@ -254,7 +256,8 @@ public abstract class LateWork implements Runnable {
             write(place.x, place.y, place.z, color, u, v, overlay, light, normal, facing.x, facing.y, facing.z);
         }
 
-        void write(float x, float y, float z, int color, float u, float v, int overlay, int light, Matrix3f normal, float nx, float ny, float nz) {
+        void write(float x, float y, float z, int color, float u, float v, int overlay, int light, Matrix3f normal, float nx, float ny,
+                float nz) {
             for (int i = 0; i < count; i++) {
                 if (back && i == thinned) continue;
                 int vertices = written[i]++;

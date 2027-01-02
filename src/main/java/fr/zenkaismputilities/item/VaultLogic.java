@@ -1,7 +1,10 @@
 package fr.zenkaismputilities.item;
 
 import fr.zenkaismputilities.chat.ChatLogic;
+import java.util.Collection;
 import java.util.Locale;
+import java.util.Set;
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /** Recognise the vault menu and the chests opened from it, without anything from the game. */
@@ -30,7 +33,7 @@ public final class VaultLogic {
 
     /** Number of the vault written on a menu item, or 0. */
     static int number(String name) {
-        java.util.regex.Matcher found = NUMBER.matcher(clean(name));
+        Matcher found = NUMBER.matcher(clean(name));
         return found.find() ? Integer.parseInt(found.group(1)) : 0;
     }
 
@@ -39,6 +42,32 @@ public final class VaultLogic {
         String line = clean(text);
         return line.contains("locked") && !line.contains("unlocked") || line.contains("not unlocked") || line.contains("store.")
                 || line.contains("click to buy");
+    }
+
+    /** May a stack meant for vault want (0: any) go into this one? A chosen vault wins over those left out. */
+    static boolean takes(int vault, int want, Set<Integer> skip) {
+        return want == 0 ? !skip.contains(vault) : want == vault;
+    }
+
+    /**
+     * Time for a run of the automatic storage?
+     * @param asked whole stacks asked by the player, 0: a single item is enough
+     * @param slots inventory slots with something to store
+     * @param whole whole stacks: 64 of the same item, or 16, or 1, as the item allows, wherever they are in the inventory
+     * @param full  no free slot left: partial stacks would otherwise block the inventory forever
+     */
+    static boolean enough(int asked, int slots, int whole, boolean full) {
+        return slots > 0 && (asked <= 0 || whole >= asked || full);
+    }
+
+    /** First open vault useful to one of the stacks, or 0. closed: full, or not opened by the server. */
+    static int first(Collection<Integer> owned, Set<Integer> closed, Set<Integer> skip, Collection<Integer> wants) {
+        int best = 0;
+        for (int vault : owned) {
+            if (closed.contains(vault) || best > 0 && best < vault) continue;
+            for (int want : wants) if (takes(vault, want, skip)) best = vault;
+        }
+        return best;
     }
 
     /** Wait before a new attempt, in milliseconds: nothing after a success, then from 30 seconds to 10 minutes. */

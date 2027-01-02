@@ -55,23 +55,23 @@ public final class IgnoreScreen extends ZScreen {
 
         Settings s = Settings.get();
         addRenderableWidget(new Ui.Toggle(rightX, 43, half - 4, L.t("Hide their messages"),
-                s.ignoreOn, () -> {
-            s.ignoreOn = !s.ignoreOn;
+                s.chat.ignoreOn, () -> {
+            s.chat.ignoreOn = !s.chat.ignoreOn;
             rebuildWidgets();
         }).tip(L.t("OFF: their messages come back, but the list and the notes are kept.")));
 
-        List<Settings.Ignored> ignored = s.ignored;
+        List<ChatSettings.Ignored> ignored = s.chat.ignored;
         cardScroll = Math.max(0, Math.min(cardScroll, ignored.size() - cards));
         newest = null;
         for (int i = 0; i < cards && i + cardScroll < ignored.size(); i++) {
-            Settings.Ignored player = ignored.get(i + cardScroll);
+            ChatSettings.Ignored player = ignored.get(i + cardScroll);
             int y = TOP + i * CARD;
             addRenderableWidget(new Ui.Btn(rightX + half - 66, y, 60, L.t("Unblock"), "", () -> {
                 ignored.remove(player);
                 refresh();
                 rebuildWidgets();
             }).tip(L.t("Shows this player's messages again. The note is deleted.")));
-            EditBox note = Ui.input(rightX + 3, y + 18, half - 10, 14, L.t("Note"), Settings.MAX_NOTE);
+            EditBox note = Ui.input(rightX + 3, y + 18, half - 10, 14, L.t("Note"), ChatSettings.MAX_NOTE);
             note.setValue(player.note);
             note.setHint(Ui.text(L.t("Reason (note)")));
             note.setResponder(v -> player.note = v);
@@ -139,7 +139,7 @@ public final class IgnoreScreen extends ZScreen {
         return true;
     }
 
-    private static PlayerSkin skin(Settings.Ignored player) {
+    private static PlayerSkin skin(ChatSettings.Ignored player) {
         var connection = Minecraft.getInstance().getConnection();
         PlayerInfo info = connection == null ? null : connection.getPlayerInfo(player.name);
         if (info != null) return info.getSkin();
@@ -151,7 +151,7 @@ public final class IgnoreScreen extends ZScreen {
     public void renderBackground(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
         Ui.frame(g, left, 2, wide, height - 4);
         Ui.banner(g, width / 2, 7, 180, L.t("Ignored players"));
-        List<Settings.Ignored> ignored = Settings.get().ignored;
+        List<ChatSettings.Ignored> ignored = Settings.get().chat.ignored;
         Ui.draw(g, L.t("Click to ignore"), left + 9, 32, Ui.LABEL);
         Ui.draw(g, L.t("Ignored") + " (" + ignored.size() + ")", rightX + 2, 32, Ui.LABEL);
 
@@ -168,7 +168,7 @@ public final class IgnoreScreen extends ZScreen {
 
         if (ignored.isEmpty()) Ui.draw(g, L.t("Nobody for now"), rightX + 2, TOP + 4, Ui.MUTED);
         for (int i = 0; i < cards && i + cardScroll < ignored.size(); i++) {
-            Settings.Ignored player = ignored.get(i + cardScroll);
+            ChatSettings.Ignored player = ignored.get(i + cardScroll);
             int y = TOP + i * CARD;
             g.fill(rightX, y - 1, rightX + half - 4, y + CARD - 3, Ui.ROW);
             PlayerFaceRenderer.draw(g, skin(player), rightX + 3, y + 2, 12);

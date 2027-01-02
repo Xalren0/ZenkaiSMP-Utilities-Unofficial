@@ -1,6 +1,7 @@
 package fr.zenkaismputilities.market;
 
 import fr.zenkaismputilities.core.L;
+import fr.zenkaismputilities.ui.Theme;
 import fr.zenkaismputilities.ui.Ui;
 import java.util.List;
 import java.util.Optional;
@@ -44,7 +45,7 @@ abstract class SellView extends SellState {
         scroll += (target - scroll) * Math.min(1f, dt * 18f);
         if (Math.abs(target - scroll) < 0.5f) scroll = target;
 
-        g.fill(0, 0, width, height, 0x78000000);
+        g.fill(0, 0, width, height, Theme.veil(0x78000000));
         Market.frame(g, x, y, w, h, L.t("Sell"));
         g.fill(x + 8, y + HEAD, x + w - 8, y + HEAD + 1, Market.LINE);
         g.fill(x + 8, y + h - FOOT, x + w - 8, y + h - FOOT + 1, Market.LINE);
@@ -233,7 +234,9 @@ abstract class SellView extends SellState {
         }
         Market.draw(g, L.t("2. Items per lot: %s").formatted(lot), formX, top + 36, Market.SOFT);
         int under = top + 48 + 38;
-        Market.draw(g, L.t("3. Price of one lot"), formX, under, Market.SOFT);
+        String usual = usualPrice();
+        if (usual.isEmpty()) Market.draw(g, L.t("3. Price of one lot"), formX, under, Market.SOFT);
+        else Market.pair(g, L.t("3. Price of one lot"), L.t("Usual: %s").formatted(usual + " $"), formX, under, formW, Market.DIM);
         Market.field(g, priceBox);
         if (price.isBlank()) return;
         long value = SellLogic.parsePrice(price);

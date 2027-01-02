@@ -4,6 +4,7 @@ import fr.zenkaismputilities.ZenkaiSMPUtilities;
 import fr.zenkaismputilities.core.Settings;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -67,10 +68,10 @@ public final class Emotes {
     static void learn(String line) {
         boolean symbols = false;
         for (int i = 0; i < line.length() && !symbols; i++) symbols = line.charAt(i) >= 0x2000;
-        if (!symbols || !Settings.get().emoteBar || !ready()) return;
+        if (!symbols || !Settings.get().chat.emoteBar || !ready()) return;
         String body = ChatLogic.body(line);
         if (body == null) return;
-        Map<String, Integer> counts = Settings.get().emotes;
+        Map<String, Integer> counts = Settings.get().chat.emotes;
         Set<Integer> seen = new HashSet<>();
         body.codePoints().filter(code -> code >= 0x2000 && seen.add(code)).forEach(code -> {
             Emote emote = find(byGlyph, code);
@@ -98,13 +99,13 @@ public final class Emotes {
             }
         }
         // The sort keeps the server order within each half.
-        list.sort(java.util.Comparator.comparing(Known::variant));
+        list.sort(Comparator.comparing(Known::variant));
         return known = list;
     }
 
     /** The bar: the player's choice in their order, otherwise the most used ones. */
     static List<Emote> bar() {
-        List<String> pick = Settings.get().emotePick;
+        List<String> pick = Settings.get().chat.emotePick;
         if (pick == null) return top(AUTO);
         List<Emote> list = new ArrayList<>();
         for (String id : pick) {
@@ -132,7 +133,7 @@ public final class Emotes {
 
     public static List<Emote> top(int size) {
         if (!ready()) return List.of();
-        Map<String, Integer> counts = Settings.get().emotes;
+        Map<String, Integer> counts = Settings.get().chat.emotes;
         List<String> names = new ArrayList<>(List.of(FIRST));
         for (String id : counts.keySet()) if (!names.contains(id)) names.add(id);
         // A small head start for the initial ones, quickly caught up.

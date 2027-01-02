@@ -22,7 +22,7 @@ public final class QuadSort implements Runnable {
     /** Below this, sorting right away costs less. */
     private static final int WORTH = 256;
     /** Sorted by the original code, to compare the pictures. */
-    static boolean off;
+    private static boolean off;
     private static final int FREE = 1, TAKEN = 2, DONE = 3, FAILED = 4;
     private static final Class<?> BY_DISTANCE;
     private static final MethodHandle KEY;
@@ -155,5 +155,10 @@ public final class QuadSort implements Runnable {
         }
         BY_DISTANCE = type;
         KEY = key;
+    }
+
+    /** Only for the comparison of the pictures with and without it. */
+    static void off(boolean value) {
+        off = value;
     }
 }

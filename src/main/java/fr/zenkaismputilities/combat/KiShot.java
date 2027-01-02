@@ -31,7 +31,8 @@ public final class KiShot {
     @SubscribeEvent
     public static void onUse(InputEvent.InteractionKeyMappingTriggered event) {
         LocalPlayer player = Minecraft.getInstance().player;
-        if (!event.isUseItem() || event.getHand() != InteractionHand.OFF_HAND || player == null || !Settings.get().senzuClick || broken) return;
+        if (!event.isUseItem() || event.getHand() != InteractionHand.OFF_HAND || player == null || !Settings.get().combat.senzuClick
+                || broken) return;
         // Sneaking, the senzu is eaten as usual.
         if (player.isShiftKeyDown() || !SENZU.equals(ForgeRegistries.ITEMS.getKey(player.getOffhandItem().getItem()))) return;
         try {
@@ -55,7 +56,8 @@ public final class KiShot {
         LocalPlayer player = Minecraft.getInstance().player;
         if (player == null || broken) return false;
         try {
-            if (!second().getKey().equals(wheel.getKey()) || System.nanoTime() - opened > CHORD && Settings.get().wheels.size() > 1) return false;
+            if (!second().getKey().equals(wheel.getKey()) || System.nanoTime() - opened > CHORD && Settings.get().wheel.wheels.size() > 1)
+                return false;
             Object data = Reflect.stats(player);
             if (data == null || !able(data)) return false;
             fire(data);
@@ -75,7 +77,8 @@ public final class KiShot {
     }
 
     private static boolean able(Object data) throws ReflectiveOperationException {
-        Object status = Reflect.call(data, "getStatus"), techniques = Reflect.call(data, "getTechniques"), skills = Reflect.call(data, "getSkills");
+        Object status = Reflect.call(data, "getStatus"), techniques = Reflect.call(data, "getTechniques"),
+                skills = Reflect.call(data, "getSkills");
         return yes(status, "isHasCreatedCharacter") && !yes(status, "isStunned") && !yes(status, "isFused") && !yes(status, "isFusionLeader")
                 && !yes(techniques, "isTechniqueCharging") && !yes(techniques, "isTechniqueChargeActive")
                 && (boolean) Reflect.method(skills.getClass(), "hasSkill", String.class).invoke(skills, "kicontrol");
@@ -97,7 +100,8 @@ public final class KiShot {
         Class<?> colors = Class.forName("com.dragonminez.client.util.ColorUtils"), events = Class.forName(EVENTS);
         int main = (int) Reflect.method(colors, "rgbToInt", float.class, float.class, float.class).invoke(null, rgb[0], rgb[1], rgb[2]);
         int border = (int) Reflect.method(colors, "darkenColor", int.class, float.class).invoke(null, main, 0.85f);
-        Object shot = Class.forName(NET + "C2S.KiBlastC2S").getConstructor(boolean.class, int.class, int.class).newInstance(true, main, border);
+        Object shot = Class.forName(NET + "C2S.KiBlastC2S").getConstructor(boolean.class, int.class, int.class).newInstance(true,
+                main, border);
         Class.forName(NET + "NetworkHandler").getMethod("sendToServer", Object.class).invoke(null, shot);
         // DragonMineZ finishes the arm gesture itself.
         Reflect.field(events, "kiBlastTimer").setInt(null, 10);

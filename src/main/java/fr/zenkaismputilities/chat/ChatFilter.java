@@ -45,14 +45,14 @@ public final class ChatFilter {
             event.setCanceled(true);
             return;
         }
-        if (s.ignoreOn && !s.ignored.isEmpty() && fromIgnored(event)) {
+        if (s.chat.ignoreOn && !s.chat.ignored.isEmpty() && fromIgnored(event)) {
             event.setCanceled(true);
             return;
         }
         // Before the censorship: a chosen word may be a masked word.
-        if (s.mentionAlert) alert(event.getMessage().getString(), s);
+        if (s.chat.mentionAlert) alert(event.getMessage().getString(), s);
         Emotes.learn(event.getMessage().getString());
-        if (s.chatFilter) event.setMessage(censor(event.getMessage()));
+        if (s.chat.chatFilter) event.setMessage(censor(event.getMessage()));
     }
 
     private static final AdLogic.Reader ADS = new AdLogic.Reader();
@@ -62,12 +62,12 @@ public final class ChatFilter {
 
     /** True when the line must not be shown. */
     private static boolean advert(ClientChatReceivedEvent event, Settings s) {
-        if (s.hiddenAds.isEmpty() || !event.isSystem()) {
+        if (s.chat.hiddenAds.isEmpty() || !event.isSystem()) {
             release();
             return false;
         }
         long now = System.currentTimeMillis();
-        AdLogic.Verdict verdict = ADS.read(event.getMessage().getString(), now, s.hiddenAds::contains);
+        AdLogic.Verdict verdict = ADS.read(event.getMessage().getString(), now, s.chat.hiddenAds::contains);
         if (verdict == AdLogic.Verdict.DROP) held = null;
         else release();
         if (verdict == AdLogic.Verdict.HOLD) {
@@ -93,7 +93,7 @@ public final class ChatFilter {
     private static void alert(String line, Settings s) {
         long now = System.currentTimeMillis();
         if (now - alertedAt < MentionLogic.QUIET_MS) return;
-        if (!MentionLogic.alerts(line, Minecraft.getInstance().getUser().getName(), s.mentionName, s.mentionWords)) return;
+        if (!MentionLogic.alerts(line, Minecraft.getInstance().getUser().getName(), s.chat.mentionName, s.chat.mentionWords)) return;
         alertedAt = now;
         Sfx.play(Sfx.Slot.MENTION);
     }
@@ -102,7 +102,7 @@ public final class ChatFilter {
         if (find(ChatLogic.sender(event.getMessage().getString())) != null) return true;
         if (event.isSystem() || event.getSender() == null) return false;
         String id = event.getSender().toString();
-        for (Settings.Ignored i : Settings.get().ignored) if (id.equals(i.uuid)) return true;
+        for (ChatSettings.Ignored i : Settings.get().chat.ignored) if (id.equals(i.uuid)) return true;
         return false;
     }
 
@@ -140,9 +140,9 @@ public final class ChatFilter {
         return Component.empty().append(message).append(" ").append(Ui.text("x" + times).withStyle(color, ChatFormatting.BOLD));
     }
 
-    static Settings.Ignored find(String name) {
+    static ChatSettings.Ignored find(String name) {
         if (name != null) {
-            for (Settings.Ignored i : Settings.get().ignored) if (i.name.equalsIgnoreCase(name)) return i;
+            for (ChatSettings.Ignored i : Settings.get().chat.ignored) if (i.name.equalsIgnoreCase(name)) return i;
         }
         return null;
     }
@@ -176,8 +176,8 @@ public final class ChatFilter {
             id = profile.getId();
         }
         // Most recent first: its note is visible right away.
-        Settings.get().ignoreOn = true;
-        Settings.get().ignored.add(0, new Settings.Ignored(name, id == null ? null : id.toString()));
+        Settings.get().chat.ignoreOn = true;
+        Settings.get().chat.ignored.add(0, new ChatSettings.Ignored(name, id == null ? null : id.toString()));
         Settings.get().save();
         Heart.ignored(name);
         return true;

@@ -9,6 +9,7 @@ import java.lang.invoke.MethodType;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.util.ArrayDeque;
+import java.util.Arrays;
 import java.util.Map;
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;
@@ -144,7 +145,7 @@ public final class HairWork extends LateWork {
             if (!(boolean) HairWork.present.invokeExact(state, flat)) continue;
             Object strand = (Object) HairWork.pose.invokeExact(state, flat);
             int count = (int) HairWork.segments.invokeExact(strand);
-            if (colors.length < n + count) colors = java.util.Arrays.copyOf(colors, (n + count) * 2);
+            if (colors.length < n + count) colors = Arrays.copyOf(colors, (n + count) * 2);
             for (int k = 0; k < count; k++) colors[n++] = (int) color.invokeExact(mesh, strand, k, from, to, forceFrom, forceTo);
         }
         colorCount = n;
@@ -257,17 +258,27 @@ public final class HairWork extends LateWork {
         }
         MethodType colorType = MethodType.methodType(int.class, Object.class, Object.class, int.class, int.class, int.class,
                 boolean.class, boolean.class);
-        color = MethodHandles.dropArguments(look.unreflect(find(strand, "resolveColor")).asType(colorType.dropParameterTypes(0, 1)), 0, Object.class);
+        color = MethodHandles.dropArguments(look.unreflect(find(strand, "resolveColor")).asType(colorType.dropParameterTypes(0, 1)), 0,
+                Object.class);
         // What other mods added to this class: the colours and the measurement of the halos are known. Anything else, and nothing is
         // touched.
         for (Method method : mesh.getDeclaredMethods()) {
             String name = method.getName();
-            if (node.methods.stream().anyMatch(m -> m.name.equals(name)) || name.contains("zenkaismp$") || name.endsWith("zenkai$haloMeasureVertex"))
+            if (node.methods.stream().anyMatch(m -> m.name.equals(name)) || name.contains("zenkaismp$")
+                    || name.endsWith("zenkai$haloMeasureVertex"))
                 continue;
             if (!name.endsWith("zenkai$segmentoVerde")) throw new IllegalStateException("unknown addition: " + name);
             method.setAccessible(true);
             color = MethodHandles.lookup().unreflect(method).asType(colorType);
         }
+        halos();
+        Class<?> made = MethodHandles.lookup().defineClass(rewrite(node));
+        make = look.findConstructor(made, MethodType.methodType(void.class)).asType(MethodType.methodType(Object.class));
+        copyEmit = look.unreflect(find(made, "emit")).asType(emitType());
+    }
+
+    /** Measurement of the halos by ZenkaiExtra, when it is there. */
+    private static void halos() throws ReflectiveOperationException {
         try {
             Class<?> halo = Class.forName("com.nonopichy.yggdrasilremake.client.zenkai.halloween.HaloMeasure");
             Field all = halo.getDeclaredField("TOP"), last = halo.getDeclaredField("LAST"), now = halo.getDeclaredField("measuring");
@@ -280,7 +291,10 @@ public final class HairWork extends LateWork {
         } catch (ClassNotFoundException e) {
             // Without ZenkaiExtra, there is no halo to place.
         }
+    }
 
+    /** Copy of the hair code of DragonMineZ that hands its corners over to our buffer. Any surprise: exception, original drawing. */
+    private static byte[] rewrite(ClassNode node) {
         String me = "fr/zenkaismputilities/render/fast/HairWork", old = node.name, copy = me + "$Copy",
                 sinkType = "fr/zenkaismputilities/render/fast/LateWork$Sink";
         ClassNode out = new ClassNode();
@@ -292,7 +306,8 @@ public final class HairWork extends LateWork {
         for (MethodNode method : out.methods) {
             for (AbstractInsnNode at : method.instructions.toArray()) {
                 if (at instanceof MethodInsnNode call && call.name.equals("resolveColor")) {
-                    method.instructions.set(call, new MethodInsnNode(Opcodes.INVOKESTATIC, me, "color", "(Ljava/lang/Object;IIIZZ)I", false));
+                    method.instructions.set(call, new MethodInsnNode(Opcodes.INVOKESTATIC, me, "color",
+                            "(Ljava/lang/Object;IIIZZ)I", false));
                     changed++;
                 }
             }
@@ -322,9 +337,7 @@ public final class HairWork extends LateWork {
         if (changed != 11) throw new IllegalStateException("unexpected hair code");
         ClassWriter writer = new ClassWriter(0);
         out.accept(writer);
-        Class<?> made = MethodHandles.lookup().defineClass(writer.toByteArray());
-        make = look.findConstructor(made, MethodType.methodType(void.class)).asType(MethodType.methodType(Object.class));
-        copyEmit = look.unreflect(find(made, "emit")).asType(emitType());
+        return writer.toByteArray();
     }
 
     private static void field(InsnList code, String owner, String name, String type) {

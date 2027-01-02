@@ -1,8 +1,12 @@
 package fr.zenkaismputilities.wardrobe;
 
+import fr.zenkaismputilities.body.Bodies;
 import fr.zenkaismputilities.chat.ChatLogic;
 import fr.zenkaismputilities.core.L;
 import fr.zenkaismputilities.core.Settings;
+import fr.zenkaismputilities.emote.EmoteLogic;
+import fr.zenkaismputilities.emote.EmotePlay;
+import fr.zenkaismputilities.emote.Stance;
 import fr.zenkaismputilities.form.FormLook;
 import fr.zenkaismputilities.item.ChestBook;
 import fr.zenkaismputilities.item.Senzuwarma;
@@ -18,9 +22,11 @@ import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.UUID;
+import java.util.function.Supplier;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.player.AbstractClientPlayer;
+import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -64,6 +70,8 @@ public final class Looks {
     private static int[] queue;
     private static int at, ticks, wait, step = STEP, firstEnd, teachFrom, verify, quietUntil, teachAfter, idle;
     private static boolean asked, teach, wanted, heardMyself, bodyAsked, bodyTold;
+    /** The message in progress is a piece of the tattoos and beard (Bodies), which only speaks when nothing else has to be said. */
+    private static boolean lent;
     /** Something was hidden since the game started: someone may still believe it, so "nothing" is said too. */
     private static boolean limbsOnce, traitsOnce;
     private static int traits;
@@ -71,6 +79,11 @@ public final class Looks {
     private static int senzuwarma = -1;
     /** Body shown over the form, -1 until the player chooses one. */
     private static int form = -1;
+    /** Pose held at rest, -1 until the player chooses one. */
+    private static int stance = -1;
+    /** Emote said last (EmotePlay), one still to say, and true while the current one goes on: newcomers must see it. */
+    private static int emote;
+    private static boolean emoteAsked, emoteLasts;
     /** Same for the pieces: removing them is no longer enough to make them forgotten, the hidden parts keep speaking. */
     private static boolean looksOnce;
     /** The player's own message, as the server passes it on. */
@@ -90,8 +103,8 @@ public final class Looks {
     private static Map<String, ItemStack[]> sets() {
         if (sets != null) return sets;
         Map<String, ItemStack[]> found = new TreeMap<>();
-        for (Wardrobe.Piece piece : Wardrobe.armors()) if (piece.id().startsWith("dragonminez:")) found.put(piece.id(), piece.armor());
-        found.putAll(Wardrobe.skinSets());
+        for (WardrobeList.Piece piece : WardrobeList.armors()) if (piece.id().startsWith("dragonminez:")) found.put(piece.id(), piece.armor());
+        found.putAll(WardrobeList.skinSets());
         found.put(CHAMPA, Skins.champa());
         found.put(NONE, new ItemStack[]{ItemStack.EMPTY, ItemStack.EMPTY, ItemStack.EMPTY, ItemStack.EMPTY});
         List<String> ids = new ArrayList<>(found.keySet());
@@ -119,24 +132,24 @@ public final class Looks {
 
     // ------------------------------------------------------------------ player's choice
 
-    private static <T> T own(Map<String, T> all, java.util.function.Supplier<T> none) {
+    private static <T> T own(Map<String, T> all, Supplier<T> none) {
         Player me = Minecraft.getInstance().player;
         return me == null ? none.get() : all.computeIfAbsent(me.getUUID().toString(), key -> none.get());
     }
 
     static String chosen(int part) {
-        return own(Settings.get().armorLooks, HashMap::new).getOrDefault(LookLogic.slot(part), "");
+        return own(Settings.get().wardrobe.armorLooks, HashMap::new).getOrDefault(LookLogic.slot(part), "");
     }
 
     /** Empty: the worn armour. A piece that is not unlocked cannot be chosen. */
     public static boolean choose(int part, String set) {
-        Map<String, String> look = own(Settings.get().armorLooks, HashMap::new);
+        Map<String, String> look = own(Settings.get().wardrobe.armorLooks, HashMap::new);
         if (set.isEmpty()) look.remove(LookLogic.slot(part));
         else if (!has(set, part) || !unlocked(set, part)) return false;
         else {
             look.put(LookLogic.slot(part), set);
             // A whole outfit would hide the chosen piece.
-            Settings.get().champaSkin = false;
+            Settings.get().wardrobe.champaSkin = false;
         }
         refresh();
         return true;
@@ -147,14 +160,14 @@ public final class Looks {
         if (set.equals(CHAMPA)) set = BEERUS;
         ItemStack piece = piece(set, part);
         // The outfits of /skins belong to the player when the server says so.
-        if (set.startsWith("skin:")) return piece.hasTag() && Wardrobe.owned(Wardrobe.ARMOR, piece.getTag().getString("ZenkaiSkin"));
-        return own(Settings.get().armorUnlocked, HashSet::new).contains(LookLogic.key(set, part));
+        if (set.startsWith("skin:")) return piece.hasTag() && WardrobeList.owned(WardrobeList.ARMOR, piece.getTag().getString("ZenkaiSkin"));
+        return own(Settings.get().wardrobe.armorUnlocked, HashSet::new).contains(LookLogic.key(set, part));
     }
 
     private static void unlock(Set<String> pieces, String what) {
-        if (pieces.isEmpty() || !own(Settings.get().armorUnlocked, HashSet::new).addAll(pieces)) return;
+        if (pieces.isEmpty() || !own(Settings.get().wardrobe.armorUnlocked, HashSet::new).addAll(pieces)) return;
         Settings.get().save();
-        Wardrobe.version++;
+        WardrobeList.changed();
         Player me = Minecraft.getInstance().player;
         if (me != null) me.displayClientMessage(Ui.text(L.t("Unlocked in the wardrobe: %s").formatted(what)), true);
     }
@@ -177,7 +190,7 @@ public final class Looks {
             bodyChanged();
         }
         Player me = Minecraft.getInstance().player;
-        int pick = Settings.get().senzuwarmaPick;
+        int pick = Settings.get().wardrobe.senzuwarmaPick;
         if (pick != senzuwarma && (senzuwarma >= 0 || pick > 0 && me != null && Senzuwarma.held(me))) {
             senzuwarma = pick;
             bodyChanged();
@@ -185,6 +198,11 @@ public final class Looks {
         int body = FormLook.number();
         if (body != form && (form >= 0 || body > 0)) {
             form = body;
+            bodyChanged();
+        }
+        int pose = Stance.mine();
+        if (pose != stance && (stance >= 0 || pose > 0)) {
+            stance = pose;
             bodyChanged();
         }
         for (int[] look : presets()) {
@@ -215,7 +233,7 @@ public final class Looks {
     /** Champa in place of Beerus: said as a chosen piece, the only message the others are sure to receive. */
     private static boolean champa(int part) {
         Player me = Minecraft.getInstance().player;
-        if (me == null || !Settings.get().champaSkin) return false;
+        if (me == null || !Settings.get().wardrobe.champaSkin) return false;
         for (EquipmentSlot slot : EquipmentSlot.values()) if (slot.isArmor() && slot.getIndex() == part) return Skins.overBeerus(me, slot);
         return false;
     }
@@ -249,7 +267,7 @@ public final class Looks {
 
     /** Something other than pieces is said: hidden body parts, or choices that follow the player. */
     static boolean personal() {
-        return Limbs.mine() != 0 || traits != 0 || senzuwarma > 0 || form > 0;
+        return Limbs.mine() != 0 || traits != 0 || senzuwarma > 0 || form > 0 || stance > 0 || Bodies.speaks();
     }
 
     private static LookLogic.Ear ear(Player player) {
@@ -280,6 +298,27 @@ public final class Looks {
         return ear == null ? 0 : ear.form;
     }
 
+    /** Pose held at rest by another player (Stance). */
+    public static int stance(Player player) {
+        LookLogic.Ear ear = ear(player);
+        return ear == null ? 0 : ear.stance;
+    }
+
+    /** Said at once, before everything else: an emote is live. 0 stops it. */
+    public static void emote(int id, boolean lasts) {
+        emote = EmoteLogic.say(id, emote);
+        emoteLasts = lasts;
+        emoteAsked = true;
+        // What was being said will be said again afterwards.
+        if (queue == null) return;
+        asked |= looksOnce;
+        bodyAsked |= tellsAny();
+        quietUntil = 0;
+        teach = true;
+        teachAfter = ticks + SOON * 2;
+        queue = null;
+    }
+
     static void limbsChanged() {
         limbsOnce = true;
         bodyChanged();
@@ -304,7 +343,7 @@ public final class Looks {
 
     /** A message about the body is in progress: it goes before a whole outfit. */
     static boolean tellsBody() {
-        return queue != null && bodyTold;
+        return queue != null && (bodyTold || lent);
     }
 
     static boolean talking() {
@@ -332,6 +371,7 @@ public final class Looks {
             asked = looksOnce;
             limbsOnce |= Limbs.mine() != 0;
             traitsOnce |= Traits.mine() != 0;
+            emoteAsked = false;
             bodyAsked = tellsAny();
             verify = idle = 0;
             quietUntil = teachAfter = ticks + SOON;
@@ -351,53 +391,109 @@ public final class Looks {
     /** Codes said by this player, read as soon as the server passes them on: two may arrive during the same tick. */
     public static void heard(Player player) {
         int code = Skins.spoken(player);
+        Bodies.heard(player, code);
         if (player == Minecraft.getInstance().player) {
             heardMyself |= code != 0;
             ECHO.hear(code, list);
-        } else if (LookLogic.speaks(code)) HEARD.computeIfAbsent(player.getUUID(), key -> new LookLogic.Ear()).hear(code, list);
+        } else if (LookLogic.speaks(code)) {
+            LookLogic.Ear ear = HEARD.computeIfAbsent(player.getUUID(), key -> new LookLogic.Ear());
+            int before = ear.emote;
+            ear.hear(code, list);
+            if (ear.emote != before) EmotePlay.heard(player, ear.emote);
+        }
     }
 
     /** The message goes on a change, then when a new player arrives. */
     private static void talk(Minecraft mc) {
+        if (emoteAsked) {
+            emoteAsked = false;
+            bodyTold = true;
+            // Otherwise its end would count as the end of a piece of the tattoos.
+            lent = false;
+            // Twice: a code lost on the way stops nothing.
+            int[] said = LookLogic.emote(emote);
+            firstEnd = said.length;
+            teachFrom = Integer.MAX_VALUE;
+            queue = join(List.of(said, said));
+            at = wait = 0;
+            return;
+        }
         if (queue != null) {
-            if (++wait < pace(at)) return;
-            wait = 0;
-            if (++at < queue.length) return;
-            queue = null;
-            idle = step;
-            verify = 40;
+            speak();
             return;
         }
         // Without armour, chosen pieces are not visible, but hidden parts are.
         boolean pieces = (active() || looksOnce && personal()) && Skins.armored(mc.player);
-        if (verify > 0 && --verify == 0 && heardMyself && step < STEP_MAX) {
-            boolean lostLook = pieces && !Arrays.equals(ECHO.look, mine), lostBody = ECHO.limbs != Limbs.mine() || ECHO.traits != traits
-                    || ECHO.senzuwarma != Math.max(0, senzuwarma) || ECHO.form != Math.max(0, form);
-            if (lostLook || lostBody) {
-                // The server did not pass everything on: the same thing, more slowly.
-                step++;
-                asked |= lostLook;
-                bodyAsked |= lostBody;
-                quietUntil = 0;
-            }
-        }
+        if (verify > 0 && --verify == 0 && heardMyself && step < STEP_MAX) check(pieces);
         if (!pieces && !tellsAny() && !bodyAsked) {
             idle = 0;
+            lend();
             return;
         }
         idle = Skins.armored(mc.player) && code() == LookLogic.REST ? idle + 1 : 0;
-        if (ticks % 20 == 0) {
-            // Gone from the server: their game may have been restarted, everything will be said to them again.
-            SERVED.removeIf(id -> mc.getConnection().getPlayerInfo(id) == null && mc.level.getPlayerByUUID(id) == null);
-            for (AbstractClientPlayer other : mc.level.players()) {
-                if (other == mc.player || !SERVED.add(other.getUUID())) continue;
-                asked |= looksOnce;
-                bodyAsked |= tellsAny();
-                teach = true;
-            }
+        if (ticks % 20 == 0) around(mc);
+        boolean teaching = pieces && teach && ticks >= teachAfter && !SERVED.isEmpty();
+        if (!(asked && pieces) && !teaching && !bodyAsked || ticks < quietUntil) {
+            lend();
+            return;
         }
-        boolean asking = asked && pieces, teaching = pieces && teach && ticks >= teachAfter && !SERVED.isEmpty();
-        if (!asking && !teaching && !bodyAsked || ticks < quietUntil) return;
+        compose(pieces, teaching);
+    }
+
+    /** Nothing of ours to say: one piece of the tattoos and beard. Anything of ours stops it, and it is then said again. */
+    private static void lend() {
+        int[] piece = Bodies.next();
+        if (piece == null) return;
+        queue = piece;
+        firstEnd = queue.length;
+        teachFrom = Integer.MAX_VALUE;
+        lent = true;
+        at = wait = 0;
+    }
+
+    /** The server skips some codes: everything is said more slowly. */
+    public static void slower() {
+        if (step < STEP_MAX) step++;
+    }
+
+    /** Next code of the message in progress. */
+    private static void speak() {
+        if (++wait < pace(at)) return;
+        wait = 0;
+        if (++at < queue.length) return;
+        queue = null;
+        idle = step;
+        if (lent) Bodies.said();
+        else verify = 40;
+    }
+
+    /** Compares what the server sent back with what was said. When it did not pass everything on: the same thing, more slowly. */
+    private static void check(boolean pieces) {
+        boolean lostLook = pieces && !Arrays.equals(ECHO.look, mine), lostBody = ECHO.limbs != Limbs.mine() || ECHO.traits != traits
+                || ECHO.senzuwarma != Math.max(0, senzuwarma) || ECHO.form != Math.max(0, form) || ECHO.stance != Math.max(0, stance)
+                || emoteLasts && ECHO.emote != emote;
+        if (!lostLook && !lostBody) return;
+        step++;
+        asked |= lostLook;
+        bodyAsked |= lostBody;
+        quietUntil = 0;
+    }
+
+    /** New players around: everything is said to them. */
+    private static void around(Minecraft mc) {
+        // Gone from the server: their game may have been restarted, everything will be said to them again.
+        SERVED.removeIf(id -> mc.getConnection().getPlayerInfo(id) == null && mc.level.getPlayerByUUID(id) == null);
+        for (AbstractClientPlayer other : mc.level.players()) {
+            if (other == mc.player || !SERVED.add(other.getUUID())) continue;
+            asked |= looksOnce;
+            bodyAsked |= tellsAny();
+            teach = true;
+        }
+    }
+
+    /** Writes the next message: the pieces worn, the body, then the presets the others can learn ahead. */
+    private static void compose(boolean pieces, boolean teaching) {
+        boolean asking = asked && pieces;
         int number = LookLogic.number(mine, list);
         List<int[]> says = new ArrayList<>();
         if (bodyAsked) body(says);
@@ -430,6 +526,7 @@ public final class Looks {
         // Presets to learn, but none: an empty message would stop Skins.
         if (says.isEmpty()) return;
         queue = join(says);
+        lent = false;
         // Already at rest for long enough: its first code is said.
         at = queue.length > 1 && queue[0] == LookLogic.REST && idle > step ? 1 : 0;
         wait = 0;
@@ -440,11 +537,13 @@ public final class Looks {
         if (traitsOnce) says.add(LookLogic.traits(traits));
         if (senzuwarma >= 0) says.add(LookLogic.senzuwarma(senzuwarma));
         if (form >= 0) says.add(LookLogic.form(form));
+        if (stance >= 0) says.add(LookLogic.stance(stance));
+        if (emoteLasts) says.add(LookLogic.emote(emote));
     }
 
     /** Something about the body was said since the game started, or must be. */
     private static boolean tellsAny() {
-        return limbsOnce || traitsOnce || senzuwarma >= 0 || form >= 0;
+        return limbsOnce || traitsOnce || senzuwarma >= 0 || form >= 0 || stance >= 0 || emoteLasts;
     }
 
     /** A rest between two messages, without saying the same code twice in a row. */
@@ -465,7 +564,7 @@ public final class Looks {
     /** Outfits of the player's presets, with the pieces they do not change. */
     private static List<int[]> presets() {
         List<int[]> looks = new ArrayList<>();
-        for (Settings.SkinPreset preset : Wardrobe.presets()) {
+        for (WardrobeSettings.SkinPreset preset : Wardrobe.presets()) {
             int[] look = new int[LookLogic.PARTS];
             boolean any = false;
             for (int i = 0; i < look.length; i++) {
@@ -500,7 +599,8 @@ public final class Looks {
         }
         seen = menu;
         STORED.values().forEach(own::addAll);
-        Set<String> known = own(Settings.get().armorUnlocked, HashSet::new), ready = HELD.update(own, carried, System.currentTimeMillis());
+        Set<String> known = own(Settings.get().wardrobe.armorUnlocked, HashSet::new),
+                ready = HELD.update(own, carried, System.currentTimeMillis());
         ready.removeAll(known);
         if (!ready.isEmpty()) unlock(ready, names(ready));
     }
@@ -508,7 +608,7 @@ public final class Looks {
     private static String place(AbstractContainerScreen<?> screen) {
         String title = ChatLogic.plain(screen.getTitle().getString());
         if (VaultLogic.isVault(title, false, -1)) return "vault " + title;
-        if (screen.getTitle().getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents text && text.getKey()
+        if (screen.getTitle().getContents() instanceof TranslatableContents text && text.getKey()
                 .equals("container.enderchest")) return "ender";
         return ChestBook.place();
     }
@@ -530,7 +630,8 @@ public final class Looks {
         sets();
         Set<String> bought = new HashSet<>();
         if (outfit != null) {
-            for (String set : Shops.named(outfit)) for (int i = 0; i < LookLogic.PARTS; i++) if (has(set, i)) bought.add(LookLogic.key(set, i));
+            for (String set : Shops.named(outfit)) for (int i = 0; i < LookLogic.PARTS; i++) if (has(set, i))
+                bought.add(LookLogic.key(set, i));
         } else KEYS.forEach((piece, key) -> {
             if (Shops.sameItem(new ItemStack(piece), item)) bought.add(key);
         });

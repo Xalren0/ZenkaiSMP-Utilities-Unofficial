@@ -18,7 +18,7 @@ public final class SpellColorScreen extends ZScreen {
     private static final int W = 400, H = 226, ROW = 18, LIST = 124;
 
     private final Screen parent;
-    private final List<SpellWheel.Spell> spells = SpellWheel.mine();
+    private final List<Spell> spells = SpellBook.equipped();
     private int chosen, left, top;
     private float[] hsv = {0, 1, 1};
     private EditBox code;
@@ -35,7 +35,7 @@ public final class SpellColorScreen extends ZScreen {
     /** Position of the technique on the wheel: the menu theme may be a gradient. */
     private int shown(int i) {
         Settings s = Settings.get();
-        return spells.get(i).color(s, WheelSkin.look(s.spellPaint), Math.toRadians(i * 360.0 / spells.size()));
+        return spells.get(i).color(s, WheelSkin.look(s.spell.spellPaint), Math.toRadians(i * 360.0 / spells.size()));
     }
 
     private void read() {
@@ -43,7 +43,7 @@ public final class SpellColorScreen extends ZScreen {
     }
 
     private void set(int rgb) {
-        Settings.get().spellColors.put(spells.get(chosen).id, rgb & 0xFFFFFF);
+        Settings.get().spell.spellColors.put(spells.get(chosen).id, rgb & 0xFFFFFF);
         if (!typing) code.setValue("%06X".formatted(rgb & 0xFFFFFF));
     }
 
@@ -72,12 +72,12 @@ public final class SpellColorScreen extends ZScreen {
         });
         addRenderableWidget(code);
         addRenderableWidget(new Ui.Btn(pickX() - 4, top + 43 + ColorScreen.SQUARE + 24, 112, L.t("Its own color"), "", () -> {
-            s.spellColors.remove(spells.get(chosen).id);
+            s.spell.spellColors.remove(spells.get(chosen).id);
             read();
             rebuildWidgets();
         }).tip(L.t("This spell follows the colors of the wheel again.")));
         addRenderableWidget(new Ui.Btn(left + 12, top + H - 24, 124, L.t("Reset every spell"), "", () -> {
-            for (SpellWheel.Spell spell : spells) s.spellColors.remove(spell.id);
+            for (Spell spell : spells) s.spell.spellColors.remove(spell.id);
             read();
             rebuildWidgets();
         }).tip(L.t("Only the spells of this list.")));
@@ -162,7 +162,7 @@ public final class SpellColorScreen extends ZScreen {
         g.pose().pushPose();
         g.pose().translate(from + room / 2f, top + 104, 0);
         g.pose().scale(room / 196f, room / 196f, 1f);
-        SpellWheel.draw(g, spells, chosen, 1, 0, 0, false, System.currentTimeMillis());
+        SpellView.draw(g, spells, chosen, 1, 0, 0, false, System.currentTimeMillis());
         g.pose().popPose();
     }
 }

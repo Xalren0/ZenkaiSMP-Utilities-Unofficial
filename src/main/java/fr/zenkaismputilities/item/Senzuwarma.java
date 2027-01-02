@@ -64,6 +64,22 @@ public final class Senzuwarma {
         bean = event.getModels().get(new ModelResourceLocation(BEAN, "inventory"));
     }
 
+    /** The wrap of the player, or the default one for those who chose the plain bean. */
+    static int meal() {
+        int pick = Settings.get().wardrobe.senzuwarmaPick;
+        return pick == 0 ? DEFAULT : pick;
+    }
+
+    /** Beans on the player, off hand included. */
+    public static int carried(Player player) {
+        int count = 0;
+        for (int slot = 0; slot < player.getInventory().getContainerSize(); slot++) {
+            ItemStack stack = player.getInventory().getItem(slot);
+            if (isBean(stack)) count += stack.getCount();
+        }
+        return count;
+    }
+
     private static boolean isBean(ItemStack stack) {
         return BEAN.equals(ForgeRegistries.ITEMS.getKey(stack.getItem()));
     }
@@ -77,7 +93,7 @@ public final class Senzuwarma {
     public static BakedModel of(BakedModel server, LivingEntity holder) {
         BakedModel[] ours = wraps;
         if (server != bean || ours == null) return null;
-        int pick = shown >= 0 ? shown : Settings.get().senzuwarmaPick;
+        int pick = shown >= 0 ? shown : Settings.get().wardrobe.senzuwarmaPick;
         if (shown < 0 && holder instanceof Player player) {
             Player real = MenuTwin.real(player);
             if (real != Minecraft.getInstance().player) pick = Looks.senzuwarma(real);
@@ -115,7 +131,7 @@ public final class Senzuwarma {
 
     /** Name to show for this item: the one received, unless it is a plain bean. */
     public static Component name(ItemStack stack, Component name) {
-        if (wraps == null || Settings.get().senzuwarmaPick == 0 || stack.hasCustomHoverName() || !isBean(stack)) return name;
+        if (wraps == null || Settings.get().wardrobe.senzuwarmaPick == 0 || stack.hasCustomHoverName() || !isBean(stack)) return name;
         return Ui.text(NAME).withStyle(style -> style.applyTo(name.getStyle()));
     }
 
@@ -131,8 +147,8 @@ public final class Senzuwarma {
     /** The choice is offered once, after the news was closed, when the player has been quiet for a moment. */
     public static void offer(Minecraft mc) {
         Settings s = Settings.get();
-        if (s.senzuwarmaAsked || wraps == null) return;
-        boolean quiet = s.setupDone && Features.current().equals(s.seenVersion) && mc.player != null && mc.screen == null
+        if (s.wardrobe.senzuwarmaAsked || wraps == null) return;
+        boolean quiet = s.menu.setupDone && Features.current().equals(s.menu.seenVersion) && mc.player != null && mc.screen == null
                 && mc.getOverlay() == null && mc.player.hurtTime == 0 && !mc.player.swinging && !Busy.now(mc) && !FightAlert.fighting();
         calm = quiet ? calm + 1 : 0;
         if (calm < 20) return;

@@ -22,8 +22,9 @@ public final class LookLogic {
     // ------------------------------------------------------------------ message
 
     /** Codes left free by whole outfits, which are read alone. */
-    private static final int[] DIGITS = {10, 11, 12, 13, 14, 15, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26};
-    private static final int REPEAT = 27, START = 28;
+    static final int[] DIGITS = {10, 11, 12, 13, 14, 15, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26};
+    static final int REPEAT = 27;
+    private static final int START = 28;
     /** At rest, says that pieces are chosen. */
     static final int REST = 29;
 
@@ -32,7 +33,7 @@ public final class LookLogic {
         return code == REPEAT || code == START || code == REST || digit(code) >= 0;
     }
 
-    private static int digit(int code) {
+    static int digit(int code) {
         return Arrays.binarySearch(DIGITS, code);
     }
 
@@ -107,11 +108,30 @@ public final class LookLogic {
         return small(FORMS + (number < FORM_COUNT ? number : 0));
     }
 
+    /** Kept apart from the other bytes by its check: an older version of the mod ignores it. */
+    private static final int EMOTE = 0x5A;
+
+    /** Emote launched now (EmotePlay), 0 to stop. */
+    static int[] emote(int said) {
+        return small(said, EMOTE);
+    }
+
+    private static final int STANCE = 0xA5;
+
+    /** Pose held at rest (Stance), 0 for the normal one. */
+    static int[] stance(int id) {
+        return small(id, STANCE);
+    }
+
     /** One byte and its check: four digits between two rests. An older version of the mod hears nothing in it. */
     private static int[] small(int value) {
+        return small(value, 0);
+    }
+
+    private static int[] small(int value, int kind) {
         int[] codes = new int[6];
         codes[0] = codes[5] = REST;
-        int check = LimbLogic.check(value);
+        int check = LimbLogic.check(value) ^ kind;
         int[] all = {value >> 4, value & 15, check >> 4, check & 15};
         for (int i = 0; i < 4; i++) codes[i + 1] = i > 0 && DIGITS[all[i]] == codes[i] ? REPEAT : DIGITS[all[i]];
         return codes;
@@ -139,6 +159,10 @@ public final class LookLogic {
         int senzuwarma;
         /** Body shown over their form (FormLook); 0, the real one. */
         int form;
+        /** Emote they launched last, as it was said; 0 once stopped. */
+        int emote;
+        /** Pose they hold at rest (Stance); 0, the normal one. */
+        int stance;
 
         void hear(int code, int list) {
             if (code == last) return;
@@ -189,7 +213,10 @@ public final class LookLogic {
                 return true;
             }
             int heard = part[0] << 4 | part[1];
-            if (code == REST && partAt == part.length && LimbLogic.check(heard) == (part[2] << 4 | part[3])) {
+            int check = code == REST && partAt == part.length ? LimbLogic.check(heard) ^ (part[2] << 4 | part[3]) : -1;
+            if (check == EMOTE) emote = heard;
+            else if (check == STANCE) stance = heard;
+            else if (check == 0) {
                 if (LimbLogic.valid(heard)) limbs = heard;
                 else if (heard >= Traits.VALUES) traits = heard - Traits.VALUES;
                 else if (heard >= FORMS) form = heard - FORMS;

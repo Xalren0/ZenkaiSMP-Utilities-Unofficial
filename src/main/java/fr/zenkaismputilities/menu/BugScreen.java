@@ -2,6 +2,7 @@ package fr.zenkaismputilities.menu;
 
 import fr.zenkaismputilities.core.BugReport;
 import fr.zenkaismputilities.core.L;
+import fr.zenkaismputilities.ui.Theme;
 import fr.zenkaismputilities.ui.Ui;
 import fr.zenkaismputilities.ui.ZScreen;
 import java.util.List;
@@ -41,7 +42,8 @@ public final class BugScreen extends ZScreen {
         lines = Ui.split(report.replace("```\n", "").replace("\n```", ""), w - 32);
         scroll = Math.min(scroll, most());
         int half = (w - 28) / 2;
-        addRenderableWidget(new Ui.Btn(x + 10, y + h - 24, half, copied ? L.t("Copied! Paste it on Discord") : L.t("Copy the text"), "", () -> {
+        addRenderableWidget(new Ui.Btn(x + 10, y + h - 24, half, copied ? L.t("Copied! Paste it on Discord") : L.t("Copy the text"),
+                "", () -> {
             minecraft.keyboardHandler.setClipboard(report);
             copied = true;
             rebuildWidgets();
@@ -63,7 +65,7 @@ public final class BugScreen extends ZScreen {
     @Override
     public void renderBackground(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
         backdrop(g);
-        g.fill(0, 0, width, height, 0xB0000000);
+        g.fill(0, 0, width, height, Theme.veil(0xB0000000));
         Ui.frame(g, x, y, w, h);
         Ui.banner(g, x + w / 2, y + 7, 220, L.t("Report a bug"));
         Ui.center(g, L.t("Say what you were doing, then paste this text."), x + w / 2, y + 30, w - 20, Ui.TEXT);

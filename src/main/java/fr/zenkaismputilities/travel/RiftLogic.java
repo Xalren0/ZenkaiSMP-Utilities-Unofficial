@@ -1,6 +1,8 @@
 package fr.zenkaismputilities.travel;
 
 import fr.zenkaismputilities.chat.ChatLogic;
+import java.util.Locale;
+import java.util.regex.Pattern;
 
 /** Pure decisions, without Minecraft: when to return to the time rifts, when to hide the screen and with which bar. */
 public final class RiftLogic {
@@ -47,8 +49,8 @@ public final class RiftLogic {
 
     /** Opening still worth announcing during this time, when the player was busy. */
     public static final long CALL_MS = 10 * 60_000L;
-    private static final java.util.regex.Pattern OPEN =
-            java.util.regex.Pattern.compile("The Time Rift: ([^\u00bb]{1,40}?) is now OPEN! Head to /warp timerift.*");
+    private static final Pattern OPEN =
+            Pattern.compile("The Time Rift: ([^\u00bb]{1,40}?) is now OPEN! Head to /warp timerift.*");
 
     /** Name of the time rift the server announces as open, or null. The whole line is compared: a player cannot imitate it. */
     public static String opened(String line) {
@@ -59,8 +61,8 @@ public final class RiftLogic {
     /** What the server says about a teleport. seconds: the announced countdown. */
     public enum Trip { COUNT, DONE, CANCELLED }
     public record Travel(Trip trip, int seconds) {}
-    private static final java.util.regex.Pattern COUNT =
-            java.util.regex.Pattern.compile("Teleporting to [^\u00bb]{1,60} in (\\d{1,2})s\\. Don't move\\.");
+    private static final Pattern COUNT =
+            Pattern.compile("Teleporting to [^\u00bb]{1,60} in (\\d{1,2})s\\. Don't move\\.");
 
     /** Exact server line, or null: a player's starts with their rank or name, and holds a \u00bb. */
     public static Travel travel(String line) {
@@ -72,15 +74,18 @@ public final class RiftLogic {
         return found.matches() ? new Travel(Trip.COUNT, Integer.parseInt(found.group(1))) : null;
     }
 
-    private static final java.util.regex.Pattern TRAVEL = java.util.regex.Pattern.compile(
+    private static final Pattern TRAVEL = Pattern.compile(
             "(?:home|spawn|warps?|back|rtp|wild|lobby|lobbymap|hub|server|tpa|tpaccept|tpyes|tp|is|island|farms?|galaxy|dungeons?)(?: .*)?|clan home");
 
     /** True for a command, without its slash, that takes the player somewhere else. */
     public static boolean travels(String command) {
-        return TRAVEL.matcher(command.trim().toLowerCase(java.util.Locale.ROOT)).matches();
+        return TRAVEL.matcher(command.trim().toLowerCase(Locale.ROOT)).matches();
     }
 
-    /** The player chose another place: the return in progress stops, and the next departure is not ours. An /exit sent afterwards counts again. */
+    /**
+     * The player chose another place: the return in progress stops, and the next departure is not ours. An /exit sent afterwards
+     * counts again.
+     */
     public void elsewhere(long now) {
         boolean leaving = exitAt != NEVER || exitedAt != NEVER || fireAt != NEVER || exiting || waiting;
         if (leaving) cancel();

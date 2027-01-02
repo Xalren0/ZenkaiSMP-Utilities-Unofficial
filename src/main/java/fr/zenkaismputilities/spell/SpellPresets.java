@@ -24,16 +24,17 @@ public final class SpellPresets {
 
     private static Constructor<?> equip;
     private static Method send;
-    private static Settings.SpellPreset wanted;
+    private static SpellSettings.SpellPreset wanted;
     private static final Set<String> SKIPPED = new HashSet<>();
     /** Requested slot and technique, waiting for the server's answer; -1 when nothing was sent. */
     private static int asked = -1;
     private static long since;
     private static int missing, refused;
 
-    public static List<Settings.SpellPreset> all() {
+    public static List<SpellSettings.SpellPreset> all() {
         LocalPlayer me = Minecraft.getInstance().player;
-        return me == null ? new ArrayList<>() : Settings.get().spellPresets.computeIfAbsent(me.getUUID().toString(), key -> new ArrayList<>());
+        return me == null ? new ArrayList<>() : Settings.get().spell.spellPresets.computeIfAbsent(me.getUUID().toString(),
+                key -> new ArrayList<>());
     }
 
     public static List<String> names() {
@@ -41,13 +42,13 @@ public final class SpellPresets {
     }
 
     /** Keeps the equipped techniques; null when DragonMineZ shows none or when the list is full. */
-    public static Settings.SpellPreset save() {
-        String[] now = SpellWheel.slots();
+    public static SpellSettings.SpellPreset save() {
+        String[] now = SpellBook.slots();
         if (now == null || Arrays.stream(now).allMatch(String::isEmpty) || all().size() >= PresetLogic.MAX) return null;
-        Settings.SpellPreset made = new Settings.SpellPreset(PresetLogic.free(names(), L.t("Spells")));
+        SpellSettings.SpellPreset made = new SpellSettings.SpellPreset(PresetLogic.free(names(), L.t("Spells")));
         made.slots = new ArrayList<>(Arrays.asList(now));
         all().add(made);
-        Settings.get().lastSpellPreset = made.name;
+        Settings.get().spell.lastSpellPreset = made.name;
         Settings.get().save();
         return made;
     }
@@ -59,23 +60,23 @@ public final class SpellPresets {
     }
 
     public static void next() {
-        int at = PresetLogic.after(names(), Settings.get().lastSpellPreset);
+        int at = PresetLogic.after(names(), Settings.get().spell.lastSpellPreset);
         if (at < 0) say(L.t("No spell preset yet: Menu > Combat > Spell presets"), false);
         else apply(all().get(at));
     }
 
-    public static void apply(Settings.SpellPreset preset) {
-        if (!ready() || SpellWheel.slots() == null) {
+    public static void apply(SpellSettings.SpellPreset preset) {
+        if (!ready() || SpellBook.slots() == null) {
             say(L.t("DragonMineZ spells cannot be read right now."), false);
             return;
         }
-        Settings.get().lastSpellPreset = preset.name;
+        Settings.get().spell.lastSpellPreset = preset.name;
         Settings.get().save();
         wanted = preset;
         SKIPPED.clear();
         missing = refused = 0;
         // A technique forgotten since can no longer be equipped: the rest of the preset still is.
-        for (String id : preset.slots) if (!id.isEmpty() && SpellWheel.title(id) == null && SKIPPED.add(id)) missing++;
+        for (String id : preset.slots) if (!id.isEmpty() && SpellBook.title(id) == null && SKIPPED.add(id)) missing++;
         since = System.currentTimeMillis();
     }
 
@@ -93,7 +94,7 @@ public final class SpellPresets {
     /** On every tick: the next technique goes as soon as the server has confirmed the previous one. */
     public static void tick() {
         if (wanted == null) return;
-        String[] now = SpellWheel.slots();
+        String[] now = SpellBook.slots();
         long time = System.currentTimeMillis();
         if (now == null) {
             // Lobby change, death or disconnection: nothing is sent blindly.

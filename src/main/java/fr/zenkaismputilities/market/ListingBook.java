@@ -52,9 +52,10 @@ public final class ListingBook {
     record Entry(String name, String key, Component shown, ItemStack icon) {}
 
     /** Read in English, the language of the announcements, whatever the game's. Replaced all at once, when ready. */
-    private record Game(MarketLogic.Names names, List<Entry> items, Map<String, ItemStack> icons, Map<String, Integer> usual) {}
+    private record Game(MarketLogic.Names names, List<Entry> items, Map<String, ItemStack> icons, Map<String, Integer> usual,
+                        Map<Item, String> keys) {}
 
-    private static volatile Game game = new Game(new MarketLogic.Names(), List.of(), Map.of(), Map.of());
+    private static volatile Game game = new Game(new MarketLogic.Names(), List.of(), Map.of(), Map.of(), Map.of());
     /** Most listed items so far, with their number of announcements: the list is useful from the first opening. */
     private static final ResourceLocation USUAL = new ResourceLocation(ZenkaiSMPUtilities.ID, "listings.tsv");
 
@@ -65,7 +66,7 @@ public final class ListingBook {
 
     /** The game texts were loaded or changed. Off the game thread: there are several thousand lines. */
     public static void reload(ResourceManager manager) {
-        List<String> learned = List.copyOf(Settings.get().itemColors);
+        List<String> learned = List.copyOf(Settings.get().market.itemColors);
         Util.backgroundExecutor().execute(() -> {
             try {
                 Game fresh = read(manager);
@@ -91,11 +92,13 @@ public final class ListingBook {
         MarketLogic.Names names = new MarketLogic.Names();
         Map<String, ItemStack> icons = new HashMap<>();
         List<Entry> items = new ArrayList<>();
+        Map<Item, String> keys = new IdentityHashMap<>();
         for (Item item : BuiltInRegistries.ITEM) {
             String name = texts.get(item.getDescriptionId());
             if (name == null || name.isBlank()) continue;
             names.add(name);
             String key = MarketLogic.key(name);
+            keys.put(item, key);
             ItemStack stack = item.getDefaultInstance();
             if (stack.isEmpty() || icons.putIfAbsent(key, stack) != null) continue;
             // A rare item keeps the colour of its rarity, as in the inventory.
@@ -104,7 +107,16 @@ public final class ListingBook {
             items.add(new Entry(name, key, Ui.text(name), stack));
         }
         items.sort(Comparator.comparing(Entry::key));
-        return new Game(names, List.copyOf(items), icons, usual(manager));
+        return new Game(names, List.copyOf(items), icons, usual(manager), keys);
+    }
+
+    /** Name of a stack as the announcements write it: in English, whatever the language of the game. Empty when unknown. */
+    static String key(ItemStack stack) {
+        if (stack.isEmpty()) return "";
+        if (stack.hasCustomHoverName()) return MarketLogic.key(MarketLogic.listed(stack.getHoverName().getString(), game.names()));
+        // The name follows the content (a potion, a key of a dungeon): the one shown is more precise than the one of the item.
+        boolean own = !stack.getDescriptionId().equals(stack.getItem().getDescriptionId());
+        return own ? MarketLogic.key(stack.getHoverName().getString()) : game.keys().getOrDefault(stack.getItem(), "");
     }
 
     /**
@@ -114,13 +126,16 @@ public final class ListingBook {
     @SubscribeEvent
     public static void onClose(ScreenEvent.Closing event) {
         Minecraft mc = Minecraft.getInstance();
-        if (!Settings.get().listingColors || mc.player == null) return;
+        if (mc.player == null) return;
         for (Slot slot : mc.player.containerMenu.slots) look(slot.getItem());
-        for (ItemStack stack : MarketItems.shown(event.getScreen())) look(stack);
+        for (MarketItems.Offer offer : MarketItems.shown(event.getScreen())) {
+            look(offer.stack());
+            PriceBook.seen(key(offer.stack()), offer.seller(), MarketLogic.unit(offer.price(), offer.stack().getCount()));
+        }
     }
 
     private static void look(ItemStack stack) {
-        if (stack.isEmpty()) return;
+        if (stack.isEmpty() || !Settings.get().market.listingColors) return;
         StringBuilder out = new StringBuilder();
         boolean[] colored = {false};
         stack.getHoverName().visit((style, part) -> {
@@ -133,7 +148,7 @@ public final class ListingBook {
         }, Style.EMPTY);
         String name = out.toString();
         if (!colored[0] || name.length() > MarketLogic.MAX_NAME || !game.names().tint(name)) return;
-        List<String> known = Settings.get().itemColors;
+        List<String> known = Settings.get().market.itemColors;
         known.add(name);
         if (known.size() > MAX_SEEN) known.remove(0);
     }
@@ -176,7 +191,7 @@ public final class ListingBook {
     static List<Entry> all() {
         Map<String, Integer> times = new HashMap<>();
         Map<String, String> names = new HashMap<>();
-        for (Map<String, Integer> source : List.of(game.usual(), Settings.get().listingCounts)) {
+        for (Map<String, Integer> source : List.of(game.usual(), Settings.get().market.listingCounts)) {
             source.forEach((name, count) -> {
                 String key = MarketLogic.key(name);
                 times.merge(key, count, Integer::sum);
@@ -188,7 +203,8 @@ public final class ListingBook {
         list.sort(Comparator.<Entry>comparingInt(entry -> -times.get(entry.key())).thenComparing(Entry::key));
         for (Entry entry : game.items()) {
             // "Dungeon Key": the server always names the dungeon, this name alone would catch nothing.
-            if (!times.containsKey(entry.key()) && times.keySet().stream().noneMatch(name -> MarketLogic.vague(entry.key(), name))) list.add(entry);
+            if (!times.containsKey(entry.key()) && times.keySet().stream().noneMatch(name -> MarketLogic.vague(entry.key(), name)))
+                list.add(entry);
         }
         return list;
     }
@@ -197,7 +213,7 @@ public final class ListingBook {
         String key = MarketLogic.key(name);
         // A rude name has no place in the lists.
         if (key.isEmpty() || name.length() > MarketLogic.MAX_NAME || !ChatLogic.censor(key).equals(key)) return;
-        Map<String, Integer> counts = s.listingCounts;
+        Map<String, Integer> counts = s.market.listingCounts;
         if (counts.merge(name, 1, Integer::sum) > 1 || counts.size() <= MAX_SEEN) return;
         // Full list: the least sold item gives its place to the new one.
         counts.entrySet().stream().filter(seen -> !seen.getKey().equals(name)).min(Map.Entry.comparingByValue())
@@ -205,8 +221,8 @@ public final class ListingBook {
     }
 
     private static boolean wanted(MarketLogic.Listing listing, String name, Settings s) {
-        if (!s.listingAlert || ChatFilter.isSelf(listing.seller())) return false;
-        for (Settings.PriceAlert alert : s.priceAlerts) {
+        if (!s.market.listingAlert || ChatFilter.isSelf(listing.seller())) return false;
+        for (MarketSettings.PriceAlert alert : s.market.priceAlerts) {
             if (listing.unit() <= alert.price && MarketLogic.matches(alert.item, name)) return true;
         }
         return false;
@@ -223,6 +239,9 @@ public final class ListingBook {
         String name = MarketLogic.paint(listing.item(), game.names());
         String item = MarketLogic.listed(name, game.names());
         learn(item, s);
+        String key = MarketLogic.key(item);
+        int cut = PriceBook.bargain(key, listing.seller(), listing.unit());
+        PriceBook.seen(key, listing.seller(), listing.unit());
         long now = System.currentTimeMillis();
         MarketLogic.Repeat repeat = REPEATS.add(listing, item, now);
         boolean wanted = wanted(listing, item, s);
@@ -230,11 +249,12 @@ public final class ListingBook {
             repeat.rung = listing.unit();
             ring();
         }
-        if (!wanted && (hidden || !MarketLogic.shown(s.listingMode, s.listingItems, item))) return true;
+        if (!wanted && (hidden || !MarketLogic.shown(s.market.listingMode, s.market.listingItems, item))) return true;
         Component line = event.getMessage();
-        if (s.listingColors && !name.equals(listing.item())) line = ChatFilter.replace(line, listing.from(), listing.to(), name);
-        if (s.chatFilter) line = ChatFilter.censor(line);
-        if (s.listingRepeats && repeat.line != null && update(repeat, line)) return true;
+        if (s.market.listingColors && !name.equals(listing.item())) line = ChatFilter.replace(line, listing.from(), listing.to(), name);
+        if (s.chat.chatFilter) line = ChatFilter.censor(line);
+        if (cut > 0) line = PriceBook.mark(line, cut);
+        if (s.market.listingRepeats && repeat.line != null && update(repeat, line)) return true;
         LINES.keySet().removeIf(shown -> !REPEATS.shows(shown));
         repeat.shown(line, now);
         LINES.put(line, List.of());

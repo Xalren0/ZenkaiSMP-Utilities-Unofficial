@@ -52,7 +52,8 @@ public final class FastVertex {
 
     private FastVertex() {}
 
-    private static MethodHandle on(MethodHandles.Lookup look, Class<?> type, String name, Class<?> result) throws ReflectiveOperationException {
+    private static MethodHandle on(MethodHandles.Lookup look, Class<?> type, String name,
+            Class<?> result) throws ReflectiveOperationException {
         return look.findVirtual(type, name, MethodType.methodType(result)).asType(MethodType.methodType(result, BufferBuilder.class));
     }
 

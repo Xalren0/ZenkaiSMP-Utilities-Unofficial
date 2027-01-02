@@ -5,7 +5,8 @@ import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.core.Direction;
 
 /** Arguments of a game model box. */
-public record LimbBox(int u, int v, float x, float y, float z, float dx, float dy, float dz, float gx, float gy, float gz, boolean mirror, float wide,
+public record LimbBox(int u, int v, float x, float y, float z, float dx, float dy, float dz, float gx, float gy, float gz, boolean mirror,
+        float wide,
         float high, Set<Direction> faces) {
     /** The same box stopped at this height (y goes down), null when nothing is left of it. */
     public ModelPart.Cube shorter(ModelPart.Cube whole, float cut) {

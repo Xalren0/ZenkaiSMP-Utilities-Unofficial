@@ -2,18 +2,18 @@ package fr.zenkaismputilities.craft;
 
 import java.util.Locale;
 
-/** Decisions for packing into blocks (9 items for 1 block), without anything from the game. */
+/** Decisions for packing into blocks (9 or 4 items for 1 block), without anything from the game. */
 public final class BlockLogic {
     private BlockLogic() {}
 
-    /** Items for a block, and inventory slots beyond which automatic packing starts. */
-    static final int COST = 9, SLOTS = 2;
+    /** Items for a block, for a 2x2 block, and inventory slots beyond which automatic packing starts. */
+    static final int COST = 9, SMALL = 4, SLOTS = 2;
 
     /** Slots freed by turning all of an item into blocks; 0 or less: useless. */
-    public static int freed(int count, int slots, int stack, int blockRoom) {
-        int blocks = count / COST;
+    public static int freed(int count, int cost, int slots, int stack, int blockRoom) {
+        int blocks = count / cost;
         if (blocks == 0) return 0;
-        int kept = (count % COST + stack - 1) / stack, added = (Math.max(0, blocks - blockRoom) + stack - 1) / stack;
+        int kept = (count % cost + stack - 1) / stack, added = (Math.max(0, blocks - blockRoom) + stack - 1) / stack;
         return slots - kept - added;
     }
 

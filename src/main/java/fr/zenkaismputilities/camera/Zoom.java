@@ -1,6 +1,6 @@
 package fr.zenkaismputilities.camera;
 
-import fr.zenkaismputilities.ClientEvents;
+import fr.zenkaismputilities.ModKeys;
 import fr.zenkaismputilities.core.Settings;
 import net.minecraft.client.Minecraft;
 
@@ -19,13 +19,13 @@ public final class Zoom {
         long now = System.nanoTime();
         double dt = Math.min(0.1, (now - last) / 1.0e9);
         last = now;
-        boolean wanted = mc.player != null && mc.screen == null && !PhotoMode.active() && ClientEvents.held(ClientEvents.LOOK);
+        boolean wanted = mc.player != null && mc.screen == null && !PhotoMode.active() && ModKeys.held(ModKeys.LOOK);
         if (wanted != on) {
             on = wanted;
             if (on) smoothBefore = mc.options.smoothCamera;
             mc.options.smoothCamera = on || smoothBefore;
         }
-        double target = on ? Settings.get().zoomPower : 1;
+        double target = on ? Settings.get().camera.zoomPower : 1;
         factor += (target - factor) * (1 - Math.exp(-30 * dt));
         if (Math.abs(target - factor) < 0.005) factor = target;
     }

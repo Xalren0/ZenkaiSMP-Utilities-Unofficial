@@ -1,12 +1,13 @@
 package fr.zenkaismputilities.mixin;
 
+import fr.zenkaismputilities.wardrobe.WardrobeList;
 import fr.zenkaismputilities.core.Quick;
+import fr.zenkaismputilities.tips.ChatPages;
 import fr.zenkaismputilities.travel.Dungeons;
 import fr.zenkaismputilities.travel.Homes;
 import fr.zenkaismputilities.travel.NightKeep;
 import fr.zenkaismputilities.travel.Rift;
 import fr.zenkaismputilities.wardrobe.Looks;
-import fr.zenkaismputilities.wardrobe.Wardrobe;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.network.protocol.game.ClientboundSetEntityDataPacket;
 import net.minecraft.world.entity.player.Player;
@@ -30,20 +31,20 @@ public abstract class ClientPacketListenerMixin {
     private void zenkaismp$command(String command, CallbackInfo ci) {
         NightKeep.sent(command);
         Homes.sent(command);
-        Wardrobe.sent(command);
+        WardrobeList.sent(command);
         Dungeons.sent(command);
         Rift.sent(command);
     }
 
     @Inject(method = "sendUnsignedCommand", at = @At("HEAD"), require = 0, cancellable = true)
     private void zenkaismp$clicked(String command, CallbackInfoReturnable<Boolean> cir) {
-        if (Quick.clicked(command)) {
+        if (Quick.clicked(command) || ChatPages.clicked(command)) {
             cir.setReturnValue(true);
             return;
         }
         NightKeep.sent(command);
         Homes.sent(command);
-        Wardrobe.sent(command);
+        WardrobeList.sent(command);
         Dungeons.sent(command);
         Rift.sent(command);
     }

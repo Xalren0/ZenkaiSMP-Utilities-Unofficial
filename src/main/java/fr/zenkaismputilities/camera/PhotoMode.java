@@ -2,7 +2,7 @@ package fr.zenkaismputilities.camera;
 
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
-import fr.zenkaismputilities.ClientEvents;
+import fr.zenkaismputilities.ModKeys;
 import fr.zenkaismputilities.core.L;
 import fr.zenkaismputilities.core.Settings;
 import fr.zenkaismputilities.hud.HudEraser;
@@ -44,9 +44,9 @@ public final class PhotoMode {
     private static boolean active;
     private static Vec3 pos;
     private static float yaw, pitch;
-    static double fov, roll;
-    static boolean showPlayer = true, panel = true;
-    static long flashUntil;
+    private static double fov, roll;
+    private static boolean showPlayer = true, panel = true;
+    private static long flashUntil;
     private static int captureIn;
     /** True during our own capture, and state of the panel to restore after it. */
     private static boolean own, wasPanel;
@@ -120,7 +120,7 @@ public final class PhotoMode {
         if (!active) {
             mc.setScreen(null);
             start();
-            if (active) face(mc);
+            if (active) face(mc, 0, 3.6);
         } else mc.setScreen(new PhotoScreen());
         if (!active) return;
         Preview.inWorld(true);
@@ -128,18 +128,26 @@ public final class PhotoMode {
         if (mc.screen != null) mc.screen.resize(mc, mc.screen.width, mc.screen.height);
     }
 
+    /** For an attack launched from the game: seen from the side, far enough for its ki. */
+    public static void startAside() {
+        start();
+        if (active) face(Minecraft.getInstance(), 65, 7);
+    }
+
     /** Camera in front of the character, facing it: from first person it used to start in the eyes. Stops at walls. */
-    private static void face(Minecraft mc) {
-        Vec3 eyes = mc.player.getEyePosition(), wanted = eyes.add(Vec3.directionFromRotation(0, mc.player.getYRot()).scale(3.6)).add(0, 0.2, 0);
+    private static void face(Minecraft mc, float aside, double far) {
+        Vec3 eyes = mc.player.getEyePosition(), wanted = eyes.add(Vec3.directionFromRotation(0,
+                mc.player.getYRot() + aside).scale(far)).add(0, 0.2, 0);
         BlockHitResult wall = mc.level.clip(new ClipContext(eyes, wanted, ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, mc.player));
         pos = wall.getType() == HitResult.Type.MISS ? wanted : wall.getLocation().lerp(eyes, 0.15);
-        yaw = mc.player.getYRot() + 180;
+        yaw = mc.player.getYRot() + aside + 180;
         pitch = 10;
     }
 
     /** Restores everything; does nothing when the mode is already closed. */
     public static void stop() {
         if (!active) return;
+        PhotoScene.reset();
         active = false;
         Preview.inWorld(false);
         playing = false;
@@ -157,6 +165,8 @@ public final class PhotoMode {
     public static void play() {
         if (!active) return;
         playing = true;
+        // The character moves again: so does the rest.
+        PhotoScene.freeze(false);
         showPlayer(true);
         Minecraft mc = Minecraft.getInstance();
         mc.setScreen(null);
@@ -175,6 +185,7 @@ public final class PhotoMode {
     /** Death or world change while playing: everything is restored. */
     public static void tick(Minecraft mc) {
         if (playing && (mc.player == null || mc.player.isDeadOrDying() || mc.level != level)) stop();
+        if (active) PhotoScene.tick();
     }
 
     /** Escape goes back to the panel instead of opening the pause menu. */
@@ -208,7 +219,7 @@ public final class PhotoMode {
         int w = 150, x = (g.guiWidth() - w) / 2;
         Ui.frame(g, x, 8, w, 32);
         Ui.center(g, L.t("%s: back to the camera")
-                .formatted(ClientEvents.PHOTO.getTranslatedKeyMessage().getString()), x + w / 2, 15, w - 12, Ui.VALUE);
+                .formatted(ModKeys.PHOTO.getTranslatedKeyMessage().getString()), x + w / 2, 15, w - 12, Ui.VALUE);
         Ui.center(g, L.t("F2: photo"), x + w / 2, 26, w - 12, Ui.TEXT);
         g.flush();
         HudEraser.endOwn(ours);
@@ -279,7 +290,8 @@ public final class PhotoMode {
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void noNames(RenderNameTagEvent event) {
         // ZenkaiExtra draws the rank, name and title in place of this name: denying it hides all three.
-        if (active || Settings.get().hideOwnName && event.getEntity() == Minecraft.getInstance().player) event.setResult(Event.Result.DENY);
+        if (active || Settings.get().hud.hideOwnName && event.getEntity() == Minecraft.getInstance().player)
+            event.setResult(Event.Result.DENY);
     }
 
     @SubscribeEvent(priority = EventPriority.LOWEST)
@@ -290,5 +302,37 @@ public final class PhotoMode {
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void onAngles(ViewportEvent.ComputeCameraAngles event) {
         if (active) event.setRoll((float) roll);
+    }
+
+    static double fov() {
+        return fov;
+    }
+
+    static void fov(double value) {
+        fov = value;
+    }
+
+    static double roll() {
+        return roll;
+    }
+
+    static void roll(double value) {
+        roll = value;
+    }
+
+    static boolean showPlayer() {
+        return showPlayer;
+    }
+
+    static boolean panel() {
+        return panel;
+    }
+
+    static void panel(boolean value) {
+        panel = value;
+    }
+
+    static long flashUntil() {
+        return flashUntil;
     }
 }

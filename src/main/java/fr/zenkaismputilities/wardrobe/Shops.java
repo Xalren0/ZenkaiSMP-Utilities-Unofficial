@@ -13,6 +13,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -31,7 +32,7 @@ public final class Shops {
 
     /** Identifier of the outfit, then its price. */
     public static Map<String, String> sold(String shop) {
-        return Settings.get().shopOutfits.getOrDefault(shop, Map.of());
+        return Settings.get().wardrobe.shopOutfits.getOrDefault(shop, Map.of());
     }
 
     static String title(String shop) {
@@ -52,7 +53,7 @@ public final class Shops {
         try {
             if (!DUNGEON.equals(Reflect.get(message, "shopId"))) return;
             Map<String, String> found = new HashMap<>();
-            List<Wardrobe.Piece> outfits = outfits();
+            List<WardrobeList.Piece> outfits = outfits();
             for (Object entry : (List<?>) Reflect.get(message, "entries")) {
                 String money = (String) Reflect.get(entry, "currency");
                 String cost = String.format(Locale.ROOT, "%,d", (long) Reflect.get(entry, "cost"));
@@ -68,7 +69,7 @@ public final class Shops {
     public static void gems(Object message) {
         try {
             Map<String, String> found = new HashMap<>();
-            List<Wardrobe.Piece> outfits = outfits();
+            List<WardrobeList.Piece> outfits = outfits();
             for (Object entry : (List<?>) Reflect.get(message, "prods")) {
                 add(outfits, found, (String) Reflect.get(entry, "icone"), ((Component) Reflect.get(entry, "nome")).getString(),
                         String.format(Locale.ROOT, "%,d Gems", (long) Reflect.get(entry, "custo")));
@@ -80,7 +81,7 @@ public final class Shops {
     }
 
     /** Outfits that carry this shop name. */
-    static java.util.Set<String> named(String name) {
+    static Set<String> named(String name) {
         Map<String, String> found = new HashMap<>();
         add(outfits(), found, "", name, "");
         return found.keySet();
@@ -94,8 +95,8 @@ public final class Shops {
     }
 
     /** Without our own outfits: Champa uses the items of Beerus. */
-    private static List<Wardrobe.Piece> outfits() {
-        return Wardrobe.armors().stream().filter(outfit -> outfit.id().contains(":")).toList();
+    private static List<WardrobeList.Piece> outfits() {
+        return WardrobeList.armors().stream().filter(outfit -> outfit.id().contains(":")).toList();
     }
 
     private static int number(String text) {
@@ -107,12 +108,12 @@ public final class Shops {
     }
 
     /** The icon tells the exact piece; otherwise the name, "Demon GI (Piccolo)", as in the inventory. */
-    private static void add(List<Wardrobe.Piece> outfits, Map<String, String> found, String icon, String name, String price) {
+    private static void add(List<WardrobeList.Piece> outfits, Map<String, String> found, String icon, String name, String price) {
         int hash = icon.indexOf('#');
         ResourceLocation item = ResourceLocation.tryParse(hash > 0 ? icon.substring(0, hash) : icon);
         int model = hash > 0 ? number(icon.substring(hash + 1).strip()) : 0;
         String plain = ChatLogic.plain(name);
-        for (Wardrobe.Piece outfit : outfits) {
+        for (WardrobeList.Piece outfit : outfits) {
             boolean same = false;
             for (ItemStack piece : outfit.armor()) {
                 if (piece.isEmpty() || !ForgeRegistries.ITEMS.getKey(piece.getItem()).equals(item)) continue;
@@ -124,7 +125,7 @@ public final class Shops {
             }
         }
         Map<String, String> english = english();
-        for (Wardrobe.Piece outfit : outfits) {
+        for (WardrobeList.Piece outfit : outfits) {
             String known = english.get(outfit.icon().getDescriptionId());
             if (known == null) continue;
             PresetLogic.Name full = PresetLogic.name(ChatLogic.plain(known));
@@ -141,10 +142,12 @@ public final class Shops {
     private static Map<String, String> english() {
         if (english != null) return english;
         english = new HashMap<>();
-        for (Resource file : Minecraft.getInstance().getResourceManager().getResourceStack(new ResourceLocation("dragonminez", "lang/en_us.json"))) {
+        for (Resource file : Minecraft.getInstance().getResourceManager().getResourceStack(new ResourceLocation("dragonminez",
+                "lang/en_us.json"))) {
             try (Reader reader = file.openAsReader()) {
                 new Gson().fromJson(reader, JsonObject.class).entrySet().forEach(e -> {
-                    if (e.getKey().startsWith("item.") && e.getValue().isJsonPrimitive()) english.put(e.getKey(), e.getValue().getAsString());
+                    if (e.getKey().startsWith("item.") && e.getValue().isJsonPrimitive())
+                        english.put(e.getKey(), e.getValue().getAsString());
                 });
             } catch (IOException | RuntimeException e) {
                 ZenkaiSMPUtilities.LOGGER.warn("Names of DragonMineZ not readable", e);
@@ -156,7 +159,7 @@ public final class Shops {
     private static void keep(String shop, Map<String, String> found) {
         // Empty or unreadable page: what was known is kept.
         if (found.isEmpty() || found.equals(sold(shop))) return;
-        Settings.get().shopOutfits.put(shop, found);
-        Wardrobe.version++;
+        Settings.get().wardrobe.shopOutfits.put(shop, found);
+        WardrobeList.changed();
     }
 }

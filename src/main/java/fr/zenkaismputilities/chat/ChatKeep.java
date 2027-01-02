@@ -26,7 +26,16 @@ public final class ChatKeep {
 
     /** True when the game must not clear the chat on leaving the world. */
     public static boolean on() {
-        return zenkai && Settings.get().keepChat;
+        return zenkai && Settings.get().chat.keepChat;
+    }
+
+    static void forget() {
+        saved = List.of();
+    }
+
+    @SubscribeEvent
+    public static void onLeave(ClientPlayerNetworkEvent.LoggingOut event) {
+        ChatSave.save();
     }
 
     /** Before any message of the new server. */
@@ -42,6 +51,7 @@ public final class ChatKeep {
             messages.clear();
             messages.addAll(saved);
             saved = List.of();
+            ChatSave.restore(mc, messages);
         } else {
             saved = new ArrayList<>(messages);
             messages.clear();

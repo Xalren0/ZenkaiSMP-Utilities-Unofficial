@@ -35,8 +35,8 @@ public final class ColorScreen extends ZScreen {
 
     private void read() {
         Settings s = Settings.get();
-        hsv[0] = toHsv(s.customA);
-        hsv[1] = toHsv(s.customB);
+        hsv[0] = toHsv(s.look.customA);
+        hsv[1] = toHsv(s.look.customB);
     }
 
     public static float[] toHsv(int rgb) {
@@ -55,12 +55,12 @@ public final class ColorScreen extends ZScreen {
     }
 
     private static int color(int which) {
-        return which == 0 ? Settings.get().customA : Settings.get().customB;
+        return which == 0 ? Settings.get().look.customA : Settings.get().look.customB;
     }
 
     private void set(int which, int rgb) {
-        if (which == 0) Settings.get().customA = rgb & 0xFFFFFF;
-        else Settings.get().customB = rgb & 0xFFFFFF;
+        if (which == 0) Settings.get().look.customA = rgb & 0xFFFFFF;
+        else Settings.get().look.customB = rgb & 0xFFFFFF;
         Theme.refresh();
         if (typing) return;
         codes[which].setValue("%06X".formatted(rgb & 0xFFFFFF));
@@ -89,20 +89,20 @@ public final class ColorScreen extends ZScreen {
                 set(which, rgb);
                 typing = false;
             });
-            codes[i].active = i == 0 || s.customGradient;
+            codes[i].active = i == 0 || s.look.customGradient;
             codes[i].setEditable(codes[i].active);
             addRenderableWidget(codes[i]);
         }
-        addRenderableWidget(new Ui.Toggle(left + 12, top + H - 46, 148, L.t("Gradient"), s.customGradient, () -> {
-            s.customGradient = !s.customGradient;
+        addRenderableWidget(new Ui.Toggle(left + 12, top + H - 46, 148, L.t("Gradient"), s.look.customGradient, () -> {
+            s.look.customGradient = !s.look.customGradient;
             Theme.refresh();
             rebuildWidgets();
         }).tip(L.t("From the first color to the second one, on titles, cards and frames.")));
         addRenderableWidget(new Ui.Btn(left + 12, top + H - 24, 110, L.t("The mod's orange"), "", () -> {
             Settings d = new Settings();
-            s.customA = d.customA;
-            s.customB = d.customB;
-            s.customGradient = d.customGradient;
+            s.look.customA = d.look.customA;
+            s.look.customB = d.look.customB;
+            s.look.customGradient = d.look.customGradient;
             read();
             Theme.refresh();
             rebuildWidgets();
@@ -136,16 +136,16 @@ public final class ColorScreen extends ZScreen {
         int ready = readyAt(mx, my);
         if (ready >= 0) {
             Settings s = Settings.get();
-            s.customA = READY[ready][0];
-            s.customB = READY[ready][1];
-            s.customGradient = true;
+            s.look.customA = READY[ready][0];
+            s.look.customB = READY[ready][1];
+            s.look.customGradient = true;
             Sfx.click();
             read();
             Theme.refresh();
             rebuildWidgets();
             return true;
         }
-        for (int which = 0; which < (Settings.get().customGradient ? 2 : 1); which++) {
+        for (int which = 0; which < (Settings.get().look.customGradient ? 2 : 1); which++) {
             int x = pickX(which);
             if (my < top + PICK || my >= top + PICK + SQUARE || mx < x || mx >= x + SQUARE + 4 + BAR) continue;
             held = which * 2 + (mx >= x + SQUARE + 2 ? 1 : 0);
@@ -176,7 +176,7 @@ public final class ColorScreen extends ZScreen {
         Settings s = Settings.get();
         Ui.frame(g, left, top, W, H);
         Ui.banner(g, width / 2, top + 7, W - 40, L.t("My colors"));
-        for (int i = 0; i < 2; i++) picker(g, i, pickX(i), top + PICK, i == 0 || s.customGradient);
+        for (int i = 0; i < 2; i++) picker(g, i, pickX(i), top + PICK, i == 0 || s.look.customGradient);
         // Preview: a small panel in the chosen colours, even when another theme is displayed.
         Theme.Look look = Theme.painted();
         int x = pickX(2), w = left + W - 14 - x, y = top + PICK;
@@ -194,7 +194,7 @@ public final class ColorScreen extends ZScreen {
         int over = readyAt(mouseX, mouseY);
         for (int i = 0; i < READY.length; i++) {
             int rx = left + 12 + i * PAIR, ry = top + 26, wide = PAIR - 4;
-            boolean mine = s.customGradient && s.customA == READY[i][0] && s.customB == READY[i][1];
+            boolean mine = s.look.customGradient && s.look.customA == READY[i][0] && s.look.customB == READY[i][1];
             g.fill(rx, ry, rx + wide, ry + 16, i == over || mine ? 0xFFFFFFFF : 0xFF000000);
             Ui.slant(g, rx + 1, ry + 1, rx + wide - 1, ry + 15, 0xFF000000 | READY[i][0], 0xFF000000 | READY[i][1]);
             Ui.center(g, pair(i), rx + wide / 2, ry + 4, wide - 6, Ui.TEXT);
@@ -222,7 +222,8 @@ public final class ColorScreen extends ZScreen {
             g.fillGradient(bx, y + i * SQUARE / 6, bx + BAR, y + (i + 1) * SQUARE / 6, 0xFF000000 | Mth.hsvToRgb(i / 6f, 1f, 1f),
                     0xFF000000 | Mth.hsvToRgb((i + 1) % 6 / 6f, 1f, 1f));
         }
-        int px = x + Math.round(c[1] * (SQUARE - 1)), py = y + Math.round((1 - c[2]) * (SQUARE - 1)), hue = y + Math.round(c[0] * (SQUARE - 1));
+        int px = x + Math.round(c[1] * (SQUARE - 1)), py = y + Math.round((1 - c[2]) * (SQUARE - 1)),
+                hue = y + Math.round(c[0] * (SQUARE - 1));
         g.renderOutline(px - 3, py - 3, 7, 7, 0xFF000000);
         g.renderOutline(px - 2, py - 2, 5, 5, 0xFFFFFFFF);
         g.fill(bx - 2, hue - 1, bx + BAR + 2, hue + 2, 0xFF000000);

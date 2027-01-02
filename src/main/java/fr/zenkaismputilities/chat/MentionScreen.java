@@ -27,7 +27,7 @@ public final class MentionScreen extends ZScreen {
 
     public static String state() {
         Settings s = Settings.get();
-        return "" + ((s.mentionName ? 1 : 0) + s.mentionWords.size());
+        return "" + ((s.chat.mentionName ? 1 : 0) + s.chat.mentionWords.size());
     }
 
     @Override
@@ -47,12 +47,12 @@ public final class MentionScreen extends ZScreen {
         wide = Math.min(340, width - 8);
         left = (width - wide) / 2;
         int x = left + 10, w = wide - 20, half = (w - 6) / 2;
-        addRenderableWidget(new Ui.Toggle(x, 32, half, L.t("Sound alert"), s.mentionAlert, () -> {
-            s.mentionAlert = !s.mentionAlert;
+        addRenderableWidget(new Ui.Toggle(x, 32, half, L.t("Sound alert"), s.chat.mentionAlert, () -> {
+            s.chat.mentionAlert = !s.chat.mentionAlert;
             rebuildWidgets();
         }).tip(L.t("A sound when another player writes your name or one of your words in the chat.")));
-        addRenderableWidget(new Ui.Toggle(x + half + 6, 32, half, L.t("My name"), s.mentionName, () -> {
-            s.mentionName = !s.mentionName;
+        addRenderableWidget(new Ui.Toggle(x + half + 6, 32, half, L.t("My name"), s.chat.mentionName, () -> {
+            s.chat.mentionName = !s.chat.mentionName;
             rebuildWidgets();
         }));
         String sound = Sfx.chosen(Sfx.Slot.MENTION);
@@ -81,13 +81,13 @@ public final class MentionScreen extends ZScreen {
     }
 
     private static int lines() {
-        return (Settings.get().mentionWords.size() + COLUMNS - 1) / COLUMNS;
+        return (Settings.get().chat.mentionWords.size() + COLUMNS - 1) / COLUMNS;
     }
 
     private void add() {
-        if (!MentionLogic.add(Settings.get().mentionWords, typed)) return;
+        if (!MentionLogic.add(Settings.get().chat.mentionWords, typed)) return;
         // Adding a word means wanting to hear it.
-        Settings.get().mentionAlert = true;
+        Settings.get().chat.mentionAlert = true;
         typed = "";
         scroll = lines();
         rebuildWidgets();
@@ -111,7 +111,7 @@ public final class MentionScreen extends ZScreen {
         int row = (int) Math.floor((my - top) / ROW), column = (int) Math.floor((mx - left - 10) / cell());
         if (row < 0 || row >= rows || column < 0 || column >= COLUMNS) return -1;
         int at = (row + scroll) * COLUMNS + column;
-        return at < Settings.get().mentionWords.size() ? at : -1;
+        return at < Settings.get().chat.mentionWords.size() ? at : -1;
     }
 
     @Override
@@ -120,7 +120,7 @@ public final class MentionScreen extends ZScreen {
         int at = hovered(mouseX, mouseY);
         if (button != 0 || at < 0) return false;
         Sfx.click();
-        Settings.get().mentionWords.remove(at);
+        Settings.get().chat.mentionWords.remove(at);
         rebuildWidgets();
         return true;
     }
@@ -136,7 +136,7 @@ public final class MentionScreen extends ZScreen {
         backdrop(g);
         Ui.frame(g, left, 2, wide, height - 4);
         Ui.banner(g, width / 2, 7, 200, L.t("Chat sound alert"));
-        List<String> words = Settings.get().mentionWords;
+        List<String> words = Settings.get().chat.mentionWords;
         Ui.draw(g, L.t("My words") + " (" + words.size() + "/" + MentionLogic.MAX_WORDS + ")", left + 11, 78, Ui.LABEL);
         if (words.isEmpty()) Ui.draw(g, L.t("None yet. Whole words only, capitals and accents do not matter."), left + 11, top + 3, Ui.MUTED);
         int hover = hovered(mouseX, mouseY), cell = cell();

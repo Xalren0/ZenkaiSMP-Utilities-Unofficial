@@ -33,11 +33,11 @@ public final class ChatTabs {
     private static final int H = 13, CELL = 14, PLUS = 13;
     /** 0: everything. Then those of the settings. */
     private static int active;
-    private static final boolean[] UNREAD = new boolean[Settings.MAX_TABS + 1];
+    private static final boolean[] UNREAD = new boolean[ChatSettings.MAX_TABS + 1];
     /** Follows multi-line announcements; starts over when the list is rebuilt. */
     private static AdLogic.Reader reader = new AdLogic.Reader();
     /** Place of the tabs, and of the + last, recomputed on every frame of the open chat. */
-    private static final int[] LEFT = new int[Settings.MAX_TABS + 2], WIDE = new int[Settings.MAX_TABS + 2];
+    private static final int[] LEFT = new int[ChatSettings.MAX_TABS + 2], WIDE = new int[ChatSettings.MAX_TABS + 2];
     private static int top, count;
     /** The bar: the player's emotes, then all the others of the server, reached with the wheel. */
     private static List<Emotes.Emote> bar = List.of();
@@ -45,10 +45,10 @@ public final class ChatTabs {
 
     private static boolean on() {
         Settings s = Settings.get();
-        return s.chatTabs && !s.tabs.isEmpty();
+        return s.chat.chatTabs && !s.chat.tabs.isEmpty();
     }
 
-    static String name(Settings.ChatTab tab) {
+    static String name(ChatSettings.ChatTab tab) {
         return tab.name == null || tab.name.isBlank() ? L.t("Clan and DMs") : tab.name;
     }
 
@@ -58,7 +58,7 @@ public final class ChatTabs {
 
     /** Rebuilds the displayed list, for example after a settings change. */
     public static void select(int index) {
-        active = on() && index <= Settings.get().tabs.size() ? Math.max(0, index) : 0;
+        active = on() && index <= Settings.get().chat.tabs.size() ? Math.max(0, index) : 0;
         UNREAD[active] = false;
         ChatSelect.clear();
         Minecraft.getInstance().gui.getChat().rescaleChat();
@@ -73,22 +73,22 @@ public final class ChatTabs {
     /** Game history: without tabs, only the most recent messages; with them, rare messages stay longer. */
     public static void trim(List<GuiMessage> messages) {
         String name = Minecraft.getInstance().getUser().getName();
-        TabLogic.trim(messages, Settings.get().chatHistory, message -> on() && TabLogic.rare(message.content().getString(), name));
+        TabLogic.trim(messages, Settings.get().chat.chatHistory, message -> on() && TabLogic.rare(message.content().getString(), name));
     }
 
     /** True when this message belongs to the displayed tab. again: the list is being rebuilt, this is not a new message. */
     public static boolean shows(Component message, int time, boolean again) {
         if (!on()) return true;
-        if (again && active == 0) return true;
+        if (again && active == 0 || ChatSave.isMark(message)) return true;
         Settings s = Settings.get();
-        if (active > s.tabs.size()) active = 0;
+        if (active > s.chat.tabs.size()) active = 0;
         String line = message.getString();
         boolean advert = reader.read(line, time * 50L, id -> true) != AdLogic.Verdict.SHOW;
         String kind = TabLogic.of(line, advert).name();
         boolean mine = active == 0;
-        for (int i = 1; i <= s.tabs.size(); i++) {
+        for (int i = 1; i <= s.chat.tabs.size(); i++) {
             if (again && i != active || !again && i != active && UNREAD[i]) continue;
-            List<String> kinds = s.tabs.get(i - 1).kinds;
+            List<String> kinds = s.chat.tabs.get(i - 1).kinds;
             if (!kinds.contains(kind) && !(kinds.contains(TabLogic.Kind.MENTION.name())
                     && TabLogic.mentions(line, Minecraft.getInstance().getUser().getName()))) continue;
             if (i == active) mine = true;
@@ -106,7 +106,7 @@ public final class ChatTabs {
 
     /** The chat is open and visible. */
     static boolean open(Screen screen) {
-        return screen instanceof ChatScreen && !Minecraft.getInstance().options.hideGui && !Settings.get().isHidden(HudLayout.CHAT);
+        return screen instanceof ChatScreen && !Minecraft.getInstance().options.hideGui && !Settings.get().hud.isHidden(HudLayout.CHAT);
     }
 
     /** A list of commands or names is shown: it goes before us. */
@@ -120,7 +120,7 @@ public final class ChatTabs {
 
     private static boolean emotes(Screen screen) {
         // In bed, a game button takes this place.
-        return Settings.get().emoteBar && Emotes.ready() && screen.getClass() == ChatScreen.class
+        return Settings.get().chat.emoteBar && Emotes.ready() && screen.getClass() == ChatScreen.class
                 && !input(screen).getValue().startsWith("/") && !busy(screen);
     }
 
@@ -129,7 +129,7 @@ public final class ChatTabs {
         // Only once per opening: emotes do not move under the mouse.
         if (event.getScreen() instanceof ChatScreen) {
             shift = 0;
-            bar = Settings.get().emoteBar ? Emotes.barThenAll() : List.of();
+            bar = Settings.get().chat.emoteBar ? Emotes.barThenAll() : List.of();
         }
     }
 
@@ -148,13 +148,13 @@ public final class ChatTabs {
         int up = (int) (shown[1] + (h - 40 - tall - box[1]) * k), down = (int) (shown[1] + (h - 40 - box[1]) * k);
         top = up - H - 1;
         if (top < 1) top = down + H + 2 < h - 44 ? down + 2 : 1;
-        count = s.tabs.size() + 1;
+        count = s.chat.tabs.size() + 1;
         int most = Math.min(80, (w - PLUS - 8) / count - 2), total = 0;
         for (int i = 0; i < count; i++) {
             WIDE[i] = Math.min(most, Math.max(30, Ui.width(label(i)) + 12));
             total += WIDE[i] + 2;
         }
-        WIDE[count] = count <= Settings.MAX_TABS ? PLUS : 0;
+        WIDE[count] = count <= ChatSettings.MAX_TABS ? PLUS : 0;
         int x = (int) Math.max(2, Math.min(shown[0] + 2, w - total - PLUS - 2));
         for (int i = 0; i <= count; i++) {
             LEFT[i] = x;
@@ -163,7 +163,7 @@ public final class ChatTabs {
     }
 
     private static String label(int index) {
-        return index == 0 ? L.t("All") : name(Settings.get().tabs.get(index - 1));
+        return index == 0 ? L.t("All") : name(Settings.get().chat.tabs.get(index - 1));
     }
 
     /** Tab under the mouse, count for the +, or -1. */
@@ -202,7 +202,7 @@ public final class ChatTabs {
         }
         if (emotes(screen)) {
             int y = screen.height - 15 - CELL, hover = emoteAt(screen, mx, my), size = fits(screen);
-            HudAlpha.begin(g, hover >= 0 ? 1 : Settings.get().emoteOpacity);
+            HudAlpha.begin(g, hover >= 0 ? 1 : Settings.get().chat.emoteOpacity);
             g.fill(2, y - 1, 4 + (size + 1) * CELL, y + CELL + 1, Ui.LINE);
             g.fill(3, y, 3 + (size + 1) * CELL, y + CELL, 0xE0000000 | Ui.INNER & 0xFFFFFF);
             if (hover >= 0) g.fill(3 + hover * CELL, y, 3 + (hover + 1) * CELL, y + CELL, Ui.ORANGE_DARK);
@@ -243,7 +243,7 @@ public final class ChatTabs {
             event.setCanceled(true);
             if (tab == count || button == 1 && tab > 0) {
                 Settings s = Settings.get();
-                if (tab == count) s.tabs.add(new Settings.ChatTab(L.t("Tab %s").formatted(count + 1)));
+                if (tab == count) s.chat.tabs.add(new ChatSettings.ChatTab(L.t("Tab %s").formatted(count + 1)));
                 Sfx.click();
                 // The text already typed comes back with the chat.
                 Minecraft.getInstance().setScreen(new ChatTabsScreen(new ChatScreen(input(screen).getValue()), tab));

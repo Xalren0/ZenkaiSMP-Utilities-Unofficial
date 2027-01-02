@@ -13,8 +13,9 @@ import java.util.regex.Pattern;
 public final class PresetLogic {
     private PresetLogic() {}
 
-    public static final int MAX = 24, MAX_NAME = 24, MAX_ID = 64;
-    public static final String HEAD = "head", BACK = "back", SHOULDER = "shoulder", HALO = "halo", CAPE = "cape", AURA = "aura", WEAPON = "weapon";
+    public static final int MAX = 24, MAX_NAME = 24, MAX_ID = 64, MAX_BODY = 200;
+    public static final String HEAD = "head", BACK = "back", SHOULDER = "shoulder", HALO = "halo", CAPE = "cape", AURA = "aura",
+            WEAPON = "weapon";
     /** Worn on the server, in the order they are changed. The weapon last: it must be in hand. */
     public static final List<String> WORN = List.of(CAPE, HEAD, BACK, SHOULDER, HALO, AURA, WEAPON);
     /** Settings of the Skins tab, kept with the preset. */

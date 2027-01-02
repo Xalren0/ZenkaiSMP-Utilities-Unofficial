@@ -71,20 +71,20 @@ public final class ServerPack {
         started = true;
         try {
             Settings s = Settings.get();
-            if (!s.keepPack || s.packHash.isEmpty()) return;
-            if (s.packLoading) {
+            if (!s.general.keepPack || s.general.packHash.isEmpty()) return;
+            if (s.general.packLoading) {
                 // The previous launch did not get to the end: as a precaution, normal loading this time.
                 ZenkaiSMPUtilities.LOGGER.info("Last launch did not finish, server pack not preloaded");
                 forget();
                 s.save();
                 return;
             }
-            File file = new File(new File(mc.gameDirectory, FOLDER), s.packFile);
-            if (!file.isFile() || !Files.asByteSource(file).hash(Hashing.sha1()).toString().equals(s.packHash)) return;
+            File file = new File(new File(mc.gameDirectory, FOLDER), s.general.packFile);
+            if (!file.isFile() || !Files.asByteSource(file).hash(Hashing.sha1()).toString().equals(s.general.packHash)) return;
             if (!holder().zenkaismp$attach(file)) return;
-            s.packLoading = true;
+            s.general.packLoading = true;
             s.save();
-            hash = s.packHash;
+            hash = s.general.packHash;
             starting = true;
             // Same call as the game on connection: the order of the packs is the same.
             repository.reload();
@@ -96,12 +96,12 @@ public final class ServerPack {
 
     /** The server requests the pack already loaded: nothing to redo. */
     public static boolean same(String wanted) {
-        return Settings.get().keepPack && loaded && !hash.isEmpty() && hash.equalsIgnoreCase(wanted) && present();
+        return Settings.get().general.keepPack && loaded && !hash.isEmpty() && hash.equalsIgnoreCase(wanted) && present();
     }
 
     /** The game wants to remove the pack. True: we keep it. */
     public static boolean keep() {
-        if (Settings.get().keepPack && loaded) return true;
+        if (Settings.get().general.keepPack && loaded) return true;
         changing();
         return false;
     }
@@ -123,8 +123,8 @@ public final class ServerPack {
             hash = wanted.toLowerCase(Locale.ROOT);
             loaded = true;
             Settings s = Settings.get();
-            s.packHash = hash;
-            s.packFile = file;
+            s.general.packHash = hash;
+            s.general.packFile = file;
         }));
     }
 
@@ -161,9 +161,9 @@ public final class ServerPack {
 
     private static void forget() {
         Settings s = Settings.get();
-        s.packHash = "";
-        s.packFile = "";
-        s.packLoading = false;
+        s.general.packHash = "";
+        s.general.packFile = "";
+        s.general.packLoading = false;
     }
 
     /** Removes the kept pack, as the game does on disconnection. */
@@ -183,13 +183,13 @@ public final class ServerPack {
         if (starting) {
             if (mc.getOverlay() != null || mc.screen == null) return;
             starting = false;
-            Settings.get().packLoading = false;
+            Settings.get().general.packLoading = false;
             loaded = present();
         }
         if (!loaded || ticks++ % 20 != 0) return;
         if (mc.level == null) {
             quiet = 0;
-            if (!Settings.get().keepPack) release();
+            if (!Settings.get().general.keepPack) release();
         } else if (!zenkai(mc.getCurrentServer())) {
             release();
         } else if (!asked && ++quiet >= QUIET) {

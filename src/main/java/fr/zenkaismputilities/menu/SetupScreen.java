@@ -1,6 +1,6 @@
 package fr.zenkaismputilities.menu;
 
-import fr.zenkaismputilities.ClientEvents;
+import fr.zenkaismputilities.ModKeys;
 import fr.zenkaismputilities.ZenkaiSMPUtilities;
 import fr.zenkaismputilities.camera.FreeLook;
 import fr.zenkaismputilities.core.KeyBind;
@@ -95,15 +95,15 @@ public final class SetupScreen extends Screen {
         extras = Features.choices();
         int x = left(), y = top();
         switch (page) {
-            case CAMERA -> yesNo(() -> s.cameraModule, v -> {
+            case CAMERA -> yesNo(() -> s.camera.cameraModule, v -> {
                 // As in the menu: free look must not stay open without the mod camera.
                 FreeLook.stop();
-                s.cameraModule = v;
+                s.camera.cameraModule = v;
             });
             case FREE -> {
-                choice(x + 20, L.t("Press once"), () -> s.freeViewToggle, () -> s.freeViewToggle = true);
-                choice(x + 164, L.t("Keep held"), () -> !s.freeViewToggle,
-                        () -> s.freeViewToggle = false);
+                choice(x + 20, L.t("Press once"), () -> s.camera.freeViewToggle, () -> s.camera.freeViewToggle = true);
+                choice(x + 164, L.t("Keep held"), () -> !s.camera.freeViewToggle,
+                        () -> s.camera.freeViewToggle = false);
             }
             case WHEEL -> {
                 Features.Cycle style = Features.wheelStyle();
@@ -111,17 +111,17 @@ public final class SetupScreen extends Screen {
                     style.next().run();
                     rebuildWidgets();
                 }));
-                addRenderableWidget(KeyBind.button(x + 164, y + 160, 136, L.t("Key"), ClientEvents.WHEEL, this::rebuildWidgets));
+                addRenderableWidget(KeyBind.button(x + 164, y + 160, 136, L.t("Key"), ModKeys.WHEEL, this::rebuildWidgets));
             }
-            case PHOTO -> addRenderableWidget(KeyBind.button(x + 92, y + 160, 136, L.t("Key"), ClientEvents.PHOTO, this::rebuildWidgets));
+            case PHOTO -> addRenderableWidget(KeyBind.button(x + 92, y + 160, 136, L.t("Key"), ModKeys.PHOTO, this::rebuildWidgets));
             case KI -> addRenderableWidget(new Ui.Slider(x + 60, y + 160, 200, L.t("Ki weapons"),
-                    s.kiWeaponView, 0, 100, v -> s.kiWeaponView = (int) Math.round(v), v -> Math.round(v) + "%"));
+                    s.effects.kiWeaponView, 0, 100, v -> s.effects.kiWeaponView = (int) Math.round(v), v -> Math.round(v) + "%"));
             case HUD -> {
-                choice(x + 20, L.t("Bar below"), () -> !s.hotbarVertical, () -> hotbar(false));
-                choice(x + 164, L.t("Bar on the left"), () -> s.hotbarVertical, () -> hotbar(true));
+                choice(x + 20, L.t("Bar below"), () -> !s.hud.hotbarVertical, () -> hotbar(false));
+                choice(x + 164, L.t("Bar on the left"), () -> s.hud.hotbarVertical, () -> hotbar(true));
             }
-            case RIFT -> yesNo(() -> s.riftReturn, v -> s.riftReturn = v);
-            case JOIN -> yesNo(() -> s.autoJoin, v -> s.autoJoin = v);
+            case RIFT -> yesNo(() -> s.travel.riftReturn, v -> s.travel.riftReturn = v);
+            case JOIN -> yesNo(() -> s.general.autoJoin, v -> s.general.autoJoin = v);
             default -> {
                 if (extra() != null) {
                     Features.Choice choice = extra().choice();
@@ -148,10 +148,10 @@ public final class SetupScreen extends Screen {
     private void hotbar(boolean vertical) {
         Settings s = Settings.get();
         // Already the case: the place chosen in the editor is kept.
-        if (s.hotbarVertical == vertical) return;
-        s.hotbarVertical = vertical;
+        if (s.hud.hotbarVertical == vertical) return;
+        s.hud.hotbarVertical = vertical;
         barChanged = System.currentTimeMillis();
-        s.layout.remove(HudLayout.HOTBAR);
+        s.hud.layout.remove(HudLayout.HOTBAR);
     }
 
     private void turn(int step) {
@@ -177,8 +177,8 @@ public final class SetupScreen extends Screen {
     @Override
     public void onClose() {
         // A new player has just discovered everything: nothing to announce.
-        if (!Settings.get().setupDone) Features.markSeen();
-        Settings.get().setupDone = true;
+        if (!Settings.get().menu.setupDone) Features.markSeen();
+        Settings.get().menu.setupDone = true;
         Settings.get().save();
         minecraft.setScreen(parent);
     }
@@ -193,7 +193,7 @@ public final class SetupScreen extends Screen {
             for (int i = 0; i < 4; i++) {
                 int cx = left() + 18 + (i % 2) * 146, cy = top() + 56 + (i / 2) * 58;
                 if (mouseX >= cx && mouseX < cx + 138 && mouseY >= cy && mouseY < cy + 50) {
-                    Settings.get().language = L.CODES[i];
+                    Settings.get().general.language = L.CODES[i];
                     rebuildWidgets();
                     return true;
                 }
@@ -221,15 +221,15 @@ public final class SetupScreen extends Screen {
         Settings s = Settings.get();
         return switch (page) {
             case LANGUAGE -> L.t("Choose your language");
-            case CAMERA -> s.cameraModule ? L.t("Smooth view behind your fighter")
+            case CAMERA -> s.camera.cameraModule ? L.t("Smooth view behind your fighter")
                     : L.t("The game's normal F5");
             case FREE -> L.t("Look around without turning");
             case WHEEL -> L.t("Hold the key, right click: next wheel");
             case KI -> L.t("How much room your weapon takes");
             case HUD -> L.t("Where do you want your items?");
-            case RIFT -> s.riftReturn ? L.t("After /exit, straight back to the rifts")
+            case RIFT -> s.travel.riftReturn ? L.t("After /exit, straight back to the rifts")
                     : L.t("You stay at spawn");
-            case JOIN -> s.autoJoin ? L.t("The game opens on ZenkaiSMP")
+            case JOIN -> s.general.autoJoin ? L.t("The game opens on ZenkaiSMP")
                     : L.t("You click the server button");
             case PHOTO -> L.t("Free camera, no interface");
             default -> {
@@ -242,7 +242,7 @@ public final class SetupScreen extends Screen {
 
     static void background(GuiGraphics g, int width, int height, boolean menu, double t) {
         if (menu) g.fillGradient(0, 0, width, height, 0xFF0C0A14, 0xFF26160A);
-        else g.fill(0, 0, width, height, 0xB0000000);
+        else g.fill(0, 0, width, height, Theme.veil(0xB0000000));
         // Rising ki sparks.
         int sparkle = Theme.on() ? Ui.GLOW : 0xFFE070;
         for (int i = 0; i < 40; i++) {

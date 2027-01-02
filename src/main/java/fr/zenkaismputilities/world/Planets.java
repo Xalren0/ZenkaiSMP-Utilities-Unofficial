@@ -3,15 +3,10 @@ package fr.zenkaismputilities.world;
 import com.google.gson.Gson;
 import fr.zenkaismputilities.ZenkaiSMPUtilities;
 import fr.zenkaismputilities.chat.ChatLogic;
+import fr.zenkaismputilities.core.Disk;
 import fr.zenkaismputilities.core.Settings;
 import fr.zenkaismputilities.ui.Ui;
 import java.lang.reflect.Method;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.NoSuchFileException;
-import java.nio.file.Path;
-import java.nio.file.Paths;
-import java.nio.file.StandardOpenOption;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -59,8 +54,8 @@ public final class Planets {
         return ENTRIES;
     }
 
-    private static Path file() {
-        return Paths.get(System.getProperty("user.home"), "ZenkaiSMPUtilities", "planets-" + account + ".jsonl");
+    private static String file() {
+        return "planets-" + account + ".jsonl";
     }
 
     private static void load() {
@@ -69,31 +64,33 @@ public final class Planets {
         account = id;
         version++;
         ENTRIES.clear();
-        try {
-            // A line damaged by a power cut only loses itself.
-            for (String line : new String(Files.readAllBytes(file()), StandardCharsets.UTF_8).split("\n")) {
-                if (line.isBlank()) continue;
-                try {
-                    Entry e = GSON.fromJson(line, Entry.class);
-                    if (e == null || e.p == null || e.l == null) continue;
-                    e.l.values().removeIf(n -> n == null || n <= 0);
-                    ENTRIES.add(e);
-                } catch (RuntimeException bad) {
-                    ZenkaiSMPUtilities.LOGGER.warn("Unreadable planet line skipped");
-                }
+        String text = Disk.read(Disk.both(file()), all -> all);
+        // A line damaged by a power cut only loses itself.
+        if (text != null) for (String line : text.split("\n")) {
+            if (line.isBlank()) continue;
+            try {
+                Entry e = GSON.fromJson(line, Entry.class);
+                if (e == null || e.p == null || e.l == null) continue;
+                e.l.values().removeIf(n -> n == null || n <= 0);
+                ENTRIES.add(e);
+            } catch (RuntimeException bad) {
+                ZenkaiSMPUtilities.LOGGER.warn("Unreadable planet line skipped");
             }
-        } catch (NoSuchFileException e) {
-            // No planet for now.
-        } catch (Exception e) {
-            ZenkaiSMPUtilities.LOGGER.warn("Cannot read the planet history", e);
         }
     }
 
     @SubscribeEvent(priority = EventPriority.HIGHEST, receiveCanceled = true)
     public static void onChat(ClientChatReceivedEvent event) {
-        if (!Settings.get().planetTracker || !event.isSystem()) return;
-        if (event instanceof ClientChatReceivedEvent.System system && system.isOverlay()) return;
-        add(LOGIC.read(event.getMessage().getString(), System.currentTimeMillis()));
+        if (!event.isSystem() || event instanceof ClientChatReceivedEvent.System system && system.isOverlay()) return;
+        // Read even without the tracker: the automatic blocks must know about the loot.
+        PlanetLogic.Destroyed gone = LOGIC.read(event.getMessage().getString(), System.currentTimeMillis());
+        if (Settings.get().world.planetTracker) add(gone);
+    }
+
+    /** The loot of a planet may still fall into the inventory. */
+    public static boolean delivering() {
+        var player = Minecraft.getInstance().player;
+        return player != null && LOGIC.delivering(player.getInventory().getFreeSlot() < 0, System.currentTimeMillis());
     }
 
     private static void add(PlanetLogic.Destroyed gone) {
@@ -106,13 +103,11 @@ public final class Planets {
         e.l = gone.loot();
         ENTRIES.add(e);
         version++;
-        try {
-            Files.createDirectories(file().getParent());
-            // The line break comes first: a cut line does not spoil the next one.
-            Files.write(file(), ("\n" + GSON.toJson(e)).getBytes(StandardCharsets.UTF_8), StandardOpenOption.CREATE, StandardOpenOption.APPEND);
-        } catch (Exception failed) {
-            ZenkaiSMPUtilities.LOGGER.warn("Cannot save the planet history", failed);
-        }
+        // The line break comes first: a cut line does not spoil the next one.
+        String line = "\n" + GSON.toJson(e);
+        String file = file();
+        // One name per line: a pending line of the same name would be replaced.
+        Disk.later("planet " + version, () -> Disk.appendBoth(file, line));
     }
 
     // ------------------------------------------------------------------ planets known by the server
@@ -123,7 +118,7 @@ public final class Planets {
     private static int ticks;
 
     public static void tick(Minecraft mc) {
-        if (!Settings.get().planetTracker) return;
+        if (!Settings.get().world.planetTracker) return;
         add(LOGIC.expired(System.currentTimeMillis()));
         if (mc.player != null && ++ticks % 20 == 0) learn();
     }
@@ -152,7 +147,7 @@ public final class Planets {
                 // Clan colonies cannot be destroyed.
                 if ((boolean) owned.invoke(planet)) continue;
                 String key = ChatLogic.plain((String) name.invoke(planet)).trim();
-                if (!key.isEmpty()) Settings.get().planetStyles.put(key, (String) style.invoke(planet));
+                if (!key.isEmpty()) Settings.get().world.planetStyles.put(key, (String) style.invoke(planet));
             }
         } catch (ReflectiveOperationException | RuntimeException e) {
             list = null;
@@ -162,7 +157,7 @@ public final class Planets {
 
     /** Icon of the planet: that of the server's GPS, or an item when its look is not known yet. */
     static String icon(String planet) {
-        String look = Settings.get().planetStyles.get(planet);
+        String look = Settings.get().world.planetStyles.get(planet);
         return look == null ? "minecraft:ender_pearl" : "zenkaismp:textures/galaxy/gps_d_" + look + ".png";
     }
 

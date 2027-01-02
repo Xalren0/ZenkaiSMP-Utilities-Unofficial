@@ -131,7 +131,8 @@ public final class Sketch {
             case 0 -> {
                 for (int i = 0; i < 8; i++) g.fill(x, y + i * 3, x + w, y + i * 3 + 3, i % 2 == 0 ? 0xFFC02030 : 0xFFFFFFFF);
                 g.fill(x, y, x + 18, y + 12, 0xFF203878);
-                for (int i = 0; i < 12; i++) g.fill(x + 2 + (i % 4) * 4, y + 2 + (i / 4) * 4, x + 3 + (i % 4) * 4, y + 3 + (i / 4) * 4, 0xFFFFFFFF);
+                for (int i = 0; i < 12; i++) g.fill(x + 2 + (i % 4) * 4, y + 2 + (i / 4) * 4, x + 3 + (i % 4) * 4, y + 3 + (i / 4) * 4,
+                        0xFFFFFFFF);
             }
             case 1 -> {
                 g.fill(x, y, x + 12, y + h, 0xFF1E46A0);

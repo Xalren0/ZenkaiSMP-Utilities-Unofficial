@@ -55,7 +55,8 @@ public final class LayerSort {
 
     private static void resolve() throws ReflectiveOperationException {
         String base = "de.odysseus.ithaka.digraph.";
-        Class<?> digraph = Class.forName(base + "Digraph"), costs = Class.forName(base + "EdgeWeights"), map = Class.forName(base + "MapDigraph");
+        Class<?> digraph = Class.forName(base + "Digraph"), costs = Class.forName(base + "EdgeWeights"),
+                map = Class.forName(base + "MapDigraph");
         MethodHandles.Lookup look = MethodHandles.publicLookup();
         vertices = look.findVirtual(digraph, "vertices", MethodType.methodType(Iterable.class));
         targets = look.findVirtual(digraph, "targets", MethodType.methodType(Iterable.class, Object.class));

@@ -8,7 +8,10 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import org.lwjgl.glfw.GLFW;
 
-/** "Use a ticket?" Large window in the middle. Nothing goes without a click on Yes, which stays blocked for the first second. */
+/**
+ * "Use a ticket?" or "Go in without Senzu Beans?", or both at once. Large window in the middle. Nothing goes without a click on Yes, which
+ * stays blocked for the first second.
+ */
 public final class TicketScreen extends ZScreen {
     private static final int W = 320, H = 168;
     /** The player has just clicked: their double click must not spend anything. */
@@ -17,12 +20,16 @@ public final class TicketScreen extends ZScreen {
     private final long opened = System.currentTimeMillis();
     private final Screen menu;
     private final String rift;
-    private final int tickets;
+    private final boolean spends;
+    private final int tickets, beans;
     private final Runnable yes;
     private int x, y;
 
-    TicketScreen(Screen menu, String rift, int tickets, Runnable yes) {
-        super(L.t("Use a ticket?"));
+    /** spends: a ticket is at stake. beans: how many are left when that is too few, -1 otherwise. */
+    TicketScreen(Screen menu, String rift, boolean spends, int tickets, int beans, Runnable yes) {
+        super(spends ? L.t("Use a ticket?") : L.t("Not enough Senzu Beans!"));
+        this.spends = spends;
+        this.beans = beans;
         this.menu = menu;
         this.rift = rift;
         this.tickets = tickets;
@@ -39,14 +46,18 @@ public final class TicketScreen extends ZScreen {
         x = (width - W) / 2;
         y = (height - H) / 2;
         int half = (W - 28) / 2;
-        addRenderableWidget(new Market.Button(x + 10, y + 100, half, 28, () -> L.t("No, keep my ticket"), this::onClose).look(Market.Look.GOLD));
+        addRenderableWidget(new Market.Button(x + 10, y + 100, half, 28, () -> spends ? L.t("No, keep my ticket") : L.t("No, go back"),
+                this::onClose).look(Market.Look.GOLD));
         addRenderableWidget(new Market.Button(x + 18 + half, y + 100, half, 28, () -> left() > 0 ? L.t("Read first...")
-                : L.t("Yes, use 1 ticket"), () -> {
+                : spends ? L.t("Yes, use 1 ticket") : L.t("Go in anyway"), () -> {
             minecraft.setScreen(null);
             yes.run();
         }).look(Market.Look.RED).usable(() -> left() <= 0));
-        addRenderableWidget(new Market.Button(x + 10, y + H - 26, W - 20, 16, () -> L.t("Do not ask for tickets anymore"),
-                () -> s.riftTicketAsk = !s.riftTicketAsk).check().lit(() -> !s.riftTicketAsk).tip(L.t(
+        if (!spends) addRenderableWidget(new Market.Button(x + 10, y + H - 26, W - 20, 16, () -> L.t("Do not check my Senzu Beans anymore"),
+                () -> s.travel.senzuAsk = !s.travel.senzuAsk).check().lit(() -> !s.travel.senzuAsk).tip(L.t(
+                "You will go in without this question. To bring it back, or to change the number: search senzu in the mod menu.")));
+        else addRenderableWidget(new Market.Button(x + 10, y + H - 26, W - 20, 16, () -> L.t("Do not ask for tickets anymore"),
+                () -> s.travel.riftTicketAsk = !s.travel.riftTicketAsk).check().lit(() -> !s.travel.riftTicketAsk).tip(L.t(
                 "One click will then use a ticket, as on the server. To bring this window back: search ticket in the mod menu.")));
     }
 
@@ -76,13 +87,21 @@ public final class TicketScreen extends ZScreen {
         g.pose().pushPose();
         g.pose().translate(x + W / 2f, y + 24, 0);
         g.pose().scale(2f, 2f, 1f);
-        Market.center(g, L.t("Use a ticket?"), 0, -6, (W - 20) / 2, Market.GOLD_LIGHT);
+        Market.center(g, getTitle().getString(), 0, -6, (W - 20) / 2, Market.GOLD_LIGHT);
         g.pose().popPose();
         if (!rift.isEmpty()) Market.center(g, rift, x + W / 2, y + 42, W - 20, Market.TEXT);
-        Market.center(g, L.t("You already cleared this time rift. Going back in costs 1 ticket."),
-                x + W / 2, y + 60, W - 20, Market.RED);
-        if (tickets > 0) Market.center(g, L.t("Tickets: %s now, %s after.").formatted(tickets, tickets - 1),
-                x + W / 2, y + 76, W - 20, Market.SOFT);
+        String few = beans < 0 ? "" : beans == 0 ? L.t("You have no Senzu Bean on you.") : beans == 1 ? L.t("You only have 1 Senzu Bean on you.")
+                : L.t("You only have %s Senzu Beans on you.").formatted(beans);
+        if (!spends) {
+            Market.center(g, few, x + W / 2, y + 60, W - 20, Market.RED);
+            Market.center(g, L.t("You asked to be told below %s.").formatted(Settings.get().travel.senzuMin), x + W / 2, y + 76, W - 20, Market.SOFT);
+        } else {
+            Market.center(g, L.t("You already cleared this time rift. Going back in costs 1 ticket."),
+                    x + W / 2, y + 56, W - 20, beans < 0 ? Market.RED : Market.TEXT);
+            if (beans >= 0) Market.center(g, few, x + W / 2, y + 84, W - 20, Market.RED);
+        }
+        if (spends && tickets > 0) Market.center(g, L.t("Tickets: %s now, %s after.").formatted(tickets, tickets - 1),
+                x + W / 2, y + 70, W - 20, Market.SOFT);
         g.fill(x + 10, y + 134, x + W - 10, y + 135, Market.LINE);
     }
 }

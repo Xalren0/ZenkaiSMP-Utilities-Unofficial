@@ -5,6 +5,7 @@ import fr.zenkaismputilities.core.Settings;
 import fr.zenkaismputilities.craft.SmeltScreen;
 import fr.zenkaismputilities.menu.ConfigScreen;
 import fr.zenkaismputilities.ui.Sfx;
+import fr.zenkaismputilities.ui.Theme;
 import fr.zenkaismputilities.ui.Ui;
 import fr.zenkaismputilities.ui.ZScreen;
 import java.util.ArrayList;
@@ -35,7 +36,7 @@ public final class ListingScreen extends ZScreen {
     private List<ListingBook.Entry> all = List.of(), items = List.of();
     /** Keys of the chosen items: read again after each change, never on every frame. */
     private final Set<String> chosen = new HashSet<>();
-    private final Map<String, Settings.PriceAlert> alerts = new HashMap<>();
+    private final Map<String, MarketSettings.PriceAlert> alerts = new HashMap<>();
     private ListingBook.Entry selected;
     private String price = "", message = "";
     private boolean good;
@@ -57,14 +58,14 @@ public final class ListingScreen extends ZScreen {
     private void refresh() {
         Settings s = Settings.get();
         chosen.clear();
-        for (String name : s.listingItems) chosen.add(MarketLogic.key(name));
+        for (String name : s.market.listingItems) chosen.add(MarketLogic.key(name));
         String wanted = MarketLogic.key(search);
         List<ListingBook.Entry> shown = new ArrayList<>();
         Set<String> known = new HashSet<>();
         // "All names with this word", then the items, from the most to the least listed. The player's choices have their own filter.
-        List<String> own = new ArrayList<>(s.listingItems);
+        List<String> own = new ArrayList<>(s.market.listingItems);
         alerts.clear();
-        for (Settings.PriceAlert alert : s.priceAlerts) {
+        for (MarketSettings.PriceAlert alert : s.market.priceAlerts) {
             own.add(alert.item);
             alerts.put(MarketLogic.key(alert.item), alert);
         }
@@ -128,8 +129,9 @@ public final class ListingScreen extends ZScreen {
         int chip = gridW / modes.length;
         for (int i = 0; i < modes.length; i++) {
             int mode = i;
-            button(gridX + i * chip, top, i == modes.length - 1 ? gridW - i * chip : chip - 2, () -> modes[mode], () -> s.listingMode = mode)
-                    .lit(() -> s.listingMode == mode).tip(tips[i]);
+            button(gridX + i * chip, top, i == modes.length - 1 ? gridW - i * chip : chip - 2, () -> modes[mode],
+                    () -> s.market.listingMode = mode)
+                    .lit(() -> s.market.listingMode == mode).tip(tips[i]);
         }
         int mineW = Math.min(100, gridW / 3), keysW = Math.min(64, gridW / 4);
         searchBox = Market.input(gridX, top + 19, gridW - mineW - keysW - 8, L.t("Search"), L.t("Search by name..."), 40);
@@ -153,12 +155,13 @@ public final class ListingScreen extends ZScreen {
         if (selected != null) initSide(x + w - 8 - SIDE, top);
 
         button(x + w - 8 - 16, y + 3, 16, () -> L.t("Close"), this::onClose).cross();
-        button(x + w - 30 - 2 * (TAB + 2), y + 3, TAB, () -> L.t("Sell"), () -> open(new SellScreen(fromMarket))).icon("minecraft:gold_ingot");
+        button(x + w - 30 - 2 * (TAB + 2), y + 3, TAB, () -> L.t("Sell"),
+                () -> open(new SellScreen(fromMarket))).icon("minecraft:gold_ingot");
         button(x + w - 30 - (TAB + 2), y + 3, TAB, () -> L.t("Listings"), () -> { }).icon("minecraft:bell").lit(() -> true);
         int by = y + h - FOOT + 4, soundW = Math.min(150, (w - 16) / 2);
-        button(x + w - 8 - soundW, by, soundW, () -> L.t("Price alerts: %s").formatted(ConfigScreen.onOff(s.listingAlert)),
-                () -> s.listingAlert = !s.listingAlert)
-                .check().lit(() -> s.listingAlert).tip(L.t(
+        button(x + w - 8 - soundW, by, soundW, () -> L.t("Price alerts: %s").formatted(ConfigScreen.onOff(s.market.listingAlert)),
+                () -> s.market.listingAlert = !s.market.listingAlert)
+                .check().lit(() -> s.market.listingAlert).tip(L.t(
                         "A sound when an item is listed at your price or less, for one item. Pick the sound in the mod menu > My style > Themes, sounds, icons."));
         button(x + w - 8 - soundW - 58, by, 54, () -> L.t("Back"), () -> open(new SellScreen(fromMarket)));
         countRight = x + w - 8 - soundW - 64;
@@ -175,18 +178,19 @@ public final class ListingScreen extends ZScreen {
         ListingBook.Entry entry = selected;
         Settings s = Settings.get();
         int bx = sx + 6, bw = SIDE - 12, by = top + (tall() ? 58 : 24);
-        button(bx, by, bw, () -> s.listingMode == MarketLogic.ONLY ? L.t("Show in the chat") : L.t("Hide in the chat"), () -> choose(entry))
+        button(bx, by, bw, () -> s.market.listingMode == MarketLogic.ONLY ? L.t("Show in the chat") : L.t("Hide in the chat"),
+                () -> choose(entry))
                 .check().lit(() -> chosen.contains(entry.key())).tip(L.t("For the message sent when someone lists this item."));
         priceBox = Market.input(bx, by + 34, bw - 34, L.t("Price"), L.t("Price: 8M, 500k"), 24);
         priceBox.setValue(price);
         priceBox.setResponder(text -> price = text);
         addRenderableWidget(priceBox);
         button(bx + bw - 30, by + 34, 30, () -> "OK", this::alert).lit(() -> {
-            Settings.PriceAlert alert = alerts.get(entry.key());
+            MarketSettings.PriceAlert alert = alerts.get(entry.key());
             return SellLogic.parsePrice(price) != (alert == null ? -1 : alert.price);
         }).tip(L.t("Rings when one costs this price or less. For a stack, the price is divided by the quantity."));
         button(bx, by + 53, bw, () -> L.t("Remove the alert"), () -> {
-            s.priceAlerts.remove(alerts.get(entry.key()));
+            s.market.priceAlerts.remove(alerts.get(entry.key()));
             priceBox.setValue("");
             message = "";
         }).usable(() -> alerts.containsKey(entry.key()));
@@ -196,15 +200,15 @@ public final class ListingScreen extends ZScreen {
 
     private void choose(ListingBook.Entry entry) {
         Settings s = Settings.get();
-        boolean removed = s.listingItems.removeIf(name -> MarketLogic.key(name).equals(entry.key()));
+        boolean removed = s.market.listingItems.removeIf(name -> MarketLogic.key(name).equals(entry.key()));
         if (removed) return;
-        if (s.listingItems.size() >= Settings.MAX_LISTINGS) {
+        if (s.market.listingItems.size() >= MarketSettings.MAX_LISTINGS) {
             full();
             return;
         }
-        s.listingItems.add(0, entry.name());
+        s.market.listingItems.add(0, entry.name());
         // Choosing an item must have an immediate effect.
-        if (s.listingMode == MarketLogic.ALL) s.listingMode = MarketLogic.HIDE;
+        if (s.market.listingMode == MarketLogic.ALL) s.market.listingMode = MarketLogic.HIDE;
     }
 
     private void alert() {
@@ -214,28 +218,28 @@ public final class ListingScreen extends ZScreen {
             return;
         }
         Settings s = Settings.get();
-        Settings.PriceAlert alert = alerts.get(selected.key());
+        MarketSettings.PriceAlert alert = alerts.get(selected.key());
         if (alert == null) {
-            if (s.priceAlerts.size() >= Settings.MAX_LISTINGS) {
+            if (s.market.priceAlerts.size() >= MarketSettings.MAX_LISTINGS) {
                 full();
                 return;
             }
-            s.priceAlerts.add(0, alert = new Settings.PriceAlert(selected.name(), value));
+            s.market.priceAlerts.add(0, alert = new MarketSettings.PriceAlert(selected.name(), value));
         }
         alert.price = value;
-        s.listingAlert = true;
+        s.market.listingAlert = true;
         priceBox.setValue(SellLogic.format(value));
         say(true, L.t("Alert at %s $ or less").formatted(SellLogic.format(value)));
         Sfx.play(Sfx.Slot.MARKET);
     }
 
     private void full() {
-        say(false, L.t("List full: %s items").formatted(Settings.MAX_LISTINGS));
+        say(false, L.t("List full: %s items").formatted(MarketSettings.MAX_LISTINGS));
     }
 
     private void select(ListingBook.Entry entry) {
         selected = entry;
-        Settings.PriceAlert alert = entry == null ? null : alerts.get(entry.key());
+        MarketSettings.PriceAlert alert = entry == null ? null : alerts.get(entry.key());
         price = alert == null ? "" : SellLogic.format(alert.price);
         message = "";
         rebuildWidgets();
@@ -329,7 +333,7 @@ public final class ListingScreen extends ZScreen {
         if (Math.abs(target - scroll) < 0.5f) scroll = target;
 
         backdrop(g);
-        g.fill(0, 0, width, height, 0x78000000);
+        g.fill(0, 0, width, height, Theme.veil(0x78000000));
         Market.frame(g, x, y, w, h, L.t("Sell"));
         g.fill(x + 8, y + HEAD, x + w - 8, y + HEAD + 1, Market.LINE);
         g.fill(x + 8, y + h - FOOT, x + w - 8, y + h - FOOT + 1, Market.LINE);
@@ -339,7 +343,8 @@ public final class ListingScreen extends ZScreen {
                 message.isEmpty() ? Market.SOFT : good ? Market.GREEN : Market.RED);
         String count = L.t("Items: %s").formatted(items.size());
         int countRoom = countRight - x - 10;
-        if (countRoom > 30) Market.center(g, count, x + 10 + Math.min(countRoom, Ui.width(count)) / 2, y + h - FOOT + 8, countRoom, Market.DIM);
+        if (countRoom > 30) Market.center(g, count, x + 10 + Math.min(countRoom, Ui.width(count)) / 2, y + h - FOOT + 8, countRoom,
+                Market.DIM);
         Market.field(g, searchBox);
         list(g, mouseX, mouseY);
         if (selected != null) side(g, x + w - 8 - SIDE, y + HEAD + 4);
@@ -370,10 +375,12 @@ public final class ListingScreen extends ZScreen {
 
     private void card(GuiGraphics g, ListingBook.Entry entry, int cx, int cy, boolean hover) {
         boolean on = selected != null && entry.key().equals(selected.key()), marked = chosen.contains(entry.key());
-        int mode = Settings.get().listingMode, fill = on ? Market.PICKED : hover ? Market.HOVER : Market.CARD, middle = cx + cardW / 2;
+        int mode = Settings.get().market.listingMode, fill = on ? Market.PICKED : hover ? Market.HOVER : Market.CARD,
+                middle = cx + cardW / 2;
         boolean shown = mode == MarketLogic.ALL || marked == (mode == MarketLogic.ONLY);
-        Settings.PriceAlert alert = alerts.get(entry.key());
-        Market.box(g, cx, cy, cardW, CARD_H, fill, on ? Market.GOLD : hover ? Market.DIM : marked || alert != null ? Market.GOLD_DARK : fill);
+        MarketSettings.PriceAlert alert = alerts.get(entry.key());
+        Market.box(g, cx, cy, cardW, CARD_H, fill, on ? Market.GOLD : hover ? Market.DIM : marked || alert != null
+                ? Market.GOLD_DARK : fill);
         g.renderItem(entry.icon(), middle - 8, cy + 5);
         name(g, entry, middle, cy, shown ? Market.TEXT : Market.DIM);
         g.fill(cx + 3, cy + 38, cx + cardW - 3, cy + 39, Market.LINE);

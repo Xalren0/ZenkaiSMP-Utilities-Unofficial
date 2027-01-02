@@ -160,7 +160,8 @@ public final class CompatPlugin implements IMixinConfigPlugin {
         if (mixin.endsWith(".StackMixin"))
             for (MethodNode method : node.methods)
                 for (AbstractInsnNode at : method.instructions.toArray())
-                    if (at instanceof MethodInsnNode call && call.owner.equals("org/lwjgl/system/MemoryStack") && call.name.equals("stackPush"))
+                    if (at instanceof MethodInsnNode call && call.owner.equals("org/lwjgl/system/MemoryStack")
+                    && call.name.equals("stackPush"))
                         method.instructions.set(call,
                         new MethodInsnNode(Opcodes.INVOKESTATIC, "fr/zenkaismputilities/render/fast/FastStack", "push", call.desc, false));
         if (mixin.endsWith(".HairLayerMixin")) {
@@ -218,7 +219,8 @@ public final class CompatPlugin implements IMixinConfigPlugin {
                         || !init.desc.equals("(Lnet/minecraft/world/entity/player/Player;)V")) continue;
                 AbstractInsnNode player = init.getPrevious(), copy = player == null ? null : player.getPrevious(),
                         fresh = copy == null ? null : copy.getPrevious();
-                if (fresh == null || player.getOpcode() != Opcodes.ALOAD || copy.getOpcode() != Opcodes.DUP || fresh.getOpcode() != Opcodes.NEW)
+                if (fresh == null || player.getOpcode() != Opcodes.ALOAD || copy.getOpcode() != Opcodes.DUP
+                        || fresh.getOpcode() != Opcodes.NEW)
                     continue;
                 if (!(init.getNext() instanceof MethodInsnNode or) || !or.owner.equals("net/minecraftforge/common/util/LazyOptional")
                         || !or.name.equals("orElse")) continue;

@@ -29,7 +29,7 @@ public final class Homes {
 
     public static List<String> list() {
         String id = Minecraft.getInstance().getUser().getProfileId().toString();
-        return Settings.get().homes.computeIfAbsent(id, k -> new ArrayList<>());
+        return Settings.get().travel.homes.computeIfAbsent(id, k -> new ArrayList<>());
     }
 
     private static boolean here(Minecraft mc) {
@@ -50,7 +50,7 @@ public final class Homes {
             return;
         }
         wait = -1;
-        if (!Settings.get().wheelHomes || !here(mc)) return;
+        if (!Settings.get().wheel.wheelHomes || !here(mc)) return;
         // Commands arrive right after the player: the request goes as soon as the server announces the homes.
         var commands = mc.player.connection.getCommands().getRoot();
         if (commands.getChild("homes") == null && commands.getChild("home") == null) {
@@ -69,7 +69,7 @@ public final class Homes {
 
     /** Any command of the player, without the slash. */
     public static void sent(String command) {
-        if (sending || !Settings.get().wheelHomes) return;
+        if (sending || !Settings.get().wheel.wheelHomes) return;
         if (HomeLogic.changes(command)) later(CHANGE);
         else if (HomeLogic.lists(command)) quiet = false;
     }
@@ -88,7 +88,7 @@ public final class Homes {
 
     @SubscribeEvent(priority = EventPriority.HIGHEST, receiveCanceled = true)
     public static void onChat(ClientChatReceivedEvent event) {
-        if (!Settings.get().wheelHomes || !here(Minecraft.getInstance())) return;
+        if (!Settings.get().wheel.wheelHomes || !here(Minecraft.getInstance())) return;
         String line = event.getMessage().getString();
         // Dungeon not recognised yet: this refusal answers our request, which will go again later without insisting.
         if (quiet && event.isSystem() && HomeLogic.refused(line)) {

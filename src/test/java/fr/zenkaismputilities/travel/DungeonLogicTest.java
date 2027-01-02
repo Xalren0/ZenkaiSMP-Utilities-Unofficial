@@ -1,6 +1,5 @@
 package fr.zenkaismputilities.travel;
 
-import fr.zenkaismputilities.core.Settings;
 import fr.zenkaismputilities.travel.DungeonLogic.Run;
 import java.util.List;
 import java.util.Set;
@@ -44,6 +43,6 @@ public class DungeonLogicTest {
         assertEquals("AB12", DungeonLogic.code("ab12"));
         assertEquals("", DungeonLogic.code("a b"));
         assertEquals("", DungeonLogic.code(null));
-        assertEquals("", DungeonLogic.code("a".repeat(Settings.MAX_CODE + 1)));
+        assertEquals("", DungeonLogic.code("a".repeat(TravelSettings.MAX_CODE + 1)));
     }
 }

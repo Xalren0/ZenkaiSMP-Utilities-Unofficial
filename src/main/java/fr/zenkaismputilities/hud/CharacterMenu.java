@@ -22,7 +22,7 @@ public final class CharacterMenu {
 
     /** True to let DragonMineZ draw. The card then frees its memory. */
     public static boolean free(Object card) {
-        if (!Settings.get().freeCharacter) return false;
+        if (!Settings.get().menu.freeCharacter) return false;
         if (card instanceof AutoCloseable open) try {
             open.close();
         } catch (Exception e) {
@@ -36,7 +36,7 @@ public final class CharacterMenu {
     }
 
     private static String label() {
-        return Settings.get().freeCharacter ? L.t("Zenkai card: OFF") : L.t("Zenkai card: ON");
+        return Settings.get().menu.freeCharacter ? L.t("Zenkai card: OFF") : L.t("Zenkai card: ON");
     }
 
     private static void place(Screen screen) {
@@ -72,7 +72,7 @@ public final class CharacterMenu {
         place(event.getScreen());
         if (!over(event.getMouseX(), event.getMouseY())) return;
         Sfx.click();
-        Settings.get().freeCharacter = !Settings.get().freeCharacter;
+        Settings.get().menu.freeCharacter = !Settings.get().menu.freeCharacter;
         Settings.get().save();
         event.setCanceled(true);
     }

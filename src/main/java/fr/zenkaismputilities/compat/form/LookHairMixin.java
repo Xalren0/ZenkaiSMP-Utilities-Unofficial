@@ -20,7 +20,8 @@ public abstract class LookHairMixin {
     }
 
     @Inject(method = "resolveAuraRgb", at = @At("RETURN"), cancellable = true, require = 0, remap = false)
-    private static void zenkaismp$light(@Coerce Object sheet, @Coerce Object form, @Coerce Object stack, CallbackInfoReturnable<float[]> cir) {
+    private static void zenkaismp$light(@Coerce Object sheet, @Coerce Object form, @Coerce Object stack,
+            CallbackInfoReturnable<float[]> cir) {
         if (FormLook.active()) cir.setReturnValue(FormLook.aura(sheet, stack, cir.getReturnValue()));
     }
 }

@@ -18,9 +18,12 @@ import java.lang.reflect.Constructor;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
@@ -65,7 +68,8 @@ public final class KeyForge {
     private static final int AGAIN = 60;
 
     /** A key of /keyforge. */
-    public record Recipe(String id, String name, ItemStack icon, boolean locked, String why, List<ForgeLogic.Need> needs, List<String> labels) {}
+    public record Recipe(String id, String name, ItemStack icon, boolean locked, String why, List<ForgeLogic.Need> needs,
+            List<String> labels) {}
 
     /** Chest within reach: where to click, and what it held when last opened. */
     private static final class Store {
@@ -102,7 +106,7 @@ public final class KeyForge {
     private static AbstractContainerMenu menu;
     /** Inventory right before crafting: whatever appears next is the key. */
     private static List<ItemStack> held = List.of();
-    private static final Map<ItemStack, Integer> keys = new java.util.LinkedHashMap<>();
+    private static final Map<ItemStack, Integer> keys = new LinkedHashMap<>();
     private static final Map<ItemStack, String> kinds = new HashMap<>();
     private static String status = "";
 
@@ -153,7 +157,8 @@ public final class KeyForge {
             asked = 0;
             return false;
         }
-        boolean ours = running || System.currentTimeMillis() - sentAt < 5000 || waiting() && Minecraft.getInstance().screen instanceof KeyForgeScreen;
+        boolean ours = running || System.currentTimeMillis() - sentAt < 5000
+                || waiting() && Minecraft.getInstance().screen instanceof KeyForgeScreen;
         asked = 0;
         return ours;
     }
@@ -200,13 +205,14 @@ public final class KeyForge {
         if (running || player == null || mc.level == null) return;
         Settings s = Settings.get();
         todo.clear();
-        for (Recipe r : recipes) if (s.keyForge.contains(r.id) && !r.locked) todo.add(r);
+        for (Recipe r : recipes) if (s.craft.keyForge.contains(r.id) && !r.locked) todo.add(r);
         made = 0;
         String why = todo.isEmpty() ? L.t("Choose at least one key")
                 : !ready() ? L.t("ZenkaiExtra changed: keys cannot be made")
                 : Busy.now(mc) || player.containerMenu != player.inventoryMenu || !player.inventoryMenu.getCarried().isEmpty()
                 ? L.t("Not now: fight, travel or another task") : "";
-        if (why.isEmpty() && s.keySell) for (Recipe r : todo) if (s.keyPrices.get(r.id) == null) why = L.t("Set the price of: %s").formatted(r.name);
+        if (why.isEmpty() && s.craft.keySell) for (Recipe r : todo) if (s.craft.keyPrices.get(r.id) == null)
+            why = L.t("Set the price of: %s").formatted(r.name);
         if (!why.isEmpty()) {
             status = why;
             return;
@@ -219,7 +225,7 @@ public final class KeyForge {
         menu = null;
         recipe = null;
         at = ticks = unread = retries = 0;
-        left = s.keyMost > 0 ? s.keyMost : 640;
+        left = s.craft.keyMost > 0 ? s.craft.keyMost : 640;
         state = State.SCAN;
         running = true;
         status = L.t("Reading the chests: %s/%s").formatted(0, stores.size());
@@ -238,8 +244,8 @@ public final class KeyForge {
     private static void finish(String why) {
         stop(why);
         List<SellRules.Rule> plan = new ArrayList<>();
-        if (Settings.get().keySell) keys.forEach((key, count) -> {
-            Long price = Settings.get().keyPrices.get(kinds.get(key));
+        if (Settings.get().craft.keySell) keys.forEach((key, count) -> {
+            Long price = Settings.get().craft.keyPrices.get(kinds.get(key));
             if (price == null) return;
             SellRules.Rule rule = new SellRules.Rule();
             rule.look = SellRules.Look.of(key);
@@ -255,8 +261,12 @@ public final class KeyForge {
     }
 
     public static void tick() {
-        if (!running) return;
         Minecraft mc = Minecraft.getInstance();
+        if (!running) {
+            // The body of another lobby would keep its whole world in memory.
+            if (mc.player != owner) owner = null;
+            return;
+        }
         if (mc.player != owner || mc.level == null || mc.gameMode == null) {
             running = false;
             menu = null;
@@ -303,7 +313,8 @@ public final class KeyForge {
             } else if (!(block.getBlock() instanceof BarrelBlock) && !(block.getBlock() instanceof ShulkerBoxBlock)) continue;
             BlockPos twin = other;
             if (found.stream().anyMatch(s -> s.hit.getBlockPos().equals(twin))) continue;
-            if (Settings.get().keyMine && !ChestBook.counts(mc.level, pos) && (twin == null || !ChestBook.counts(mc.level, twin))) continue;
+            if (Settings.get().craft.keyMine && !ChestBook.counts(mc.level, pos)
+                    && (twin == null || !ChestBook.counts(mc.level, twin))) continue;
             BlockHitResult hit = seen(mc, pos);
             if (hit != null) found.add(new Store(hit, size));
         }
@@ -358,7 +369,7 @@ public final class KeyForge {
 
     private static boolean key(ItemStack stack) {
         return stack.is(Items.TRIPWIRE_HOOK) || !stack.isEmpty() && stack.hasCustomHoverName()
-                && stack.getHoverName().getString().toLowerCase(java.util.Locale.ROOT).matches(".*\\bkey\\b.*");
+                && stack.getHoverName().getString().toLowerCase(Locale.ROOT).matches(".*\\bkey\\b.*");
     }
 
     /** The requested chest stays off screen. */
@@ -535,7 +546,8 @@ public final class KeyForge {
             for (int i = store.size; i < store.size + STORAGE && !menu.getCarried().isEmpty(); i++) {
                 if (i == store.size + 27 && FirstSlot.reserved()) continue;
                 ItemStack stack = menu.getSlot(i).getItem();
-                if (pass == 0 ? ItemStack.isSameItemSameTags(stack, wanted) && stack.getCount() < stack.getMaxStackSize() : stack.isEmpty()) click(i);
+                if (pass == 0 ? ItemStack.isSameItemSameTags(stack, wanted) && stack.getCount() < stack.getMaxStackSize()
+                        : stack.isEmpty()) click(i);
             }
         }
         if (!menu.getCarried().isEmpty()) click(best);
@@ -616,7 +628,7 @@ public final class KeyForge {
     /** Button on the server's /keyforge page, in an empty corner. It does not draw added buttons: we do it ourselves. */
     private static Market.Button button;
 
-    private static boolean page(net.minecraft.client.gui.screens.Screen screen) {
+    private static boolean page(Screen screen) {
         return screen.getClass().getName().equals(EXTRA + "client.zenkai.gui.KeyForgeScreen");
     }
 

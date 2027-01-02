@@ -28,7 +28,8 @@ final class Weapons {
         if (Preview.holds(held)) held = ItemStack.EMPTY;
         if (held.getItem() instanceof SwordItem || model(held) != 0) return held;
         Inventory inventory = me.getInventory();
-        for (int i = 0; i < Inventory.getSelectionSize(); i++) if (inventory.getItem(i).getItem() instanceof SwordItem) return inventory.getItem(i);
+        for (int i = 0; i < Inventory.getSelectionSize(); i++) if (inventory.getItem(i).getItem() instanceof SwordItem)
+            return inventory.getItem(i);
         return ItemStack.EMPTY;
     }
 
@@ -46,7 +47,8 @@ final class Weapons {
     static Ready ready(Minecraft mc, int model) {
         LocalPlayer me = mc.player;
         Inventory inventory = me.getInventory();
-        if (accepts(me, inventory.getSelected(), model)) return moved == inventory.selected && me.tickCount - takenAt < 2 ? Ready.SOON : Ready.YES;
+        if (accepts(me, inventory.getSelected(), model)) return moved == inventory.selected && me.tickCount - takenAt < 2 ? Ready.SOON
+                : Ready.YES;
         for (int i = 0; i < Inventory.getSelectionSize(); i++) {
             if (!accepts(me, inventory.getItem(i), model)) continue;
             if (before < 0) before = inventory.selected;

@@ -1,13 +1,14 @@
 package fr.zenkaismputilities.form;
 
 import fr.zenkaismputilities.core.L;
+import fr.zenkaismputilities.form.FormApi.Choice;
 import fr.zenkaismputilities.form.FormLogic.Form;
-import fr.zenkaismputilities.form.Forms.Choice;
 import fr.zenkaismputilities.ui.Sfx;
 import fr.zenkaismputilities.ui.Ui;
 import fr.zenkaismputilities.ui.ZScreen;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.function.Consumer;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
@@ -39,16 +40,21 @@ public final class FormLookScreen extends ZScreen {
         lines.add(new Line("", FormLook.label(""), true, false));
         lines.add(new Line(FormLogic.BASE, FormLook.label(FormLogic.BASE), true, false));
         String group = "";
-        for (Choice choice : Forms.choices(false)) {
+        for (Choice choice : FormApi.choices(false)) {
             if (!FormLogic.replaceable(choice.form().name())) continue;
             if (!choice.group().equals(group)) lines.add(new Line("", group = choice.group(), false, true));
             lines.add(new Line(choice.form().id(), choice.label(), choice.ready(), false));
+        }
+        for (Choice choice : FormApi.choices(true)) {
+            if (!choice.form().same(FormLogic.ULTIMATE)) continue;
+            lines.add(new Line("", choice.group(), false, true));
+            lines.add(new Line(FormLogic.ULTIMATE.id(), choice.label(), choice.ready(), false));
         }
         for (int i = 0; i < lines.size(); i++) if (on(lines.get(i))) scroll = i - SHOWN / 2;
     }
 
     private boolean on(Line line) {
-        return !line.title && java.util.Objects.equals(line.id, chosen);
+        return !line.title && Objects.equals(line.id, chosen);
     }
 
     @Override

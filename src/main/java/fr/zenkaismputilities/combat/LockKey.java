@@ -3,15 +3,11 @@ package fr.zenkaismputilities.combat;
 import fr.zenkaismputilities.ZenkaiSMPUtilities;
 import fr.zenkaismputilities.core.Reflect;
 import fr.zenkaismputilities.core.Settings;
-import java.lang.reflect.Field;
-import java.lang.reflect.Method;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
-import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.monster.Enemy;
@@ -31,14 +27,14 @@ import org.lwjgl.glfw.GLFW;
 public final class LockKey {
     private LockKey() {}
 
-    private static final String DMZ = "com.dragonminez.";
     private static final LockLogic LOGIC = new LockLogic();
-    private static boolean searched, ready, hooked, ours, checking, held;
-    private static KeyMapping key;
-    private static Method toggle, unlock, resume, locked, canTarget, status, created, stunned, restricted, blind, quests, party,
-            filming, transforming;
-    private static Field suspended, current;
-    private static SoundEvent sound;
+    /** Length of the press that unlocks, when the player chose none. */
+    private static final int NEXT_HOLD_MS = 300;
+    /** Null before the first search, and for good when DragonMineZ has changed. */
+    private static LockApi api;
+    private static boolean searched;
+    /** hooked: LockOnMixin is in place. ours: our own toggle is running. checking: regular check of DragonMineZ. held: the key is down. */
+    private static boolean hooked, ours, checking, held;
     /** Targets already seen since locking: each press shows a new one, then the round starts over. */
     private static final Set<Integer> seen = new HashSet<>();
     private static LivingEntity lost;
@@ -54,33 +50,7 @@ public final class LockKey {
     private static void search() {
         searched = true;
         try {
-            Class<?> lock = Class.forName(DMZ + "client.events.LockOnEvent"), stats = Class.forName(DMZ + "common.stats.StatsData");
-            key = (KeyMapping) Class.forName(DMZ + "client.util.KeyBinds").getField("LOCK_ON").get(null);
-            toggle = lock.getMethod("toggleLock");
-            unlock = lock.getMethod("unlock");
-            resume = lock.getMethod("resume");
-            locked = lock.getMethod("getLockedTarget");
-            canTarget = lock.getMethod("canTarget", LivingEntity.class, stats);
-            suspended = Reflect.field(lock, "suspendedTarget");
-            current = Reflect.field(lock, "lockedTarget");
-            sound = (SoundEvent) ((java.util.function.Supplier<?>) Class.forName(DMZ + "common.init.MainSounds").getField("LOCKON").get(null)).get();
-            status = stats.getMethod("getStatus");
-            created = status.getReturnType().getMethod("isHasCreatedCharacter");
-            stunned = status.getReturnType().getMethod("isStunned");
-            blind = Class.forName(DMZ + "client.systems.taiyoken.TaiyokenBlindState").getMethod("isActive");
-            quests = stats.getMethod("getPlayerQuestData");
-            party = quests.getReturnType().getMethod("getPartyMemberIds");
-            for (Method m : Class.forName(DMZ + "common.stats.techniques.TechniqueDispatcher").getMethods()) {
-                if (m.getName().equals("isMovementRestrictedKiAttack") && m.getParameterCount() == 2) restricted = m;
-            }
-            ready = restricted != null;
-            // Optional: without them, the lock-on still resumes.
-            try {
-                filming = Class.forName(DMZ + "client.render.camera.StrikeCinematicCamera").getMethod("isFilming");
-                transforming = Class.forName(DMZ + "common.init.entities.sagas.DBSagasEntity").getMethod("isTransforming");
-            } catch (ReflectiveOperationException e) {
-                ZenkaiSMPUtilities.LOGGER.warn("Lock-on: transformations not followed exactly", e);
-            }
+            api = new LockApi();
         } catch (ReflectiveOperationException | LinkageError e) {
             fail(e);
         }
@@ -88,7 +58,7 @@ public final class LockKey {
 
     /** DragonMineZ has changed: its key goes back to its original behaviour. */
     private static void fail(Throwable why) {
-        ready = false;
+        api = null;
         lost = null;
         keep = null;
         ZenkaiSMPUtilities.LOGGER.warn("Lock-on of DragonMineZ changed, its key is left as it is", why);
@@ -96,7 +66,7 @@ public final class LockKey {
 
     private static boolean on() {
         // Without LockOnMixin, DragonMineZ would read the key at the same time as us.
-        return Settings.get().lockKey && ready && hooked;
+        return Settings.get().combat.lockKey && api != null && hooked;
     }
 
     /** True when the toggle requested by DragonMineZ must be ignored: we are the ones deciding. */
@@ -106,12 +76,12 @@ public final class LockKey {
 
     @SubscribeEvent
     public static void onKey(InputEvent.Key event) {
-        if (on() && key.matches(event.getKey(), event.getScanCode())) act(event.getAction());
+        if (on() && api.key.matches(event.getKey(), event.getScanCode())) act(event.getAction());
     }
 
     @SubscribeEvent
     public static void onMouse(InputEvent.MouseButton.Post event) {
-        if (on() && key.matchesMouse(event.getButton())) act(event.getAction());
+        if (on() && api.key.matchesMouse(event.getButton())) act(event.getAction());
     }
 
     /** Tracked here and not by the game: for it, a key held with Ctrl or shared with another action may look released. */
@@ -126,7 +96,8 @@ public final class LockKey {
         held = true;
         Settings s = Settings.get();
         try {
-            LOGIC.press(System.currentTimeMillis(), locked.invoke(null) != null, s.lockHold ? s.lockHoldMs : s.lockNext ? 300 : 0, s.lockNext);
+            int hold = s.combat.lockHold ? s.combat.lockHoldMs : s.combat.lockNext ? NEXT_HOLD_MS : 0;
+            LOGIC.press(System.currentTimeMillis(), api.target() != null, hold, s.combat.lockNext);
         } catch (ReflectiveOperationException e) {
             fail(e);
         }
@@ -144,52 +115,42 @@ public final class LockKey {
         if (mc.screen != null) held = false;
         try {
             long now = System.currentTimeMillis();
-            LivingEntity target = (LivingEntity) locked.invoke(null);
+            LivingEntity target = api.target();
             boolean on = target != null;
             if (on && visible(mc.player, target)) seenAt = now;
             LockLogic.Act act = LOGIC.tick(now, on, held);
             if (act == LockLogic.Act.NEXT) {
                 LivingEntity other = next(mc.player, target);
                 if (other != null) {
-                    current.set(null, other);
-                    mc.player.playSound(sound);
+                    api.target(other);
+                    mc.player.playSound(api.sound);
                     seenAt = now;
-                } else if (!Settings.get().lockHold) {
+                } else if (!Settings.get().combat.lockHold) {
                     act = LockLogic.Act.UNLOCK;
                 }
             }
             if (!on) seen.clear();
             if (act == LockLogic.Act.UNLOCK) {
-                unlock.invoke(null);
+                api.unlock();
                 lost = null;
                 keep = null;
-            } else if (act == LockLogic.Act.LOCK && able(mc.player)) {
+            } else if (act == LockLogic.Act.LOCK && api.able(mc.player)) {
                 ours = true;
                 try {
-                    toggle.invoke(null);
+                    api.toggle();
                 } finally {
                     ours = false;
                 }
-                on = locked.invoke(null) != null;
+                on = api.target() != null;
             }
             if (on || now > backUntil) lost = null;
             if (lost != null && lost.level() == mc.level) {
-                // Its own checks: range, clear view, visible target.
-                suspended.set(null, lost);
-                resume.invoke(null);
+                api.resume(lost);
             }
             keep(mc, now);
         } catch (ReflectiveOperationException | RuntimeException e) {
             fail(e);
         }
-    }
-
-    /** The same refusals as DragonMineZ: stunned, or in the middle of a ki attack. */
-    private static boolean able(LocalPlayer player) throws ReflectiveOperationException {
-        Object stats = Reflect.stats(player);
-        if (stats == null) return false;
-        Object mine = status.invoke(stats);
-        return (boolean) created.invoke(mine) && !(boolean) stunned.invoke(mine) && !(boolean) restricted.invoke(null, player, stats);
     }
 
     /** During its regular check: tells a target hidden for a moment from a dodge that breaks the lock-on on purpose. */
@@ -205,16 +166,16 @@ public final class LockKey {
         if (!checking || !on()) return false;
         LocalPlayer player = Minecraft.getInstance().player;
         try {
-            LivingEntity target = (LivingEntity) locked.invoke(null);
+            LivingEntity target = api.target();
             Object stats = player == null ? null : Reflect.stats(player);
             if (target == null || stats == null) return false;
             long now = System.currentTimeMillis();
-            if (target.isAlive() && target.level() == player.level() && player.distanceTo(target) <= reach && !(boolean) blind.invoke(null)
-                    && (boolean) canTarget.invoke(null, target, stats) && !player.hasLineOfSight(target)
+            if (target.isAlive() && target.level() == player.level() && player.distanceTo(target) <= reach && !api.blind()
+                    && api.allowed(target, stats) && !player.hasLineOfSight(target)
                     && now - seenAt < LockLogic.BACK) return true;
             lost = target;
             backUntil = now + LockLogic.BACK;
-            if ((boolean) blind.invoke(null)) keep = null;
+            if (api.blind()) keep = null;
         } catch (ReflectiveOperationException e) {
             fail(e);
         }
@@ -226,29 +187,27 @@ public final class LockKey {
      * time. It moves to the new form, or to the next enemy when the target is defeated. Never to a player.
      */
     private static void keep(Minecraft mc, long now) throws ReflectiveOperationException {
-        LivingEntity target = (LivingEntity) locked.invoke(null);
+        LivingEntity target = api.target();
         if (target != null) {
-            keep = Settings.get().lockKeep && foe(target) ? target : null;
+            keep = Settings.get().combat.lockKeep && foe(target) ? target : null;
             keepAt = target.position();
             keepLost = now;
-            changing = changing(target);
+            changing = api.changing(target);
             return;
         }
         if (keep == null) return;
-        if (keep.level() != mc.level || !mc.player.isAlive() || !Settings.get().lockKeep) {
+        if (keep.level() != mc.level || !mc.player.isAlive() || !Settings.get().combat.lockKeep) {
             keep = null;
             return;
         }
-        // The camera of an attack suspends the lock-on, then restores it by itself.
-        if (filming != null && (boolean) filming.invoke(null)) {
+        if (api.filming()) {
             keepLost = now;
             return;
         }
         boolean gone = !keep.isAlive() || keep.isRemoved();
         switch (LockLogic.seek(gone, changing, now - keepLost)) {
             case SAME -> {
-                suspended.set(null, keep);
-                resume.invoke(null);
+                api.resume(keep);
             }
             case FORM -> take(mc.player, heir(mc.player, true), now);
             case NEXT -> take(mc.player, heir(mc.player, false), now);
@@ -258,23 +217,13 @@ public final class LockKey {
 
     private static void take(LocalPlayer player, LivingEntity target, long now) throws ReflectiveOperationException {
         if (target == null) return;
-        current.set(null, target);
-        player.playSound(sound);
+        api.target(target);
+        player.playSound(api.sound);
         seenAt = now;
     }
 
     private static boolean foe(LivingEntity target) {
         return target instanceof Enemy && !(target instanceof Player);
-    }
-
-    /** In the middle of a transformation: DragonMineZ flags it on the enemy. */
-    private static boolean changing(LivingEntity target) {
-        if (transforming == null || !transforming.getDeclaringClass().isInstance(target)) return false;
-        try {
-            return (boolean) transforming.invoke(target);
-        } catch (ReflectiveOperationException e) {
-            return false;
-        }
     }
 
     /** form: only an enemy that just appeared where the old one was. Otherwise the closest one in front. */
@@ -285,11 +234,10 @@ public final class LockKey {
         double least = Double.MAX_VALUE;
         Vec3 eye = player.getEyePosition(), look = player.getViewVector(1f);
         for (LivingEntity target : player.level().getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(reach))) {
-            if (target == keep || !foe(target) || !target.isAlive() || !target.isPickable() || target.isInvisible()
-                    || player.distanceTo(target) > reach) continue;
+            if (target == keep || !foe(target) || !LockApi.near(player, target, reach)) continue;
             if (form && (target.tickCount > 100 || target.position().distanceTo(keepAt) > 8)) continue;
             double rank = form ? target.position().distanceTo(keepAt) : LockLogic.rank(gap(target, eye, look), player.distanceTo(target));
-            if (rank >= least || !player.hasLineOfSight(target) || !(boolean) canTarget.invoke(null, target, stats)) continue;
+            if (rank >= least || !player.hasLineOfSight(target) || !api.allowed(target, stats)) continue;
             best = target;
             least = rank;
         }
@@ -314,9 +262,9 @@ public final class LockKey {
     public static LivingEntity choose(Player player, double range, Object stats, LivingEntity exact) {
         reach = range;
         if (!ours) return exact;
-        List<?> allies = List.of();
+        List<?> allies;
         try {
-            if (party.invoke(quests.invoke(stats)) instanceof List<?> ids) allies = ids;
+            allies = api.allies(stats);
         } catch (ReflectiveOperationException e) {
             fail(e);
             return exact;
@@ -330,16 +278,16 @@ public final class LockKey {
     private static LivingEntity near(Player player, double range, Object stats, List<?> allies) {
         var camera = Minecraft.getInstance().gameRenderer.getMainCamera();
         // Offset camera: what the crosshair shows is not exactly in front of the character's eyes.
-        Vec3 eye = player.getEyePosition(), look = player.getViewVector(1f), from = camera.getPosition(), to = new Vec3(camera.getLookVector());
+        Vec3 eye = player.getEyePosition(), look = player.getViewVector(1f);
+        Vec3 from = camera.getPosition(), to = new Vec3(camera.getLookVector());
         LivingEntity best = null;
         double least = LockLogic.CONE;
         for (LivingEntity target : player.level().getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(range))) {
-            if (target == player || target instanceof ArmorStand || !target.isAlive() || !target.isPickable() || target.isInvisible()
-                    || player.distanceTo(target) > range || allies.contains(target.getUUID())) continue;
+            if (target instanceof ArmorStand || !LockApi.near(player, target, range) || allies.contains(target.getUUID())) continue;
             double gap = Math.min(gap(target, eye, look), gap(target, from, to));
             if (gap >= least || !visible(player, target)) continue;
             try {
-                if (!(boolean) canTarget.invoke(null, target, stats)) continue;
+                if (!api.allowed(target, stats)) continue;
             } catch (ReflectiveOperationException e) {
                 fail(e);
                 return null;
@@ -354,17 +302,18 @@ public final class LockKey {
     private static LivingEntity next(Player player, LivingEntity now) throws ReflectiveOperationException {
         Object stats = Reflect.stats(player);
         if (stats == null) return null;
-        List<?> allies = party.invoke(quests.invoke(stats)) instanceof List<?> ids ? ids : List.of();
+        List<?> allies = api.allies(stats);
         Vec3 eye = player.getEyePosition(), look = player.getViewVector(1f);
         LivingEntity best = null, again = null;
         double least = Double.MAX_VALUE, leastAgain = Double.MAX_VALUE;
         for (LivingEntity target : player.level().getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(reach))) {
-            if (target == now || target == player || target instanceof ArmorStand || !target.isAlive() || !target.isPickable() || target.isInvisible()
-                    || player.distanceTo(target) > reach || allies.contains(target.getUUID())) continue;
+            if (target == now || target instanceof ArmorStand || !LockApi.near(player, target, reach)
+                    || allies.contains(target.getUUID())) continue;
             boolean known = seen.contains(target.getId());
             double rank = LockLogic.rank(gap(target, eye, look), player.distanceTo(target));
             // The game soon drops a target whose eyes it cannot see: no use offering it.
-            if (rank >= (known ? leastAgain : least) || !player.hasLineOfSight(target) || !(boolean) canTarget.invoke(null, target, stats)) continue;
+            if (rank >= (known ? leastAgain : least)) continue;
+            if (!player.hasLineOfSight(target) || !api.allowed(target, stats)) continue;
             if (known) {
                 again = target;
                 leastAgain = rank;

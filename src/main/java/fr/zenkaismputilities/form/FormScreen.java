@@ -1,12 +1,12 @@
 package fr.zenkaismputilities.form;
 
 import com.mojang.blaze3d.platform.InputConstants;
-import fr.zenkaismputilities.ClientEvents;
+import fr.zenkaismputilities.ModKeys;
 import fr.zenkaismputilities.core.KeyBind;
 import fr.zenkaismputilities.core.L;
+import fr.zenkaismputilities.form.FormBook.Power;
 import fr.zenkaismputilities.form.FormLogic.Form;
 import fr.zenkaismputilities.form.FormLogic.State;
-import fr.zenkaismputilities.form.Forms.Power;
 import fr.zenkaismputilities.ui.Sfx;
 import fr.zenkaismputilities.ui.Ui;
 import fr.zenkaismputilities.ui.ZScreen;
@@ -14,6 +14,7 @@ import fr.zenkaismputilities.wardrobe.PresetLogic;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.screens.Screen;
 import org.lwjgl.glfw.GLFW;
 
 /** The forms menu. A click starts a preset, the pencil or right click edits it, the character in its form is on the right. */
@@ -31,9 +32,9 @@ public final class FormScreen extends ZScreen {
     private State now;
     private int age;
 
-    private final net.minecraft.client.gui.screens.Screen parent;
+    private final Screen parent;
 
-    public FormScreen(net.minecraft.client.gui.screens.Screen parent) {
+    public FormScreen(Screen parent) {
         super(L.t("Forms"));
         this.parent = parent;
     }
@@ -45,39 +46,41 @@ public final class FormScreen extends ZScreen {
         cardW = (w - 24 - GAP - (side ? SIDE + 8 : 0)) / 2;
         left = (width - w) / 2;
         top = Math.max(2, (height - H) / 2);
-        now = Forms.state();
+        now = FormApi.state();
         clamp();
         // Form names are looked up once, not on every frame.
         lines.clear();
-        for (Power p : Forms.all()) lines.add(new Line(forms(p), ki(p) + (p.skins.isEmpty() ? "" : ", " + p.skins), Forms.keyLabel(p)));
+        for (Power p : FormBook.all()) lines.add(new Line(forms(p), ki(p) + (p.skins.isEmpty() ? "" : ", " + p.skins),
+                FormBook.keyLabel(p)));
         int y = top + H - 24, each = (w - 24 - 3 * GAP) / 4;
         addRenderableWidget(new Ui.Btn(left + 12, y, each, L.t("New"), "", () -> {
-            Power made = Forms.create();
-            if (made == null) note = Forms.all().size() >= PresetLogic.MAX ? L.t("The list is full.") : L.t("DragonMineZ is not ready yet.");
+            Power made = FormBook.create();
+            if (made == null) note = FormBook.all().size() >= PresetLogic.MAX ? L.t("The list is full.") : L.t("DragonMineZ is not ready yet.");
             else open(new FormEditScreen(this, made));
         }).tip(L.t("Makes a preset with your current form and Kaioken. You can then change everything.")));
         addRenderableWidget(new Ui.Btn(left + 12 + each + GAP, y, each, L.t("Base form"), "", () -> {
             minecraft.setScreen(null);
             Forms.base();
         }).tip(L.t("Leaves the form and the Kaioken. Your Ki does not change.")));
-        addRenderableWidget(KeyBind.button(left + 12 + 2 * (each + GAP), y, each, L.t("Next"), ClientEvents.NEXT_FORM, this::rebuildWidgets)
+        addRenderableWidget(KeyBind.button(left + 12 + 2 * (each + GAP), y, each, L.t("Next"), ModKeys.NEXT_FORM, this::rebuildWidgets)
                 .tip(L.t("One key to go from one preset to the next, in the order of the list. Delete removes it.")));
         addRenderableWidget(new Ui.Btn(left + 12 + 3 * (each + GAP), y, each, L.t("Done"), "", this::onClose));
     }
 
     static String forms(Power p) {
-        String form = p.form == null ? "" : Forms.label(Form.of(p.form), false);
-        String stack = p.stack == null || p.stack.isEmpty() ? "" : Forms.label(Form.of(p.stack), true);
+        String form = p.form == null ? "" : FormApi.label(Form.of(p.form), false);
+        String stack = p.stack == null || p.stack.isEmpty() ? "" : FormApi.label(Form.of(p.stack), true);
         if (form.isEmpty() && stack.isEmpty()) return L.t("Form unchanged");
         return form.isEmpty() ? stack : stack.isEmpty() ? form : form + " + " + stack;
     }
 
     static String ki(Power p) {
-        return p.ki == FormLogic.MAX ? L.t("Ki at maximum") : p.ki == FormLogic.KEEP ? L.t("Ki unchanged") : L.t("Ki at %s%%").formatted(p.ki);
+        return p.ki == FormLogic.MAX ? L.t("Ki at maximum") : p.ki == FormLogic.KEEP ? L.t("Ki unchanged")
+                : L.t("Ki at %s%%").formatted(Math.max(0, p.ki));
     }
 
     private void clamp() {
-        scroll = Math.max(0, Math.min(scroll, (Forms.all().size() + 1) / 2 - ROWS));
+        scroll = Math.max(0, Math.min(scroll, (FormBook.all().size() + 1) / 2 - ROWS));
     }
 
     private int cardX(int i) {
@@ -89,7 +92,7 @@ public final class FormScreen extends ZScreen {
     }
 
     private int at(double mx, double my) {
-        for (int i = scroll * 2; i < Math.min(Forms.all().size(), (scroll + ROWS) * 2); i++) {
+        for (int i = scroll * 2; i < Math.min(FormBook.all().size(), (scroll + ROWS) * 2); i++) {
             if (mx >= cardX(i) && mx < cardX(i) + cardW && my >= cardY(i) && my < cardY(i) + CARD_H) return i;
         }
         return -1;
@@ -102,7 +105,7 @@ public final class FormScreen extends ZScreen {
     @Override
     public void tick() {
         // The current preset is read again four times per second.
-        if (++age % 5 == 0) now = Forms.state();
+        if (++age % 5 == 0) now = FormApi.state();
     }
 
     @Override
@@ -113,7 +116,7 @@ public final class FormScreen extends ZScreen {
         }
         // Preset keys work here too.
         InputConstants.Key key = InputConstants.getKey(keyCode, scanCode);
-        for (Power p : List.copyOf(Forms.all())) {
+        for (Power p : List.copyOf(FormBook.all())) {
             if (keyCode == GLFW.GLFW_KEY_ESCAPE || !p.key.equals(key.getName())) continue;
             minecraft.setScreen(null);
             Forms.launch(p);
@@ -143,7 +146,7 @@ public final class FormScreen extends ZScreen {
         int i = button == 0 || button == 1 ? at(mx, my) : -1;
         if (i < 0) return false;
         Sfx.click();
-        Power p = Forms.all().get(i);
+        Power p = FormBook.all().get(i);
         if (button == 1 || pencil(i, mx)) open(new FormEditScreen(this, p));
         else {
             minecraft.setScreen(null);
@@ -164,13 +167,13 @@ public final class FormScreen extends ZScreen {
         backdrop(g);
         Ui.frame(g, left, top, w, H);
         Ui.banner(g, width / 2, top + 7, w - 40, L.t("Forms"));
-        List<Power> all = Forms.all();
+        List<Power> all = FormBook.all();
         int over = at(mouseX, mouseY);
         for (int i = scroll * 2; i < Math.min(Math.min(all.size(), lines.size()), (scroll + ROWS) * 2); i++) {
             Power p = all.get(i);
             Line line = lines.get(i);
             int x = cardX(i), y = cardY(i), room = cardW - 48, middle = x + 25 + room / 2;
-            boolean edit = i == over && pencil(i, mouseX), on = Forms.active(p, now);
+            boolean edit = i == over && pencil(i, mouseX), on = FormBook.active(p, now);
             // The current preset is outlined.
             if (on) g.fill(x - 1, y - 1, x + cardW + 1, y + CARD_H + 1, Ui.ORANGE_LIGHT);
             g.fill(x, y, x + cardW, y + CARD_H, on ? 0xFF14110C : 0x90000000);
@@ -191,7 +194,7 @@ public final class FormScreen extends ZScreen {
         g.fill(x, y, x + SIDE, y + track, 0x90000000);
         Power shown = over >= 0 && over < all.size() ? all.get(over) : null;
         g.enableScissor(x, y, x + SIDE, y + track);
-        Forms.preview(g, x + SIDE / 2, y + track - 30, 52, mouseX, mouseY, shown == null ? null : Form.of(shown.form),
+        FormApi.preview(g, x + SIDE / 2, y + track - 30, 52, mouseX, mouseY, shown == null ? null : Form.of(shown.form),
                 shown == null ? null : Form.of(shown.stack));
         g.disableScissor();
         String text = !note.isEmpty() ? note : shown != null ? shown.name : all.isEmpty() ? L.t("No preset.") : L.t("Right now");

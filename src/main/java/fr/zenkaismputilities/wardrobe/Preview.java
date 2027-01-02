@@ -1,8 +1,10 @@
 package fr.zenkaismputilities.wardrobe;
 
 import fr.zenkaismputilities.camera.PhotoMode;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Objects;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -23,7 +25,7 @@ public final class Preview {
     private static ItemStack[] armor;
     private static ItemStack weapon = ItemStack.EMPTY;
     /** Identifiers of the chosen cards, to mark them in the wardrobe. */
-    static String armorId = "", weaponId = "";
+    private static String armorId = "", weaponId = "";
     /** Hood of the Doom cape: it goes before the head accessory, as in ZenkaiExtra. */
     private static String capeHood;
 
@@ -32,12 +34,17 @@ public final class Preview {
     private static ItemStack held;
 
     public static void begin() {
-        capeHood = Wardrobe.hood(LOOK.get(PresetLogic.CAPE));
+        capeHood = WardrobeApi.hood(cape());
         drawing = true;
     }
 
     public static void end() {
         drawing = false;
+    }
+
+    /** The character of a menu is being drawn. */
+    public static boolean drawing() {
+        return drawing;
     }
 
     /** Worn in the world, as long as photo mode is open. */
@@ -47,7 +54,13 @@ public final class Preview {
 
     public static void inWorld(boolean on) {
         world = on;
-        capeHood = Wardrobe.hood(LOOK.get(PresetLogic.CAPE));
+        capeHood = WardrobeApi.hood(cape());
+    }
+
+    /** Cape shown with the preview: the one tried, or the one worn. */
+    private static String cape() {
+        String tried = LOOK.get(PresetLogic.CAPE);
+        return tried == null ? WardrobeApi.cape() : tried;
     }
 
     public static boolean empty() {
@@ -64,7 +77,7 @@ public final class Preview {
     static void wear(String id, ItemStack[] pieces) {
         armorId = id;
         armor = pieces;
-        java.util.Arrays.fill(PARTS, "");
+        Arrays.fill(PARTS, "");
     }
 
     /** Previewed outfit for each piece, empty: none. */
@@ -76,7 +89,7 @@ public final class Preview {
         PARTS[part] = id;
         ItemStack[] pieces = armor == null ? new ItemStack[LookLogic.PARTS] : armor.clone();
         pieces[part] = id.isEmpty() ? null : piece;
-        armor = java.util.Arrays.stream(pieces).allMatch(java.util.Objects::isNull) ? null : pieces;
+        armor = Arrays.stream(pieces).allMatch(Objects::isNull) ? null : pieces;
     }
 
     static void hold(String id, ItemStack stack) {
@@ -102,6 +115,11 @@ public final class Preview {
         return LOOK.get(slot);
     }
 
+    /** Head accessory being tried, even under the hood of a Doom cape; null: the one really worn. */
+    public static String hat(Player player) {
+        return on(player) ? LOOK.get(PresetLogic.HEAD) : null;
+    }
+
     /** True when the armour piece comes from the preview; it may be empty. */
     static boolean dressed(Player player) {
         return armor != null && on(player);
@@ -114,7 +132,8 @@ public final class Preview {
     /** 3D style of the previewed aura; null: change nothing, empty: not in 3D. */
     public static String aura3D(Player player) {
         String aura = shown(player, PresetLogic.AURA);
-        return aura == null ? null : aura.startsWith(PresetLogic.FREE_3D) ? aura.substring(PresetLogic.FREE_3D.length()) : Wardrobe.cosmetic3D(aura);
+        return aura == null ? null : aura.startsWith(PresetLogic.FREE_3D) ? aura.substring(PresetLogic.FREE_3D.length())
+                : WardrobeApi.cosmetic3D(aura);
     }
 
     /** The weapon is only in hand while drawing: the real one comes back at once. */
@@ -134,5 +153,13 @@ public final class Preview {
         // If the server filled the slot meanwhile, its item stays.
         if (player != null && player.getInventory().items.get(heldSlot) == weapon) player.getInventory().items.set(heldSlot, held);
         held = null;
+    }
+
+    static String armorId() {
+        return armorId;
+    }
+
+    static String weaponId() {
+        return weaponId;
     }
 }

@@ -62,6 +62,12 @@ public final class Reflect {
         return found;
     }
 
+    /** Public method with this name and this number of parameters, whatever their types. */
+    public static Method any(Class<?> type, String name, int parameters) throws NoSuchMethodException {
+        for (Method method : type.getMethods()) if (method.getName().equals(name) && method.getParameterCount() == parameters) return method;
+        throw new NoSuchMethodException(type.getName() + "." + name);
+    }
+
     public static Object get(Object target, String name) throws ReflectiveOperationException {
         return field(target.getClass(), name).get(target);
     }

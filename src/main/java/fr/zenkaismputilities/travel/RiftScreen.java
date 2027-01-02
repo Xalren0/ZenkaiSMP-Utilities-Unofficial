@@ -32,8 +32,9 @@ final class RiftScreen extends Popup {
             MoneyTrip.goRift();
         }).look(Market.Look.GOLD).icon("minecraft:ender_pearl").tip(L.t("Goes to the time rifts. Your keys are held until you arrive.")));
         addRenderableWidget(new Market.Button(x + 12 + half, y + 40, half, 20, () -> L.t("Close"), this::onClose));
-        addRenderableWidget(new Market.Button(x + 8, y + 74, W - 16, 16, () -> L.t("Never ask again"), () -> s.riftPopup = !s.riftPopup)
-                .check().lit(() -> !s.riftPopup).tip(L.t("This window no longer opens. To bring it back: search rift in the mod menu.")));
+        addRenderableWidget(new Market.Button(x + 8, y + 74, W - 16, 16, () -> L.t("Never ask again"),
+                () -> s.travel.riftPopup = !s.travel.riftPopup)
+                .check().lit(() -> !s.travel.riftPopup).tip(L.t("This window no longer opens. To bring it back: search rift in the mod menu.")));
     }
 
     @Override

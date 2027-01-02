@@ -44,7 +44,8 @@ public abstract class LockOnMixin {
     }
 
     @Inject(method = "findTargetInFront", at = @At("RETURN"), cancellable = true, require = 0, remap = false)
-    private static void zenkaismp$near(Player player, double range, @Coerce Object stats, CallbackInfoReturnable<Optional<LivingEntity>> cir) {
+    private static void zenkaismp$near(Player player, double range, @Coerce Object stats,
+            CallbackInfoReturnable<Optional<LivingEntity>> cir) {
         LivingEntity exact = cir.getReturnValue().orElse(null), best = LockKey.choose(player, range, stats, exact);
         if (best != exact) cir.setReturnValue(Optional.of(best));
     }

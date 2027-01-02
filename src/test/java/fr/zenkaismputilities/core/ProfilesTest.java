@@ -21,17 +21,17 @@ public class ProfilesTest {
     @Test
     public void undoGivesEverythingBack() {
         Settings s = Settings.fresh();
-        s.chatTabs = false;
-        s.dungeonExit = true;
-        s.dungeonCode = "secret";
+        s.chat.chatTabs = false;
+        s.travel.dungeonExit = true;
+        s.travel.dungeonCode = "secret";
         String start = GSON.toJson(s);
         Profiles.apply(s, Profiles.Kind.SIMPLE);
         assertEquals(Profiles.Kind.SIMPLE, Profiles.current(s));
-        assertTrue("not in the profiles", s.dungeonExit);
-        assertFalse(s.cameraModule);
+        assertTrue("not in the profiles", s.travel.dungeonExit);
+        assertFalse(s.camera.cameraModule);
         Profiles.apply(s, Profiles.Kind.COMBAT);
-        assertTrue(s.cameraModule && !s.chatTabs);
-        s.cameraModule = false;
+        assertTrue(s.camera.cameraModule && !s.chat.chatTabs);
+        s.camera.cameraModule = false;
         assertNull("changed by hand", Profiles.current(s));
         Profiles.undo(s);
         assertEquals(start, GSON.toJson(s));
@@ -41,12 +41,13 @@ public class ProfilesTest {
     @Test
     public void aReportHoldsNothingPrivate() {
         Settings s = Settings.fresh();
-        s.dungeonCode = "secret";
-        s.riftCommand = "/msg someone";
-        s.hideOwnName = true;
+        s.travel.dungeonCode = "secret";
+        s.travel.riftCommand = "/msg someone";
+        s.hud.hideOwnName = true;
         String text = String.join(" ", BugReport.changes(s, Settings.fresh()));
         assertEquals("hideOwnName=true", text);
-        String error = String.join("\n", BugReport.error("Rift", new IllegalStateException("C:\\Users\\someone", new RuntimeException("secret"))));
+        String error = String.join("\n", BugReport.error("Rift",
+                new IllegalStateException("C:\\Users\\someone", new RuntimeException("secret"))));
         assertTrue(error, error.contains("java.lang.IllegalStateException") && error.contains("java.lang.RuntimeException"));
         assertFalse(error, error.contains("someone") || error.contains("secret"));
         List<String> many = new ArrayList<>();

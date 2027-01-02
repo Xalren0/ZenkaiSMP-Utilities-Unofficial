@@ -63,7 +63,8 @@ public final class FastCubes {
     private FastCubes() {}
 
     /** Replaces bone.isHidden(): true when there is nothing left to draw for this bone. */
-    public static boolean done(Object bone, Object renderer, PoseStack stack, VertexConsumer consumer, int light, int overlay, float r, float g,
+    public static boolean done(Object bone, Object renderer, PoseStack stack, VertexConsumer consumer, int light, int overlay,
+            float r, float g,
             float b, float a) throws Throwable {
         if ((boolean) HIDDEN.invokeExact(bone) || Limbs.whole()) return true;
         CubeShape cut = Limbs.hidden() ? Limbs.cut(bone) : null;
@@ -72,7 +73,8 @@ public final class FastCubes {
         return cut != null || fast(null, bone, renderer, stack, consumer, light, overlay, r, g, b, a);
     }
 
-    private static boolean fast(CubeShape shape, Object bone, Object renderer, PoseStack stack, VertexConsumer consumer, int light, int overlay,
+    private static boolean fast(CubeShape shape, Object bone, Object renderer, PoseStack stack, VertexConsumer consumer, int light,
+            int overlay,
             float r, float g, float b, float a) throws Throwable {
         if (broken || !(bone instanceof Bone keeper) || !RenderSystem.isOnRenderThread() || !PLAIN.get(renderer.getClass())) return false;
         if (shape == null) shape = BigBody.trimmed(bone) ? trimmed(bone, (List<?>) CUBES.invokeExact(bone))
@@ -88,7 +90,8 @@ public final class FastCubes {
             CrowdBuffer buffer = CrowdTargets.BUFFERS[i];
             long at = buffer.zenkaismp$reserve(shape.quads);
             boolean extended = buffer.zenkaismp$extended(), masked = CrowdTargets.MASKED[i];
-            CrowdWork.add(buffer, shape, at, pose.pose(), pose.normal(), extended, CrowdTargets.UP[i], masked ? CrowdTargets.COLORS[i] : color,
+            CrowdWork.add(buffer, shape, at, pose.pose(), pose.normal(), extended, CrowdTargets.UP[i],
+                    masked ? CrowdTargets.COLORS[i] : color,
                     masked ? CrowdTargets.OVERLAYS[i] : overlay,
                     masked ? CrowdTargets.LIGHTS[i] : light, extended ? FastVertex.ids() : 0,
                     extended ? FastVertex.item() : 0, CrowdTargets.PLACES[i]);

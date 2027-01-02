@@ -15,6 +15,8 @@ import org.lwjgl.glfw.GLFW;
  */
 public final class SellScreen extends SellView {
     private static final int[] LOTS = {1, 8, 16, 32, 64};
+    /** Width of the button beside the price. */
+    private static final int USUAL = 50;
 
     private boolean dragging;
     /** True when the screen comes from the auction house: Back returns there. */
@@ -77,20 +79,20 @@ public final class SellScreen extends SellView {
             int mode = i;
             // Each tab follows the length of its name: they all stay readable with the column open.
             int chip = Math.max(12, Ui.width(names[i] + " ↓") + free / names.length);
-            button(chipX, top, chip, 16, () -> s.sellSort != mode ? names[mode]
-                    : names[mode] + (SellSort.ascending(mode, s.sellReversed) ? " ↑" : " ↓"), () -> {
+            button(chipX, top, chip, 16, () -> s.market.sellSort != mode ? names[mode]
+                    : names[mode] + (SellSort.ascending(mode, s.market.sellReversed) ? " ↑" : " ↓"), () -> {
                 // A second click on the same sort reverses the order.
-                s.sellReversed = s.sellSort == mode && !s.sellReversed;
-                s.sellSort = mode;
+                s.market.sellReversed = s.market.sellSort == mode && !s.market.sellReversed;
+                s.market.sellSort = mode;
                 target = 0;
-            }).lit(() -> s.sellSort == mode).tip(tips[i] + " "
+            }).lit(() -> s.market.sellSort == mode).tip(tips[i] + " "
                     + L.t("Click again to reverse."));
             chipX += chip;
         }
         button(gridX + gridW - stockW, top, stockW, 16, () -> L.t("In stock"), () -> {
-            s.sellStockOnly = !s.sellStockOnly;
+            s.market.sellStockOnly = !s.market.sellStockOnly;
             target = 0;
-        }).check().lit(() -> s.sellStockOnly).tip(L.t("Only what you have in your inventory."));
+        }).check().lit(() -> s.market.sellStockOnly).tip(L.t("Only what you have in your inventory."));
 
         int addW = Math.min(110, gridW / 2);
         searchBox = Market.input(gridX, top + 19, gridW - addW - 4, L.t("Search"),
@@ -172,10 +174,13 @@ public final class SellScreen extends SellView {
                     .tip(size > 0 ? L.t("Items per sale.")
                             : L.t("Lot size = the quantity of this stack."));
         }
-        priceBox = Market.input(formX, by + 50, formW, L.t("Price"), L.t("Price: 8M, 500k"), 24);
+        priceBox = Market.input(formX, by + 50, formW - USUAL - 4, L.t("Price"), L.t("Price: 8M, 500k"), 24);
         priceBox.setValue(price);
         priceBox.setResponder(v -> price = v);
         addRenderableWidget(priceBox);
+        button(formX + formW - USUAL, by + 50, USUAL, 16, () -> L.t("Usual"), () -> priceBox.setValue(usualPrice()))
+                .usable(() -> !usualPrice().isEmpty())
+                .tip(L.t("Writes the usual price of this lot. You can still change it before saving."));
     }
 
     private void initFooter() {

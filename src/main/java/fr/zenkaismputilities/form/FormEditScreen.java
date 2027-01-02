@@ -3,18 +3,20 @@ package fr.zenkaismputilities.form;
 import com.mojang.blaze3d.platform.InputConstants;
 import fr.zenkaismputilities.core.L;
 import fr.zenkaismputilities.core.Settings;
+import fr.zenkaismputilities.form.FormApi.Choice;
+import fr.zenkaismputilities.form.FormBook.Power;
 import fr.zenkaismputilities.form.FormLogic.Form;
 import fr.zenkaismputilities.form.FormLogic.State;
-import fr.zenkaismputilities.form.Forms.Choice;
-import fr.zenkaismputilities.form.Forms.Power;
 import fr.zenkaismputilities.ui.IconPicker;
 import fr.zenkaismputilities.ui.Sfx;
 import fr.zenkaismputilities.ui.Ui;
 import fr.zenkaismputilities.ui.ZScreen;
 import fr.zenkaismputilities.wardrobe.PresetLogic;
 import fr.zenkaismputilities.wardrobe.Wardrobe;
+import fr.zenkaismputilities.wheel.WheelSettings;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Consumer;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
@@ -50,9 +52,9 @@ final class FormEditScreen extends ZScreen {
         List<Choice> list = new ArrayList<>();
         // form null: leave it alone.
         list.add(new Choice(null, L.t("Do not change"), true, ""));
-        list.add(new Choice(Form.NONE, Forms.label(Form.NONE, stack), true, ""));
+        list.add(new Choice(Form.NONE, FormApi.label(Form.NONE, stack), true, ""));
         String group = "";
-        for (Choice choice : Forms.choices(stack)) {
+        for (Choice choice : FormApi.choices(stack)) {
             if (!choice.group().equals(group)) list.add(new Choice(null, group = choice.group(), false, TITLE));
             list.add(choice);
         }
@@ -65,21 +67,34 @@ final class FormEditScreen extends ZScreen {
         w = preview ? 470 : 12 + SIDE + 8 + FORMS + 6 + STACKS + 12;
         left = (width - w) / 2;
         top = Math.max(2, (height - H) / 2);
-        if (lists.isEmpty()) {
-            lists.add(list(false));
-            lists.add(list(true));
-            for (int i = 0; i < 2; i++) {
-                List<String> shown = new ArrayList<>();
-                for (Choice choice : lists.get(i)) {
-                    double[] mastery = choice.form() == null || choice.form().none() ? null : Forms.mastery(choice.form(), i == 1);
-                    shown.add(mastery == null ? "" : "" + (int) mastery[0]);
-                }
-                values.add(shown);
-            }
-            for (int i = 0; i < 2; i++) scroll[i] = Math.max(0, chosen(i) - SHOWN / 2);
-        }
+        if (lists.isEmpty()) read();
         for (int i = 0; i < 2; i++) clamp(i);
-        int x = left + 12, y = top + 32;
+        content(left + 12, top + 32);
+        actions(left + 12, top + 32 + 5 * 19);
+        addRenderableWidget(new Ui.Btn(left + w - 142, top + H - 24, 64, L.t("Launch"), "", () -> {
+            minecraft.setScreen(null);
+            Forms.launch(power);
+        }));
+        addRenderableWidget(new Ui.Btn(left + w - 72, top + H - 24, 60, L.t("Done"), "", this::onClose));
+    }
+
+    /** The forms of the character and their mastery, read once. */
+    private void read() {
+        lists.add(list(false));
+        lists.add(list(true));
+        for (int i = 0; i < 2; i++) {
+            List<String> shown = new ArrayList<>();
+            for (Choice choice : lists.get(i)) {
+                double[] mastery = choice.form() == null || choice.form().none() ? null : FormApi.mastery(choice.form(), i == 1);
+                shown.add(mastery == null ? "" : "" + (int) mastery[0]);
+            }
+            values.add(shown);
+        }
+        for (int i = 0; i < 2; i++) scroll[i] = Math.max(0, chosen(i) - SHOWN / 2);
+    }
+
+    /** What the preset holds: name, icon, Ki, skins, appearance. */
+    private void content(int x, int y) {
         EditBox name = Ui.input(x, y, SIDE, 14, L.t("Name"), PresetLogic.MAX_NAME);
         name.setValue(power.name);
         name.setResponder(this::rename);
@@ -88,16 +103,15 @@ final class FormEditScreen extends ZScreen {
             each(shortcut -> shortcut.icon = icon);
             power.icon = icon;
         }))));
-        State now = Forms.state();
-        // The slider goes from "unchanged" to the character's real maximum, in steps of 5.
+        State now = FormApi.state();
+        // The slider goes from "unchanged", then 0 %, to the character's real maximum, in steps of 5.
         int full = Math.max(10, now == null ? 100 : now.max()), end = full / 5 * 5;
-        addRenderableWidget(new Ui.Slider(x, y += 19, SIDE, "Ki", power.ki == FormLogic.MAX ? end : Math.min(end, power.ki), 0, end, value -> {
-            int step = (int) Math.round(value / 5) * 5;
-            power.ki = step >= end ? FormLogic.MAX : step;
-        }, value -> {
-            int step = (int) Math.round(value / 5) * 5;
-            return step >= end ? L.t("max (%s%%)").formatted(full) : step == 0 ? L.t("unchanged") : step + " %";
-        }).tip(L.t("Released power. Below the maximum, the limit of DragonMineZ is set to this percentage; at the maximum, it is removed.")));
+        addRenderableWidget(new Ui.Slider(x, y += 19, SIDE, "Ki", FormLogic.place(power.ki, end), -FormLogic.STEP,
+                end, value -> power.ki = FormLogic.slid(value, end), value -> {
+            int ki = FormLogic.slid(value, end);
+            return ki == FormLogic.MAX ? L.t("max (%s%%)").formatted(full) : ki == FormLogic.KEEP ? L.t("unchanged")
+                    : Math.max(0, ki) + " %";
+        }).tip(L.t("Released power. At 0%, your Ki goes down to nothing once the form is on: it no longer drains. Below the maximum, the limit of DragonMineZ is set to this percentage; at the maximum, it is removed.")));
         addRenderableWidget(new Ui.Btn(x, y += 19, SIDE, "Skins", power.skins.isEmpty() ? L.t("None") : power.skins, () -> {
             List<String> names = Wardrobe.names();
             int at = power.skins.isEmpty() ? -1 : PresetLogic.find(names, power.skins);
@@ -109,14 +123,18 @@ final class FormEditScreen extends ZScreen {
         addRenderableWidget(new Ui.Btn(x, y += 19, SIDE, L.t("Appearance"), FormLook.label(power.look),
                 () -> open(new FormLookScreen(this, true, power.look, id -> power.look = id)))
                 .tip(L.t("Body shown over the form: another form, or the base form. The aura stays that of the real form.")));
-        addRenderableWidget(new Ui.Btn(x, y += 19, SIDE, L.t("Key"),
-                binding ? L.t("Press a key...") : power.key.isEmpty() ? L.t("Choose a key") : Forms.keyLabel(power), () -> {
+    }
+
+    /** What is done with the preset: key, copy of the current form, wheel, deletion. */
+    private void actions(int x, int y) {
+        addRenderableWidget(new Ui.Btn(x, y, SIDE, L.t("Key"),
+                binding ? L.t("Press a key...") : power.key.isEmpty() ? L.t("Choose a key") : FormBook.keyLabel(power), () -> {
             binding = true;
             note = L.t("Esc: cancel. Delete: remove.");
             rebuildWidgets();
         }).tip(L.t("Launches this preset in one press, even if another one is active.")));
         addRenderableWidget(new Ui.Btn(x, y += 19, SIDE, L.t("As I am now"), "", () -> {
-            Forms.copyNow(power);
+            FormBook.copyNow(power);
             for (int i = 0; i < 2; i++) {
                 scroll[i] = chosen(i) - SHOWN / 2;
                 clamp(i);
@@ -125,44 +143,39 @@ final class FormEditScreen extends ZScreen {
         addRenderableWidget(new Ui.Btn(x, y += 19, SIDE, L.t("Add to my wheel"), "", () -> {
             int[] there = {0};
             each(shortcut -> there[0]++);
-            if (there[0] == 0) Settings.get().place(new Settings.Shortcut(power.name, Forms.command(power.name), power.icon));
+            if (there[0] == 0) Settings.get().wheel.place(new WheelSettings.Shortcut(power.name, FormBook.command(power.name), power.icon));
             int[] after = {0};
             each(shortcut -> after[0]++);
             note = there[0] > 0 ? L.t("Already in your wheel.") : after[0] > 0 ? L.t("Added to your wheel.") : L.t("Your wheels are full.");
         }));
         addRenderableWidget(new Ui.Btn(x, y + 19, SIDE, sure ? L.t("Sure? Click again") : L.t("Delete"), "", () -> {
             if (sure) {
-                Forms.all().remove(power);
-                for (List<Settings.Shortcut> wheel : Settings.get().wheels) wheel.removeIf(this::mine);
+                FormBook.all().remove(power);
+                for (List<WheelSettings.Shortcut> wheel : Settings.get().wheel.wheels) wheel.removeIf(this::mine);
                 onClose();
             } else {
                 sure = true;
                 rebuildWidgets();
             }
         }).tip(L.t("Also removes its shortcut from the wheel.")));
-        addRenderableWidget(new Ui.Btn(left + w - 142, top + H - 24, 64, L.t("Launch"), "", () -> {
-            minecraft.setScreen(null);
-            Forms.launch(power);
-        }));
-        addRenderableWidget(new Ui.Btn(left + w - 72, top + H - 24, 60, L.t("Done"), "", this::onClose));
     }
 
-    private boolean mine(Settings.Shortcut shortcut) {
-        return shortcut.command.trim().equalsIgnoreCase(Forms.command(power.name));
+    private boolean mine(WheelSettings.Shortcut shortcut) {
+        return shortcut.command.trim().equalsIgnoreCase(FormBook.command(power.name));
     }
 
-    private void each(java.util.function.Consumer<Settings.Shortcut> action) {
-        for (List<Settings.Shortcut> wheel : Settings.get().wheels)
-            for (Settings.Shortcut shortcut : wheel) if (mine(shortcut)) action.accept(shortcut);
+    private void each(Consumer<WheelSettings.Shortcut> action) {
+        for (List<WheelSettings.Shortcut> wheel : Settings.get().wheel.wheels)
+            for (WheelSettings.Shortcut shortcut : wheel) if (mine(shortcut)) action.accept(shortcut);
     }
 
     private void rename(String text) {
         String clean = PresetLogic.clean(text);
-        int same = PresetLogic.find(Forms.names(), clean);
-        if (clean.isEmpty() || same >= 0 && Forms.all().get(same) != power) return;
+        int same = PresetLogic.find(FormBook.names(), clean);
+        if (clean.isEmpty() || same >= 0 && FormBook.all().get(same) != power) return;
         // The wheel shortcut follows the new name.
         each(shortcut -> {
-            shortcut.command = Forms.command(clean);
+            shortcut.command = FormBook.command(clean);
             shortcut.label = clean;
         });
         power.name = clean;
@@ -210,8 +223,8 @@ final class FormEditScreen extends ZScreen {
 
     private void bind(InputConstants.Key key) {
         binding = false;
-        Forms.bind(power, key);
-        String used = Forms.usedBy(power);
+        FormBook.bind(power, key);
+        String used = FormBook.usedBy(power);
         note = used.isEmpty() ? "" : L.t("Also used: %s").formatted(used);
         rebuildWidgets();
     }
@@ -266,7 +279,7 @@ final class FormEditScreen extends ZScreen {
 
     @Override
     public void removed() {
-        Forms.save();
+        FormBook.save();
         super.removed();
     }
 
@@ -321,7 +334,7 @@ final class FormEditScreen extends ZScreen {
         int x = listX(1) + STACKS + 6, end = left + w - 12, floor = listY() + SHOWN * ROW;
         g.fill(x, top + 32, end, floor, 0x90000000);
         g.enableScissor(x, top + 32, end, floor);
-        Forms.preview(g, (x + end) / 2, floor - 14, 44, mouseX, mouseY, form, stack);
+        FormApi.preview(g, (x + end) / 2, floor - 14, 44, mouseX, mouseY, form, stack);
         g.disableScissor();
     }
 
@@ -332,7 +345,7 @@ final class FormEditScreen extends ZScreen {
         if (!form.same(aboutForm) || stack != aboutStack) {
             aboutForm = form;
             aboutStack = stack;
-            double[] mastery = Forms.mastery(form, stack);
+            double[] mastery = FormApi.mastery(form, stack);
             about = mastery == null ? "" : mastery[0] >= mastery[1] ? L.t("Immediate transformation") : L.t("To charge: immediate from %s mastery")
                     .formatted((int) Math.ceil(mastery[1]));
         }

@@ -27,7 +27,7 @@ public abstract class LookSheetMixin implements FormLook.Sheet {
     }
 
     @Override
-    public String zenkaismp$group() {
+    public String zenkaismp$formGroup() {
         return activeFormGroup;
     }
 

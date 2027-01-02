@@ -2,6 +2,7 @@ package fr.zenkaismputilities.core;
 
 import fr.zenkaismputilities.mixin.ChatScreenAccess;
 import fr.zenkaismputilities.ui.ZScreen;
+import net.minecraft.SharedConstants;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.client.gui.screens.Screen;
@@ -46,7 +47,7 @@ public abstract class Popup extends ZScreen {
     /** The player was writing: their letters continue in their message, without touching the question. */
     @Override
     public boolean charTyped(char letter, int modifiers) {
-        if (draft == null || !net.minecraft.SharedConstants.isAllowedChatCharacter(letter)) return super.charTyped(letter, modifiers);
+        if (draft == null || !SharedConstants.isAllowedChatCharacter(letter)) return super.charTyped(letter, modifiers);
         if (draft.length() < 256) draft += letter;
         return true;
     }

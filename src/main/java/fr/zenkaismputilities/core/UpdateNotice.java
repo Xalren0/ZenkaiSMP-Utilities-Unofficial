@@ -1,6 +1,6 @@
 package fr.zenkaismputilities.core;
 
-import fr.zenkaismputilities.ClientEvents;
+import fr.zenkaismputilities.ModCommands;
 import fr.zenkaismputilities.ZenkaiSMPUtilities;
 import fr.zenkaismputilities.menu.Features;
 import fr.zenkaismputilities.menu.NewsLogic;
@@ -54,12 +54,13 @@ public final class UpdateNotice {
     public static void tick(Minecraft mc) {
         if (told || mc.player == null || mc.screen != null || ++waited < WAIT) return;
         told = true;
-        String version = Settings.get().updateNotice ? newer() : null;
+        String version = Settings.get().general.updateNotice ? newer() : null;
         if (version == null) return;
         mc.player.displayClientMessage(Ui.text("[Zenkai] " + L.t("Version %s of the mod is out, you have %s.")
                 .formatted(version, Features.current()) + " ")
                 .append(link("[CurseForge]", ChatFormatting.GREEN, ClickEvent.Action.OPEN_URL, PAGE)).append(" ")
-                .append(link(L.t("[Turn off]"), ChatFormatting.RED, ClickEvent.Action.RUN_COMMAND, "/" + ClientEvents.OFF + " " + Quick.UPDATE)),
+                .append(link(L.t("[Turn off]"), ChatFormatting.RED, ClickEvent.Action.RUN_COMMAND,
+                "/" + ModCommands.OFF + " " + Quick.UPDATE)),
                 false);
     }
 

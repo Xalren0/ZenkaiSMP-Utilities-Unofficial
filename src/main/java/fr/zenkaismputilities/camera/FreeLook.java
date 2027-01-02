@@ -1,6 +1,6 @@
 package fr.zenkaismputilities.camera;
 
-import fr.zenkaismputilities.ClientEvents;
+import fr.zenkaismputilities.ModKeys;
 import fr.zenkaismputilities.core.Settings;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
@@ -39,12 +39,12 @@ public final class FreeLook {
 
     public static void start() {
         Minecraft mc = Minecraft.getInstance();
-        if (!Settings.get().cameraModule && !Settings.get().gameFreeView || active || mc.player == null || mc.screen != null
+        if (!Settings.get().camera.cameraModule && !Settings.get().camera.gameFreeView || active || mc.player == null || mc.screen != null
                 || mc.getCameraEntity() != mc.player) return;
         before = mc.options.getCameraType();
         yaw = mc.player.getYRot();
         pitch = mc.player.getXRot();
-        distance = Math.min(Settings.get().profile().distance, 6.0);
+        distance = Math.min(Settings.get().camera.profile().distance, 6.0);
         headYaw = headPitch = 0;
         active = true;
         switchTo(CameraType.THIRD_PERSON_BACK);
@@ -73,13 +73,13 @@ public final class FreeLook {
     }
 
     public static void zoom(double steps) {
-        distance = Settings.get().zoomed(distance, steps);
+        distance = Settings.get().camera.zoomed(distance, steps);
     }
 
     /** Mouse movement: true when free look keeps it for itself. */
     public static boolean capture(Entity entity, double dx, double dy) {
         if (!active || entity != Minecraft.getInstance().player) return false;
-        if (ClientEvents.held(ClientEvents.ZOOM)) {
+        if (ModKeys.held(ModKeys.ZOOM)) {
             turnHead((Player) entity, (float) dx * 0.15f, (float) dy * 0.15f);
             return true;
         }

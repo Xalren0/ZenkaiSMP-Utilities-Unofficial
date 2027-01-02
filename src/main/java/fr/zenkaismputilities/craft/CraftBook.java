@@ -29,13 +29,13 @@ public final class CraftBook {
     record Part(ItemStack stack, int[] cells) {}
 
     static final class Saved extends SmeltEngine.Entry {
-        final Settings.SavedRecipe source;
+        final CraftSettings.SavedRecipe source;
         final ItemStack[] grid;
         final List<Part> parts = new ArrayList<>();
         /** One craft at a time when an ingredient gives something back (empty bucket...). */
         int returned, batch = 64;
 
-        private Saved(Settings.SavedRecipe source, ItemStack[] grid, ItemStack result) {
+        private Saved(CraftSettings.SavedRecipe source, ItemStack[] grid, ItemStack result) {
             super(result.copyWithCount(1), result);
             this.source = source;
             this.grid = grid;
@@ -55,7 +55,7 @@ public final class CraftBook {
         }
     }
 
-    private static List<Settings.SavedRecipe> from;
+    private static List<CraftSettings.SavedRecipe> from;
     private static int read = -1;
     private static List<Saved> entries = new ArrayList<>();
 
@@ -63,9 +63,9 @@ public final class CraftBook {
         return ItemStack.isSameItemSameTags(a, b);
     }
 
-    private static List<Settings.SavedRecipe> list() {
+    private static List<CraftSettings.SavedRecipe> list() {
         String id = Minecraft.getInstance().getUser().getProfileId().toString();
-        return Settings.get().recipes.computeIfAbsent(id, k -> new ArrayList<>());
+        return Settings.get().craft.recipes.computeIfAbsent(id, k -> new ArrayList<>());
     }
 
     private static String write(ItemStack stack) {
@@ -80,7 +80,7 @@ public final class CraftBook {
         }
     }
 
-    private static Saved open(Settings.SavedRecipe recipe) {
+    private static Saved open(CraftSettings.SavedRecipe recipe) {
         ItemStack[] grid = new ItemStack[CELLS];
         for (int i = 0; i < CELLS; i++) {
             grid[i] = read(recipe.grid.get(i));
@@ -92,10 +92,10 @@ public final class CraftBook {
         return saved == null || saved.parts.isEmpty() ? null : saved;
     }
 
-    /** Nine of the same item, without going through the player's list. */
-    static Saved byHand(ItemStack stack, ItemStack block) {
+    /** Nine or four of the same item, without going through the player's list. */
+    static Saved byHand(ItemStack stack, ItemStack block, int cost) {
         ItemStack[] grid = new ItemStack[CELLS];
-        Arrays.fill(grid, stack);
+        for (int i = 0; i < CELLS; i++) grid[i] = cost == CELLS || i % 3 < 2 && i < 5 ? stack : ItemStack.EMPTY;
         return new Saved(null, grid, block);
     }
 
@@ -115,12 +115,12 @@ public final class CraftBook {
 
     /** Reads the inventory again, and the list if it has changed. */
     static void refresh() {
-        List<Settings.SavedRecipe> list = list();
+        List<CraftSettings.SavedRecipe> list = list();
         if (list != from || list.size() != read) {
             from = list;
             read = list.size();
             List<Saved> fresh = new ArrayList<>();
-            for (Settings.SavedRecipe recipe : list) {
+            for (CraftSettings.SavedRecipe recipe : list) {
                 Saved saved = null;
                 for (Saved known : entries) if (known.source == recipe) saved = known;
                 if (saved == null) saved = open(recipe);
@@ -169,7 +169,8 @@ public final class CraftBook {
 
     /** Largest batch that can be done at once without the server throwing anything on the ground. */
     static int batch(Inventory inventory, Saved saved, int wanted) {
-        int most = Math.min(Math.min(wanted, saved.batch), crafts(inventory, saved)), free = 0, room = 0, stack = saved.result.getMaxStackSize();
+        int most = Math.min(Math.min(wanted, saved.batch), crafts(inventory, saved)), free = 0, room = 0,
+                stack = saved.result.getMaxStackSize();
         boolean reserved = FirstSlot.reserved();
         for (int i = 0; i < STORAGE; i++) {
             ItemStack item = inventory.getItem(i);
@@ -210,7 +211,7 @@ public final class CraftBook {
     static void save(CraftingMenu menu) {
         ItemStack result = menu.getSlot(0).getItem();
         if (result.isEmpty() || full() || known(menu)) return;
-        Settings.SavedRecipe recipe = new Settings.SavedRecipe();
+        CraftSettings.SavedRecipe recipe = new CraftSettings.SavedRecipe();
         recipe.result = write(result);
         for (int i = 1; i <= CELLS; i++) {
             ItemStack stack = menu.getSlot(i).getItem();

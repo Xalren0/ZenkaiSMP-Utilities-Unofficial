@@ -55,7 +55,7 @@ public final class AdScreen extends ZScreen {
 
     /** Value of the button that opens this screen. */
     public static String count() {
-        return L.t("%s hidden").formatted(Settings.get().hiddenAds.size());
+        return L.t("%s hidden").formatted(Settings.get().chat.hiddenAds.size());
     }
 
     private void group(String title, boolean tips) {
@@ -65,7 +65,7 @@ public final class AdScreen extends ZScreen {
     }
 
     private void toggle(AdLogic.Ad ad, int x, int y, int w) {
-        List<String> hidden = Settings.get().hiddenAds;
+        List<String> hidden = Settings.get().chat.hiddenAds;
         boolean shown = !hidden.contains(ad.id());
         addRenderableWidget(new Ui.Toggle(x, y, w, name(ad), shown, () -> {
             if (shown) hidden.add(ad.id());

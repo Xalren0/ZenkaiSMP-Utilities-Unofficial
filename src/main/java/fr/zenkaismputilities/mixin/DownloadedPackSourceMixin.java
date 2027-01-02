@@ -27,7 +27,8 @@ public abstract class DownloadedPackSourceMixin implements ServerPack.Holder {
     public boolean zenkaismp$attach(File file) {
         // Same pack as the one of setServerPack, without the reload.
         Pack.ResourcesSupplier supplier = new FilePackResources.FileResourcesSupplier(file, false);
-        Pack.Info info = Pack.readPackInfo("server", supplier, SharedConstants.getCurrentVersion().getPackVersion(PackType.CLIENT_RESOURCES));
+        Pack.Info info = Pack.readPackInfo("server", supplier,
+                SharedConstants.getCurrentVersion().getPackVersion(PackType.CLIENT_RESOURCES));
         if (info == null) return false;
         serverPack = Pack.create("server", Component.translatable("resourcePack.server.name"), true, supplier, info,
                 Pack.Position.TOP, true, PackSource.SERVER);

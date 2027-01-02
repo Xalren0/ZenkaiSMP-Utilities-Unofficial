@@ -5,6 +5,7 @@ import fr.zenkaismputilities.core.Reflect;
 import fr.zenkaismputilities.core.Settings;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
+import java.util.Locale;
 import net.minecraft.Util;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
@@ -62,7 +63,7 @@ public final class Follow {
     }
 
     private static int mode() {
-        return ready ? Settings.get().followMode : GAME;
+        return ready ? Settings.get().combat.followMode : GAME;
     }
 
     /** Entry and exit of ZenkaiExtra reading a click. */
@@ -87,7 +88,7 @@ public final class Follow {
 
     /** Key written in the prompt, or null for ZenkaiExtra's own. */
     public static String key() {
-        return mode() == KEY ? instant.getTranslatedKeyMessage().getString().toUpperCase(java.util.Locale.ROOT) : null;
+        return mode() == KEY ? instant.getTranslatedKeyMessage().getString().toUpperCase(Locale.ROOT) : null;
     }
 
     public static void tick(Minecraft mc) {
@@ -102,7 +103,8 @@ public final class Follow {
             Object stats = Reflect.stats(player);
             Object own = stats == null ? null : techniques.invoke(stats);
             if (volley.getLong(null) >= mc.level.getGameTime() || (boolean) clash.invoke(null) || (boolean) strike.invoke(null)
-                    || (boolean) firing.invoke(null, player) || own != null && ((boolean) charging.invoke(own) || (boolean) active.invoke(own)))
+                    || (boolean) firing.invoke(null, player)
+                    || own != null && ((boolean) charging.invoke(own) || (boolean) active.invoke(own)))
                 spamUntil = Util.getMillis() + AFTER;
         } catch (ReflectiveOperationException e) {
             fail(e);

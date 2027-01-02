@@ -4,6 +4,7 @@ import fr.zenkaismputilities.core.L;
 import fr.zenkaismputilities.core.Settings;
 import fr.zenkaismputilities.menu.MenuMap;
 import fr.zenkaismputilities.wheel.WheelLook;
+import fr.zenkaismputilities.wheel.WheelSettings;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
@@ -49,6 +50,14 @@ public final class CustomScreen extends ZScreen {
         tab = page;
     }
 
+    public static String clearName() {
+        return L.t("See-through menus");
+    }
+
+    public static String clearTip() {
+        return L.t("How much of the game you see behind the menus of the mod. 0%: as before. 100%: no veil at all, and light panels.");
+    }
+
     public static String[] pages() {
         return new String[]{L.t("Themes"), L.t("Sounds"), L.t("Icons")};
     }
@@ -56,7 +65,7 @@ public final class CustomScreen extends ZScreen {
     @Override
     protected void init() {
         w = Math.min(430, width - 12);
-        h = Math.min(252, height - 8);
+        h = Math.min(272, height - 8);
         left = (width - w) / 2;
         top = (height - h) / 2;
         bodyY = top + 50;
@@ -79,6 +88,11 @@ public final class CustomScreen extends ZScreen {
                 : tab == THEMES ? L.t("Original theme") : tab == SOUNDS ? L.t("Original sounds")
                 : L.t("Original menu"), "", this::reset));
         if (tab == THEMES) {
+            LookSettings look = Settings.get().look;
+            addRenderableWidget(new Ui.Slider(left + 10, bodyY - 2, w - 20, clearName(), look.menuClear, 0, 1, v -> look.menuClear = v,
+                    Ui::percent).tip(clearTip()));
+            bodyY += 20;
+            bodyH -= 20;
             portrait = Math.min(Math.min(92, w / 4), bodyH * 140 / 232);
             gridX = left + 10 + portrait + 9;
             int room = left + w - 10 - gridX;
@@ -111,7 +125,8 @@ public final class CustomScreen extends ZScreen {
                 y += 20;
             }
             Settings s = Settings.get();
-            addRenderableWidget(new Ui.Slider(left + 10, y + 2, half, L.t("Volume"), s.soundVolume, 0, 1, v -> s.soundVolume = v, Ui::percent)
+            addRenderableWidget(new Ui.Slider(left + 10, y + 2, half, L.t("Volume"), s.look.soundVolume, 0, 1, v -> s.look.soundVolume = v,
+                    Ui::percent)
                     .tip(L.t("Volume of the mod's sounds only. Release to hear it.")));
         } else {
             iconLines();
@@ -128,10 +143,11 @@ public final class CustomScreen extends ZScreen {
         List<Icon> menu = new ArrayList<>();
         for (int ball : MenuMap.order()) menu.add(new Icon(MenuMap.name(ball), () -> MenuMap.icon(ball), id -> MenuMap.icon(ball, id)));
         lines.add(new Icons("Menu", menu));
-        for (int i = 0; i < s.wheels.size(); i++) {
+        for (int i = 0; i < s.wheel.wheels.size(); i++) {
             List<Icon> icons = new ArrayList<>();
-            for (Settings.Shortcut shortcut : s.wheels.get(i)) {
-                if (icons.size() < Settings.MAX_SHORTCUTS) icons.add(new Icon(shortcut.label, () -> shortcut.icon, id -> shortcut.icon = id));
+            for (WheelSettings.Shortcut shortcut : s.wheel.wheels.get(i)) {
+                if (icons.size() < WheelSettings.MAX_SHORTCUTS)
+                    icons.add(new Icon(shortcut.label, () -> shortcut.icon, id -> shortcut.icon = id));
             }
             if (!icons.isEmpty()) lines.add(new Icons(L.t("Wheel %s").formatted(i + 1), icons));
         }
@@ -141,14 +157,16 @@ public final class CustomScreen extends ZScreen {
     private void reset() {
         Settings s = Settings.get();
         if (confirming) {
-            if (tab == THEMES) s.theme = "";
-            else if (tab == SOUNDS) {
-                s.sounds.clear();
-                s.soundVolume = new Settings().soundVolume;
+            if (tab == THEMES) {
+                s.look.theme = "";
+                s.look.menuClear = new LookSettings().menuClear;
+            } else if (tab == SOUNDS) {
+                s.look.sounds.clear();
+                s.look.soundVolume = new Settings().look.soundVolume;
             } else {
-                s.tabIcons.clear();
-                s.ballOrder.clear();
-                s.toolOrder.clear();
+                s.look.tabIcons.clear();
+                s.menu.ballOrder.clear();
+                s.menu.toolOrder.clear();
             }
             Theme.refresh();
         }
@@ -189,7 +207,7 @@ public final class CustomScreen extends ZScreen {
             // Locked: its condition is already shown on hover.
             if (!Trophies.owned(id)) return true;
             Sfx.click();
-            Settings.get().theme = id;
+            Settings.get().look.theme = id;
             Theme.refresh();
             if (id.equals(Theme.CUSTOM)) open(new ColorScreen(this));
         } else if (tab == SOUNDS) {

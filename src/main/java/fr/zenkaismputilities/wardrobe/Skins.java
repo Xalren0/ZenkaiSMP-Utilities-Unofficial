@@ -11,6 +11,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.player.PlayerModelPart;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.registries.ForgeRegistries;
@@ -73,7 +74,8 @@ public final class Skins {
 
     private static int plain(Minecraft mc) {
         int parts = 0;
-        for (var part : net.minecraft.world.entity.player.PlayerModelPart.values()) if (mc.options.isModelPartEnabled(part)) parts |= part.getMask();
+        for (var part : PlayerModelPart.values()) if (mc.options.isModelPartEnabled(part))
+            parts |= part.getMask();
         return parts;
     }
 
@@ -85,7 +87,7 @@ public final class Skins {
         // Chosen pieces also say Champa: their message goes first.
         boolean personal = Looks.personal();
         if (Looks.code() > 0 && (Looks.tellsBody() || armored(me))) outfit = Looks.code();
-        boolean noMask = Settings.get().doomNoMask;
+        boolean noMask = Settings.get().wardrobe.doomNoMask;
         if (outfit == 0 && !noMask && !personal) return plain;
         int parts = plain | SPEAKS | 1;
         if (noMask) parts &= ~1;
@@ -94,12 +96,12 @@ public final class Skins {
     }
 
     private static int chosen(Player me) {
-        return armored(me) && Settings.get().champaSkin ? CHAMPA : 0;
+        return armored(me) && Settings.get().wardrobe.champaSkin ? CHAMPA : 0;
     }
 
     /** A whole outfit is set: it goes before the chosen pieces. */
     static boolean whole() {
-        return Settings.get().champaSkin;
+        return Settings.get().wardrobe.champaSkin;
     }
 
     /** Without a chestplate or leggings, the bits of the outfit are the player's real skin settings. */
@@ -189,7 +191,7 @@ public final class Skins {
     public static ResourceLocation texture(String item, EquipmentSlot slot, ItemStack stack) {
         String skin = stack != null && stack.hasTag() ? stack.getTag().getString(TAG) : "";
         if (skin.isEmpty()) {
-            if (!"beerus".equals(item) || !Settings.get().armorsHd) return null;
+            if (!"beerus".equals(item) || !Settings.get().wardrobe.armorsHd) return null;
             skin = "beerus";
         }
         return ours(skin, slot);
@@ -203,7 +205,7 @@ public final class Skins {
 
     /** HD version of the texture chosen by DragonMineZ (damaged or not), or null. */
     public static ResourceLocation sharper(ResourceLocation chosen, EquipmentSlot slot) {
-        if (chosen == null || !Settings.get().armorsHd) return null;
+        if (chosen == null || !Settings.get().wardrobe.armorsHd) return null;
         String path = chosen.getPath();
         int from = path.lastIndexOf('/') + 1, to = path.lastIndexOf("_layer");
         if (to <= from) return null;
@@ -213,7 +215,7 @@ public final class Skins {
 
     /** HD version of the texture of a /skins outfit (kimonos, samurai, candles), or null. */
     public static String sharperSkin(String chosen) {
-        if (chosen == null || !Settings.get().armorsHd) return null;
+        if (chosen == null || !Settings.get().wardrobe.armorsHd) return null;
         String ours = WORN.computeIfAbsent(chosen, path -> {
             String file = path.substring(path.lastIndexOf('/') + 1);
             int to = file.lastIndexOf("_layer_");
@@ -223,12 +225,13 @@ public final class Skins {
     }
 
     private static ResourceLocation ours(String skin, EquipmentSlot slot) {
-        return TEXTURES.computeIfAbsent(skin + (slot == EquipmentSlot.LEGS ? "_layer2" : "_layer1"), name -> id("textures/armor/" + name + ".png"));
+        return TEXTURES.computeIfAbsent(skin + (slot == EquipmentSlot.LEGS ? "_layer2" : "_layer1"),
+                name -> id("textures/armor/" + name + ".png"));
     }
 
     /** This player hides their Doom mask. */
     static boolean noMask(Player player) {
-        if (player == Minecraft.getInstance().player) return Settings.get().doomNoMask;
+        if (player == Minecraft.getInstance().player) return Settings.get().wardrobe.doomNoMask;
         return (heard(player) & (SPEAKS | 1)) == SPEAKS;
     }
 }

@@ -8,7 +8,10 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** Shaking requested by the server (mental training, bosses, finishers): this method does nothing else, the framing comes from elsewhere. */
+/**
+ * Shaking requested by the server (mental training, bosses, finishers): this method does nothing else, the framing comes from
+ * elsewhere.
+ */
 @Pseudo
 @Mixin(targets = "com.nonopichy.yggdrasilremake.client.zenkai.palco.ClientCinema", remap = false)
 public abstract class SceneShakeMixin {

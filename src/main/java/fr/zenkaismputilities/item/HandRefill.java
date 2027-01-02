@@ -33,14 +33,14 @@ public final class HandRefill {
         now++;
         LocalPlayer player = mc.player;
         // A new player: another lobby or a respawn, the inventory is no longer the same.
-        boolean ready = player != null && player == owner && Settings.get().handRefill;
+        boolean ready = player != null && player == owner && Settings.get().item.handRefill;
         owner = player;
         // Open screen or items moved by our automatic actions: what changes in hand does not come from the player.
         boolean busy = !ready || !Popup.room(mc) || SellEngine.running() || SmeltEngine.running() || BlockEngine.running()
                 || KeyForge.running() || VaultRun.running()
                 || player.isSpectator() || player.isDeadOrDying();
         for (Hand hand : HANDS) {
-            hand.total = ready && Settings.get().handTotal ? hand.sum(player) : 0;
+            hand.total = ready && Settings.get().item.handTotal ? hand.sum(player) : 0;
             if (busy) hand.forget();
             else hand.tick(mc, player);
         }
@@ -63,7 +63,8 @@ public final class HandRefill {
     public static String label(ItemStack stack) {
         LocalPlayer player = Minecraft.getInstance().player;
         if (player == null || player != owner) return null;
-        return stack == player.getMainHandItem() ? MAIN.label(player, stack) : stack == player.getOffhandItem() ? OFF.label(player, stack) : null;
+        return stack == player.getMainHandItem() ? MAIN.label(player, stack) : stack == player.getOffhandItem()
+                ? OFF.label(player, stack) : null;
     }
 
     /** Fills COUNTS. Name and data count: two server items sharing the same type stay separate. */
@@ -118,7 +119,8 @@ public final class HandRefill {
             if (kept.isEmpty()) return;
             // A broken tool is not replaced, and an item moved to the other hand is not finished.
             InteractionHand other = side == InteractionHand.OFF_HAND ? InteractionHand.MAIN_HAND : InteractionHand.OFF_HAND;
-            if (now - usedAt > RefillLogic.USED || kept.isDamageableItem() || ItemStack.isSameItemSameTags(kept, player.getItemInHand(other))) {
+            if (now - usedAt > RefillLogic.USED || kept.isDamageableItem()
+                    || ItemStack.isSameItemSameTags(kept, player.getItemInHand(other))) {
                 forget();
                 return;
             }
@@ -132,8 +134,9 @@ public final class HandRefill {
             }
             filledAt = now;
             // In this menu, the hotbar is stored from 36 on; the other slots keep their number.
-            mc.gameMode.handleInventoryMouseClick(player.inventoryMenu.containerId, from < 9 ? 36 + from : from, slot, ClickType.SWAP, player);
-            if (Settings.get().handTotal) total = sum(player);
+            mc.gameMode.handleInventoryMouseClick(player.inventoryMenu.containerId,
+                    from < 9 ? 36 + from : from, slot, ClickType.SWAP, player);
+            if (Settings.get().item.handTotal) total = sum(player);
         }
 
         private void forget() {

@@ -8,6 +8,7 @@ import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexBuffer;
 import com.mojang.blaze3d.vertex.VertexFormat;
+import java.util.Arrays;
 import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.GameRenderer;
@@ -73,7 +74,7 @@ public final class GlowHoles {
     public static void add(Matrix4f m, BakedQuad quad) {
         int[] v = quad.getVertices();
         if (v.length < 32 || used >= MAX) return;
-        if (used + SIZE * 4 > spots.length) spots = java.util.Arrays.copyOf(spots, spots.length * 2);
+        if (used + SIZE * 4 > spots.length) spots = Arrays.copyOf(spots, spots.length * 2);
         for (int o = 0; o < 32; o += 8) {
             float x = Float.intBitsToFloat(v[o]), y = Float.intBitsToFloat(v[o + 1]), z = Float.intBitsToFloat(v[o + 2]);
             spots[used++] = m.m00() * x + m.m10() * y + m.m20() * z + m.m30();
@@ -93,7 +94,8 @@ public final class GlowHoles {
             buffer = new VertexBuffer(VertexBuffer.Usage.DYNAMIC);
         }
         builder.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
-        for (int i = 0; i < used; i += SIZE) builder.vertex(spots[i], spots[i + 1], spots[i + 2]).uv(spots[i + 3], spots[i + 4]).endVertex();
+        for (int i = 0; i < used; i += SIZE) builder.vertex(spots[i], spots[i + 1], spots[i + 2]).uv(spots[i + 3],
+                spots[i + 4]).endVertex();
         buffer.bind();
         buffer.upload(builder.end());
 

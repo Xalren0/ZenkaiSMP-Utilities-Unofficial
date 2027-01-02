@@ -1,6 +1,6 @@
 package fr.zenkaismputilities.compat.wardrobe;
 
-import fr.zenkaismputilities.wardrobe.Wardrobe;
+import fr.zenkaismputilities.wardrobe.WardrobeList;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Pseudo;
 import org.spongepowered.asm.mixin.injection.At;
@@ -14,6 +14,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class SkinsAnswerMixin {
     @Inject(method = "openSkins", at = @At("HEAD"), cancellable = true, require = 0, remap = false)
     private static void zenkaismp$read(@Coerce Object message, CallbackInfo ci) {
-        if (Wardrobe.received(message)) ci.cancel();
+        if (WardrobeList.received(message)) ci.cancel();
     }
 }

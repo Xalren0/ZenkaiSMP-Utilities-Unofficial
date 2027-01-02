@@ -1,6 +1,6 @@
 package fr.zenkaismputilities.menu;
 
-import fr.zenkaismputilities.ClientEvents;
+import fr.zenkaismputilities.ModKeys;
 import fr.zenkaismputilities.chat.Emotes;
 import fr.zenkaismputilities.combat.FightAlert;
 import fr.zenkaismputilities.combat.FightLogic;
@@ -8,7 +8,8 @@ import fr.zenkaismputilities.core.L;
 import fr.zenkaismputilities.core.Settings;
 import fr.zenkaismputilities.hud.HudAlpha;
 import fr.zenkaismputilities.hud.MasteryBar;
-import fr.zenkaismputilities.spell.SpellWheel;
+import fr.zenkaismputilities.spell.Spell;
+import fr.zenkaismputilities.spell.SpellView;
 import fr.zenkaismputilities.ui.Theme;
 import fr.zenkaismputilities.ui.Ui;
 import java.util.ArrayList;
@@ -22,7 +23,7 @@ public final class SetupArt {
 
     /** He walks, then takes a hit: without the option, the picture jumps at each step and tilts on the hit. */
     static void steady(GuiGraphics g, int x, int y, double t, double since) {
-        boolean on = Settings.get().steadyCamera;
+        boolean on = Settings.get().camera.steadyCamera;
         double cycle = since % 4.0;
         boolean hit = cycle > 3.0 && cycle < 3.4;
         int jumpX = on ? 0 : hit ? (int) (Math.sin(since * 60) * 6) : (int) Math.round(Math.sin(since * 5) * 3);
@@ -34,9 +35,22 @@ public final class SetupArt {
         if (hit) g.renderOutline(left, top, 176, 92, 0xFFE03020);
     }
 
+    /** The same view twice: near and light on one side, far and detailed on the other. */
+    static void quality(GuiGraphics g, int x, int y, double t, double since) {
+        scene(g, x + 8, y + 10, 134, 84, 0);
+        g.fill(x + 8, y + 10, x + 142, y + 52, 0xB0B8C4D0);
+        fighter(g, x + 75, y + 90, 4, BACK);
+        scene(g, x + 154, y + 10, 134, 84, 0);
+        int glow = (int) (70 + 30 * Math.sin(t * 2)) << 24 | 0xFFC060;
+        g.fillGradient(x + 154, y + 10, x + 288, y + 94, glow, 0);
+        fighter(g, x + 221, y + 90, 4, BACK);
+        Ui.center(g, L.t("Fluid"), x + 75, y + 98, Ui.VALUE);
+        Ui.center(g, L.t("Pretty"), x + 221, y + 98, Ui.VALUE);
+    }
+
     /** The held stack runs out; with the option, the total is shown and the spare stack comes to hand. */
     static void refill(GuiGraphics g, int x, int y, double t, double since) {
-        boolean on = Settings.get().handRefill;
+        boolean on = Settings.get().item.handRefill;
         double cycle = since % 5.0;
         int left = Math.max(0, 3 - (int) cycle), hx = x + 138, hy = y + 74, bx = x + 198, by = y + 20;
         double move = on ? ease(Math.max(0, Math.min(1, (cycle - 3) / 0.4))) : 0;
@@ -48,7 +62,7 @@ public final class SetupArt {
 
     /** A screen: the game in a window, or borderless and the other window comes in front with Alt+Tab. */
     static void borderless(GuiGraphics g, int x, int y, double t, double since) {
-        boolean on = Settings.get().borderless;
+        boolean on = Settings.get().general.borderless;
         int sx = x + 78, sy = y + 6, w = 140, h = 84;
         g.fill(sx - 4, sy - 4, sx + w + 4, sy + h + 4, 0xFF3A3632);
         g.fill(sx + w / 2 - 8, sy + h + 4, sx + w / 2 + 8, sy + h + 10, 0xFF3A3632);
@@ -78,7 +92,7 @@ public final class SetupArt {
 
     /** Three chat lines; the swear word is shown with symbols. */
     static void chat(GuiGraphics g, int x, int y, double t, double since) {
-        boolean on = Settings.get().chatFilter;
+        boolean on = Settings.get().chat.chatFilter;
         g.fill(x + 40, y + 14, x + 256, y + 96, 0xA0000000);
         String[] names = {"Goku", "Vegeta", "Goku"};
         int[] colors = {0xFFFFA030, 0xFF60A0FF, 0xFFFFA030};
@@ -104,7 +118,7 @@ public final class SetupArt {
         disc(g, x + 148, y + 86, 17, left == 0 ? Ui.ORANGE : 0xFF3A3632);
         disc(g, x + 148, y + 86, 14, 0xFF161412);
         Ui.center(g, "0:0" + left, x + 148, y + 82, left == 0 ? Ui.VALUE : Ui.TEXT);
-        if (!Settings.get().fightAlert || cycle < 3) return;
+        if (!Settings.get().combat.fightAlert || cycle < 3) return;
         double k = ease(Math.min(1, (cycle - 3) / 0.3));
         FightAlert.banner(g, FightLogic.MONEY, x + 148, y + (int) (-64 + 68 * k), 1f, t);
     }
@@ -114,7 +128,7 @@ public final class SetupArt {
         scene(g, x + 58, y + 8, 180, 94, (int) (Math.sin(t) * 16));
         fighter(g, x + 128, y + 98, 4, BACK);
         int bx = x + 200, by = y + 26;
-        if (!Settings.get().hideMissionsBook) {
+        if (!Settings.get().hud.hideMissionsBook) {
             g.fill(bx, by, bx + 30, by + 60, 0xB0202430);
             g.fill(bx + 5, by + 5, bx + 25, by + 25, 0xFF000000);
             g.fill(bx + 6, by + 6, bx + 24, by + 24, 0xFFA8440C);
@@ -143,25 +157,25 @@ public final class SetupArt {
         g.pose().popPose();
         g.disableScissor();
         crosshair(g, x + 184, y + 55);
-        keycap(g, key(ClientEvents.LOOK), x + 42, y + 55, held);
+        keycap(g, key(ModKeys.LOOK), x + 42, y + 55, held);
     }
 
-    private static List<SpellWheel.Spell> samples;
+    private static List<Spell> samples;
 
     /** The real wheel, with sample techniques: the dot goes to a slice, which lights up. */
     static void spells(GuiGraphics g, int x, int y, double t, double since) {
         double cycle = since % 1.6;
         scene(g, x + 84, y + 6, 200, 98, 0);
         wheel(g, x + 184, y + 55, since);
-        keycap(g, key(ClientEvents.SPELLS), x + 42, y + 55, cycle > 0.2 && cycle < 1.2);
+        keycap(g, key(ModKeys.SPELLS), x + 42, y + 55, cycle > 0.2 && cycle < 1.2);
     }
 
     public static void wheel(GuiGraphics g, int cx, int cy, double since) {
         if (samples == null) {
             String[] names = {"Kamehameha", "Kienzan", "Big Bang", "Masenko", "Makankosappo", "Genkidama"};
             int[] colors = {0x4FB8FF, 0xFFE14A, 0x9FE8FF, 0xFFC23C, 0xC06BFF, 0x6FF0FF};
-            List<SpellWheel.Spell> list = new ArrayList<>();
-            for (int i = 0; i < names.length; i++) list.add(new SpellWheel.Spell(i, "", names[i], colors[i]));
+            List<Spell> list = new ArrayList<>();
+            for (int i = 0; i < names.length; i++) list.add(new Spell(i, "", names[i], colors[i]));
             samples = list;
         }
         double cycle = since % 1.6, k = Math.max(0, Math.min(1, (cycle - 0.5) / 0.15));
@@ -171,7 +185,7 @@ public final class SetupArt {
         g.pose().pushPose();
         g.pose().translate(cx, cy, 0);
         g.pose().scale(0.56f, 0.56f, 1f);
-        if (cycle < 1.2) SpellWheel.draw(g, samples, k > 0.4 ? wanted : -1, 1, Math.cos(angle) * k, Math.sin(angle) * k, gone, 0);
+        if (cycle < 1.2) SpellView.draw(g, samples, k > 0.4 ? wanted : -1, 1, Math.cos(angle) * k, Math.sin(angle) * k, gone, 0);
         g.pose().popPose();
     }
 
@@ -193,7 +207,8 @@ public final class SetupArt {
         double cycle = since % 7.5;
         int now = (int) (cycle / 2);
         g.fill(x + 12, y + 6, x + 152, y + 104, 0xFF0A0814);
-        for (int i = 0; i < 26; i++) g.fill(x + 14 + i * 53 % 135, y + 8 + i * 37 % 93, x + 15 + i * 53 % 135, y + 9 + i * 37 % 93, 0xFFB8B8D0);
+        for (int i = 0; i < 26; i++) g.fill(x + 14 + i * 53 % 135, y + 8 + i * 37 % 93, x + 15 + i * 53 % 135, y + 9 + i * 37 % 93,
+                0xFFB8B8D0);
         double part = cycle % 2;
         int cx = x + 92, cy = y + 52;
         if (now < 3 && part < 1.1) {
@@ -212,7 +227,7 @@ public final class SetupArt {
                 disc(g, cx, cy, (int) (10 + 18 * k), alpha | 0xFFF0B0);
             }
         }
-        boolean on = Settings.get().planetTracker;
+        boolean on = Settings.get().world.planetTracker;
         int done = on ? Math.min(3, cycle % 2 > 1.4 ? now + 1 : now) : 0;
         for (int i = 0; i < 3; i++) {
             int by = y + 14 + i * 28;
@@ -230,7 +245,7 @@ public final class SetupArt {
     static void mastery(GuiGraphics g, int x, int y, double t, double since) {
         double part = since % 6.0 / 6;
         int bx = x + 57, by = y + 62;
-        if (Settings.get().masteryBar) MasteryBar.bars(g, bx, by, List.of(new MasteryBar.Form("Super Saiyan", 62 + part * 30, 100)));
+        if (Settings.get().hud.masteryBar) MasteryBar.bars(g, bx, by, List.of(new MasteryBar.Form("Super Saiyan", 62 + part * 30, 100)));
         else {
             g.fill(bx, by, bx + 182, by + 5, 0xFF12110F);
             g.fill(bx + 1, by + 1, bx + 1 + (int) (180 * part), by + 4, 0xFF80FF20);
@@ -246,7 +261,7 @@ public final class SetupArt {
     static void blocks(GuiGraphics g, int x, int y, double t, double since) {
         double cycle = since % 5.0;
         int full = (int) Math.min(18, cycle * 9);
-        boolean packed = Settings.get().autoBlocks && cycle > 2.6;
+        boolean packed = Settings.get().craft.autoBlocks && cycle > 2.6;
         for (int i = 0; i < 18; i++) {
             int sx = x + 58 + i % 6 * 30, sy = y + 12 + i / 6 * 30;
             boolean kept = i < 3;
@@ -262,18 +277,19 @@ public final class SetupArt {
     /** The Quest Tree: quests are ticked one after another, or only one without the option. */
     static void saga(GuiGraphics g, int x, int y, double t, double since) {
         double cycle = since % 7.0;
-        int done = Settings.get().sagaChain ? (int) Math.min(5, cycle) : cycle < 1 ? 0 : 1;
+        int done = Settings.get().world.sagaChain ? (int) Math.min(5, cycle) : cycle < 1 ? 0 : 1;
         for (int i = 0; i < 5; i++) {
             int bx = x + 26 + i * 55, by = y + 38;
             if (i < 4) g.fill(bx + 24, by + 11, bx + 55, by + 13, i < done ? Ui.ORANGE : Ui.LINE);
-            boolean now = i == done && (Settings.get().sagaChain || i == 0);
+            boolean now = i == done && (Settings.get().world.sagaChain || i == 0);
             g.fill(bx, by, bx + 24, by + 24, i <= done && (i < done || now) ? Ui.ORANGE : Ui.LINE);
             g.fill(bx + 1, by + 1, bx + 23, by + 23, now ? Ui.ORANGE_DARK : 0xFF1C1914);
             if (i < done) line(g, bx + 6, by + 12, bx + 10, by + 16, 2, 0xFFB0D78C);
             if (i < done) line(g, bx + 10, by + 16, bx + 18, by + 7, 2, 0xFFB0D78C);
             if (i >= done) Ui.center(g, now ? "" + (i + 1) : "?", bx + 12, by + 8, now ? Ui.TEXT : Ui.MUTED);
         }
-        if (!Settings.get().sagaChain && done == 1) Ui.center(g, "Claim rewards > Next chapter > Start quest", x + 148, y + 82, Ui.MUTED);
+        if (!Settings.get().world.sagaChain && done == 1) Ui.center(g, "Claim rewards > Next chapter > Start quest", x + 148,
+                y + 82, Ui.MUTED);
     }
 
     /** A fight, with the banner at the chosen size and opacity. */
@@ -283,9 +299,9 @@ public final class SetupArt {
         int hit = (int) (Math.abs(Math.sin(t * 6)) * 8);
         fighter(g, x + 118 + hit, y + 98, 4, BACK);
         fighter(g, x + 184 + hit, y + 98, 4, FRONT);
-        if (s.announceAlpha < 0.02) return;
-        HudAlpha.begin(g, s.announceAlpha);
-        FightAlert.banner(g, FightLogic.MONEY, x + 148, y + 8, (float) s.announceScale, t);
+        if (s.hud.announceAlpha < 0.02) return;
+        HudAlpha.begin(g, s.hud.announceAlpha);
+        FightAlert.banner(g, FightLogic.MONEY, x + 148, y + 8, (float) s.hud.announceScale, t);
         HudAlpha.end(g);
     }
 
@@ -293,7 +309,7 @@ public final class SetupArt {
     static void ads(GuiGraphics g, int x, int y, double t, double since) {
         g.fill(x + 20, y + 8, x + 276, y + 102, 0xA0000000);
         String[] lines = {"Goku: Kamehameha!!!", "[ZenkaiSMP] CLANS", "[ZenkaiSMP] GEM SHOP", "Vegeta: GG"};
-        boolean clean = !Settings.get().hiddenAds.isEmpty();
+        boolean clean = !Settings.get().chat.hiddenAds.isEmpty();
         int row = 0;
         for (int i = 0; i < lines.length; i++) {
             boolean ad = i == 1 || i == 2;
@@ -304,7 +320,7 @@ public final class SetupArt {
 
     /** The chat and its tabs: the second one only keeps the clan and private messages. */
     static void tabs(GuiGraphics g, int x, int y, double t, double since) {
-        boolean on = Settings.get().chatTabs, second = on && since % 4.0 > 2.0;
+        boolean on = Settings.get().chat.chatTabs, second = on && since % 4.0 > 2.0;
         g.fill(x + 20, y + 24, x + 276, y + 102, 0xA0000000);
         String[] lines = {"Goku: Kamehameha!!!", "[CC] Gohan: hi clan!", "[ZenkaiSMP] KITS", "Trunks > You: 1v1?"};
         int row = 0;
@@ -332,7 +348,7 @@ public final class SetupArt {
         String word = "GG ";
         Ui.draw(g, word, x + 28, y + 79, Ui.TEXT);
         int end = x + 30 + Ui.width(word);
-        if (!Settings.get().emoteBar || list.isEmpty()) {
+        if (!Settings.get().chat.emoteBar || list.isEmpty()) {
             Ui.draw(g, ":wilted_flower:".substring(0, (int) Math.min(15, since % 4.0 * 6)), end, y + 79, Ui.VALUE);
             return;
         }

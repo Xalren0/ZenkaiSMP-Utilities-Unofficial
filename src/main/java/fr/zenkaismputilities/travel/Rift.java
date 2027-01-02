@@ -36,28 +36,28 @@ public final class Rift {
     @SubscribeEvent(priority = EventPriority.HIGHEST, receiveCanceled = true)
     public static void onChat(ClientChatReceivedEvent event) {
         Settings s = Settings.get();
-        String open = s.riftPopup ? RiftLogic.opened(event.getMessage().getString()) : null;
+        String open = s.travel.riftPopup ? RiftLogic.opened(event.getMessage().getString()) : null;
         if (open != null) RiftCall.opened(open);
         RiftLogic.Travel travel = RiftLogic.travel(event.getMessage().getString());
         if (travel != null) {
             LOGIC.answer(travel, now());
             MoneyTrip.answer(travel);
         }
-        if (!s.riftReturn || !RiftLogic.isCleared(event.getMessage().getString())) return;
-        if (s.riftAutoExit) LOGIC.cleared(now(), s.riftExitDelayMs);
+        if (!s.travel.riftReturn || !RiftLogic.isCleared(event.getMessage().getString())) return;
+        if (s.travel.riftAutoExit) LOGIC.cleared(now(), s.travel.riftExitDelayMs);
         else LOGIC.cleared(now());
     }
 
     /** Command sent by the player or by us. */
     public static void sent(String command) {
-        if (ours || !Settings.get().riftReturn) return;
+        if (ours || !Settings.get().travel.riftReturn) return;
         if (command.equals("exit")) LOGIC.left(now());
         else if (RiftLogic.travels(command)) LOGIC.elsewhere(now());
     }
 
     /** Only /warp commands answer "Teleporting to...": another command chosen by the player is only sent once. */
     private static boolean answers() {
-        String command = Settings.get().riftCommand.trim();
+        String command = Settings.get().travel.riftCommand.trim();
         return command.startsWith("/warp ") || command.startsWith("warp ");
     }
 
@@ -93,9 +93,9 @@ public final class Rift {
 
         boolean dead = mc.player.isDeadOrDying();
         // At zero at the very moment of the victory: the return waits for the player to be up, it is no longer forgotten.
-        if (dead && !LOGIC.fresh(now) || !s.riftReturn) LOGIC.cancel();
+        if (dead && !LOGIC.fresh(now) || !s.travel.riftReturn) LOGIC.cancel();
         if (moved) {
-            if (!LOGIC.waiting(now)) LOGIC.teleport(now, s.riftDelay());
+            if (!LOGIC.waiting(now)) LOGIC.teleport(now, s.travel.riftDelay());
             else if (far(spawnLevel, spawn, mc.level, here)) {
                 if (answers() && LOGIC.unanswered()) {
                     // /exit took longer than our request, made from the time rift: it is requested again from here.
@@ -119,7 +119,7 @@ public final class Rift {
     }
 
     static void warp(Minecraft mc) {
-        String command = Settings.get().riftCommand.trim();
+        String command = Settings.get().travel.riftCommand.trim();
         if (command.startsWith("/")) command = command.substring(1);
         ours = true;
         try {
@@ -130,7 +130,7 @@ public final class Rift {
     }
 
     private static void cover(GuiGraphics g) {
-        if (!Settings.get().riftBlack) return;
+        if (!Settings.get().travel.riftBlack) return;
         long now = now();
         double alpha = LOGIC.alpha(now);
         if (alpha > 0) FakeLoading.draw(g, LOGIC.progress(now), alpha);
@@ -144,7 +144,8 @@ public final class Rift {
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void onScreen(ScreenEvent.Render.Post event) {
         // Escape, death and disconnection messages stay usable.
-        if (event.getScreen() instanceof PauseScreen || event.getScreen() instanceof DeathScreen || event.getScreen() instanceof DisconnectedScreen)
+        if (event.getScreen() instanceof PauseScreen || event.getScreen() instanceof DeathScreen
+                || event.getScreen() instanceof DisconnectedScreen)
             return;
         cover(event.getGuiGraphics());
     }

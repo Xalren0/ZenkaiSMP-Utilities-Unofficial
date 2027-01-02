@@ -1,6 +1,6 @@
 package fr.zenkaismputilities.core;
 
-import fr.zenkaismputilities.ClientEvents;
+import fr.zenkaismputilities.ModCommands;
 import fr.zenkaismputilities.combat.MentalTimer;
 import fr.zenkaismputilities.travel.MoneyTrip;
 import fr.zenkaismputilities.ui.Ui;
@@ -21,7 +21,7 @@ public final class Quick {
     public static void say(String text, String what) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null) return;
-        String command = "/" + ClientEvents.OFF + " " + what;
+        String command = "/" + ModCommands.OFF + " " + what;
         Component link = Ui.text(L.t("[Turn off]")).withStyle(style -> style.withColor(ChatFormatting.RED)
                 .withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, command))
                 .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, Ui.text(command))));
@@ -31,7 +31,7 @@ public final class Quick {
     /** Link clicked in the chat: the game would send it to the server, which does not know our commands. */
     public static boolean clicked(String command) {
         String[] part = command.split(" ");
-        if (!part[0].equals(ClientEvents.OFF)) return false;
+        if (!part[0].equals(ModCommands.OFF)) return false;
         off(part.length > 1 ? part[1] : null);
         return true;
     }
@@ -40,34 +40,34 @@ public final class Quick {
     public static void off(String what) {
         Settings s = Settings.get();
         List<String> done = new ArrayList<>();
-        if (s.fightTravel && (what == null || what.equals(TRAVEL))) {
-            s.fightTravel = false;
+        if (s.combat.fightTravel && (what == null || what.equals(TRAVEL))) {
+            s.combat.fightTravel = false;
             MoneyTrip.stop();
             done.add(L.t("Automatic teleport"));
         }
-        if (s.dungeonExit && (what == null || what.equals(EXIT))) {
-            s.dungeonExit = false;
+        if (s.travel.dungeonExit && (what == null || what.equals(EXIT))) {
+            s.travel.dungeonExit = false;
             done.add(L.t("Leave finished dungeons"));
         }
-        if (s.dungeonParty && (what == null || what.equals(JOIN))) {
-            s.dungeonParty = false;
+        if (s.travel.dungeonParty && (what == null || what.equals(JOIN))) {
+            s.travel.dungeonParty = false;
             done.add(L.t("Join my party"));
         }
-        if (s.dungeonClan && (what == null || what.equals(JOIN))) {
-            s.dungeonClan = false;
+        if (s.travel.dungeonClan && (what == null || what.equals(JOIN))) {
+            s.travel.dungeonClan = false;
             done.add(L.t("Join my clan"));
         }
-        if (s.partyKeep && (what == null || what.equals(PARTY))) {
-            s.partyKeep = false;
+        if (s.travel.partyKeep && (what == null || what.equals(PARTY))) {
+            s.travel.partyKeep = false;
             done.add(L.t("Keep my party"));
         }
-        if (s.mentalAgain && (what == null || what.equals(MENTAL))) {
-            s.mentalAgain = false;
+        if (s.combat.mentalAgain && (what == null || what.equals(MENTAL))) {
+            s.combat.mentalAgain = false;
             MentalTimer.stop();
             done.add(L.t("Restart mental training"));
         }
-        if (s.updateNotice && UPDATE.equals(what)) {
-            s.updateNotice = false;
+        if (s.general.updateNotice && UPDATE.equals(what)) {
+            s.general.updateNotice = false;
             done.add(L.t("Tell me about new versions"));
         }
         s.save();

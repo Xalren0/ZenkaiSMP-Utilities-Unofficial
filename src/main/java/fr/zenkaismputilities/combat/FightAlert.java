@@ -43,7 +43,7 @@ public final class FightAlert {
     /** Before any filter: the line is read as the server sent it. */
     @SubscribeEvent(priority = EventPriority.HIGHEST, receiveCanceled = true)
     public static void onChat(ClientChatReceivedEvent event) {
-        String started = LOGIC.read(event.getMessage().getString(), System.currentTimeMillis(), Settings.get().fightReady);
+        String started = LOGIC.read(event.getMessage().getString(), System.currentTimeMillis(), Settings.get().combat.fightReady);
         if (started == null) return;
         // Already back in the fight: its banner is useless.
         if (started.equals(QUEUE.peek())) elapsed = 0;
@@ -56,7 +56,7 @@ public final class FightAlert {
     }
 
     private static boolean wanted(Settings s, String key) {
-        return FightLogic.MENTAL.equals(key) ? s.mentalAlert : s.fightAlert;
+        return FightLogic.MENTAL.equals(key) ? s.combat.mentalAlert : s.combat.fightAlert;
     }
 
     /** Already gone: its banner is useless. */
@@ -72,13 +72,13 @@ public final class FightAlert {
         String first = QUEUE.peek();
         QUEUE.removeIf(k -> !wanted(s, k));
         if (first != null && !first.equals(QUEUE.peek())) elapsed = 0;
-        if (s.fightReady.isEmpty()) return;
+        if (s.combat.fightReady.isEmpty()) return;
         long now = System.currentTimeMillis();
-        Long mental = s.fightReady.get(FightLogic.MENTAL);
+        Long mental = s.combat.fightReady.get(FightLogic.MENTAL);
         // The cooldown may end during the training: the banner waits for the exit.
         if (mental != null && mental <= now && now - mental <= FightLogic.LATE_MS && MentalTimer.inside())
-            s.fightReady.put(FightLogic.MENTAL, now + 1000);
-        String key = FightLogic.due(s.fightReady, now);
+            s.combat.fightReady.put(FightLogic.MENTAL, now + 1000);
+        String key = FightLogic.due(s.combat.fightReady, now);
         if (FightLogic.MONEY.equals(key)) MoneyTrip.due();
         if (FightLogic.MENTAL.equals(key)) MentalTimer.due();
         if (key == null || !wanted(s, key)) return;

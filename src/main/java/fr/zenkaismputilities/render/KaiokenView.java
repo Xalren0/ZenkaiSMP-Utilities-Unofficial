@@ -83,7 +83,7 @@ public final class KaiokenView {
      * announces it separately.
      */
     public static boolean calmLoss(Player player) {
-        if (!Settings.get().hideKaiokenTint || broken) return false;
+        if (!Settings.get().effects.hideKaiokenTint || broken) return false;
         try {
             Object stats = Reflect.stats(player);
             return stats != null && Reflect.call(stats, "getCharacter") instanceof Sheet sheet && sheet.zenkaismp$stack()

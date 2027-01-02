@@ -4,8 +4,8 @@ import fr.zenkaismputilities.core.L;
 import fr.zenkaismputilities.core.Settings;
 import fr.zenkaismputilities.market.Market;
 import fr.zenkaismputilities.menu.ConfigScreen;
-import fr.zenkaismputilities.menu.ConfigScreen;
 import fr.zenkaismputilities.ui.Sfx;
+import fr.zenkaismputilities.ui.Theme;
 import fr.zenkaismputilities.ui.Ui;
 import fr.zenkaismputilities.ui.ZScreen;
 import java.util.ArrayList;
@@ -61,14 +61,15 @@ public final class DragonScreen extends ZScreen {
         button(x + w - 8 - 2 * chip, top, 2 * chip, () -> DragonBalls.asking() ? L.t("Asking...") : L.t("Refresh"), DragonBalls::ask);
         button(x + w - 8 - 16, y + 3, 16, () -> L.t("Close"), this::onClose).cross();
         int by = y + h - FOOT + 4;
-        button(x + w - 8 - 110, by, 110, () -> L.t("Tracking: %s").formatted(ConfigScreen.onOff(s.dragonTrack)), () -> {
-            if (s.dragonTrack) DragonBalls.stop();
+        button(x + w - 8 - 110, by, 110, () -> L.t("Tracking: %s").formatted(ConfigScreen.onOff(s.world.dragonTrack)), () -> {
+            if (s.world.dragonTrack) DragonBalls.stop();
             else DragonBalls.start();
-        }).check().lit(() -> s.dragonTrack)
+        }).check().lit(() -> s.world.dragonTrack)
                 .tip(L.t("An arrow at the top of the screen points to the closest one, then to the next once it is taken. The list is asked again every 2 minutes."));
         button(x + w - 8 - 110 - 58, by, 54, () -> L.t("Back"), () -> open(ConfigScreen.back()));
-        button(x + 8, by, 110, () -> L.t("Alert: %s").formatted(ConfigScreen.onOff(s.dragonAlert)), () -> s.dragonAlert = !s.dragonAlert)
-                .check().lit(() -> s.dragonAlert).tip(L.t("A sound and a message when a dragon can be summoned again."));
+        button(x + 8, by, 110, () -> L.t("Alert: %s").formatted(ConfigScreen.onOff(s.world.dragonAlert)),
+                () -> s.world.dragonAlert = !s.world.dragonAlert)
+                .check().lit(() -> s.world.dragonAlert).tip(L.t("A sound and a message when a dragon can be summoned again."));
         button(x + w - 8 - SIDE + 6, y + h - FOOT - 4 - 20, SIDE - 12, this::trip, () -> {
             if (picked == null || DragonBalls.trip(picked) == null) return;
             DragonBalls.go(picked);
@@ -119,7 +120,7 @@ public final class DragonScreen extends ZScreen {
         Sfx.click();
         // A click chooses it; with tracking, the arrow goes to it at once.
         picked = lines.get(i).ball();
-        if (Settings.get().dragonTrack) DragonBalls.follow(picked);
+        if (Settings.get().world.dragonTrack) DragonBalls.follow(picked);
         return true;
     }
 
@@ -131,18 +132,18 @@ public final class DragonScreen extends ZScreen {
 
     @Override
     public void renderBackground(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
-        g.fill(0, 0, width, height, 0x78000000);
+        g.fill(0, 0, width, height, Theme.veil(0x78000000));
         Market.frame(g, x, y, w, h, "Dragon Balls");
         g.fill(x + 8, y + HEAD, x + w - 8, y + HEAD + 1, Market.LINE);
         g.fill(x + 8, y + h - FOOT, x + w - 8, y + h - FOOT + 1, Market.LINE);
-        String text = !DragonBalls.known ? L.t("Asking the server for the list...")
-                : DragonBalls.here ? L.t("In the world right now: %s").formatted(lines.size())
+        String text = !DragonBalls.known() ? L.t("Asking the server for the list...")
+                : DragonBalls.here() ? L.t("In the world right now: %s").formatted(lines.size())
                 : L.t("You are not in the Dragon Ball world: /rtp takes you there");
         int room = w - 44;
         Market.center(g, text, x + 10 + Math.min(room, Ui.width(text)) / 2, y + 8, room,
-                DragonBalls.known && !DragonBalls.here ? Market.GOLD : Market.SOFT);
+                DragonBalls.known() && !DragonBalls.here() ? Market.GOLD : Market.SOFT);
 
-        if (lines.isEmpty()) Market.center(g, DragonBalls.known ? L.t("No Dragon Ball in the world right now")
+        if (lines.isEmpty()) Market.center(g, DragonBalls.known() ? L.t("No Dragon Ball in the world right now")
                 : L.t("The list only exists on ZenkaiSMP"), listX + listW / 2, listY + listH / 2 - 4, listW - 10, Market.DIM);
         int hover = lineAt(mouseX, mouseY);
         g.enableScissor(listX, listY, listX + listW, listY + listH);
@@ -154,14 +155,15 @@ public final class DragonScreen extends ZScreen {
     }
 
     private void line(GuiGraphics g, Line line, int top, boolean hover) {
-        boolean on = line.ball().same(picked), aimed = Settings.get().dragonTrack && line.ball().same(DragonBalls.target());
+        boolean on = line.ball().same(picked), aimed = Settings.get().world.dragonTrack && line.ball().same(DragonBalls.target());
         int wide = listW - 8;
         Market.box(g, listX, top, wide, ROW - 2, on ? Market.PICKED : hover ? Market.HOVER : Market.CARD,
                 on ? Market.GOLD : hover ? Market.DIM : Market.LINE);
         g.renderItem(Ui.icon(line.ball().icon()), listX + 4, top + 3);
         String far = line.far() == Double.POSITIVE_INFINITY ? L.t("Elsewhere") : DragonLogic.metres(line.far());
         int right = Ui.width(far) + 8, room = wide - 28 - right;
-        Market.center(g, line.name(), listX + 26 + Math.min(room, Ui.width(line.name())) / 2, top + 2, room, aimed ? Market.GOLD : Market.TEXT);
+        Market.center(g, line.name(), listX + 26 + Math.min(room, Ui.width(line.name())) / 2, top + 2, room,
+                aimed ? Market.GOLD : Market.TEXT);
         Market.center(g, line.where(), listX + 26 + Math.min(room, Ui.width(line.where())) / 2, top + 12, room, Market.DIM);
         Market.draw(g, far, listX + wide - right + 2, top + 7, aimed ? Market.GOLD : Market.SOFT);
     }
@@ -173,18 +175,19 @@ public final class DragonScreen extends ZScreen {
         g.fill(sx + 1, top, sx + SIDE - 1, top + 2, Market.GOLD);
         Market.center(g, L.t("Next summon"), sx + SIDE / 2, line, bw, Market.TEXT);
         long now = System.currentTimeMillis();
-        Map<String, Long> rests = new TreeMap<>(Settings.get().dragonRest);
+        Map<String, Long> rests = new TreeMap<>(Settings.get().world.dragonRest);
         rests.putIfAbsent("shenron", 0L);
         line += 14;
         for (Map.Entry<String, Long> rest : rests.entrySet()) {
             wait(g, DragonBalls.dragon(rest.getKey()), rest.getValue() - now, bx, line, bw);
             line += 12;
         }
-        if (DragonBalls.known) {
-            wait(g, L.t("Makai wish"), DragonBalls.wish - now, bx, line, bw);
+        if (DragonBalls.known()) {
+            wait(g, L.t("Makai wish"), DragonBalls.wish() - now, bx, line, bw);
             line += 16;
             g.fill(bx, line - 4, bx + bw, line - 3, Market.LINE);
-            if (DragonBalls.next > now) Market.pair(g, L.t("New balls in"), DragonLogic.clock(DragonBalls.next - now), bx, line + 2, bw, Market.SOFT);
+            if (DragonBalls.next() > now) Market.pair(g, L.t("New balls in"), DragonLogic.clock(DragonBalls.next() - now), bx, line + 2, bw,
+                    Market.SOFT);
         }
         line += 20;
         for (String part : new String[]{L.t("The rest of a dragon is read when a summon is announced in the chat.")}) {

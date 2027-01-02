@@ -1,6 +1,7 @@
 package fr.zenkaismputilities.camera;
 
 import fr.zenkaismputilities.core.Settings;
+import fr.zenkaismputilities.hud.Announce;
 import net.minecraft.client.Camera;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
@@ -38,6 +39,8 @@ public final class CameraController {
     /** Share of the distance left free by blocks, for this camera and for free look, and frame duration. */
     private static final CameraRoom ROOM = new CameraRoom(), FREE_ROOM = new CameraRoom();
     private static double step;
+    /** Time after a hit, given or received, during which the camera avoids going back and forth. */
+    private static final long FIGHT_MS = 10_000;
     /** Effects of the game on the field of view (sprint, speed), calmed down; 0 before the first one. */
     private static float effect;
     private static double freeDistance = -1;
@@ -46,28 +49,28 @@ public final class CameraController {
     public static boolean active() {
         Minecraft mc = Minecraft.getInstance();
         Settings s = Settings.get();
-        return s.cameraModule && s.enabled && mc.player != null && mc.getCameraEntity() == mc.player
+        return s.camera.cameraModule && s.camera.enabled && mc.player != null && mc.getCameraEntity() == mc.player
                 && mc.options.getCameraType() == CameraType.THIRD_PERSON_BACK
                 && !mc.player.isSleeping();
     }
 
     /** Shake-free camera requested, with or without the mod camera. */
     public static boolean steady() {
-        return Settings.get().steadyCamera;
+        return Settings.get().camera.steadyCamera;
     }
 
     /** No shaking at all: hits, attacks, explosions. Walking keeps its bobbing, unless steady is on. */
     public static boolean calm() {
-        return Settings.get().smoothFights || Settings.get().steadyCamera;
+        return Settings.get().camera.smoothFights || Settings.get().camera.steadyCamera;
     }
 
     /** Wheel from first person: the camera leaves the eyes and backs away. False when it has nothing to do. */
     public static boolean leaveFirstPerson() {
         Minecraft mc = Minecraft.getInstance();
         Settings s = Settings.get();
-        if (!s.cameraModule || !s.enabled || mc.player == null || mc.getCameraEntity() != mc.player
+        if (!s.camera.cameraModule || !s.camera.enabled || mc.player == null || mc.getCameraEntity() != mc.player
                 || !mc.options.getCameraType().isFirstPerson() || mc.player.isSleeping() || mc.player.isScoping()) return false;
-        Settings.Profile p = s.profile();
+        CameraSettings.Profile p = s.camera.profile();
         if (p.distance >= COMFORT) usual = p.distance;
         p.distance = FIRST_STEP;
         FreeLook.switchTo(CameraType.THIRD_PERSON_BACK);
@@ -82,17 +85,17 @@ public final class CameraController {
     /** One wheel notch. At the closest distance, one more notch enters the character's eyes. */
     public static void zoom(double steps, boolean toFirst) {
         Settings s = Settings.get();
-        Settings.Profile p = s.profile();
+        CameraSettings.Profile p = s.camera.profile();
         if (entering && steps < 0) {
             entering = false;
             return;
         }
-        if (steps > 0 && toFirst && p.distance <= Settings.MIN_DISTANCE + 0.01) {
+        if (steps > 0 && toFirst && p.distance <= CameraSettings.MIN_DISTANCE + 0.01) {
             entering = true;
             return;
         }
         if (p.distance >= COMFORT) usual = p.distance;
-        p.distance = s.zoomed(p.distance, steps);
+        p.distance = s.camera.zoomed(p.distance, steps);
     }
 
     /** Once per frame, outside the camera computation: the view changes when it reaches the eyes. */
@@ -102,14 +105,14 @@ public final class CameraController {
             entering = false;
         } else if (distance >= 0 && distance < 0.15) {
             entering = false;
-            if (usual > 0) Settings.get().profile().distance = usual;
+            if (usual > 0) Settings.get().camera.profile().distance = usual;
             FreeLook.switchTo(CameraType.FIRST_PERSON);
         }
     }
 
     /** Smooth transitions between zooms and modes, independent of the frame rate. */
     private static void smooth(Entity entity) {
-        Settings.Profile p = Settings.get().profile();
+        CameraSettings.Profile p = Settings.get().camera.profile();
         long now = System.nanoTime();
         double dt = Math.min(0.1, (now - lastTime) / 1.0e9);
         step = dt;
@@ -197,8 +200,9 @@ public final class CameraController {
 
     /** Place of the camera once the blocks are taken into account, without zooming in and out when it grazes one. */
     private static Vec3 held(Entity entity, Vec3 eye, Vec3 wanted, CameraRoom room, double dt) {
-        double free = free(entity, eye, wanted);
-        return eye.add(wanted.subtract(eye).scale(calm() ? room.next(free, dt) : room.at(free)));
+        boolean fight = calm() && Announce.sinceHit() < FIGHT_MS;
+        double free = free(entity, eye, wanted, fight), length = wanted.distanceTo(eye);
+        return eye.add(wanted.subtract(eye).scale(!calm() ? room.at(free) : fight ? room.next(free, length, dt) : room.quick(free, dt)));
     }
 
     /**
@@ -212,10 +216,10 @@ public final class CameraController {
 
     /** Keeps the camera out of walls. */
     static Vec3 collide(Entity entity, Vec3 eye, Vec3 wanted) {
-        return eye.add(wanted.subtract(eye).scale(free(entity, eye, wanted)));
+        return eye.add(wanted.subtract(eye).scale(free(entity, eye, wanted, false)));
     }
 
-    /** Blocks that stop the camera: those that can be seen. An invisible ground or barrier hides nothing. */
+    /** In a fight, blocks that stop the camera: those that can be seen. An invisible ground hides nothing. */
     private static final class Sight extends ClipContext {
         Sight(Vec3 from, Vec3 to, Entity entity) {
             super(from, to, ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, entity);
@@ -228,7 +232,7 @@ public final class CameraController {
     }
 
     /** Share of the way that is free of blocks (same principle as the game: 8 rays). */
-    private static double free(Entity entity, Vec3 eye, Vec3 wanted) {
+    private static double free(Entity entity, Vec3 eye, Vec3 wanted, boolean fight) {
         double length = wanted.distanceTo(eye);
         if (length < 1.0e-4) return 1;
         double ratio = 1.0;
@@ -237,7 +241,8 @@ public final class CameraController {
             Vec3 corner = new Vec3(((i & 1) * 2 - 1) * 0.1, (((i >> 1) & 1) * 2 - 1) * 0.1,
                     (((i >> 2) & 1) * 2 - 1) * 0.1);
             Vec3 from = eye.add(corner);
-            BlockHitResult hit = entity.level().clip(new Sight(from, wanted.add(corner), entity));
+            BlockHitResult hit = entity.level().clip(fight ? new Sight(from, wanted.add(corner), entity)
+                    : new ClipContext(from, wanted.add(corner), ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, entity));
             if (hit.getType() != HitResult.Type.MISS) {
                 // Eyes against the ground (knocked down, swimming): this corner starts in the block and says nothing about the way.
                 if (hit.isInside() && ++buried < 8) continue;

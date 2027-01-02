@@ -6,9 +6,8 @@ import fr.zenkaismputilities.craft.SmeltScreen;
 import fr.zenkaismputilities.market.Market;
 import fr.zenkaismputilities.menu.ConfigScreen;
 import fr.zenkaismputilities.menu.ToolsScreen;
-import fr.zenkaismputilities.menu.ConfigScreen;
-import fr.zenkaismputilities.menu.ToolsScreen;
 import fr.zenkaismputilities.ui.Sfx;
+import fr.zenkaismputilities.ui.Theme;
 import fr.zenkaismputilities.ui.Ui;
 import fr.zenkaismputilities.ui.ZScreen;
 import java.time.Instant;
@@ -97,7 +96,7 @@ public final class PlanetScreen extends ZScreen {
             planets.forEach((name, total) -> cards.add(new Card(name, total.times)));
             cards.sort((a, b) -> a.count() != b.count() ? Long.compare(b.count(), a.count()) : a.key().compareToIgnoreCase(b.key()));
             // Those of the radar that are still missing, at the end.
-            if (DAYS[period] == 0) Settings.get().planetStyles.keySet().stream().filter(name -> !planets.containsKey(name))
+            if (DAYS[period] == 0) Settings.get().world.planetStyles.keySet().stream().filter(name -> !planets.containsKey(name))
                     .sorted(String.CASE_INSENSITIVE_ORDER).forEach(name -> cards.add(new Card(name, 0)));
         } else if (view == LOOT) {
             for (Map.Entry<String, Long> e : all.sorted()) cards.add(new Card(e.getKey(), e.getValue()));
@@ -162,13 +161,14 @@ public final class PlanetScreen extends ZScreen {
         }
         for (int i = 0; i < periods.length; i++) {
             int which = i;
-            button(x + w - 8 - (periods.length - i) * chip, top, chip, () -> periods[which], () -> show(view, which)).lit(() -> period == which);
+            button(x + w - 8 - (periods.length - i) * chip, top, chip, () -> periods[which],
+                    () -> show(view, which)).lit(() -> period == which);
         }
         button(x + w - 8 - 16, y + 3, 16, () -> L.t("Close"), this::onClose).cross();
         int by = y + h - FOOT + 4;
         Settings s = Settings.get();
-        button(x + w - 8 - 110, by, 110, () -> L.t("Tracker: %s").formatted(ConfigScreen.onOff(s.planetTracker)),
-                () -> s.planetTracker = !s.planetTracker).check().lit(() -> s.planetTracker)
+        button(x + w - 8 - 110, by, 110, () -> L.t("Tracker: %s").formatted(ConfigScreen.onOff(s.world.planetTracker)),
+                () -> s.world.planetTracker = !s.world.planetTracker).check().lit(() -> s.world.planetTracker)
                 .tip(L.t("Adds each planet you destroy, and its loot, to this history."));
         button(x + w - 8 - 110 - 58, by, 54, () -> L.t("Back"), () -> open(ToolsScreen.back()));
         countRight = x + w - 8 - 110 - 64;
@@ -269,11 +269,11 @@ public final class PlanetScreen extends ZScreen {
         scroll += (target - scroll) * Math.min(1f, dt * 18f);
         if (Math.abs(target - scroll) < 0.5f) scroll = target;
 
-        g.fill(0, 0, width, height, 0x78000000);
+        g.fill(0, 0, width, height, Theme.veil(0x78000000));
         Market.frame(g, x, y, w, h, L.t("Planets"));
         g.fill(x + 8, y + HEAD, x + w - 8, y + HEAD + 1, Market.LINE);
         g.fill(x + 8, y + h - FOOT, x + w - 8, y + h - FOOT + 1, Market.LINE);
-        boolean on = Settings.get().planetTracker;
+        boolean on = Settings.get().world.planetTracker;
         String text = on ? L.t("The planets you destroyed and their loot")
                 : L.t("The tracker is off: new planets are not counted");
         int room = w - 44;
@@ -384,7 +384,8 @@ public final class PlanetScreen extends ZScreen {
             line += 18;
             for (int i = 0; i < from.size(); i++, line += 12) {
                 if (more(g, from.size() - i, middle, line, bottom)) return;
-                Market.pair(g, from.get(i).getKey(), PlanetLogic.compact(from.get(i).getValue().loot.get(selected)), bx, line, bw, Market.TEXT);
+                Market.pair(g, from.get(i).getKey(), PlanetLogic.compact(from.get(i).getValue().loot.get(selected)), bx, line, bw,
+                        Market.TEXT);
             }
             return;
         }

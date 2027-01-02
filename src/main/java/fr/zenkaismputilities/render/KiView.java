@@ -11,7 +11,7 @@ public final class KiView {
     private KiView() {}
 
     public static float scale() {
-        return Settings.get().kiWeaponView / 100f;
+        return Settings.get().effects.kiWeaponView / 100f;
     }
 
     /** True when it is the player's weapon, seen through their eyes. A preview in a menu keeps the normal size. */

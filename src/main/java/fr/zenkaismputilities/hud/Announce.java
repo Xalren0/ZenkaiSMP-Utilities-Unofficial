@@ -1,6 +1,8 @@
 package fr.zenkaismputilities.hud;
 
+import fr.zenkaismputilities.camera.CameraController;
 import fr.zenkaismputilities.core.Settings;
+import fr.zenkaismputilities.item.SenzuBreak;
 import fr.zenkaismputilities.travel.MoneyTrip;
 import fr.zenkaismputilities.travel.RiftCall;
 import net.minecraft.client.Minecraft;
@@ -23,7 +25,8 @@ public final class Announce {
     public static void tick(Minecraft mc) {
         // A hit stays visible for ten ticks: no need to look on every one.
         if (++ticks % 4 != 0 || mc.player == null || mc.level == null) return;
-        if (untouched() && !MoneyTrip.watching() && !RiftCall.watching()) return;
+        if (untouched() && !CameraController.calm() && !MoneyTrip.watching() && !RiftCall.watching()
+                && !SenzuBreak.watching()) return;
         if (mc.player.hurtTime > 0 || hitting(mc)) lastHit = System.currentTimeMillis();
     }
 
@@ -45,19 +48,19 @@ public final class Announce {
 
     private static boolean untouched() {
         Settings s = Settings.get();
-        return s.announceScale == 1 && s.announceAlpha == 1;
+        return s.hud.announceScale == 1 && s.hud.announceAlpha == 1;
     }
 
     private static boolean applies() {
-        return !untouched() && (!Settings.get().announceCombat || System.currentTimeMillis() - lastHit < FIGHT_MS);
+        return !untouched() && (!Settings.get().hud.announceCombat || System.currentTimeMillis() - lastHit < FIGHT_MS);
     }
 
     public static double scale() {
-        return applies() ? Settings.get().announceScale : 1;
+        return applies() ? Settings.get().hud.announceScale : 1;
     }
 
     public static double alpha() {
-        return applies() ? Settings.get().announceAlpha : 1;
+        return applies() ? Settings.get().hud.announceAlpha : 1;
     }
 
     /** At 0 %, nothing is drawn. */

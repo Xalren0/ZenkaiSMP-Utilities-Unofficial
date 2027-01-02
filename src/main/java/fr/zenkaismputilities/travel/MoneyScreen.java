@@ -29,10 +29,12 @@ final class MoneyScreen extends Popup {
             MoneyTrip.go();
         }).look(Market.Look.GOLD).icon("minecraft:ender_pearl").tip(L.t("Goes to its NPC on the lobby map. Your keys are held until you arrive.")));
         addRenderableWidget(new Market.Button(x + 12 + half, y + 40, half, 20, () -> L.t("Close"), this::onClose));
-        addRenderableWidget(new Market.Button(x + 8, y + 74, half, 16, () -> L.t("Never ask again"), () -> s.fightPopup = !s.fightPopup)
-                .check().lit(() -> !s.fightPopup).tip(L.t("This window no longer opens. To bring it back: menu > Adventure > Tournaments and fights.")));
-        addRenderableWidget(new Market.Button(x + 12 + half, y + 74, half, 16, () -> L.t("Always teleport"), () -> s.fightTravel = !s.fightTravel)
-                .check().lit(() -> s.fightTravel).tip(L.t("Next time, you are teleported without this question.")));
+        addRenderableWidget(new Market.Button(x + 8, y + 74, half, 16, () -> L.t("Never ask again"),
+                () -> s.combat.fightPopup = !s.combat.fightPopup)
+                .check().lit(() -> !s.combat.fightPopup).tip(L.t("This window no longer opens. To bring it back: menu > Adventure > Tournaments and fights.")));
+        addRenderableWidget(new Market.Button(x + 12 + half, y + 74, half, 16, () -> L.t("Always teleport"),
+                () -> s.combat.fightTravel = !s.combat.fightTravel)
+                .check().lit(() -> s.combat.fightTravel).tip(L.t("Next time, you are teleported without this question.")));
     }
 
     @Override

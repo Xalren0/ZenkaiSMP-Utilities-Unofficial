@@ -61,7 +61,7 @@ public final class LockView {
 
     /** True when this frame is ours: DragonMineZ does not turn the view a second time. */
     public static boolean steers(TickEvent.RenderTickEvent event) {
-        if (event.phase != TickEvent.Phase.START || !Settings.get().smoothFights) return false;
+        if (event.phase != TickEvent.Phase.START || !Settings.get().camera.smoothFights) return false;
         if (!searched) search();
         if (!ready) return false;
         Minecraft mc = Minecraft.getInstance();

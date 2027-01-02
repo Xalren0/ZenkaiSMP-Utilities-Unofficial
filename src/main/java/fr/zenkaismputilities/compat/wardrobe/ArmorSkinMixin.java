@@ -15,7 +15,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(targets = "com.dragonminez.client.util.ArmorTextureResolver", remap = false)
 public abstract class ArmorSkinMixin {
     @Inject(method = "resolve", at = @At("HEAD"), cancellable = true, require = 0, remap = false)
-    private static void zenkaismp$skin(String mod, String item, EquipmentSlot slot, ItemStack stack, CallbackInfoReturnable<ResourceLocation> cir) {
+    private static void zenkaismp$skin(String mod, String item, EquipmentSlot slot, ItemStack stack,
+            CallbackInfoReturnable<ResourceLocation> cir) {
         ResourceLocation ours = Skins.texture(item, slot, stack);
         if (ours != null) cir.setReturnValue(ours);
     }

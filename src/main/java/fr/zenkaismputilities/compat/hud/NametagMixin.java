@@ -25,7 +25,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(targets = "com.nonopichy.yggdrasilremake.client.nametags.NametagRenderer", remap = false)
 public abstract class NametagMixin {
     @Inject(method = "render", at = @At("HEAD"), require = 0, remap = false)
-    private static void zenkaismp$start(Entity entity, PoseStack pose, MultiBufferSource buffers, int light, CallbackInfoReturnable<Boolean> cir) {
+    private static void zenkaismp$start(Entity entity, PoseStack pose, MultiBufferSource buffers, int light,
+            CallbackInfoReturnable<Boolean> cir) {
         NameTags.start(entity);
     }
 

@@ -2,7 +2,6 @@ package fr.zenkaismputilities.core;
 
 import fr.zenkaismputilities.menu.Features;
 import java.lang.reflect.Field;
-import java.lang.reflect.Modifier;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -44,7 +43,8 @@ public final class BugReport {
 
     private static String screen() {
         var window = Minecraft.getInstance().getWindow();
-        return window.getWidth() + "x" + window.getHeight() + ", scale " + (int) window.getGuiScale() + ", language " + Settings.get().language;
+        return window.getWidth() + "x" + window.getHeight() + ", scale " + (int) window.getGuiScale() + ", language "
+                + Settings.get().general.language;
     }
 
     /** Name of the error and where it comes from. Its message is left out: it may quote anything. */
@@ -65,17 +65,14 @@ public final class BugReport {
     }
 
     /** Switches and numbers that differ from a new install. */
-    static List<String> changes(Object now, Object fresh) {
+    static List<String> changes(Settings now, Settings fresh) {
         List<String> all = new ArrayList<>();
-        for (Field field : now.getClass().getDeclaredFields()) {
-            if (!field.getType().isPrimitive() || !Modifier.isPublic(field.getModifiers()) || Modifier.isStatic(field.getModifiers())) continue;
-            try {
-                Object value = field.get(now);
-                if (!Objects.equals(value, field.get(fresh))) all.add(field.getName() + "=" + value);
-            } catch (IllegalAccessException e) {
-                // Not readable: left out.
+        now.sections().forEach(section -> {
+            for (Field field : Section.fields(section.getClass())) {
+                if (field.getType().isPrimitive() && !Objects.equals(now.value(field), fresh.value(field)))
+                    all.add(field.getName() + "=" + now.value(field));
             }
-        }
+        });
         if (all.isEmpty()) all.add("none");
         return all;
     }

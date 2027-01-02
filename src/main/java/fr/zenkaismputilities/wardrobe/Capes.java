@@ -41,12 +41,13 @@ public final class Capes {
     }
 
     public static void onModels(ModelEvent.RegisterAdditional event) {
-        for (ResourceLocation model : new ResourceLocation[]{HOOD, QUARTZ_HOOD, HOOD_HD, QUARTZ_HOOD_HD, MASK, QUARTZ_MASK}) event.register(model);
+        for (ResourceLocation model : new ResourceLocation[]{HOOD, QUARTZ_HOOD, HOOD_HD, QUARTZ_HOOD_HD, MASK, QUARTZ_MASK})
+            event.register(model);
     }
 
     /** Our image of this cape, or the one received. */
     public static ResourceLocation image(ResourceLocation server) {
-        if (!Settings.get().armorsHd) return server;
+        if (!Settings.get().wardrobe.armorsHd) return server;
         return IMAGES.computeIfAbsent(server, image -> {
             String path = image.getPath(), name = path.substring(path.lastIndexOf('/') + 1).replace(".png", "");
             return FINER.contains(name) ? id("textures/cape/" + name + ".png") : image;
@@ -63,9 +64,40 @@ public final class Capes {
         return "zmpu_" + (cape.startsWith(QUARTZ) ? QUARTZ : DOOM) + "_hood_down";
     }
 
-    /** Hat to look for when the game asks whether the hair is hidden: a lowered hood no longer covers it. */
+    /** Head accessory worn with the last Doom hood asked for, or null. */
+    private static String under;
+    /** The accessory is being drawn, before the hood or the mask. */
+    private static boolean second;
+
+    /**
+     * What goes on the head. ZenkaiExtra lets the hood of a Doom cape replace the head accessory: with nothing left of the hood, the
+     * accessory takes its place; otherwise it is drawn in a second pass.
+     */
+    public static String hat(Player player, String shown, String worn) {
+        if (shown == null || !shown.startsWith(DOOM)) return second ? null : shown;
+        under = worn == null || worn.isEmpty() || worn.startsWith(DOOM) ? null : worn;
+        return second == bare(player) ? second ? null : shown : under;
+    }
+
+    /** Draws the head once more, for the accessory. */
+    public static void again(Runnable drawing) {
+        if (second) return;
+        second = true;
+        try {
+            drawing.run();
+        } finally {
+            second = false;
+        }
+    }
+
+    /** Hat to look for when the game asks whether the hair is hidden: under a lowered hood, only the accessory can cover it. */
     public static String covering(Player player, String hat) {
-        return hat != null && hat.startsWith(DOOM) && hoodDown(player) ? "" : hat;
+        return hat != null && hat.startsWith(DOOM) && hoodDown(player) ? under == null ? "" : under : hat;
+    }
+
+    /** Hood lowered and mask hidden: nothing is left on the head. */
+    private static boolean bare(Player player) {
+        return hoodDown(player) && Skins.noMask(MenuTwin.real(player));
     }
 
     private static int set(ItemStack hat) {
@@ -73,9 +105,8 @@ public final class Capes {
         return number == DOOM_CMD || number == QUARTZ_CMD ? number : 0;
     }
 
-    /** Hood lowered and mask hidden: nothing is left on the head. */
     public static boolean bare(Player player, ItemStack hat) {
-        return set(hat) != 0 && hoodDown(player) && Skins.noMask(MenuTwin.real(player));
+        return set(hat) != 0 && bare(player);
     }
 
     /** Hood alone or mask alone, as this player chose; null: the whole hat of the server. */
@@ -86,7 +117,7 @@ public final class Capes {
         ResourceLocation name;
         if (hoodDown(player)) name = quartz ? QUARTZ_MASK : MASK;
         else if (!Skins.noMask(MenuTwin.real(player))) return null;
-        else if (Settings.get().armorsHd) name = quartz ? QUARTZ_HOOD_HD : HOOD_HD;
+        else if (Settings.get().wardrobe.armorsHd) name = quartz ? QUARTZ_HOOD_HD : HOOD_HD;
         else name = quartz ? QUARTZ_HOOD : HOOD;
         var models = Minecraft.getInstance().getModelManager();
         BakedModel model = models.getModel(name);

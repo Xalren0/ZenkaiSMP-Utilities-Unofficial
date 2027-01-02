@@ -19,7 +19,8 @@ public abstract class PoseTickMixin {
     @Shadow @Final private Map<String, ?> bones;
 
     @Inject(method = "tickAnimation", at = @At("HEAD"), require = 0)
-    private void zenkaismp$cleanPose(@Coerce Object animatable, @Coerce Object model, @Coerce Object manager, double time, @Coerce Object state,
+    private void zenkaismp$cleanPose(@Coerce Object animatable, @Coerce Object model, @Coerce Object manager, double time,
+            @Coerce Object state,
                                      boolean crash, CallbackInfo ci) {
         if (!(animatable instanceof AbstractClientPlayer) || !(manager instanceof PoseMemory memory)) return;
         memory.zenkaismp$follow(bones.get("head"), time);

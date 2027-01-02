@@ -111,7 +111,7 @@ public final class IconPicker extends ZScreen {
         g.pose().pushPose();
         // In front of the items drawn by the screen below.
         g.pose().translate(0, 0, 400);
-        g.fill(0, 0, width, height, 0x90000000);
+        g.fill(0, 0, width, height, Theme.veil(0x90000000));
         Ui.frame(g, left, top, w, h);
         Ui.banner(g, width / 2, top + 7, w - 30, L.t("Choose an icon"));
         int over = at(mouseX, mouseY);

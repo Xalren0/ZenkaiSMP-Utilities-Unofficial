@@ -34,7 +34,8 @@ public abstract class ConfigRows extends ZScreen {
      * @param act   what a click does, null for a slider or a text
      * @param key   key it changes, null for the rest
      */
-    record Entry(int tab, String id, String label, String tip, String place, String value, Boolean on, Runnable act, KeyMapping key, Row row) {
+    record Entry(int tab, String id, String label, String tip, String place, String value, Boolean on, Runnable act,
+            KeyMapping key, Row row) {
         Entry named(String id) {
             return new Entry(tab, id, label, tip, place, value, on, act, key, row);
         }
@@ -81,7 +82,7 @@ public abstract class ConfigRows extends ZScreen {
     /** The setting, with its star in front. */
     final Row starred(String id, Row row) {
         return (x, y, w) -> {
-            List<String> list = Settings.get().favorites;
+            List<String> list = Settings.get().menu.favorites;
             addRenderableWidget(new Ui.Star(x, y, list.contains(id), () -> {
                 if (!list.remove(id)) list.add(id);
                 rebuildWidgets();
@@ -159,9 +160,9 @@ public abstract class ConfigRows extends ZScreen {
 
     final void element(String name, String id) {
         Settings s = Settings.get();
-        toggle(name, !s.isHidden(id),
+        toggle(name, !s.hud.isHidden(id),
                 L.t("Show or hide: %s").formatted(name),
-                () -> s.setHidden(id, !s.isHidden(id)));
+                () -> s.hud.setHidden(id, !s.hud.isHidden(id)));
     }
 
     final void keyRow(String label, String tip, KeyMapping key) {

@@ -6,6 +6,7 @@ import fr.zenkaismputilities.market.Market;
 import fr.zenkaismputilities.market.SellLogic;
 import fr.zenkaismputilities.menu.ToolsScreen;
 import fr.zenkaismputilities.ui.Sfx;
+import fr.zenkaismputilities.ui.Theme;
 import fr.zenkaismputilities.ui.Ui;
 import fr.zenkaismputilities.ui.ZScreen;
 import java.util.ArrayList;
@@ -40,37 +41,39 @@ public final class KeyForgeScreen extends ZScreen {
         scroll = Math.max(0, Math.min(scroll, shown.size() - rows));
         int bw = (w - 16 - 8) / 3, by = y + HEAD + 5;
         addRenderableWidget(new Market.Button(x + 8, by, bw, 16, () -> L.t("Sell them"), () -> {
-            s.keySell = !s.keySell;
+            s.craft.keySell = !s.craft.keySell;
             rebuildWidgets();
-        }).lit(() -> s.keySell).check().usable(() -> !KeyForge.running()).tip(L.t(
+        }).lit(() -> s.craft.keySell).check().usable(() -> !KeyForge.running()).tip(L.t(
                 "When the keys are made, each one goes to /ah alone, at the price written on its line. It stops if the market is full.")));
-        addRenderableWidget(new Market.Button(x + 8 + bw + 4, by, bw, 16, () -> L.t("Only my chests"), () -> s.keyMine = !s.keyMine)
-                .lit(() -> s.keyMine).check().usable(() -> !KeyForge.running()).tip(L.t(
+        addRenderableWidget(new Market.Button(x + 8 + bw + 4, by, bw, 16, () -> L.t("Only my chests"),
+                () -> s.craft.keyMine = !s.craft.keyMine)
+                .lit(() -> s.craft.keyMine).check().usable(() -> !KeyForge.running()).tip(L.t(
                         "ON: only the chests counted in your workshop. OFF: every chest, barrel and shulker box you can reach and see from here.")));
         addRenderableWidget(new Market.Button(x + 8 + 2 * (bw + 4), by, bw, 16,
-                () -> L.t("Keys") + " : " + (s.keyMost == 0 ? L.t("As many as possible") : "" + s.keyMost), () -> {
+                () -> L.t("Keys") + " : " + (s.craft.keyMost == 0 ? L.t("As many as possible") : "" + s.craft.keyMost), () -> {
             int next = 0;
-            for (int i = 0; i < MOST.length; i++) if (MOST[i] == s.keyMost) next = (i + 1) % MOST.length;
-            s.keyMost = MOST[next];
+            for (int i = 0; i < MOST.length; i++) if (MOST[i] == s.craft.keyMost) next = (i + 1) % MOST.length;
+            s.craft.keyMost = MOST[next];
         }).usable(() -> !KeyForge.running()));
         prices.clear();
-        for (int i = 0; s.keySell && i < rows && i + scroll < shown.size(); i++) {
+        for (int i = 0; s.craft.keySell && i < rows && i + scroll < shown.size(); i++) {
             KeyForge.Recipe recipe = shown.get(i + scroll);
             if (recipe.locked()) continue;
             EditBox box = Market.input(x + w - 14 - PRICE, listY + i * ROW + 3, PRICE, L.t("Price"), L.t("Price"), 12);
-            Long price = s.keyPrices.get(recipe.id());
+            Long price = s.craft.keyPrices.get(recipe.id());
             if (price != null) box.setValue("" + price);
             box.setResponder(text -> {
                 long read = SellLogic.parsePrice(text);
-                if (read > 0) s.keyPrices.put(recipe.id(), read);
-                else s.keyPrices.remove(recipe.id());
+                if (read > 0) s.craft.keyPrices.put(recipe.id(), read);
+                else s.craft.keyPrices.remove(recipe.id());
             });
             prices.add(addRenderableWidget(box));
         }
         int foot = y + h - FOOT + 4;
         addRenderableWidget(new Market.Button(x + w - 8 - 16, y + 3, 16, 16, () -> L.t("Close"), this::onClose).cross());
         addRenderableWidget(new Market.Button(x + 8, foot, 54, 16, () -> L.t("Back"), () -> open(ToolsScreen.back())));
-        addRenderableWidget(new Market.Button(x + w - 8 - 110, foot, 110, 16, () -> KeyForge.running() ? L.t("Stop") : L.t("Make the keys"), () -> {
+        addRenderableWidget(new Market.Button(x + w - 8 - 110, foot, 110, 16,
+                () -> KeyForge.running() ? L.t("Stop") : L.t("Make the keys"), () -> {
             if (KeyForge.running()) KeyForge.stop(L.t("Stopped"));
             else KeyForge.start();
         }).look(Market.Look.GOLD).usable(() -> KeyForge.running() || !shown.isEmpty()));
@@ -84,7 +87,7 @@ public final class KeyForgeScreen extends ZScreen {
     }
 
     private int rowAt(double mx, double my) {
-        if (mx < x + 8 || mx >= x + w - 14 - (Settings.get().keySell ? PRICE + 4 : 0) || my < listY) return -1;
+        if (mx < x + 8 || mx >= x + w - 14 - (Settings.get().craft.keySell ? PRICE + 4 : 0) || my < listY) return -1;
         int row = (int) (my - listY) / ROW;
         return row < rows && row + scroll < shown.size() ? row + scroll : -1;
     }
@@ -95,7 +98,7 @@ public final class KeyForgeScreen extends ZScreen {
         setFocused(null);
         int row = button == 0 && !KeyForge.running() ? rowAt(mx, my) : -1;
         if (row < 0 || shown.get(row).locked()) return false;
-        List<String> chosen = Settings.get().keyForge;
+        List<String> chosen = Settings.get().craft.keyForge;
         String id = shown.get(row).id();
         if (!chosen.remove(id)) chosen.add(id);
         Sfx.click();
@@ -119,20 +122,21 @@ public final class KeyForgeScreen extends ZScreen {
 
     @Override
     public void renderBackground(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
-        g.fill(0, 0, width, height, 0x78000000);
+        g.fill(0, 0, width, height, Theme.veil(0x78000000));
         Market.frame(g, x, y, w, h, "Keycraft");
         g.fill(x + 8, y + HEAD, x + w - 8, y + HEAD + 1, Market.LINE);
         g.fill(x + 8, y + h - FOOT, x + w - 8, y + h - FOOT + 1, Market.LINE);
         if (shown.isEmpty()) Market.center(g, KeyForge.waiting() ? L.t("Waiting for the server") : L.t("/keyforge does not answer here"),
                 x + w / 2, listY + 20, w - 20, Market.DIM);
         int over = rowAt(mouseX, mouseY);
-        List<String> chosen = Settings.get().keyForge;
+        List<String> chosen = Settings.get().craft.keyForge;
         for (int i = 0; i < rows && i + scroll < shown.size(); i++) {
             KeyForge.Recipe recipe = shown.get(i + scroll);
-            int top = listY + i * ROW, right = x + w - 14 - (Settings.get().keySell ? PRICE + 4 : 0);
+            int top = listY + i * ROW, right = x + w - 14 - (Settings.get().craft.keySell ? PRICE + 4 : 0);
             boolean on = chosen.contains(recipe.id()) && !recipe.locked();
             Market.box(g, x + 8, top, right - x - 8, ROW - 2,
-                    on ? Market.GOLD_DARK : i + scroll == over && !recipe.locked() ? Market.HOVER : Market.CARD, on ? Market.GOLD : Market.LINE);
+                    on ? Market.GOLD_DARK : i + scroll == over && !recipe.locked() ? Market.HOVER : Market.CARD,
+                    on ? Market.GOLD : Market.LINE);
             g.renderItem(recipe.icon(), x + 11, top + 2);
             Market.draw(g, recipe.name(), x + 31, top + 6, recipe.locked() ? Market.DIM : Market.TEXT);
             int from = x + 31 + Ui.width(recipe.name()) + 8;

@@ -4,6 +4,7 @@ import fr.zenkaismputilities.core.L;
 import fr.zenkaismputilities.core.Settings;
 import fr.zenkaismputilities.market.Market;
 import fr.zenkaismputilities.ui.Sfx;
+import fr.zenkaismputilities.ui.Theme;
 import fr.zenkaismputilities.ui.ZScreen;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
@@ -33,7 +34,8 @@ public final class SenzuwarmaScreen extends ZScreen {
         top = Market.ABOVE + Math.max(0, (height - Market.ABOVE - Market.BELOW - h) / 2);
         cardW = (w - 24 - GAP * (COLUMNS - 1)) / COLUMNS;
         cardH = (h - 66 - GAP) / 2;
-        addRenderableWidget(new Market.Button(width / 2 - 64, top + h - 25, 128, 18, () -> L.t("Done"), this::onClose).look(Market.Look.GOLD));
+        addRenderableWidget(new Market.Button(width / 2 - 64, top + h - 25, 128, 18, () -> L.t("Done"),
+                this::onClose).look(Market.Look.GOLD));
     }
 
     private int cardX(int i) {
@@ -52,7 +54,7 @@ public final class SenzuwarmaScreen extends ZScreen {
     }
 
     private void pick(int i) {
-        Settings.get().senzuwarmaPick = ORDER[i];
+        Settings.get().wardrobe.senzuwarmaPick = ORDER[i];
         Sfx.click();
     }
 
@@ -77,7 +79,7 @@ public final class SenzuwarmaScreen extends ZScreen {
         };
         if (step == 0) return super.keyPressed(keyCode, scanCode, modifiers);
         for (int i = 0; i < ORDER.length; i++) {
-            if (ORDER[i] != Settings.get().senzuwarmaPick) continue;
+            if (ORDER[i] != Settings.get().wardrobe.senzuwarmaPick) continue;
             if (i + step >= 0 && i + step < ORDER.length) pick(i + step);
             break;
         }
@@ -87,22 +89,23 @@ public final class SenzuwarmaScreen extends ZScreen {
     /** Closed by the player: the choice shown is theirs, and the page no longer opens by itself. */
     @Override
     public void onClose() {
-        Settings.get().senzuwarmaAsked = true;
+        Settings.get().wardrobe.senzuwarmaAsked = true;
         minecraft.setScreen(parent);
     }
 
     @Override
     public void renderBackground(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
         backdrop(g);
-        g.fill(0, 0, width, height, 0xB4000000);
+        g.fill(0, 0, width, height, Theme.veil(0xB4000000));
         Market.frame(g, left, top, w, h, "Senzuwarma");
         Market.center(g, L.t("Choose your Senzu: the other players of the mod will see it in your hands."), width / 2, top + 18, w - 24,
                 Market.SOFT);
         int over = over(mouseX, mouseY);
         for (int i = 0; i < ORDER.length; i++) {
             int x = cardX(i), y = cardY(i);
-            boolean mine = Settings.get().senzuwarmaPick == ORDER[i];
-            Market.box(g, x, y, cardW, cardH, mine ? Market.PICKED : i == over ? Market.HOVER : Market.CARD, mine ? Market.GOLD : Market.EDGE);
+            boolean mine = Settings.get().wardrobe.senzuwarmaPick == ORDER[i];
+            Market.box(g, x, y, cardW, cardH, mine ? Market.PICKED : i == over ? Market.HOVER : Market.CARD,
+                    mine ? Market.GOLD : Market.EDGE);
             Market.center(g, Senzuwarma.title(ORDER[i]), x + cardW / 2, y + cardH - 13, cardW - 8, mine ? Market.GOLD_LIGHT : Market.TEXT);
         }
     }

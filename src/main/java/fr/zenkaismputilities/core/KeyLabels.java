@@ -18,11 +18,11 @@ public final class KeyLabels {
 
     public static boolean on() {
         Settings s = Settings.get();
-        return KeyLogic.on(s.azertyKeys, s.language, Minecraft.getInstance().options.languageCode);
+        return KeyLogic.on(s.general.azertyKeys, s.general.language, Minecraft.getInstance().options.languageCode);
     }
 
     public static void set(boolean on) {
-        Settings.get().azertyKeys = on ? 1 : 0;
+        Settings.get().general.azertyKeys = on ? 1 : 0;
     }
 
     public static String letter(String asked) {

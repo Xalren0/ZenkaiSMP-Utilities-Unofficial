@@ -38,7 +38,7 @@ public final class Trophies {
 
     private static List<String> mine() {
         String id = Minecraft.getInstance().getUser().getProfileId().toString();
-        return Settings.get().themesOwned.computeIfAbsent(id, k -> new ArrayList<>());
+        return Settings.get().look.themesOwned.computeIfAbsent(id, k -> new ArrayList<>());
     }
 
     static boolean owned(String theme) {
@@ -56,7 +56,7 @@ public final class Trophies {
 
     /** Name of the trophy. The server's own replace ours as soon as they are known. */
     static String name(String theme) {
-        String found = Settings.get().themeNames.get(theme);
+        String found = Settings.get().look.themeNames.get(theme);
         if (found != null) return found;
         return switch (theme) {
             case "" -> "ZenkaiSMP";
@@ -124,7 +124,7 @@ public final class Trophies {
     /** Once per launch; as soon as the player is in game, then again as long as the server has not answered. */
     private static void auto(Minecraft mc) {
         if (synced) asked = TRIES;
-        if (asked >= TRIES || !Settings.get().trophyAuto || mc.getCurrentServer() == null) return;
+        if (asked >= TRIES || !Settings.get().look.trophyAuto || mc.getCurrentServer() == null) return;
         long now = System.currentTimeMillis();
         if (now < next) return;
         next = now + ((long) WAIT_MS << asked);
@@ -161,8 +161,9 @@ public final class Trophies {
                 Object step = last.invoke(trophy);
                 boolean got = (boolean) done.invoke(trophy), hidden = secret.getBoolean(trophy) && !got;
                 if (got) earned.add(id);
-                INFO.put(id, new Info((String) name.get(trophy), (String) goal.get(step), progress.getLong(trophy), max.getLong(step), hidden));
-                if (!hidden) Settings.get().themeNames.put(id, (String) name.get(trophy));
+                INFO.put(id, new Info((String) name.get(trophy), (String) goal.get(step), progress.getLong(trophy),
+                        max.getLong(step), hidden));
+                if (!hidden) Settings.get().look.themeNames.put(id, (String) name.get(trophy));
             }
             List<String> known = mine();
             if (synced) for (String id : earned) if (!known.contains(id)) announce(id);

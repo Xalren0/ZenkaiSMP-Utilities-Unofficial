@@ -35,6 +35,7 @@ public final class KeyLogic {
             out = MOVES.matcher(out).replaceAll(Matcher.quoteReplacement(letter("W", real) + letter("A", real)
             + letter("S", real) + letter("D", real)));
         Matcher pair = PAIR.matcher(out);
-        return pair.find() ? pair.replaceAll(Matcher.quoteReplacement(letter("A", real)) + "$1" + Matcher.quoteReplacement(letter("D", real))) : out;
+        return pair.find() ? pair.replaceAll(Matcher.quoteReplacement(letter("A", real)) + "$1"
+                + Matcher.quoteReplacement(letter("D", real))) : out;
     }
 }

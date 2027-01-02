@@ -16,7 +16,8 @@ import org.spongepowered.asm.mixin.injection.ModifyVariable;
 public abstract class HaloLightMixin {
     @ModifyVariable(method = "render(Ljava/lang/String;ILcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;IFF)V",
             at = @At("HEAD"), argsOnly = true, require = 0, remap = false)
-    private static MultiBufferSource zenkaismp$light(MultiBufferSource source, String id, int entity, PoseStack pose, MultiBufferSource same,
+    private static MultiBufferSource zenkaismp$light(MultiBufferSource source, String id, int entity, PoseStack pose,
+    MultiBufferSource same,
             int light, float top, float scale) {
         return CapeLight.halo(id, source);
     }

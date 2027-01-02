@@ -18,12 +18,12 @@ public final class ViewLock {
 
     /** With the game camera, the view is only kept when the player asked for it. */
     private static boolean locks(Settings s) {
-        return s.cameraModule ? s.lockView : s.gameViewLock;
+        return s.camera.cameraModule ? s.camera.lockView : s.camera.gameViewLock;
     }
 
     public static void choose(CameraType type) {
         chosen = type;
-        Settings.get().lastView = type.name();
+        Settings.get().camera.lastView = type.name();
         Minecraft.getInstance().options.setCameraType(type);
     }
 
@@ -31,24 +31,24 @@ public final class ViewLock {
     public static void tick() {
         Minecraft mc = Minecraft.getInstance();
         Settings s = Settings.get();
-        boolean picked = pressed && !s.cameraModule;
+        boolean picked = pressed && !s.camera.cameraModule;
         pressed = false;
-        if (mc.player == null || !s.cameraModule && !s.gameViewLock) {
+        if (mc.player == null || !s.camera.cameraModule && !s.camera.gameViewLock) {
             chosen = null;
             return;
         }
-        if (chosen == null && locks(s) && s.lastView != null) {
+        if (chosen == null && locks(s) && s.camera.lastView != null) {
             // Back in game: restore the view used last time.
             for (CameraType type : CameraType.values()) {
-                if (type.name().equals(s.lastView)) {
+                if (type.name().equals(s.camera.lastView)) {
                     // The front view does not exist with our camera: it becomes our camera.
-                    choose(s.cameraModule && type == CameraType.THIRD_PERSON_FRONT ? CameraType.THIRD_PERSON_BACK : type);
+                    choose(s.camera.cameraModule && type == CameraType.THIRD_PERSON_FRONT ? CameraType.THIRD_PERSON_BACK : type);
                 }
             }
         }
         if (chosen == null || !locks(s) || picked && !FreeLook.active()) {
             chosen = mc.options.getCameraType();
-            s.lastView = chosen.name();
+            s.camera.lastView = chosen.name();
         } else {
             restore();
         }

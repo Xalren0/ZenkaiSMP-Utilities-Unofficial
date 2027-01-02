@@ -1,6 +1,6 @@
 package fr.zenkaismputilities.combat;
 
-import fr.zenkaismputilities.ClientEvents;
+import fr.zenkaismputilities.ModKeys;
 import fr.zenkaismputilities.core.L;
 import fr.zenkaismputilities.core.Settings;
 import fr.zenkaismputilities.ui.Ui;
@@ -28,16 +28,16 @@ public final class StableFlight {
 
     private static boolean on(int mode) {
         Settings s = Settings.get();
-        return FlightLogic.stable(s.stableFlight, s.stableMode, mode, s.stableHold, paused,
-                s.stableHold && Minecraft.getInstance().screen == null && ClientEvents.held(ClientEvents.STABLE));
+        return FlightLogic.stable(s.combat.stableFlight, s.combat.stableMode, mode, s.combat.stableHold, paused,
+                s.combat.stableHold && Minecraft.getInstance().screen == null && ModKeys.held(ModKeys.STABLE));
     }
 
     /** Key press. In hold mode, it is read directly. */
     public static void pressed(Minecraft mc) {
         Settings s = Settings.get();
-        if (s.stableHold || mc.player == null) return;
-        if (s.stableFlight) paused = !paused;
-        mc.player.displayClientMessage(Ui.text(!s.stableFlight ? L.t("Stable flight is off in the menu")
+        if (s.combat.stableHold || mc.player == null) return;
+        if (s.combat.stableFlight) paused = !paused;
+        mc.player.displayClientMessage(Ui.text(!s.combat.stableFlight ? L.t("Stable flight is off in the menu")
                 : paused ? L.t("Stable flight paused") : L.t("Stable flight on")), true);
     }
 

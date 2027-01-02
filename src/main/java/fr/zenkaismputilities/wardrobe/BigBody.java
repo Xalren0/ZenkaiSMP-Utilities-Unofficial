@@ -6,6 +6,7 @@ import java.lang.reflect.Method;
 import java.util.List;
 import java.util.Map;
 import net.minecraft.resources.ResourceLocation;
+import org.joml.Vector3f;
 
 /**
  * Collars of Champa and Beerus on a large body. Its torso is made of two cubes, the belly sticking out under the chest; the top of the
@@ -81,7 +82,7 @@ public final class BigBody {
     /** Are the four vertices of the face at the very top of the cube? */
     private static boolean top(Object quad, float height) throws ReflectiveOperationException {
         for (Object vertex : (Object[]) get(quad, "vertices"))
-            if (Math.abs(((org.joml.Vector3f) get(vertex, "position")).y - height) > 0.0001f) return false;
+            if (Math.abs(((Vector3f) get(vertex, "position")).y - height) > 0.0001f) return false;
         return true;
     }
 
@@ -91,7 +92,7 @@ public final class BigBody {
         for (Object quad : quads) {
             if (quad == null) continue;
             for (Object vertex : (Object[]) get(quad, "vertices")) {
-                org.joml.Vector3f at = (org.joml.Vector3f) get(vertex, "position");
+                Vector3f at = (Vector3f) get(vertex, "position");
                 box[1] = Math.max(box[1], at.y);
                 box[2] = Math.max(box[2], at.x);
                 box[3] = Math.min(box[3], at.x);

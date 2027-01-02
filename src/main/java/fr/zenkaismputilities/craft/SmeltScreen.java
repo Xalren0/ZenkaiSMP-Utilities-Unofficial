@@ -6,9 +6,8 @@ import fr.zenkaismputilities.item.ChestBook;
 import fr.zenkaismputilities.market.Market;
 import fr.zenkaismputilities.menu.ConfigScreen;
 import fr.zenkaismputilities.menu.ToolsScreen;
-import fr.zenkaismputilities.menu.ConfigScreen;
-import fr.zenkaismputilities.menu.ToolsScreen;
 import fr.zenkaismputilities.ui.Sfx;
+import fr.zenkaismputilities.ui.Theme;
 import fr.zenkaismputilities.ui.Ui;
 import fr.zenkaismputilities.ui.ZScreen;
 import fr.zenkaismputilities.world.PlanetLogic;
@@ -153,10 +152,10 @@ public final class SmeltScreen extends ZScreen {
         }
         if (tab == BLOCKS) {
             Settings s = Settings.get();
-            button(gridX, top + 20, gridW, () -> L.t("Automatic when the inventory is full: %s").formatted(ConfigScreen.onOff(s.autoBlocks)), () -> {
-                s.autoBlocks = !s.autoBlocks;
+            button(gridX, top + 20, gridW, () -> L.t("Automatic when the inventory is full: %s").formatted(ConfigScreen.onOff(s.craft.autoBlocks)), () -> {
+                s.craft.autoBlocks = !s.craft.autoBlocks;
                 BlockEngine.retry();
-            }).check().lit(() -> s.autoBlocks).tip(L.t(
+            }).check().lit(() -> s.craft.autoBlocks).tip(L.t(
                     "Inventory full, with more than two slots of items that fit into blocks (ingots, raw ores, gems, coal...): they become blocks by themselves. The first slot kept empty by the server option counts as full. Needs /craft (Patroller rank or higher)."));
         }
         if (tab == RECIPES) {
@@ -271,7 +270,8 @@ public final class SmeltScreen extends ZScreen {
             button(bx - 2 * bw - 4, by, 2 * bw + 4, () -> L.t("STOP"),
                     () -> work().stop().accept(L.t("Stopped"))).look(Market.Look.RED);
         } else {
-            button(bx - bw, by, bw, () -> (tab != SMELT ? L.t("Make chosen (%s)") : L.t("Smelt chosen (%s)")).formatted(work().total().apply(false)),
+            button(bx - bw, by, bw, () -> (tab != SMELT ? L.t("Make chosen (%s)")
+                    : L.t("Smelt chosen (%s)")).formatted(work().total().apply(false)),
                     () -> work().start().accept(false)).look(Market.Look.GOLD).usable(() -> idle() && work().total().apply(false) > 0)
                     .tip(tab != SMELT ? L.t("Opens /craft in the background and crafts everything. Keep this menu open.")
                             : L.t("Takes each item in hand in turn and sends /smelt. Keep this menu open."));
@@ -395,7 +395,7 @@ public final class SmeltScreen extends ZScreen {
         if (Math.abs(target - scroll) < 0.5f) scroll = target;
         slide = Math.max(0, slide - dt * 6f);
 
-        g.fill(0, 0, width, height, 0x78000000);
+        g.fill(0, 0, width, height, Theme.veil(0x78000000));
         Market.frame(g, x, y, w, h, L.t("Workshop"));
         g.fill(x + 8, y + HEAD, x + w - 8, y + HEAD + 1, Market.LINE);
         g.fill(x + 8, y + h - FOOT, x + w - 8, y + h - FOOT + 1, Market.LINE);

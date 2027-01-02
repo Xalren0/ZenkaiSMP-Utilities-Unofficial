@@ -28,7 +28,8 @@ public final class GalaxyView {
 
     private static final ResourceLocation GALAXY = new ResourceLocation("zenkaismp", "galaxy");
     private static final List<Consumer<RenderLevelStageEvent>> LATER = new ArrayList<>();
-    private static final Matrix4f VIEW = new Matrix4f(), MODEL = new Matrix4f(), PROJECTION = new Matrix4f(), EVENT_PROJECTION = new Matrix4f();
+    private static final Matrix4f VIEW = new Matrix4f(), MODEL = new Matrix4f(), PROJECTION = new Matrix4f(),
+            EVENT_PROJECTION = new Matrix4f();
     private static final Matrix3f NORMAL = new Matrix3f();
     private static float fogStart, fogEnd;
     private static boolean drawing;

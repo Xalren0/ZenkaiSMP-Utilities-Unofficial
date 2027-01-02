@@ -41,21 +41,24 @@ public abstract class LimbMixin {
     }
 
     @Inject(method = BONE, at = @At("HEAD"), cancellable = true, require = 0, remap = false)
-    private void zenkaismp$bone(PoseStack pose, AbstractClientPlayer player, @Coerce Object bone, RenderType type, MultiBufferSource buffers,
+    private void zenkaismp$bone(PoseStack pose, AbstractClientPlayer player, @Coerce Object bone, RenderType type,
+            MultiBufferSource buffers,
             VertexConsumer buffer, boolean again, float partial,
                                 int light, int overlay, float r, float g, float b, float a, CallbackInfo ci) {
         if (Limbs.begin(bone)) ci.cancel();
     }
 
     @Inject(method = BONE, at = @At("RETURN"), require = 0, remap = false)
-    private void zenkaismp$boneOver(PoseStack pose, AbstractClientPlayer player, @Coerce Object bone, RenderType type, MultiBufferSource buffers,
+    private void zenkaismp$boneOver(PoseStack pose, AbstractClientPlayer player, @Coerce Object bone, RenderType type,
+            MultiBufferSource buffers,
             VertexConsumer buffer, boolean again, float partial,
                                     int light, int overlay, float r, float g, float b, float a, CallbackInfo ci) {
         Limbs.end(bone);
     }
 
     @Inject(method = LAYERS, at = @At("HEAD"), cancellable = true, require = 0, remap = false)
-    private void zenkaismp$layers(PoseStack pose, AbstractClientPlayer player, @Coerce Object bone, RenderType type, MultiBufferSource buffers,
+    private void zenkaismp$layers(PoseStack pose, AbstractClientPlayer player, @Coerce Object bone, RenderType type,
+            MultiBufferSource buffers,
             VertexConsumer buffer, float partial, int light, int overlay,
                                   CallbackInfo ci) {
         if (Limbs.hidden() && Limbs.layers(this, pose, player, bone, type, buffers, buffer, partial, light, overlay)) ci.cancel();

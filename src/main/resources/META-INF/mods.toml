@@ -19,11 +19,3 @@ mandatory=true
 versionRange="[1.20.2,1.20.3)"
 ordering="NONE"
 side="CLIENT"
-
-# The old jar (other id, same features) would do everything twice, sales included: Forge refuses both together.
-[[dependencies.zenkaismp_utilities]]
-modId="zenkaicam"
-mandatory=false
-versionRange="[REMOVE-THE-OLD-JAR]"
-ordering="NONE"
-side="CLIENT"

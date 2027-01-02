@@ -54,11 +54,11 @@ public final class HudProfileScreen extends ZScreen {
         }).tip(L.t("Keeps your current interface in the list.")));
 
         rows = Math.max(1, (h - 72 - 42) / ROW);
-        List<Settings.HudProfile> list = s.hudProfiles;
+        List<HudSettings.HudProfile> list = s.hud.hudProfiles;
         scroll = Math.max(0, Math.min(scroll, list.size() - rows));
         for (int i = 0; i < rows && i + scroll < list.size(); i++) {
             int index = i + scroll, y = top + 72 + i * ROW;
-            Settings.HudProfile profile = list.get(index);
+            HudSettings.HudProfile profile = list.get(index);
             addRenderableWidget(new Ui.Btn(x, y, inner - 118, profile.name, L.t("Use"), () -> use(profile.code))
                     .tip(L.t("Replaces your interface with this profile, fitted to your current screen.")));
             addRenderableWidget(new Ui.Btn(x + inner - 114, y, 50, L.t("Copy"), "", () -> {
@@ -76,8 +76,8 @@ public final class HudProfileScreen extends ZScreen {
             }));
         }
         int foot = top + h - 23;
-        if (!s.hudUndo.isEmpty()) {
-            addRenderableWidget(new Ui.Btn(x, foot, 150, L.t("Undo last change"), "", () -> use(s.hudUndo))
+        if (!s.hud.hudUndo.isEmpty()) {
+            addRenderableWidget(new Ui.Btn(x, foot, 150, L.t("Undo last change"), "", () -> use(s.hud.hudUndo))
                     .tip(L.t("Brings back the interface you had before the last profile.")));
         }
         addRenderableWidget(new Ui.Btn(left + w - 90, foot, 80, L.t("Back"), "", () -> open(ConfigScreen.back())));
@@ -85,13 +85,13 @@ public final class HudProfileScreen extends ZScreen {
 
     /** False when the list is full: nothing is lost silently. */
     private boolean add(HudProfiles.Data data) {
-        List<Settings.HudProfile> list = Settings.get().hudProfiles;
+        List<HudSettings.HudProfile> list = Settings.get().hud.hudProfiles;
         if (list.size() >= HudProfiles.MAX) {
             say(L.t("List full: delete a profile first."), true);
             return false;
         }
         if (data.name.isEmpty()) data.name = L.t("Profile %s").formatted(list.size() + 1);
-        list.add(new Settings.HudProfile(data.name, HudProfiles.encode(data)));
+        list.add(new HudSettings.HudProfile(data.name, HudProfiles.encode(data)));
         scroll = list.size();
         return true;
     }
@@ -130,7 +130,7 @@ public final class HudProfileScreen extends ZScreen {
         backdrop(g);
         Ui.frame(g, left, top, w, h);
         Ui.banner(g, width / 2, top + 7, w - 40, L.t("Interface profiles"));
-        int count = Settings.get().hudProfiles.size();
+        int count = Settings.get().hud.hudProfiles.size();
         if (count == 0) Ui.center(g, L.t("No saved profile yet."), width / 2, top + 84, w - 24, Ui.MUTED);
         Ui.scrollbar(g, left + w - 13, top + 72, rows * ROW, scroll * ROW, (count - rows) * ROW);
         Ui.center(g, message, width / 2, top + h - 37, w - 24, failed ? 0xFFFF6B5E : Ui.VALUE);

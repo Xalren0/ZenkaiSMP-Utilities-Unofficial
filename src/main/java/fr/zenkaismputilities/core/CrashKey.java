@@ -1,7 +1,8 @@
 package fr.zenkaismputilities.core;
 
-import fr.zenkaismputilities.ClientEvents;
+import fr.zenkaismputilities.ModKeys;
 import fr.zenkaismputilities.ZenkaiSMPUtilities;
+import fr.zenkaismputilities.chat.ChatSave;
 import fr.zenkaismputilities.menu.ConfigScreen;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
@@ -22,6 +23,7 @@ public final class CrashKey {
         // A setting changed right before is kept.
         try {
             Settings.get().save();
+            ChatSave.save();
         } catch (RuntimeException e) {
             ZenkaiSMPUtilities.LOGGER.warn("Settings not saved", e);
         }
@@ -31,7 +33,7 @@ public final class CrashKey {
     }
 
     private static boolean armed() {
-        KeyMapping key = ClientEvents.CRASH;
+        KeyMapping key = ModKeys.CRASH;
         if (key.isUnbound() || !key.getKeyModifier().isActive(null)) return false;
         Screen screen = Minecraft.getInstance().screen;
         // A screen where keys are chosen: pressing it must not close the game.
@@ -57,11 +59,11 @@ public final class CrashKey {
     }
 
     private static void check(int key, int scan) {
-        if (ClientEvents.CRASH.matches(key, scan) && armed() && !writes(key)) quit();
+        if (ModKeys.CRASH.matches(key, scan) && armed() && !writes(key)) quit();
     }
 
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void onMouse(InputEvent.MouseButton.Pre event) {
-        if (event.getAction() == GLFW.GLFW_PRESS && ClientEvents.CRASH.matchesMouse(event.getButton()) && armed()) quit();
+        if (event.getAction() == GLFW.GLFW_PRESS && ModKeys.CRASH.matchesMouse(event.getButton()) && armed()) quit();
     }
 }

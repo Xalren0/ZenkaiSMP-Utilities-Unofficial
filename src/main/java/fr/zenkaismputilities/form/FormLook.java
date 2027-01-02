@@ -28,7 +28,7 @@ public final class FormLook {
     public interface Sheet {
         String zenkaismp$race();
 
-        String zenkaismp$group();
+        String zenkaismp$formGroup();
 
         String zenkaismp$form();
 
@@ -48,14 +48,14 @@ public final class FormLook {
     /** "" for the real form, FormLogic.BASE, or "group:form". */
     static String mine() {
         Player me = Minecraft.getInstance().player;
-        return me == null ? "" : Settings.get().formLooks.getOrDefault(me.getUUID().toString(), "");
+        return me == null ? "" : Settings.get().combat.formLooks.getOrDefault(me.getUUID().toString(), "");
     }
 
     static void choose(String id) {
         Player me = Minecraft.getInstance().player;
         if (me == null) return;
-        if (id.isEmpty()) Settings.get().formLooks.remove(me.getUUID().toString());
-        else Settings.get().formLooks.put(me.getUUID().toString(), id);
+        if (id.isEmpty()) Settings.get().combat.formLooks.remove(me.getUUID().toString());
+        else Settings.get().combat.formLooks.put(me.getUUID().toString(), id);
     }
 
     /** Name of a choice, for the buttons. */
@@ -64,7 +64,8 @@ public final class FormLook {
     }
 
     static String label(String id) {
-        return id == null ? L.t("Do not change") : id.isEmpty() ? L.t("Real form") : Forms.label(id.equals(FormLogic.BASE) ? Form.NONE : Form.of(id), false);
+        return id == null ? L.t("Do not change") : id.isEmpty() ? L.t("Real form")
+                : FormApi.label(id.equals(FormLogic.BASE) ? Form.NONE : Form.of(id), stacked(Form.of(id)));
     }
 
     /** Number sent to the other players; 0 for the real form, or for a choice that does not belong to this race. */
@@ -90,9 +91,34 @@ public final class FormLook {
         } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
             failed(e);
         }
-        ids = FormLogic.looks(ids);
+        ids = FormLogic.looks(ids, ultimate() != null);
         RACES.put(race, new Race(ids, now));
         return ids;
+    }
+
+    private static boolean stacked(Form form) {
+        return form.same(FormLogic.ULTIMATE);
+    }
+
+    /** Sheet of Ultimate, kept by DragonMineZ with the Kaioken; null when the server does not have it. */
+    private static Object ultimate() {
+        try {
+            return Reflect.method(config(), "getStackForm", String.class, String.class).invoke(null, FormLogic.ULTIMATE.group(),
+                    FormLogic.ULTIMATE.name());
+        } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
+            return null;
+        }
+    }
+
+    /** Ultimate is not a form of the race: while it is drawn, its group is searched for where it really is (LookGroupMixin). */
+    public static Object group(String name) {
+        if ((drawn == null && rising == null) || paused > 0 || !stacked(body) || !body.group().equalsIgnoreCase(name)
+                || !RenderSystem.isOnRenderThread()) return null;
+        try {
+            return Reflect.method(config(), "getStackFormGroup", String.class).invoke(null, name);
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            return null;
+        }
     }
 
     private static Class<?> config() throws ClassNotFoundException {
@@ -145,9 +171,9 @@ public final class FormLook {
         // A great ape is another animal: its body cannot be exchanged with the others.
         if (id.isEmpty() || !base && !FormLogic.replaceable(form)) return;
         Form chosen = id.equals(FormLogic.BASE) ? Form.NONE : Form.of(id);
-        if (!base && chosen.same(new Form(sheet.zenkaismp$group(), form))) return;
+        if (!base && chosen.same(new Form(sheet.zenkaismp$formGroup(), form))) return;
         try {
-            Object read = chosen.none() ? null : Reflect.method(config(), "getForm", String.class, String.class, String.class)
+            Object read = chosen.none() ? null : stacked(chosen) ? ultimate() : Reflect.method(config(), "getForm", String.class, String.class, String.class)
                     .invoke(null, race, chosen.group(), chosen.name());
             if (read == null && !chosen.none()) return;
             body = chosen;
@@ -184,7 +210,10 @@ public final class FormLook {
         painting = true;
     }
 
-    /** The aura is read between these two: it keeps the real form. In a solo world, the server reads its own sheets meanwhile: not its business. */
+    /**
+     * The aura is read between these two: it keeps the real form. In a solo world, the server reads its own sheets meanwhile: not
+     * its business.
+     */
     public static void pause() {
         if (RenderSystem.isOnRenderThread()) paused++;
     }
@@ -245,7 +274,9 @@ public final class FormLook {
         tried = id;
         try {
             // Without a form, there is nothing to cover: the form itself is shown.
-            Forms.preview(g, x, y, scale, mouseX, mouseY, id.isEmpty() || id.equals(FormLogic.BASE) ? null : Form.of(id), null);
+            Form form = id.isEmpty() || id.equals(FormLogic.BASE) ? null : Form.of(id);
+            boolean stack = form != null && stacked(form);
+            FormApi.preview(g, x, y, scale, mouseX, mouseY, stack ? null : form, stack ? form : null);
         } finally {
             tried = null;
         }

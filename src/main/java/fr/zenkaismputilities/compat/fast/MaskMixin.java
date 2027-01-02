@@ -41,7 +41,8 @@ public abstract class MaskMixin implements CrowdTargets.Mask {
     private boolean zenkaismp$send(float x, float y, float z, float u, float v) {
         if (!(delegate instanceof BufferBuilder) || ((packedR | packedG | packedB | packedA) & ~255) != 0) return false;
         // The half point keeps the same value once multiplied by 255 again.
-        delegate.vertex(x, y, z, (packedR + 0.5f) / 255, (packedG + 0.5f) / 255, (packedB + 0.5f) / 255, (packedA + 0.5f) / 255, u, v, 0, 0, 0f,
+        delegate.vertex(x, y, z, (packedR + 0.5f) / 255, (packedG + 0.5f) / 255, (packedB + 0.5f) / 255, (packedA + 0.5f) / 255, u,
+                v, 0, 0, 0f,
                 1f, 0f);
         return true;
     }

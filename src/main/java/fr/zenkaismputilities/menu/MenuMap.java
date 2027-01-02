@@ -3,7 +3,6 @@ package fr.zenkaismputilities.menu;
 import fr.zenkaismputilities.ZenkaiSMPUtilities;
 import fr.zenkaismputilities.core.L;
 import fr.zenkaismputilities.core.Settings;
-import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -33,17 +32,17 @@ public final class MenuMap {
 
     /** Icon of a ball, from 1 to 7: the one chosen by the player, otherwise the original one. */
     public static String icon(int ball) {
-        return Settings.get().tabIcons.getOrDefault("ball" + ball,
+        return Settings.get().look.tabIcons.getOrDefault("ball" + ball,
                 ZenkaiSMPUtilities.ID + ":textures/gui/menu/" + ICONS[ball - 1] + ".png");
     }
 
     public static void icon(int ball, String icon) {
-        Settings.get().tabIcons.put("ball" + ball, icon);
+        Settings.get().look.tabIcons.put("ball" + ball, icon);
     }
 
     /** The balls in the order of the player. */
     public static List<Integer> order() {
-        return MenuLogic.clean(List.of(Settings.get().ballOrder), ORDER).get(0);
+        return MenuLogic.clean(List.of(Settings.get().menu.ballOrder), ORDER).get(0);
     }
 
     public static String name(int ball) {
@@ -86,8 +85,11 @@ public final class MenuMap {
     }
 
     static List<Ball> balls() {
-        List<Ball> balls = new ArrayList<>();
-        balls.add(new Ball(L.t("Combat"), L.t("Lock-on, spells, forms, flight"), List.of(
+        return List.of(combat(), view(), adventure(), items(), style(), chat(), settings());
+    }
+
+    private static Ball combat() {
+        return new Ball(L.t("Combat"), L.t("Lock-on, spells, forms, flight"), List.of(
                 one("lock", "ender_eye", "Lock-on", L.t("Keeps your target, then the next one"), "lockKey lockNext lockKeep lockHold lockHoldMs",
                         "4:Reliable lock-on", "4:Next target", "4:Stay locked", "4:Hold to unlock", "4:Hold time"),
                 one("fast", "blaze_powder", "Fast spell", L.t("One flick casts a spell"),
@@ -103,15 +105,22 @@ public final class MenuMap {
                 one("follow", "ender_pearl", L.t("Follow teleport"), L.t("To the enemy you sent flying"), "followMode", "4:Follow teleport"),
                 one("ki", "fire_charge", L.t("Ki blast on right click"), L.t("With a senzu in your left hand"), "senzuClick",
                         "13:Right click with a senzu"),
+                one("stats", "experience_bottle", L.t("Stats to the max"), L.t("Shift + click on the + of a stat"), "statMax",
+                        "4:Stats to the max"),
                 one("smooth", "slime_ball", L.t("Smooth fights"), L.t("Nothing shakes your view"), "smoothFights", "0:Smooth fights"),
                 one("mental", "bell", "Mental training", L.t("Alert, and a new one by itself"), "mentalAlert mentalAgain",
-                        "4:Mental training alert", "4:Restart mental training"))));
-        balls.add(new Ball(L.t("View & screen"), L.t("Camera, zoom, interface, auras"), List.of(
+                        "4:Mental training alert", "4:Restart mental training")));
+    }
+
+    private static Ball view() {
+        return new Ball(L.t("View & screen"), L.t("Camera, zoom, interface, auras"), List.of(
+                one("quality", "spyglass", L.t("Fluid or Pretty"), L.t("FPS or beauty, as your PC allows"), "", "1:Fluid or Pretty"),
                 live(one("camera", "spyglass", L.t("Mod camera"), L.t("Shift lock, framing, FOV"),
                         "cameraModule enabled mode profiles alignBody lockView gameViewLock",
                         "0:Mod camera", "0:Shift lock", "0:Mode", "0:Zoom", "0:Lower by", "0:Sideways", "0:FOV", "0:Body follows camera",
                         "0:F5 view lock", "0:Responsiveness", "0:Never force my F5", "11:Camera mode key", "0:Reset this mode")),
                 one("steady", "anvil", L.t("Steady camera"), L.t("Still when you walk or take a hit"), "steadyCamera", "0:Steady camera"),
+                one("hearing", "note_block", L.t("First person sound"), L.t("F5 as loud as first person"), "hearFromHead", "0:First person sound"),
                 live(one("zoom", "ender_eye", "Zoom", L.t("OptiFine zoom and mouse wheel"),
                         "zoomPower zoomStep zoomLocked zoomNeedsCtrl zoomFromFirst invertZoom",
                         "0:Strength", "11:OptiFine zoom key", "0:Zoom speed", "0:Zoom lock", "0:Zoom needs key", "0:Zoom out of first person",
@@ -120,6 +129,8 @@ public final class MenuMap {
                         "0:Free view", "11:Free view key"),
                 one("photo", "painting", L.t("Photo mode"), L.t("No interface, free camera"), "",
                         "11:Photo mode key", "12:Preview outfit in photo mode"),
+                one("acts", "jukebox", L.t("Emotes"), L.t("Seen by the players of the mod"), "emoteOthers emoteView stance",
+                        "12:Emotes menu", "12:Base pose", "12:Emotes of the others", "12:Third person for my emotes"),
                 live(one("editor", "item_frame", L.t("Interface editor"), L.t("Move and resize everything"),
                         "hudScale hudOpacity !hotbarVertical !layout !zones",
                         "1:Move & resize elements", "1:Interface profiles", "1:All elements size", "1:Interface opacity", "1:Hotbar 1-9",
@@ -139,17 +150,24 @@ public final class MenuMap {
                         "announceScale announceAlpha announceCombat",
                         "1:Announcement size", "1:Announcement opacity", "1:Only in combat"),
                 one("window", "glass_pane", L.t("Window"), L.t("Borderless: fast Alt+Tab"), "borderless borderlessHdr",
-                        "1:Borderless", "1:HDR friendly"))));
-        balls.add(new Ball(L.t("Adventure"), L.t("Time rifts, dungeons, sagas"), List.of(
+                        "1:Borderless", "1:HDR friendly")));
+    }
+
+    private static Ball adventure() {
+        return new Ball(L.t("Adventure"), L.t("Time rifts, dungeons, sagas"), List.of(
+                one("dash", "filled_map", L.t("Dashboard"), L.t("Your timers, your gains per hour"),
+                        "dashPanel dashTimers dashMoney dashTp dashMastery", "4:Dashboard", "4:Dashboard on screen", "4:Dashboard key"),
                 many("rifts", "clock", L.t("Time rifts"), L.t("Window, tickets, trip back"),
-                        "riftPopup riftTicketAsk riftReturn riftAutoExit riftBlack riftDelayMs riftExitDelayMs",
-                        "4:Time rift window", "4:Confirm rift tickets", "4:Back to time rifts", "4:Automatic /exit", "4:Loading screen",
+                        "riftPopup riftTicketAsk senzuAsk senzuMin riftReturn riftAutoExit riftBlack riftDelayMs riftExitDelayMs",
+                        "4:Time rift window", "4:Confirm rift tickets", "4:Check my Senzu Beans", "4:Senzu Beans needed", "4:Back to time rifts",
+                        "4:Automatic /exit", "4:Loading screen",
                         "4:Return delay", "4:/exit delay"),
                 many("dungeons", "iron_bars", L.t("Dungeons"), L.t("Leave alone, join your group"),
                         "dungeonExit dungeonExitDelayMs dungeonParty dungeonClan !dungeonCode",
                         "4:Leave finished dungeons", "4:Dungeon exit delay", "4:Join my party", "4:Join my clan", "4:Dungeon password"),
                 one("party", "cake", "DMZ party", L.t("Kept from one lobby to the next"), "partyKeep", "4:Keep my party"),
-                many("fights", "golden_sword", L.t("Tournaments and fights"), L.t("Alert, and a teleport to the NPC"), "fightAlert fightPopup fightTravel",
+                many("fights", "golden_sword", L.t("Tournaments and fights"), L.t("Alert, and a teleport to the NPC"),
+                        "fightAlert fightPopup fightTravel",
                         "4:Fight alert", "4:Tournament teleport"),
                 one("sagas", "book", L.t("Sagas"), L.t("One quest after the other"), "sagaChain sagaButton sagaPause",
                         "4:Saga quests in a row", "4:Button in the quest menu", "4:Pause before a quest"),
@@ -159,17 +177,23 @@ public final class MenuMap {
                         "4:Dragon Balls", "4:Dragon Ball arrow"),
                 one("lobby", "map", L.t("Better lobby map"), L.t("Favorite and last NPCs"), "lobbyMapExtras", "2:Better lobby map"),
                 one("night", "golden_carrot", L.t("Keep /nv after a teleport"), L.t("Sent again when it is lost"), "nightKeep",
-                        "4:Keep /nv after a teleport"))));
-        balls.add(new Ball(L.t("Items & money"), L.t("Selling, crafting, chests, vaults"), List.of(
-                new Fn("auto", ToolsScreen.ICON, L.t("Auto menus"), L.t("All the automated menus in one place"), true, false, "", List.of("6:Auto menus")),
+                        "4:Keep /nv after a teleport")));
+    }
+
+    private static Ball items() {
+        return new Ball(L.t("Items & money"), L.t("Selling, crafting, chests, vaults"), List.of(
+                new Fn("auto", ToolsScreen.ICON, L.t("Auto menus"), L.t("All the automated menus in one place"), true, false, "",
+                List.of("6:Auto menus")),
                 one("sell", "gold_ingot", L.t("Auto sell"), L.t("Your items to /ah, lot after lot"), "marketButton",
                         "6:Sell", "4:Auto sell button in /ah"),
                 one("buy", "emerald", L.t("Confirm big purchases"), L.t("Asks before a high price"), "buyAsk buyAskFrom",
                         "4:Confirm big purchases", "4:Confirm from this price"),
+                many("prices", "sunflower", L.t("Usual prices"), L.t("On each item, and in the chat"), "priceTip priceBargains",
+                        "4:Usual price of items", "4:Mark the bargains"),
                 many("listings", "paper", L.t("Auction house listings"), L.t("In the chat: colors, alerts"), "listingColors listingRepeats",
                         "7:Items and price alerts", "7:Real item colors", "7:Group repeated listings"),
-                one("workshop", "crafting_table", L.t("Workshop"), L.t("Smelt, blocks, recipes, chests"), "autoBlocks blockButton chestButton",
-                        "4:Smelt, blocks, recipes", "6:Smelt", "6:Blocks", "6:Recipes", "6:Chests", "4:Automatic blocks",
+                one("workshop", "crafting_table", L.t("Workshop"), L.t("Smelt, blocks, recipes, chests"), "autoBlocks oneWayBlocks blockButton chestButton",
+                        "4:Smelt, blocks, recipes", "6:Smelt", "6:Blocks", "6:Recipes", "6:Chests", "4:Automatic blocks", "4:Glowstone and quartz in everything",
                         "4:Buttons on crafting tables", "4:Button on chests"),
                 one("keycraft", "tripwire_hook", "Keycraft", L.t("Keys, made from your chests"), "", "4:Keycraft"),
                 many("chests", "chest", L.t("Tidy chests"), L.t("A button, or by themselves"), "sortButton chestSort",
@@ -182,9 +206,14 @@ public final class MenuMap {
                 one("hand", "cooked_beef", L.t("Refill my hand"), L.t("A new stack when it runs out"), "handRefill handTotal",
                         "4:Refill my hand", "4:Total on the item"),
                 one("farm", "wheat", L.t("Farm in the background"), L.t("It goes on in another window"), "farmFocus",
-                        "4:Farm in the background"))));
-        balls.add(new Ball(L.t("My style"), L.t("Wardrobe, HD skins, themes"), List.of(
+                        "4:Farm in the background")));
+    }
+
+    private static Ball style() {
+        return new Ball(L.t("My style"), L.t("Wardrobe, HD skins, themes"), List.of(
                 one("wardrobe", "armor_stand", L.t("Wardrobe"), L.t("Try every armor and cosmetic"), "", "12:Wardrobe"),
+                one("body", "ink_sac", L.t("Tattoos and beard"), L.t("Scars, tattoos, beard, height, shoulders"), "bodyOthers",
+                        "12:Tattoos and beard", "12:Tattoos of the others"),
                 one("outfits", "leather_chestplate", L.t("Outfit presets"), L.t("Your outfits in one click"), "",
                         "12:My presets", "11:Next skins preset", "12:Reset skins"),
                 one("hd", "diamond_chestplate", L.t("HD skins"), L.t("Armors, capes, weapons"), "armorsHd", "12:All armors in HD"),
@@ -196,8 +225,12 @@ public final class MenuMap {
                 one("senzuwarma", "bread", "Senzuwarma", L.t("The senzu becomes a shawarma"), "senzuwarmaPick", "12:Senzuwarma"),
                 many("limbs", "bone", L.t("Hidden body parts"), L.t("Arms and legs"), "hiddenLimbs",
                         "12:Right arm", "12:Left arm", "12:Right leg", "12:Left leg"),
-                many("looks", "brush", L.t("Themes, sounds, icons"), L.t("The look of the mod"), "", "9:Themes", "9:Sounds", "9:Icons"))));
-        balls.add(new Ball("Chat", L.t("Tabs, emotes, filter"), List.of(
+                many("looks", "brush", L.t("Themes, sounds, icons"), L.t("The look of the mod"), "menuClear",
+                        "9:Themes", "9:See-through menus", "9:Sounds", "9:Icons")));
+    }
+
+    private static Ball chat() {
+        return new Ball("Chat", L.t("Tabs, emotes, filter"), List.of(
                 one("tabs", "oak_sign", L.t("Chat tabs"), L.t("Clan, messages, party"), "chatTabs !tabs", "7:Chat tabs", "7:Show the tabs"),
                 one("emotes", "sunflower", L.t("Emote bar"), L.t("Above the typing line"), "emoteBar emoteOpacity",
                         "7:Emote bar", "7:Edit the emote bar", "7:Reset the emote order"),
@@ -208,11 +241,15 @@ public final class MenuMap {
                         "7:Server announcements", "7:Chat warning banner"),
                 one("ignored", "cobweb", L.t("Ignored players"), L.t("Their messages are hidden"), "ignoreOn",
                         "7:Hide their messages", "7:Ignored list"),
-                one("history", "clock", L.t("History and time"), L.t("A longer chat, never lost"), "chatHistory chatTime keepChat",
-                        "7:Messages kept", "7:Time of the messages", "7:Keep the chat between lobbies"))));
-        balls.add(new Ball(L.t("Settings"), L.t("Wheel, keys, language, help"), List.of(
+                one("history", "clock", L.t("History and time"), L.t("A longer chat, never lost"), "chatHistory chatTime keepChat saveChat",
+                        "7:Messages kept", "7:Time of the messages", "7:Keep the chat between lobbies", "7:Keep the chat after closing the game",
+                        "7:Erase the saved chat")));
+    }
+
+    private static Ball settings() {
+        return new Ball(L.t("Settings"), L.t("Wheel, keys, language, help"), List.of(
                 one("wheel", "compass", L.t("Shortcut wheel"), L.t("Your commands, one flick away"), "wheelClick wheelHomes wheelLeftBack !wheels",
-                        "2:Edit shortcuts", "11:Shortcut wheel key", "2:Wheel control", "2:List of my homes", "2:Left click goes back",
+                        "2:Edit shortcuts", "2:Wheels from before 3.1", "11:Shortcut wheel key", "2:Wheel control", "2:List of my homes", "2:Left click goes back",
                         "11:Add a wheel", "11:Delete a wheel"),
                 one("wheelLook", "glow_item_frame", L.t("Look of the wheel"), L.t("Style, colors, size, sound"),
                         "wheelStyle wheelColors wheelRadius wheelAllOpacity wheelAnimation wheelSound",
@@ -222,15 +259,17 @@ public final class MenuMap {
                 one("pages", "book", L.t("Wheel changes the page"), L.t("In the server menus"), "pageWheel", "4:Wheel changes the page"),
                 many("join", "ender_eye", L.t("Connection and pack"), L.t("Auto join, textures, trophies"), "autoJoin keepPack trophyAuto",
                         "4:Auto join server", "4:Keep the server pack", "4:Read my trophies"),
-                many(NEWS, "poppy", L.t("News and help"), L.t("Tutorial, features, the author"), "updateNotice",
-                        "5:What's new", "5:Tutorial", "5:All the features", "5:Tell me about new versions", "5:Copy my Discord name",
+                one("sleep", "black_bed", L.t("Sleep mode"), L.t("Farm behind another window"), "sleepButton", "4:Sleep mode button"),
+                one("break", "bread", L.t("Senzuwarma break"), L.t("Stretch every two hours"), "senzuBreak senzuBreakHours",
+                        "4:Senzuwarma break", "4:Time between breaks"),
+                many(NEWS, "poppy", L.t("News and help"), L.t("Tips, tutorial, features, the author"), "updateNotice",
+                        "5:What's new", "5:Guide", "5:Tutorial", "5:All the features", "5:Tell me about new versions", "5:Copy my Discord name",
                         "5:Copied! See you on Discord"),
                 one("language", "globe_banner_pattern", L.t("Language"), L.t("Language of the mod's menus."), "", "5:Language"),
                 one("profile", "player_head", L.t("Profile"), L.t("Simple, Combat or Complete"), "", "5:Profile"),
                 one("motion", "firework_rocket", L.t("Menu animations"), L.t("Full, reduced or instant"), "menuMotion", "5:Menu animations"),
                 one("bug", "spider_eye", L.t("Report a bug"), L.t("A text to paste on Discord"), "", "5:Report a bug"),
                 many("reset", "tnt", L.t("Start over"), L.t("Keys, favorites, or everything"), "",
-                        "11:Reset keys", "5:Reset favorites", "5:Reset ALL the mod"))));
-        return balls;
+                        "11:Reset keys", "5:Reset favorites", "5:Reset ALL the mod")));
     }
 }

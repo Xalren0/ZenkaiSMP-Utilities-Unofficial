@@ -1,5 +1,6 @@
 package fr.zenkaismputilities.chat;
 
+import com.mojang.math.Axis;
 import fr.zenkaismputilities.camera.PhotoMode;
 import fr.zenkaismputilities.core.Settings;
 import fr.zenkaismputilities.hud.HudAlpha;
@@ -46,8 +47,8 @@ public final class Heart {
         struck = false;
         if (mc.screen instanceof ChatScreen) draft = ((ChatScreenAccess) mc.screen).zenkaismp$input().getValue();
         Settings s = Settings.get();
-        broken = s.heartBroken = playing = true;
-        s.heartPage = false;
+        broken = s.menu.heartBroken = playing = true;
+        s.menu.heartPage = false;
         pageAt = 0;
         mc.setScreen(ConfigScreen.words());
         started = System.nanoTime();
@@ -59,7 +60,7 @@ public final class Heart {
     }
 
     public static void tick(Minecraft mc) {
-        boolean ready = Settings.get().setupDone && mc.player != null && mc.getOverlay() == null && !PhotoMode.active();
+        boolean ready = Settings.get().menu.setupDone && mc.player != null && mc.getOverlay() == null && !PhotoMode.active();
         if (struck && ready) strike(mc);
         if (!draft.isEmpty() && mc.screen == null && mc.player != null) {
             mc.setScreen(new ChatScreen(draft));
@@ -67,12 +68,12 @@ public final class Heart {
         }
         if (++ticks % 4 != 0) return;
         List<String> names = new ArrayList<>();
-        for (Settings.Ignored each : Settings.get().ignored) names.add(each.name);
+        for (ChatSettings.Ignored each : Settings.get().chat.ignored) names.add(each.name);
         broken = HeartLogic.broken(names);
         Settings s = Settings.get();
         // It starts at once, over the chat or a menu when one is open; not during a loading screen or a photo.
-        if (playing || s.heartBroken == broken || !ready) return;
-        s.heartBroken = broken;
+        if (playing || s.menu.heartBroken == broken || !ready) return;
+        s.menu.heartBroken = broken;
         playing = true;
         started = System.nanoTime();
     }
@@ -80,14 +81,14 @@ public final class Heart {
     /** From 0, alive, to 1, broken. The page replays the transition the first time it opens after a change. */
     public static double page() {
         Settings s = Settings.get();
-        if (pageAt == 0 && s.heartPage != broken) {
-            s.heartPage = broken;
+        if (pageAt == 0 && s.menu.heartPage != broken) {
+            s.menu.heartPage = broken;
             pageAt = System.nanoTime();
         }
         // Without menu animations, the page shows the result at once.
         double t = pageAt == 0 || Motion.level() == Motion.NONE ? 1 : Math.min(1, (System.nanoTime() - pageAt) / 1e9 / HeartLogic.SECONDS);
         if (t >= 1) pageAt = 0;
-        return s.heartPage ? t : 1 - t;
+        return s.menu.heartPage ? t : 1 - t;
     }
 
     @SubscribeEvent(priority = EventPriority.LOWEST)
@@ -107,12 +108,13 @@ public final class Heart {
             playing = false;
             return;
         }
-        double p = Motion.level() == Motion.NONE ? 1 : Math.min(1, time / HeartLogic.SECONDS), alpha = Math.min(1, Math.min(time / 0.3, (HeartLogic.SECONDS + HOLD - time) / 0.5));
+        double p = Motion.level() == Motion.NONE ? 1 : Math.min(1, time / HeartLogic.SECONDS),
+                alpha = Math.min(1, Math.min(time / 0.3, (HeartLogic.SECONDS + HOLD - time) / 0.5));
         boolean before = HudEraser.beginOwn();
         g.pose().pushPose();
         g.pose().translate(0, 0, 1000);
         HudAlpha.begin(g, alpha);
-        draw(g, g.guiWidth() / 2, g.guiHeight() / 4, 6, Settings.get().heartBroken ? p : 1 - p, time);
+        draw(g, g.guiWidth() / 2, g.guiHeight() / 4, 6, Settings.get().menu.heartBroken ? p : 1 - p, time);
         HudAlpha.end(g);
         g.pose().popPose();
         g.flush();
@@ -131,7 +133,7 @@ public final class Heart {
                 float k = (float) (scale * beat * (layer == 0 ? 1 : 0.75));
                 g.pose().pushPose();
                 g.pose().translate(cx + (shake + side * split * 0.5) * scale, cy + split * 0.3 * scale, 0);
-                g.pose().mulPose(com.mojang.math.Axis.ZP.rotationDegrees((float) (side * split * 9)));
+                g.pose().mulPose(Axis.ZP.rotationDegrees((float) (side * split * 9)));
                 g.pose().scale(k, k, 1f);
                 g.pose().translate(-3.5f, -3f, 0);
                 Ui.sprite(g, half, 0, 0, layer == 0 ? rim : color);

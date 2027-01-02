@@ -26,15 +26,10 @@ final class MenuReset {
             boolean own = field.startsWith("!");
             if (own && !all) continue;
             if (field.equals(SHOWN)) {
-                s.layout.values().forEach(element -> element.hidden = false);
+                s.hud.layout.values().forEach(element -> element.hidden = false);
                 continue;
             }
-            try {
-                var found = Settings.class.getField(own ? field.substring(1) : field);
-                found.set(s, found.get(original));
-            } catch (ReflectiveOperationException e) {
-                throw new IllegalStateException(field, e);
-            }
+            s.copy(own ? field.substring(1) : field, original);
         }
     }
 

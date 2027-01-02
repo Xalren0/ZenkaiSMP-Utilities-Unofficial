@@ -16,14 +16,16 @@ import net.minecraft.client.renderer.MultiBufferSource;
 @Mixin(targets = "com.dragonminez.client.render.DMZRenderHand", remap = false)
 public abstract class LookHandMixin {
     @Inject(method = "renderHand", at = @At("HEAD"), require = 0, remap = false)
-    private void zenkaismp$begin(PoseStack pose, MultiBufferSource buffers, int light, AbstractClientPlayer player, ModelPart arm, ModelPart sleeve,
+    private void zenkaismp$begin(PoseStack pose, MultiBufferSource buffers, int light, AbstractClientPlayer player, ModelPart arm,
+            ModelPart sleeve,
                                  CallbackInfo ci) {
         FormLook.begin(player);
         FormLook.paint();
     }
 
     @Inject(method = "renderHand", at = @At("RETURN"), require = 0, remap = false)
-    private void zenkaismp$end(PoseStack pose, MultiBufferSource buffers, int light, AbstractClientPlayer player, ModelPart arm, ModelPart sleeve,
+    private void zenkaismp$end(PoseStack pose, MultiBufferSource buffers, int light, AbstractClientPlayer player, ModelPart arm,
+            ModelPart sleeve,
                                CallbackInfo ci) {
         FormLook.end();
     }

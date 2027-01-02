@@ -18,7 +18,8 @@ import org.spongepowered.asm.mixin.injection.ModifyVariable;
 @Mixin(targets = "software.bernie.geckolib.renderer.layer.ItemArmorGeoLayer", remap = false)
 public abstract class LimbArmorMixin {
     @ModifyVariable(method = "renderVanillaArmorPiece", at = @At("HEAD"), argsOnly = true, require = 0, remap = false)
-    private ModelPart zenkaismp$shorter(ModelPart part, PoseStack pose, LivingEntity wearer, @Coerce Object bone, EquipmentSlot slot, ItemStack stack,
+    private ModelPart zenkaismp$shorter(ModelPart part, PoseStack pose, LivingEntity wearer, @Coerce Object bone, EquipmentSlot slot,
+            ItemStack stack,
             ModelPart same, MultiBufferSource buffers,
                                         float partial, int light, int overlay) {
         return Limbs.armor(part, bone);

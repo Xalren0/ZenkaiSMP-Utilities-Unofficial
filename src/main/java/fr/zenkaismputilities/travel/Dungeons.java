@@ -6,12 +6,7 @@ import fr.zenkaismputilities.core.Busy;
 import fr.zenkaismputilities.core.L;
 import fr.zenkaismputilities.core.Popup;
 import fr.zenkaismputilities.core.Quick;
-import fr.zenkaismputilities.core.Reflect;
 import fr.zenkaismputilities.core.Settings;
-import java.lang.reflect.Constructor;
-import java.lang.reflect.Field;
-import java.lang.reflect.Method;
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -23,7 +18,6 @@ import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.world.entity.player.Inventory;
-import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.client.event.ClientChatReceivedEvent;
 import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
 import net.minecraftforge.client.event.ScreenEvent;
@@ -38,18 +32,14 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 public final class Dungeons {
     private Dungeons() {}
 
-    private static final String EXTRA = "com.nonopichy.yggdrasilremake.", DMZ = "com.dragonminez.common.";
-    private static final String MENU = EXTRA + "client.zenkai.gui.DungeonMenuScreen", VICTORY = EXTRA + "client.zenkai.gui.DungeonVictoryScreen";
     /** Between two reads, for an answer, and when the money of the victory is never announced. */
     private static final long EVERY_MS = 10_000, ANSWER_MS = 5_000, UNPAID_MS = 3_000;
     private static final int MAX_SILENT = 3;
 
     private static long exitAt = -1;
 
-    private static boolean searched, broken;
-    private static Method quests, inParty, partyIds, keyOf, send, clanSync;
-    private static Field clanHas, clanMembers;
-    private static Constructor<?> action;
+    private static DungeonApi api;
+    private static boolean broken;
 
     /** Party members announced in the chat: those of another lobby are not in the tab list. */
     private static final Set<String> TOLD = new HashSet<>();
@@ -58,35 +48,10 @@ public final class Dungeons {
     private static final Set<String> DONE = new HashSet<>();
     /** Private dungeons tried with the current password. */
     private static final Set<String> CODED = new HashSet<>();
-    private static final String CODE = EXTRA + "client.zenkai.gui.DungeonCodeScreen";
     private static Screen filled;
     private static boolean wanted, asked, sending, clanAsked;
     private static long askedAt, nextAt;
     private static int silent, ticks;
-
-    private static Method method(Class<?> type, String name, int count) throws NoSuchMethodException {
-        for (Method m : type.getMethods()) if (m.getName().equals(name) && m.getParameterCount() == count) return m;
-        throw new NoSuchMethodException(type.getName() + "." + name);
-    }
-
-    private static void search() {
-        searched = true;
-        try {
-            String net = EXTRA + "common.zenkai.net.";
-            keyOf = method(Class.forName(EXTRA + "common.zenkai.items.DungeonKeyItem"), "dungeonId", 1);
-            send = method(Class.forName(net + "ZenkaiNet"), "sendToServer", 1);
-            action = Class.forName(net + "DungeonActionC2S").getConstructor(byte.class, String.class, int.class, boolean.class, String.class);
-            quests = method(Class.forName(DMZ + "stats.StatsData"), "getPlayerQuestData", 0);
-            inParty = method(quests.getReturnType(), "isInParty", 0);
-            partyIds = method(quests.getReturnType(), "getPartyMemberIds", 0);
-            clanSync = method(Class.forName(EXTRA + "client.clan.ClanClient"), "requestDataSync", 0);
-            Class<?> clan = Class.forName(EXTRA + "client.clan.ClanClientData");
-            clanHas = clan.getField("hasClan");
-            clanMembers = clan.getField("members");
-        } catch (ReflectiveOperationException | LinkageError e) {
-            fail(e);
-        }
-    }
 
     /** At the slightest doubt, nothing more is sent until the next launch. */
     private static void fail(Throwable why) {
@@ -97,7 +62,7 @@ public final class Dungeons {
 
     private static boolean joins() {
         Settings s = Settings.get();
-        return (s.dungeonParty || s.dungeonClan) && !broken;
+        return (s.travel.dungeonParty || s.travel.dungeonClan) && !broken;
     }
 
     // ------------------------------------------------------------------ chat
@@ -108,10 +73,10 @@ public final class Dungeons {
         String line = event.getMessage().getString();
         Busy.line(line);
         long now = System.currentTimeMillis();
-        DungeonLogic.End end = Settings.get().dungeonExit ? DungeonLogic.end(line) : DungeonLogic.End.NONE;
+        DungeonLogic.End end = Settings.get().travel.dungeonExit ? DungeonLogic.end(line) : DungeonLogic.End.NONE;
         // The money is announced right after the victory: we leave at that moment, the rest is only a fallback.
-        if (end == DungeonLogic.End.PAID) exitAt = now + Settings.get().dungeonExitDelayMs;
-        else if (end == DungeonLogic.End.WON) exitAt = now + UNPAID_MS + Settings.get().dungeonExitDelayMs;
+        if (end == DungeonLogic.End.PAID) exitAt = now + Settings.get().travel.dungeonExitDelayMs;
+        else if (end == DungeonLogic.End.WON) exitAt = now + UNPAID_MS + Settings.get().travel.dungeonExitDelayMs;
         else if (DungeonLogic.left(line)) exitAt = -1;
 
         DungeonLogic.Party party = DungeonLogic.party(PartyKeep.english(event.getMessage()));
@@ -150,7 +115,7 @@ public final class Dungeons {
         long now = System.currentTimeMillis();
         if (exitAt >= 0 && now >= exitAt && mc.player != null && Busy.settled()) {
             exitAt = -1;
-            if (Settings.get().dungeonExit) {
+            if (Settings.get().travel.dungeonExit) {
                 mc.player.connection.sendCommand("exit");
                 Quick.say(L.t("Dungeon finished: /exit sent."), Quick.EXIT);
             }
@@ -161,35 +126,30 @@ public final class Dungeons {
             asked = false;
             return;
         }
-        if (mc.player == null || mc.level == null) return;
-        if (!searched) search();
-        if (broken) return;
+        if (mc.player == null || mc.level == null || broken) return;
         try {
+            if (api == null) api = new DungeonApi();
             if (ticks % 20 == 0) look(mc, now);
             ask(mc, now);
-        } catch (ReflectiveOperationException | RuntimeException e) {
+        } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
             fail(e);
         }
     }
 
     private static void look(Minecraft mc, long now) throws ReflectiveOperationException {
         Set<String> names = new HashSet<>(), held = new HashSet<>(), seen = new HashSet<>();
-        if (Settings.get().dungeonParty) party(mc, names);
-        if (Settings.get().dungeonClan) {
+        if (Settings.get().travel.dungeonParty) party(mc, names);
+        if (Settings.get().travel.dungeonClan) {
             if (!clanAsked) {
                 clanAsked = true;
-                clanSync.invoke(null);
+                api.askClan();
             }
-            if (clanHas.getBoolean(null)) {
-                for (Object member : (List<?>) clanMembers.get(null))
-                    names.add(DungeonLogic.key((String) method(member.getClass(), "name", 0).invoke(member)));
-            }
+            for (String member : api.clan()) names.add(DungeonLogic.key(member));
         }
         names.remove(DungeonLogic.key(mc.getUser().getName()));
         Inventory inventory = mc.player.getInventory();
         for (int i = 0; i < inventory.getContainerSize(); i++) {
-            ItemStack stack = inventory.getItem(i);
-            String id = stack.isEmpty() ? null : (String) keyOf.invoke(null, stack);
+            String id = api.key(inventory.getItem(i));
             if (id != null) held.add(id);
         }
         for (String name : names) if (mc.player.connection.getPlayerInfo(name) != null || listed(mc, name)) seen.add(name);
@@ -212,13 +172,11 @@ public final class Dungeons {
     }
 
     private static void party(Minecraft mc, Set<String> names) throws ReflectiveOperationException {
-        Object data = Reflect.stats(mc.player);
-        if (data == null) return;
-        Object mine = quests.invoke(data);
-        if (!(boolean) inParty.invoke(mine)) return;
-        for (Object id : (List<?>) partyIds.invoke(mine)) {
-            PlayerInfo info = mc.player.connection.getPlayerInfo((UUID) id);
-            if (info != null) NAMES.put((UUID) id, info.getProfile().getName());
+        List<UUID> party = api.party(mc.player);
+        if (party.isEmpty()) return;
+        for (UUID id : party) {
+            PlayerInfo info = mc.player.connection.getPlayerInfo(id);
+            if (info != null) NAMES.put(id, info.getProfile().getName());
             String name = NAMES.get(id);
             if (name != null) names.add(DungeonLogic.key(name));
         }
@@ -229,7 +187,7 @@ public final class Dungeons {
 
     /** No menu open, except the chat or the result of the dungeon the player has just finished. */
     private static boolean free(Minecraft mc) {
-        return (Popup.room(mc) || mc.screen.getClass().getName().equals(VICTORY)) && !Busy.now(mc) && Busy.settled();
+        return (Popup.room(mc) || DungeonApi.is(mc.screen, DungeonApi.VICTORY)) && !Busy.now(mc) && Busy.settled();
     }
 
     private static void ask(Minecraft mc, long now) {
@@ -250,30 +208,26 @@ public final class Dungeons {
     @SubscribeEvent(priority = EventPriority.HIGH)
     public static void onOpen(ScreenEvent.Opening event) {
         Screen screen = event.getNewScreen();
-        if (!asked || screen == null || !screen.getClass().getName().equals(MENU)) return;
+        if (!asked || !DungeonApi.is(screen, DungeonApi.MENU)) return;
         asked = false;
         silent = 0;
         event.setCanceled(true);
         // Options turned off while the list was arriving: nothing is joined any more.
         if (!joins()) return;
         try {
-            List<DungeonLogic.Run> runs = read(screen);
+            List<DungeonLogic.Run> runs = DungeonApi.read(screen);
             // A finished game is no longer in the list: its room may be used again.
             DONE.removeIf(id -> runs.stream().noneMatch(run -> run.id().equals(id)));
             Minecraft mc = Minecraft.getInstance();
-            String code = Settings.get().dungeonCode;
+            String code = Settings.get().travel.dungeonCode;
             DungeonLogic.Run run = free(mc) ? DungeonLogic.pick(runs, friends, keys, DONE, !code.isEmpty()) : null;
             wanted = DungeonLogic.worth(runs, keys, DONE, !code.isEmpty());
             if (run == null) return;
             // A single try: a wrong password is never sent again in a loop.
             DONE.add(run.id());
-            String server = run.local() ? "" : run.server();
-            if (run.closed()) {
-                CODED.add(run.id());
-                // Like DungeonCodeScreen: the password follows the name of the server.
-                server += "|" + code;
-            }
-            send.invoke(null, action.newInstance((byte) 1, run.dungeon(), run.room(), false, server));
+            if (run.closed()) CODED.add(run.id());
+            // Like DungeonCodeScreen: the password follows the name of the server.
+            api.join(run, (run.local() ? "" : run.server()) + (run.closed() ? "|" + code : ""));
             Quick.say((run.closed() ? L.t("%s is in %s: joining with your key and your password.")
                     : L.t("%s is in %s: joining with your key."))
                     .formatted(run.friend(friends), ChatLogic.plain(run.name())), Quick.JOIN);
@@ -293,25 +247,10 @@ public final class Dungeons {
     @SubscribeEvent
     public static void onCode(ScreenEvent.Init.Post event) {
         Screen screen = event.getScreen();
-        String code = Settings.get().dungeonCode;
+        String code = Settings.get().travel.dungeonCode;
         // Once per opening: resizing the window must not erase what the player wrote.
-        if (code.isEmpty() || screen == filled || !screen.getClass().getName().equals(CODE)) return;
+        if (code.isEmpty() || screen == filled || !DungeonApi.is(screen, DungeonApi.CODE)) return;
         filled = screen;
         for (var child : screen.children()) if (child instanceof EditBox box) box.setValue(code);
-    }
-
-    private static List<DungeonLogic.Run> read(Screen screen) throws ReflectiveOperationException {
-        List<DungeonLogic.Run> runs = new ArrayList<>();
-        for (Object entry : (List<?>) Reflect.get(screen, "entries")) {
-            List<String> members = new ArrayList<>();
-            Object inside = Reflect.call(entry, "members");
-            if (inside != null) for (Object name : (List<?>) inside) members.add(String.valueOf(name));
-            runs.add(new DungeonLogic.Run((String) Reflect.call(entry, "server"), (boolean) Reflect.call(entry, "local"),
-                    (String) Reflect.call(entry, "dungeonId"),
-                    (int) Reflect.call(entry, "sala"), (String) Reflect.call(entry, "name"), (byte) Reflect.call(entry, "status"),
-                    (String) Reflect.call(entry, "difficulty"),
-                    String.valueOf(Reflect.call(entry, "opener")), members));
-        }
-        return runs;
     }
 }

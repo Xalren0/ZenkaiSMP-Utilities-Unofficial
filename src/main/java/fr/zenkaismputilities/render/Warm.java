@@ -4,12 +4,12 @@ import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.systems.RenderSystem;
 import fr.zenkaismputilities.ZenkaiSMPUtilities;
 import fr.zenkaismputilities.core.Disk;
-import fr.zenkaismputilities.core.Settings;
-import fr.zenkaismputilities.form.Forms;
+import fr.zenkaismputilities.form.FormBook;
 import fr.zenkaismputilities.wardrobe.PresetLogic;
 import fr.zenkaismputilities.wardrobe.Wardrobe;
+import fr.zenkaismputilities.wardrobe.WardrobeApi;
+import fr.zenkaismputilities.wardrobe.WardrobeSettings;
 import java.io.InputStream;
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
@@ -45,18 +45,15 @@ public final class Warm {
     private static volatile int turn;
 
     private static Path file() {
-        return Forms.folder().resolve("preset-textures.txt");
+        return Disk.home("preset-textures.txt");
     }
 
     private static Set<String> learned() {
         if (learned != null) return learned;
         learned = new LinkedHashSet<>();
-        try {
-            if (Files.exists(file())) for (String line : Files.readAllLines(file())) if (learned.size() < MAX
-                    && ResourceLocation.tryParse(line) != null) learned.add(line);
-        } catch (Exception e) {
-            ZenkaiSMPUtilities.LOGGER.warn("Preset textures unreadable", e);
-        }
+        String text = Disk.read(file(), all -> all);
+        if (text != null) for (String line : text.lines().toList()) if (learned.size() < MAX && ResourceLocation.tryParse(line) != null)
+            learned.add(line);
         return learned;
     }
 
@@ -84,7 +81,7 @@ public final class Warm {
         }
         if (mc.player == null) return;
         // Not during the arrival, already loaded.
-        if (!done && ++wait == 1 && !Forms.all().isEmpty()) prepare();
+        if (!done && ++wait == 1 && !FormBook.all().isEmpty()) prepare();
         if (!done && wait > 60) start(mc);
         if (mc.player.tickCount % 2 == 0) enter(mc);
     }
@@ -99,21 +96,21 @@ public final class Warm {
         changed = false;
         List<String> lines = new ArrayList<>(learned());
         Path to = file();
-        Disk.later("preset-textures", () -> Settings.write(to, String.join("\n", lines)));
+        Disk.later("preset-textures", () -> Disk.write(to, String.join("\n", lines)));
     }
 
     private static void start(Minecraft mc) {
         done = true;
         Set<ResourceLocation> all = new LinkedHashSet<>();
-        for (Settings.SkinPreset preset : Wardrobe.presets()) {
+        for (WardrobeSettings.SkinPreset preset : Wardrobe.presets()) {
             String aura = preset.slots.get(PresetLogic.AURA), halo = preset.slots.get(PresetLogic.HALO);
-            if (aura != null && !aura.isEmpty() && !aura.startsWith(PresetLogic.FREE_3D)) all.add(Wardrobe.flames(aura));
+            if (aura != null && !aura.isEmpty() && !aura.startsWith(PresetLogic.FREE_3D)) all.add(WardrobeApi.flames(aura));
             ResourceLocation ring = halo == null || halo.isEmpty() ? null
                     : ResourceLocation.tryParse("zenkaismp:textures/entity/halloween/" + halo + ".png");
             if (ring != null) all.add(ring);
         }
         // Without a preset, nothing to prepare.
-        if (all.isEmpty() && Forms.all().isEmpty() && Wardrobe.presets().isEmpty()) return;
+        if (all.isEmpty() && FormBook.all().isEmpty() && Wardrobe.presets().isEmpty()) return;
         for (String name : learned()) all.add(new ResourceLocation(name));
         all.removeIf(at -> mc.getTextureManager().getTexture(at, null) != null);
         if (all.isEmpty()) return;

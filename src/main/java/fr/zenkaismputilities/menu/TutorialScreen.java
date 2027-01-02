@@ -1,8 +1,9 @@
 package fr.zenkaismputilities.menu;
 
-import fr.zenkaismputilities.ClientEvents;
+import fr.zenkaismputilities.ModKeys;
 import fr.zenkaismputilities.core.L;
 import fr.zenkaismputilities.core.Settings;
+import fr.zenkaismputilities.ui.Theme;
 import fr.zenkaismputilities.ui.Ui;
 import fr.zenkaismputilities.ui.ZScreen;
 import java.util.ArrayList;
@@ -44,9 +45,9 @@ public final class TutorialScreen extends ZScreen {
     }
 
     private Page[] fixedPages() {
-        String menu = key(ClientEvents.MENU), wheel = key(ClientEvents.WHEEL), zoom = key(ClientEvents.ZOOM);
-        String free = key(ClientEvents.FREE), f5 = key(minecraft.options.keyTogglePerspective);
-        boolean needsKey = Settings.get().zoomNeedsCtrl, toggle = Settings.get().freeViewToggle;
+        String menu = key(ModKeys.MENU), wheel = key(ModKeys.WHEEL), zoom = key(ModKeys.ZOOM);
+        String free = key(ModKeys.FREE), f5 = key(minecraft.options.keyTogglePerspective);
+        boolean needsKey = Settings.get().camera.zoomNeedsCtrl, toggle = Settings.get().camera.freeViewToggle;
         return new Page[]{
                 new Page(L.t("Welcome!"), "minecraft:nether_star", false,
                         new Features.Tip(menu, L.t("Opens and closes the mod menu. Also: /zmputils.")),
@@ -99,10 +100,11 @@ public final class TutorialScreen extends ZScreen {
                                 L.t("Shown on purpose: it hides the spawn.")),
                         new Features.Tip(L.t("Return fails?"), L.t("Menu > Adventure > Time rifts: raise the return delay a little."))),
                 new Page(L.t("Photo mode"), "minecraft:spyglass", false,
-                        new Features.Tip(key(ClientEvents.PHOTO), L.t("Hides the interface and frees the camera.")),
+                        new Features.Tip(key(ModKeys.PHOTO), L.t("Hides the interface and frees the camera.")),
                         new Features.Tip(L.t("Drag and move keys"),
                                 L.t("Look and fly around your character.")),
-                        new Features.Tip("C", L.t("Control your character, the camera stays still. %s: back.").formatted(key(ClientEvents.PHOTO))),
+                        new Features.Tip("C", L.t("Control your character, the camera stays still. %s: back.").formatted(key(ModKeys.PHOTO))),
+                        new Features.Tip(L.t("Scene"), L.t("Left panel: emotes, time, hour, weather and effects.")),
                         new Features.Tip("H / F2", L.t("Hide the panel / take a clean photo."))),
                 new Page(L.t("Bonus"), "minecraft:chest", false,
                         new Features.Tip(L.t("Auto join"), L.t("In Automations. Hold Shift at launch to stay on the main menu.")),
@@ -180,7 +182,7 @@ public final class TutorialScreen extends ZScreen {
     public void renderBackground(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
         Page p = pages[page];
         int x = left(), y = top(), cx = width / 2;
-        g.fill(0, 0, width, height, 0x80000000);
+        g.fill(0, 0, width, height, Theme.veil(0x80000000));
         Ui.frame(g, x, y, W, H);
         Ui.banner(g, cx, y + 7, 200, p.title());
 
@@ -190,7 +192,7 @@ public final class TutorialScreen extends ZScreen {
         g.renderItem(Ui.icon(p.icon()), -8, -8);
         g.pose().popPose();
 
-        String off = p.camera() && !Settings.get().cameraModule
+        String off = p.camera() && !Settings.get().camera.cameraModule
                 ? L.t("Mod camera is currently OFF.") : null;
         int needed = off == null ? 0 : 10 * split(off).size();
         for (Features.Tip tip : p.tips()) {

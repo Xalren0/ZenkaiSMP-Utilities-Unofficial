@@ -28,7 +28,8 @@ public final class MasteryBar {
     public record Form(String name, double mastery, double cap, String label) {
         /** The text is prepared here: the bar is drawn on every frame, the mastery only changes from time to time. */
         public Form(String name, double mastery, double cap) {
-            this(name, mastery, cap, name + "  " + (part(mastery, cap) >= 1 ? "MAX" : String.format(Locale.ROOT, "%.2f / %.0f", mastery, cap)));
+            this(name, mastery, cap, name + "  " + (part(mastery, cap) >= 1 ? "MAX"
+                    : String.format(Locale.ROOT, "%.2f / %.0f", mastery, cap)));
         }
 
         static double part(double mastery, double cap) {
@@ -37,7 +38,8 @@ public final class MasteryBar {
     }
 
     private static boolean searched, broken;
-    private static Method character, race, group, form, data, masteries, stackGroup, stack, stackData, stackMasteries, mastery, max, limit, fullLimit;
+    private static Method character, race, group, form, data, masteries, stackGroup, stack, stackData, stackMasteries, mastery, max,
+            limit, fullLimit;
     private static List<Form> forms = List.of();
     private static int ticks;
 
@@ -74,7 +76,7 @@ public final class MasteryBar {
 
     public static void tick(Minecraft mc) {
         if (ticks++ % EVERY != 0) return;
-        if (!Settings.get().masteryBar || mc.player == null) {
+        if (!Settings.get().hud.masteryBar || mc.player == null) {
             forms = List.of();
             return;
         }
@@ -86,6 +88,20 @@ public final class MasteryBar {
             broken = true;
             forms = List.of();
             ZenkaiSMPUtilities.LOGGER.warn("DragonMineZ forms unreadable, the experience bar is back", e);
+        }
+    }
+
+    /** Forms worn by the player, even when the bar is off. Empty when DragonMineZ cannot be read. */
+    public static List<Form> current(LocalPlayer player) {
+        if (Settings.get().hud.masteryBar) return forms;
+        if (!searched) search();
+        if (broken) return List.of();
+        try {
+            return read(player);
+        } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
+            broken = true;
+            ZenkaiSMPUtilities.LOGGER.warn("DragonMineZ forms unreadable, no mastery in the dashboard", e);
+            return List.of();
         }
     }
 
@@ -125,7 +141,7 @@ public final class MasteryBar {
 
     /** Draws in place of the game bar; false when there is no form. Called by GuiMixin. */
     public static boolean draw(GuiGraphics g, int x) {
-        if (forms.isEmpty() || !Settings.get().masteryBar) return false;
+        if (forms.isEmpty() || !Settings.get().hud.masteryBar) return false;
         bars(g, x, g.guiHeight() - 31, forms);
         return true;
     }

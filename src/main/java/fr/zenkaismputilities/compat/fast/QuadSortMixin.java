@@ -30,7 +30,8 @@ public abstract class QuadSortMixin {
     @Shadow private Vector3f[] sortingPoints;
 
     /** Once the faces are complete (CrowdBufferMixin). */
-    @Inject(method = "setQuadSorting", at = @At(value = "FIELD", target = "Lcom/mojang/blaze3d/vertex/BufferBuilder;sortingPoints:[Lorg/joml/Vector3f;",
+    @Inject(method = "setQuadSorting", at = @At(value = "FIELD",
+            target = "Lcom/mojang/blaze3d/vertex/BufferBuilder;sortingPoints:[Lorg/joml/Vector3f;",
             ordinal = 0), require = 0)
     private void zenkaismp$later(VertexSorting sorting, CallbackInfo ci) {
         if (sortingPoints == null && !indexOnly && mode == VertexFormat.Mode.QUADS && QuadSort.takes(sorting, vertices / 4)

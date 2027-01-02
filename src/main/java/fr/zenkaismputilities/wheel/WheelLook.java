@@ -22,11 +22,11 @@ public final class WheelLook {
     private static Method model;
 
     static void sound() {
-        if (Settings.get().wheelSound) Sfx.play(Sfx.Slot.WHEEL);
+        if (Settings.get().wheel.wheelSound) Sfx.play(Sfx.Slot.WHEEL);
     }
 
     static void click() {
-        if (Settings.get().wheelSound) Sfx.play(Sfx.Slot.PICK);
+        if (Settings.get().wheel.wheelSound) Sfx.play(Sfx.Slot.PICK);
     }
 
     /** Another effect already in place (spectator, shader) is left alone. */

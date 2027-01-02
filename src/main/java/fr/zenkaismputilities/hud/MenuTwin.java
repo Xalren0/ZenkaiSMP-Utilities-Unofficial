@@ -35,7 +35,8 @@ public final class MenuTwin {
         if (owner.length == 0) return player;
         try {
             UUID id = (UUID) owner[0].get(player);
-            Player me = Minecraft.getInstance().player, found = me != null && me.getUUID().equals(id) ? me : player.level().getPlayerByUUID(id);
+            Player me = Minecraft.getInstance().player, found = me != null && me.getUUID().equals(id) ? me
+                    : player.level().getPlayerByUUID(id);
             return found == null ? player : found;
         } catch (IllegalAccessException e) {
             return player;

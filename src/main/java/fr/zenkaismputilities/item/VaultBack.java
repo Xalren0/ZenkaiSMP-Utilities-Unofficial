@@ -51,7 +51,7 @@ public final class VaultBack {
             clickedAt = NEVER;
             return;
         }
-        if (screen != vault || !Settings.get().vaultBack) return;
+        if (screen != vault || !Settings.get().item.vaultBack) return;
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null) return;
         vault = null;

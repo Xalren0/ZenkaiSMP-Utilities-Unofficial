@@ -67,7 +67,7 @@ public final class ChestSort {
         }
         if (screen.getMenu() != seen) {
             seen = screen.getMenu();
-            offered = !Settings.get().chestSort || !sortable(screen);
+            offered = !Settings.get().item.chestSort || !sortable(screen);
         }
         // The content arrives right after the opening: before that, the chest looks empty.
         if (!offered && seen.getStateId() != 0) {
@@ -140,7 +140,7 @@ public final class ChestSort {
         AbstractContainerMenu open = screen.getMenu();
         int x = screen.getGuiLeft() + screen.getXSize() + 4, y = screen.getGuiTop() + 4, w = Math.min(96, screen.width - x - 3);
         if (w < 40) return;
-        if (s.sortButton) {
+        if (s.item.sortButton) {
             event.addListener(new Market.Button(x, y, w, 16, () -> running() ? L.t("STOP") : L.t("Sort"), () -> {
                 if (running()) stop();
                 else start(open);
@@ -148,6 +148,6 @@ public final class ChestSort {
                     .formatted(ZenkaiSMPUtilities.NAME)));
             y += 19;
         }
-        if (s.vaultButton && ChestBook.real(open) && ChestBook.hit() != null) VaultRun.buttons(event, screen, x, y, w);
+        if (s.item.vaultButton && ChestBook.real(open) && ChestBook.hit() != null) VaultRun.buttons(event, screen, x, y, w);
     }
 }

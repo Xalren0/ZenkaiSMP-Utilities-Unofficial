@@ -2,12 +2,10 @@ package fr.zenkaismputilities.market;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import fr.zenkaismputilities.ZenkaiSMPUtilities;
-import fr.zenkaismputilities.core.Settings;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
+import fr.zenkaismputilities.core.Disk;
 import java.nio.file.Path;
-import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.IdentityHashMap;
 import java.util.List;
@@ -37,6 +35,9 @@ public final class SellRules {
         /** Emptied on every tick: the tooltip is not computed again on every frame. */
         static final Map<ItemStack, Look> CACHE = new IdentityHashMap<>();
 
+        /** True while a description is read: our own lines must stay out of it, otherwise a saved item would no longer be recognised. */
+        static boolean reading;
+
         public static Look of(ItemStack stack) {
             return CACHE.computeIfAbsent(stack, Look::read);
         }
@@ -48,8 +49,13 @@ public final class SellRules {
             CompoundTag tag = stack.getTag();
             look.model = text(tag, "CustomModelData");
             look.enchants = text(tag, "Enchantments") + text(tag, "StoredEnchantments");
-            List<Component> lines = stack.getTooltipLines(Minecraft.getInstance().player,
-                    TooltipFlag.Default.NORMAL);
+            List<Component> lines;
+            reading = true;
+            try {
+                lines = stack.getTooltipLines(Minecraft.getInstance().player, TooltipFlag.Default.NORMAL);
+            } finally {
+                reading = false;
+            }
             // The first line is the name, already compared.
             for (int i = 1; i < lines.size(); i++) look.lore.add(Component.Serializer.toJson(lines.get(i)));
             return look;
@@ -88,14 +94,17 @@ public final class SellRules {
         }
 
         ItemStack stack() {
-            if (stack == null) {
-                try {
-                    stack = ItemStack.of(TagParser.parseTag(icon));
-                } catch (Exception e) {
-                    stack = ItemStack.EMPTY;
-                }
-            }
+            if (stack == null) stack = picture(icon);
             return stack;
+        }
+    }
+
+    /** Item drawn in a list, from its saved description. Nothing is drawn when it can no longer be read. */
+    public static ItemStack picture(String icon) {
+        try {
+            return ItemStack.of(TagParser.parseTag(icon));
+        } catch (CommandSyntaxException | RuntimeException e) {
+            return ItemStack.EMPTY;
         }
     }
 
@@ -110,27 +119,9 @@ public final class SellRules {
         return FMLPaths.CONFIGDIR.get().resolve(ZenkaiSMPUtilities.ID + "-sales.json");
     }
 
-    /** List left by the former mod identifier: read once, never modified. */
-    private static Path oldFile() {
-        return FMLPaths.CONFIGDIR.get().resolve(ZenkaiSMPUtilities.OLD_ID + "-sales.json");
-    }
-
     public static List<Rule> get() {
         if (instance == null) {
-            Path file = Files.exists(file()) ? file() : oldFile();
-            if (Files.exists(file)) {
-                try {
-                    instance = GSON.fromJson(Files.readString(file, StandardCharsets.UTF_8), Data.class);
-                } catch (Exception e) {
-                    ZenkaiSMPUtilities.LOGGER.warn("Cannot read {}", file, e);
-                    try {
-                        // Copied and not moved: without a file, the former prices would come back at the next launch.
-                        Files.copy(file, file.resolveSibling(ZenkaiSMPUtilities.ID + "-sales.bad"),
-                                StandardCopyOption.REPLACE_EXISTING);
-                    } catch (Exception ignored) {
-                    }
-                }
-            }
+            instance = Disk.read(file(), text -> GSON.fromJson(text, Data.class));
             if (instance == null) instance = new Data();
             if (instance.rules == null) instance.rules = new ArrayList<>();
             // An incomplete row must never sell anything.
@@ -142,7 +133,7 @@ public final class SellRules {
 
     static void store() {
         get();
-        Settings.write(file(), GSON.toJson(instance));
+        Disk.write(file(), GSON.toJson(instance));
     }
 
     /** Saves the item, or updates the price when it is already saved for this lot. */

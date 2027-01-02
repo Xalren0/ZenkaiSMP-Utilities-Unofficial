@@ -70,7 +70,8 @@ public final class ItemWork extends LateWork {
     }
 
     /** Replaces renderBakedItemQuads(...), added by Embeddium to ItemRenderer. */
-    public static void draw(ItemRenderer renderer, PoseStack.Pose pose, Object writer, List<BakedQuad> quads, ItemStack stack, ItemColor tint,
+    public static void draw(ItemRenderer renderer, PoseStack.Pose pose, Object writer, List<BakedQuad> quads, ItemStack stack,
+            ItemColor tint,
             int light, int overlay) throws Throwable {
         if (!usable() || !(writer instanceof VertexConsumer buffer) || !LateWork.targets(buffer) || !LateWork.plain(wide())
                 || quads.size() < WORTH && !LateWork.waiting()) {
@@ -153,11 +154,13 @@ public final class ItemWork extends LateWork {
         private ItemWork work, effects;
 
         @Override
-        public void putBulkData(PoseStack.Pose pose, BakedQuad quad, float r, float g, float b, float a, int light, int overlay, boolean own) {
+        public void putBulkData(PoseStack.Pose pose, BakedQuad quad, float r, float g, float b, float a, int light, int overlay,
+                boolean own) {
             ItemWork work = effects != null && GlowMask.effect(quad) ? effects : this.work;
             if (work == effects) GlowHoles.add(pose.pose(), quad);
             Part part = work.used == 0 ? null : work.parts.get(work.used - 1);
-            if (part == null || !part.pose.pose().equals(pose.pose()) || !part.pose.normal().equals(pose.normal()) || part.r != r || part.g != g
+            if (part == null || !part.pose.pose().equals(pose.pose()) || !part.pose.normal().equals(pose.normal()) || part.r != r
+                    || part.g != g
                     || part.b != b || part.a != a || part.light != light || part.overlay != overlay || part.own != own) {
                 part = work.part(pose, light, overlay);
                 part.plain = false;
@@ -229,8 +232,10 @@ public final class ItemWork extends LateWork {
             MemoryUtil.memPutShort(at + 40, item);
         }
         if (!wide) return;
-        float u0 = Float.intBitsToFloat(v[4]), u1 = Float.intBitsToFloat(v[12]), u2 = Float.intBitsToFloat(v[20]), u3 = Float.intBitsToFloat(v[28]);
-        float v0 = Float.intBitsToFloat(v[5]), v1 = Float.intBitsToFloat(v[13]), v2 = Float.intBitsToFloat(v[21]), v3 = Float.intBitsToFloat(v[29]);
+        float u0 = Float.intBitsToFloat(v[4]), u1 = Float.intBitsToFloat(v[12]), u2 = Float.intBitsToFloat(v[20]),
+                u3 = Float.intBitsToFloat(v[28]);
+        float v0 = Float.intBitsToFloat(v[5]), v1 = Float.intBitsToFloat(v[13]), v2 = Float.intBitsToFloat(v[21]),
+                v3 = Float.intBitsToFloat(v[29]);
         float midU = (u0 + u1 + u2 + u3) * 0.25F, midV = (v0 + v1 + v2 + v3) * 0.25F;
         long p1 = p + size, p2 = p1 + size;
         float x0 = MemoryUtil.memGetFloat(p), y0 = MemoryUtil.memGetFloat(p + 4), z0 = MemoryUtil.memGetFloat(p + 8);
@@ -250,7 +255,8 @@ public final class ItemWork extends LateWork {
 
     private static int normal(Matrix3f k, int packed) {
         float x = (byte) packed * NORM, y = (byte) (packed >> 8) * NORM, z = (byte) (packed >> 16) * NORM;
-        return pack(k.m00() * x + k.m10() * y + k.m20() * z, k.m01() * x + k.m11() * y + k.m21() * z, k.m02() * x + k.m12() * y + k.m22() * z);
+        return pack(k.m00() * x + k.m10() * y + k.m20() * z, k.m01() * x + k.m11() * y + k.m21() * z,
+                k.m02() * x + k.m12() * y + k.m22() * z);
     }
 
     private static int pack(float x, float y, float z) {
@@ -289,7 +295,8 @@ public final class ItemWork extends LateWork {
             for (Method method : ItemRenderer.class.getDeclaredMethods()) {
                 if (!method.getName().equals("renderBakedItemQuads") || method.getParameterCount() != 7) continue;
                 method.setAccessible(true);
-                draw = look.unreflect(method).asType(MethodType.methodType(void.class, ItemRenderer.class, PoseStack.Pose.class, Object.class,
+                draw = look.unreflect(method).asType(MethodType.methodType(void.class, ItemRenderer.class, PoseStack.Pose.class,
+                        Object.class,
                         List.class, ItemStack.class, ItemColor.class, int.class, int.class));
             }
             try {

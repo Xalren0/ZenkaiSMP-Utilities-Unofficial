@@ -11,13 +11,16 @@ import fr.zenkaismputilities.render.fast.CubeShape;
 import fr.zenkaismputilities.render.fast.FastCubes;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.world.entity.player.Player;
+import org.joml.Matrix3f;
 import org.joml.Matrix4f;
+import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
 /**
@@ -41,12 +44,12 @@ public final class Limbs {
     // ------------------------------------------------------------------ the choice
 
     static int mine() {
-        return Settings.get().hiddenLimbs;
+        return Settings.get().wardrobe.hiddenLimbs;
     }
 
     public static void next(int limb) {
         Settings s = Settings.get();
-        s.hiddenLimbs = LimbLogic.with(s.hiddenLimbs, limb, (LimbLogic.level(s.hiddenLimbs, limb) + 1) % 3);
+        s.wardrobe.hiddenLimbs = LimbLogic.with(s.wardrobe.hiddenLimbs, limb, (LimbLogic.level(s.wardrobe.hiddenLimbs, limb) + 1) % 3);
         Looks.limbsChanged();
     }
 
@@ -211,11 +214,11 @@ public final class Limbs {
             float[] kept;
             if (bottom) {
                 // The bottom goes up to the cut: the stump is closed, with the picture of the hand or foot.
-                kept = java.util.Arrays.copyOfRange(cube.points(), from, from + 4 * LimbLogic.SIZE);
+                kept = Arrays.copyOfRange(cube.points(), from, from + 4 * LimbLogic.SIZE);
                 for (int i = 1; i < kept.length; i += LimbLogic.SIZE) kept[i] -= low;
             } else kept = LimbLogic.clip(cube.points(), from, mine);
             for (int i = 0; i < kept.length; i += 4 * LimbLogic.SIZE) {
-                faces.add(java.util.Arrays.copyOfRange(kept, i, i + 4 * LimbLogic.SIZE));
+                faces.add(Arrays.copyOfRange(kept, i, i + 4 * LimbLogic.SIZE));
                 sides.add(face);
             }
         }
@@ -224,19 +227,21 @@ public final class Limbs {
             System.arraycopy(cube.normals(), sides.get(i) * 3, normals, i * 3, 3);
             System.arraycopy(faces.get(i), 0, points, i * 4 * LimbLogic.SIZE, 4 * LimbLogic.SIZE);
         }
-        return new CubeShape.Cube(cube.source(), cube.px(), cube.py(), cube.pz(), cube.ax(), cube.ay(), cube.az(), cube.z(), cube.y(), cube.x(),
+        return new CubeShape.Cube(cube.source(), cube.px(), cube.py(), cube.pz(), cube.ax(), cube.ay(), cube.az(), cube.z(),
+                cube.y(), cube.x(),
                 cube.flatX(), cube.flatY(), cube.flatZ(), normals, points);
     }
 
     /** Buffer FastCubes cannot fill: the same vertices, one by one. */
-    public static void emit(CubeShape shape, PoseStack stack, VertexConsumer to, int light, int overlay, float r, float g, float b, float a) {
+    public static void emit(CubeShape shape, PoseStack stack, VertexConsumer to, int light, int overlay, float r, float g,
+            float b, float a) {
         Matrix4f pose = new Matrix4f();
-        org.joml.Matrix3f normal = new org.joml.Matrix3f();
+        Matrix3f normal = new Matrix3f();
         Vector3f at = new Vector3f(), n = new Vector3f();
         for (CubeShape.Cube cube : shape.cubes) {
             pose.set(stack.last().pose()).translate(cube.px(), cube.py(), cube.pz());
             normal.set(stack.last().normal());
-            for (var turn : new org.joml.Quaternionf[]{cube.z(), cube.y(), cube.x()}) {
+            for (var turn : new Quaternionf[]{cube.z(), cube.y(), cube.x()}) {
                 if (turn == null) continue;
                 pose.rotate(turn);
                 normal.rotate(turn);

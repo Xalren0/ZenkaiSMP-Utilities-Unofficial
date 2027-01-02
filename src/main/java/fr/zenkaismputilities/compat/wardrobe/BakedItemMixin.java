@@ -18,7 +18,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(ItemOverrides.class)
 public abstract class BakedItemMixin {
     @Inject(method = "bakeModel", at = @At("RETURN"), require = 0, remap = false)
-    private void zenkaismp$baked(ModelBaker baker, UnbakedModel parent, ItemOverride override, Function<Material, TextureAtlasSprite> sprites,
+    private void zenkaismp$baked(ModelBaker baker, UnbakedModel parent, ItemOverride override,
+            Function<Material, TextureAtlasSprite> sprites,
                                  CallbackInfoReturnable<BakedModel> cir) {
         FinerItems.baked(override.getModel(), cir.getReturnValue());
     }

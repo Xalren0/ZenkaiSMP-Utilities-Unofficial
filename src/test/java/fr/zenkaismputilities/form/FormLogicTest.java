@@ -15,7 +15,8 @@ import static org.junit.Assert.assertNull;
 
 public class FormLogicTest {
     private static final Form SERAPH = new Form("zenkaigod", "ascended"), X20 = new Form("kaioken", "x20");
-    private static final List<String> GOD = List.of("divine", "truegod", "ascended"), KAIO = List.of("x2", "x3", "x4", "x10", "x20", "x100");
+    private static final List<String> GOD = List.of("divine", "truegod", "ascended"),
+            KAIO = List.of("x2", "x3", "x4", "x10", "x20", "x100");
 
     private static Group all(List<String> order) {
         return new Group(order, Set.copyOf(order), Set.copyOf(order));
@@ -36,6 +37,24 @@ public class FormLogicTest {
         assertEquals(new Step(Do.STACK, X20), next(full(), new State(0, 0, 100, SERAPH, Form.NONE)));
         assertEquals(new Step(Do.RELEASE, null), next(full(), new State(0, 0, 100, SERAPH, X20)));
         assertNull(next(full(), new State(100, 0, 100, SERAPH, X20)));
+    }
+
+    @Test
+    public void zeroLowersTheKiOnceTheFormIsOn() {
+        Want want = new Want(FormLogic.ZERO, SERAPH, null, all(GOD), Group.EMPTY);
+        assertEquals(new Step(Do.FORM, SERAPH), next(want, new State(80, 50, 100, Form.NONE, Form.NONE)));
+        assertEquals(new Step(Do.LOWER, null), next(want, new State(80, 50, 100, SERAPH, Form.NONE)));
+        assertNull(next(want, new State(0, 50, 100, SERAPH, Form.NONE)));
+        assertNull(FormLogic.next(want, new State(80, 50, 100, SERAPH, Form.NONE), EnumSet.of(Do.LOWER)));
+    }
+
+    @Test
+    public void theSliderKeepsUnchangedAndZeroApart() {
+        for (int ki : new int[]{FormLogic.KEEP, FormLogic.ZERO, 5, 50, FormLogic.MAX}) {
+            assertEquals(ki, FormLogic.slid(FormLogic.place(ki, 100), 100));
+        }
+        assertEquals(-5, FormLogic.place(FormLogic.KEEP, 100));
+        assertEquals(0, FormLogic.target(FormLogic.ZERO, 100));
     }
 
     @Test
@@ -88,7 +107,8 @@ public class FormLogicTest {
 
     @Test
     public void tooPoorGoesThroughBaseForm() {
-        Want angel = new Want(FormLogic.MAX, new Form("ascensao", "arcanjo"), Form.NONE, all(List.of("querubim", "serafim", "arcanjo")), Group.EMPTY);
+        Want angel = new Want(FormLogic.MAX, new Form("ascensao", "arcanjo"), Form.NONE, all(List.of("querubim", "serafim", "arcanjo")),
+                Group.EMPTY);
         State now = new State(100, 0, 100, SERAPH, Form.NONE);
         assertEquals(Do.FORM, FormLogic.next(angel, now, EnumSet.noneOf(Do.class), false).what());
         assertEquals(Do.DESCEND, FormLogic.next(angel, now, EnumSet.noneOf(Do.class), true).what());
@@ -108,8 +128,13 @@ public class FormLogicTest {
     /** Two players with the same forms, read in another order, must understand each other. */
     @Test
     public void appearanceHasTheSameNumberForEveryone() {
-        List<String> one = FormLogic.looks(List.of("supersaiyan:supersaiyan", "oozaru:oozaru", "oozaru:supersaiyan4", "godforms:ssjblue")),
-                two = FormLogic.looks(List.of("godforms:ssjblue", "oozaru:supersaiyan4", "supersaiyan:supersaiyan", "oozaru:goldenoozaru"));
+        List<String> one = FormLogic.looks(List.of("supersaiyan:supersaiyan", "oozaru:oozaru", "oozaru:supersaiyan4", "godforms:ssjblue"), false),
+                two = FormLogic.looks(List.of("godforms:ssjblue", "oozaru:supersaiyan4", "supersaiyan:supersaiyan", "oozaru:goldenoozaru"), false);
+        // Ultimate comes after the others: a player with an older version still sees the right body for them.
+        List<String> more = FormLogic.looks(List.of("godforms:ssjblue", "oozaru:supersaiyan4", "supersaiyan:supersaiyan"), true);
+        assertEquals(one, more.subList(0, one.size()));
+        assertEquals("ultimate:ultimate", more.get(one.size()));
+        assertEquals("", FormLogic.look(FormLogic.number("ultimate:ultimate", more), one));
         assertEquals(one, two);
         assertEquals(3, one.size());
         for (String id : one) assertEquals(id, FormLogic.look(FormLogic.number(id, one), two));

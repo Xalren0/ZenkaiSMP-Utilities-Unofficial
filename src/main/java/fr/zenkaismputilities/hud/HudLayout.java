@@ -43,7 +43,7 @@ public final class HudLayout {
         Settings s = Settings.get();
         switch (id) {
             case HOTBAR:
-                if (s.hotbarVertical) return new double[]{4, h / 2.0 - 91, 22, 182, 4, h / 2.0};
+                if (s.hud.hotbarVertical) return new double[]{4, h / 2.0 - 91, 22, 182, 4, h / 2.0};
                 return new double[]{w / 2.0 - 91, h - 22, 182, 22, w / 2.0, h};
             case CHAT: {
                 int cw = mc.gui.getChat().getWidth() + 12;
@@ -74,7 +74,7 @@ public final class HudLayout {
     }
 
     /** Point around which the element grows or shrinks. */
-    private static double[] anchor(String id, Settings.Element e, double[] box, int w, int h) {
+    private static double[] anchor(String id, HudSettings.Element e, double[] box, int w, int h) {
         if (e != null && e.anchor >= 0 && e.anchor < 9) {
             return new double[]{w * (e.anchor % 3) / 2.0, h * (e.anchor / 3) / 2.0};
         }
@@ -82,21 +82,21 @@ public final class HudLayout {
         return new double[]{w / 2.0, h / 2.0};
     }
 
-    private static double scale(Settings.Element e, double[] box) {
+    private static double scale(HudSettings.Element e, double[] box) {
         double own = e == null ? 1.0 : e.scale;
-        return box == null ? own : own * Settings.get().hudScale;
+        return box == null ? own : own * Settings.get().hud.hudScale;
     }
 
     public static boolean changes(String id, int w, int h) {
-        Settings.Element e = Settings.get().layout.get(id);
+        HudSettings.Element e = Settings.get().hud.layout.get(id);
         // The case of almost every element: no need to look for their place.
-        if (e == null && Settings.get().hudScale == 1.0) return false;
+        if (e == null && Settings.get().hud.hudScale == 1.0) return false;
         double s = scale(e, box(id, w, h));
         return s != 1.0 || (e != null && (e.dx != 0 || e.dy != 0));
     }
 
     public static void transform(GuiGraphics g, String id, int w, int h) {
-        Settings.Element e = Settings.get().layout.get(id);
+        HudSettings.Element e = Settings.get().hud.layout.get(id);
         double[] box = box(id, w, h);
         double[] a = anchor(id, e, box, w, h);
         double s = scale(e, box);
@@ -115,7 +115,7 @@ public final class HudLayout {
     /** The same for a given original area: the editor knows more elements than box(). */
     static double[] place(String id, double[] raw, int w, int h) {
         double[] box = box(id, w, h);
-        Settings.Element e = Settings.get().layout.get(id);
+        HudSettings.Element e = Settings.get().hud.layout.get(id);
         double[] a = anchor(id, e, box, w, h);
         double s = scale(e, box);
         double dx = e == null ? 0 : e.dx * w, dy = e == null ? 0 : e.dy * h;
@@ -159,7 +159,7 @@ public final class HudLayout {
     public static void before(RenderGuiOverlayEvent.Pre event) {
         String id = id(event);
         Settings s = Settings.get();
-        if (s.isHidden(id)) {
+        if (s.hud.isHidden(id)) {
             event.setCanceled(true);
             return;
         }
@@ -169,7 +169,7 @@ public final class HudLayout {
         int h = event.getWindow().getGuiScaledHeight();
         GuiGraphics g = event.getGuiGraphics();
 
-        if (HOTBAR.equals(id) && s.hotbarVertical && mc.player != null && !mc.player.isSpectator()) {
+        if (HOTBAR.equals(id) && s.hud.hotbarVertical && mc.player != null && !mc.player.isSpectator()) {
             event.setCanceled(true);
             if (mc.options.hideGui) return;
             g.pose().pushPose();
@@ -206,8 +206,8 @@ public final class HudLayout {
 
     /** Opacity of an element: general setting multiplied by its own. */
     private static double alpha(String id) {
-        Settings.Element e = Settings.get().layout.get(id);
-        return Settings.get().hudOpacity * (e == null ? 1.0 : e.alpha);
+        HudSettings.Element e = Settings.get().hud.layout.get(id);
+        return Settings.get().hud.hudOpacity * (e == null ? 1.0 : e.alpha);
     }
 
     private static void close() {

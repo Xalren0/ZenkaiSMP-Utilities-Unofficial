@@ -3,6 +3,7 @@ package fr.zenkaismputilities.market;
 import fr.zenkaismputilities.ui.Sfx;
 import fr.zenkaismputilities.ui.Theme;
 import fr.zenkaismputilities.ui.Ui;
+import java.util.Locale;
 import java.util.function.BooleanSupplier;
 import java.util.function.Supplier;
 import net.minecraft.ChatFormatting;
@@ -68,7 +69,8 @@ public final class Market {
     }
 
     public static void frame(GuiGraphics g, int x, int y, int w, int h, String title) {
-        box(g, x, y, w, h, PANEL, LINE);
+        g.renderOutline(x, y, w, h, LINE);
+        if (!Theme.art()) g.fill(x + 1, y + 1, x + w - 1, y + h - 1, Theme.panel(PANEL));
         if (Theme.on()) {
             if (Theme.art()) Theme.backdrop(g, x + 1, y + 1, w - 2, h - 2);
             themeBar(g, x - 4, y - 18, w + 8, 22);
@@ -87,7 +89,7 @@ public final class Market {
         g.pose().pushPose();
         g.pose().translate(x + w / 2f, y - 18, 0);
         g.pose().scale(1.5f, 1.5f, 1f);
-        Component name = Ui.text(title.toUpperCase()).withStyle(ChatFormatting.BOLD);
+        Component name = Ui.text(title.toUpperCase(Locale.ROOT)).withStyle(ChatFormatting.BOLD);
         int width = Ui.font().width(name);
         line(g, name.getVisualOrderText(), width, 0, -3, 74, GOLD_DARK, false);
         line(g, name.getVisualOrderText(), width, 0, -4, 74, TEXT, false);
@@ -118,8 +120,8 @@ public final class Market {
     }
 
     public static void box(GuiGraphics g, int x, int y, int w, int h, int fill, int border) {
-        g.fill(x, y, x + w, y + h, border);
-        g.fill(x + 1, y + 1, x + w - 1, y + h - 1, fill);
+        g.renderOutline(x, y, w, h, border);
+        g.fill(x + 1, y + 1, x + w - 1, y + h - 1, fill == CARD ? Theme.panel(fill) : fill);
     }
 
     /** Centred text, shrunk when it sticks out. Plain shadow, as on the market: the Ui outline makes the letters heavy there. */

@@ -41,7 +41,8 @@ final class ChestLogic {
         if (path.startsWith("orb_") || name.startsWith("orb:")) return 5;
         if (path.contains("dball") && !path.contains("radar") || name.contains("dragon ball (")) return 6;
         if (path.startsWith("charge_")) return 7;
-        if (path.startsWith("senzu") || path.contains("capsule") || path.contains("medicine") || path.contains("might") || path.equals("pudding"))
+        if (path.startsWith("senzu") || path.contains("capsule") || path.contains("medicine") || path.contains("might")
+                || path.equals("pudding"))
             return 8;
         if (WEAPON.matcher(path).find()) return 9;
         if (ARMOR.matcher(path).find()) return 10;
@@ -57,7 +58,8 @@ final class ChestLogic {
     static final Comparator<Thing> ORDER = Comparator.comparingInt(ChestLogic::shelf).thenComparing(thing -> sortable(piece(thing)));
 
     private static String piece(Thing thing) {
-        if (shelf(thing) != 10) return thing.name().toLowerCase(Locale.ROOT).equals(thing.name()) ? thing.name() : thing.name() + ' ' + thing.id();
+        if (shelf(thing) != 10) return thing.name().toLowerCase(Locale.ROOT).equals(thing.name()) ? thing.name()
+                : thing.name() + ' ' + thing.id();
         String[] parts = {"_helmet", "_head", "_chestplate", "_chest", "_leggings", "_legs", "_boots"};
         for (int i = 0; i < parts.length; i++)
             if (thing.id().endsWith(parts[i])) return thing.id().substring(0, thing.id().length() - parts[i].length()) + ' ' + i;

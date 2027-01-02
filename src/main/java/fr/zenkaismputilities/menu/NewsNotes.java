@@ -22,7 +22,8 @@ public final class NewsNotes {
             if (!f.since().equals(version)) {
                 version = f.since();
                 lines = null;
-                if (version.equals("3.0")) looks(all, version);
+                if (version.equals("3.1")) board(all, version);
+                else if (version.equals("3.0")) looks(all, version);
                 else if (version.equals("2.7")) fights(all, version);
                 else if (version.equals("2.6")) repairs(all, version);
                 else if (version.equals("2.5")) newest(all, version);
@@ -92,6 +93,35 @@ public final class NewsNotes {
         all.add(new Section(v, L.t("Skins presets"), List.of(
                 L.t("Save */skins*, _halo_, _cape_ and _aura_ together, and change them all in ^one click^."),
                 L.t("Even faster: a *key*, the *wheel*, or _/zmpupreset_ and the name."))));
+    }
+
+    private static void board(List<Section> all, String v) {
+        all.add(new Section(v, L.t("New"), List.of(
+                L.t("*Emotes*: wave, sit, dance, ^39 of them^, and the players who have the 3.1 _see yours live_. (On your wheel, or /zmpuemote)"),
+                L.t("*Tattoos and beard*: ^48 tattoos and scars^, beards and moustaches, in the _place, size and color_ you want. Height, width and shoulders too. Players who have the 3.1 see them. (Menu > My style, or /zmpubody)"),
+                L.t("*Photo mode*: stop time, choose ^the hour and the weather^, and strike _the pose of an attack_."),
+                L.t("*Fluid or Pretty*: ^more FPS^ or a _prettier game_ in one click, as your PC allows. One button puts your settings back. (Menu > View & screen, or /zmpuquality)"),
+                L.t("*First wheel*: ^new shortcuts^ for everyone. Yours is now the _second one_, and a button of the wheel editor puts your old wheels back."),
+                L.t("*Auto menus*: the ^ON / OFF switches^ can be _clicked_ right there. (/zmpuauto)"),
+                L.t("*Dashboard*: what _comes next_, what you ^earn per hour^, and your last 7 days. (Menu > Adventure > Dashboard, or /zmpudash)"),
+                L.t("*Usual prices*: hover an item to see what it _really sells for_. The mod learns from the market you see."),
+                L.t("*Bargains*: a listing far below its usual price gets a ^green mark^ in the chat."),
+                L.t("*Guide*: new here? _Say what you want to do_. Tips, some shared by players on Discord, all the useful commands, and the ^rules of the server^. (Golden button of the menu, /zmputips, /help or /rules)"),
+                L.t("*Sleep mode*: farm behind another window with your ^PC free^, and see the _orbs you gained_. (Button at the bottom right of the menu, Escape to stop)"),
+                L.t("*Stats to the max*: in the character menu, hold ^Shift^ and click the ~red +~ of a stat. It goes up _as far as your TP allow_."),
+                L.t("*Glowstone and quartz*: now in the ^Blocks tab^ of the workshop, _when you choose them_."),
+                L.t("*Form appearance*: ^Ultimate^ is in the list. The hair of Super Saiyan 2, and _nothing else_ changes."),
+                L.t("*The chat of last time*: close the game, and your messages are ^still there^ when you come back. Only on your PC. (Menu > Chat > History and time)"),
+                L.t("*Enough Senzu Beans?* A window asks before a time rift or the Money Tournament when you have ^fewer than 16^. You choose the number. (Menu > Adventure > Time rifts)"),
+                L.t("*TIME TO EAT A SENZUWARMA!* Every ^two hours^ in a row, a reminder to stretch and drink some water. (Menu > Settings)"),
+                L.t("*First person sound*: in F5, you hear everything ^as loud as in first person^. Off by default. (Menu > View & screen)"),
+                L.t("*See-through menus*: you _see the game_ behind them, and you choose ^how much^. (Menu > My style > Themes)"),
+                L.t("*Auto vault*: an item can have ^its own vault^, and it starts from _one item_ or from ^real full stacks^, as you choose."),
+                L.t("*Form presets*: the Ki can go down to ^0%^."))));
+        all.add(new Section(v, L.t("Fixes"), List.of(
+                L.t("*Blocks by themselves*: with a full inventory, the loot of a planet no longer ~falls into space~."),
+                L.t("*Hakaishin*: your ^arm^ shows again in _first person_."),
+                L.t("*New PC*: presets, chests, recipes and planets ^follow your Minecraft folder^."))));
     }
 
     private static void looks(List<Section> all, String v) {

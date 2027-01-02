@@ -55,7 +55,7 @@ public final class HudEditor extends ZScreen {
     // ---- panel ----
 
     private double scale() {
-        return Settings.get().editorScale;
+        return Settings.get().hud.editorScale;
     }
 
     private int panelHeight() {
@@ -64,11 +64,11 @@ public final class HudEditor extends ZScreen {
     }
 
     private double panelX() {
-        return Math.max(0, width - PANEL * scale()) * Settings.get().editorX;
+        return Math.max(0, width - PANEL * scale()) * Settings.get().hud.editorX;
     }
 
     private double panelY() {
-        return Math.max(0, height - panelHeight() * scale()) * Settings.get().editorY;
+        return Math.max(0, height - panelHeight() * scale()) * Settings.get().hud.editorY;
     }
 
     private double localX(double x) {
@@ -90,7 +90,7 @@ public final class HudEditor extends ZScreen {
 
     @Override
     protected void init() {
-        HudPreview.on = true;
+        HudPreview.on(true);
         if (!ids.contains(selected)) selected = ids.get(0);
         addRenderableWidget(new Ui.Btn(PANEL - 21, 5, 16, folded ? "+" : "-", "", () -> {
             folded = !folded;
@@ -108,25 +108,25 @@ public final class HudEditor extends ZScreen {
         }
         Settings s = Settings.get();
         String id = selected;
-        Settings.Element e = s.layout.get(id);
+        HudSettings.Element e = s.hud.layout.get(id);
         addRenderableWidget(new Ui.Btn(x + 24, 28, 176, L.t("All elements"), "" + ids.size(), () -> list(true))
                 .tip(L.t("Choose an element by its name. The ones on screen come first.")));
         addRenderableWidget(new Ui.Slider(x, 46, 110, L.t("Size"), e == null ? 1.0 : e.scale, 0.4, 2.5,
-                v -> s.element(selected).scale = v, Ui::percent).tip(L.t("Size of the selected element.")));
+                v -> s.hud.element(selected).scale = v, Ui::percent).tip(L.t("Size of the selected element.")));
         addRenderableWidget(new Ui.Btn(x + 114, 46, 110,
-                s.isHidden(id) ? L.t("Show") : L.t("Hide"), "", this::hide)
+                s.hud.isHidden(id) ? L.t("Show") : L.t("Hide"), "", this::hide)
                 .tip(L.t("Show or hide the selected element (Delete key).")));
         String[] anchors = {L.t("top left"), L.t("top"), L.t("top right"),
                 L.t("left"), L.t("center"), L.t("right"),
                 L.t("bottom left"), L.t("bottom"), L.t("bottom right")};
         String anchor = e == null || e.anchor < 0 ? "auto" : anchors[e.anchor];
         addRenderableWidget(new Ui.Btn(x, 64, 110, L.t("Anchor"), anchor, () -> {
-            Settings.Element el = s.element(selected);
+            HudSettings.Element el = s.hud.element(selected);
             el.anchor = el.anchor >= 8 ? -1 : el.anchor + 1;
             rebuildWidgets();
         }).tip(L.t("Screen point the element stays attached to when the window changes size.")));
         addRenderableWidget(new Ui.Btn(x + 114, 64, 110, L.t("Reset this"), "", () -> {
-            s.layout.remove(selected);
+            s.hud.layout.remove(selected);
             rebuildWidgets();
         }).tip(L.t("Put this element back in its original place and size.")));
         addRenderableWidget(new Ui.Btn(x, 82, 110,
@@ -135,16 +135,16 @@ public final class HudEditor extends ZScreen {
             rebuildWidgets();
         }).tip(HudEraser.hooked() ? L.t("Then draw a box: small drawings inside it are no longer shown.")
                 : L.t("Zone eraser unavailable")));
-        addRenderableWidget(new Ui.Btn(x + 114, 82, 110, L.t("Undo zone"), "" + s.zones.size(), () -> {
-            if (!s.zones.isEmpty()) s.zones.remove(s.zones.size() - 1);
+        addRenderableWidget(new Ui.Btn(x + 114, 82, 110, L.t("Undo zone"), "" + s.hud.zones.size(), () -> {
+            if (!s.hud.zones.isEmpty()) s.hud.zones.remove(s.hud.zones.size() - 1);
             rebuildWidgets();
         }).tip(L.t("Remove the last erased zone.")));
         addRenderableWidget(new Ui.Slider(x, 100, 110, L.t("Opacity"), e == null ? 1.0 : e.alpha, 0.1, 1.0,
-                v -> s.element(selected).alpha = v, Ui::percent)
+                v -> s.hud.element(selected).alpha = v, Ui::percent)
                 .tip(L.t("Transparency of the selected element.")));
         addRenderableWidget(new Ui.Btn(x + 114, 100, 110, L.t("Done"), "", () -> open(ConfigScreen.back())).tip(L.t("Back to the menu.")));
-        addRenderableWidget(new Ui.Toggle(x, 118, 224, L.t("Preview of absent elements"), s.editorPreview, () -> {
-            s.editorPreview = !s.editorPreview;
+        addRenderableWidget(new Ui.Toggle(x, 118, 224, L.t("Preview of absent elements"), s.hud.editorPreview, () -> {
+            s.hud.editorPreview = !s.hud.editorPreview;
             rebuildWidgets();
         }).tip(L.t("Draws an example of the selected element when it is not on screen, to place it in advance.")));
     }
@@ -160,7 +160,7 @@ public final class HudEditor extends ZScreen {
     }
 
     private void hide() {
-        Settings.get().setHidden(selected, !Settings.get().isHidden(selected));
+        Settings.get().hud.setHidden(selected, !Settings.get().hud.isHidden(selected));
         rebuildWidgets();
     }
 
@@ -184,7 +184,7 @@ public final class HudEditor extends ZScreen {
 
     /** Currently drawn by the game. The vertical hotbar is ours: it is not measured. */
     private static boolean visible(String id) {
-        if (Settings.get().isHidden(id)) return false;
+        if (Settings.get().hud.isHidden(id)) return false;
         return HudPreview.live(id) || id.equals(HudLayout.HOTBAR) || id.equals(HudLayout.CHAT);
     }
 
@@ -218,9 +218,9 @@ public final class HudEditor extends ZScreen {
             if (id.equals(selected) || !visible(id)) continue;
             outline(g, HudPreview.rect(id, width, height), 0x80FFFFFF);
         }
-        if (Settings.get().editorPreview && !visible(selected)) HudPreview.draw(g, selected, width, height);
+        if (Settings.get().hud.editorPreview && !visible(selected)) HudPreview.draw(g, selected, width, height);
         outline(g, HudPreview.rect(selected, width, height), Ui.ORANGE);
-        for (Settings.Zone z : HudEraser.zones()) {
+        for (HudSettings.Zone z : HudEraser.zones()) {
             g.renderOutline((int) (z.ax * width + z.x), (int) (z.ay * height + z.y), (int) z.w, (int) z.h, 0xFFFF3030);
         }
         if (drag == Drag.ZONE) {
@@ -236,7 +236,7 @@ public final class HudEditor extends ZScreen {
     /** Bottom text: the help, or why the element is not visible. Only split again when it changes. */
     private void write() {
         String text;
-        if (Settings.get().isHidden(selected)) text = L.t("You hid this element.");
+        if (Settings.get().hud.isHidden(selected)) text = L.t("You hid this element.");
         else if (visible(selected)) text = L.t("Drag to move, wheel to resize");
         else {
             text = HudPreview.when(selected);
@@ -273,7 +273,8 @@ public final class HudEditor extends ZScreen {
             int y = 48 + i * LIST_LINE;
             if (id.equals(selected) || row(mouseX, mouseY) == scroll + i) g.fill(8, y, PANEL - 14, y + LIST_LINE, Ui.HOVER);
             if (visible(id)) g.fill(11, y + 4, 15, y + 8, 0xFF4CDB6C);
-            Ui.draw(g, HudPreview.name(id), 20, y + 2, Settings.get().isHidden(id) ? Ui.MUTED : id.equals(selected) ? Ui.VALUE : Ui.LABEL);
+            Ui.draw(g, HudPreview.name(id), 20, y + 2, Settings.get().hud.isHidden(id) ? Ui.MUTED : id.equals(selected) ? Ui.VALUE
+                    : Ui.LABEL);
         }
         int all = listed.size() * LIST_LINE, shown = LIST_ROWS * LIST_LINE;
         Ui.scrollbar(g, PANEL - 11, 48, shown, scroll * LIST_LINE, all - shown);
@@ -323,7 +324,7 @@ public final class HudEditor extends ZScreen {
             if (found == null) return true;
             select(found);
         }
-        Settings.Element e = Settings.get().element(selected);
+        HudSettings.Element e = Settings.get().hud.element(selected);
         fromX = e.dx;
         fromY = e.dy;
         fromRect = HudPreview.rect(selected, width, height);
@@ -361,7 +362,7 @@ public final class HudEditor extends ZScreen {
                 return super.mouseDragged(localX(mouseX), localY(mouseY), button, dx / scale(), dy / scale());
             }
             case ELEMENT -> {
-                Settings.Element e = s.element(selected);
+                HudSettings.Element e = s.hud.element(selected);
                 e.dx = fromX + keep(mouseX - startX, fromRect[0], fromRect[2], width) / width;
                 e.dy = fromY + keep(mouseY - startY, fromRect[1], fromRect[3], height) / height;
             }
@@ -382,12 +383,12 @@ public final class HudEditor extends ZScreen {
     private void place(double x, double y) {
         Settings s = Settings.get();
         double roomX = width - PANEL * scale(), roomY = height - panelHeight() * scale();
-        s.editorX = roomX <= 0 ? 0 : Math.max(0, Math.min(1, x / roomX));
-        s.editorY = roomY <= 0 ? 0 : Math.max(0, Math.min(1, y / roomY));
+        s.hud.editorX = roomX <= 0 ? 0 : Math.max(0, Math.min(1, x / roomX));
+        s.hud.editorY = roomY <= 0 ? 0 : Math.max(0, Math.min(1, y / roomY));
     }
 
     private void resize(double scale, double x, double y) {
-        Settings.get().editorScale = Math.max(0.5, Math.min(1.5, scale));
+        Settings.get().hud.editorScale = Math.max(0.5, Math.min(1.5, scale));
         place(x, y);
     }
 
@@ -403,7 +404,7 @@ public final class HudEditor extends ZScreen {
                 // The closest anchor keeps the area in place when the window changes.
                 double ax = x + w / 2 < width / 3.0 ? 0 : x + w / 2 > width * 2 / 3.0 ? 1 : 0.5;
                 double ay = y + h / 2 < height / 3.0 ? 0 : y + h / 2 > height * 2 / 3.0 ? 1 : 0.5;
-                Settings.get().zones.add(new Settings.Zone(ax, ay, x - ax * width, y - ay * height, w, h));
+                Settings.get().hud.zones.add(new HudSettings.Zone(ax, ay, x - ax * width, y - ay * height, w, h));
             }
             rebuildWidgets();
             return true;
@@ -418,7 +419,7 @@ public final class HudEditor extends ZScreen {
             else scroll = Math.max(0, Math.min(listed.size() - LIST_ROWS, scroll - (int) Math.signum(scrollY) * 3));
             return true;
         }
-        Settings.Element e = Settings.get().element(selected);
+        HudSettings.Element e = Settings.get().hud.element(selected);
         e.scale = Math.max(0.4, Math.min(2.5, e.scale + scrollY * 0.05));
         rebuildWidgets();
         return true;

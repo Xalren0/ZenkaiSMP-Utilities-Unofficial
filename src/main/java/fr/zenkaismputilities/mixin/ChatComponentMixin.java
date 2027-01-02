@@ -42,7 +42,7 @@ public abstract class ChatComponentMixin {
     /** 100 in the game: first the displayed lines (a long message takes several), then the messages. */
     @ModifyConstant(method = ADD, constant = @Constant(intValue = 100, ordinal = 0), require = 0)
     private int zenkaismp$lines(int most) {
-        return Settings.get().chatHistory * 3;
+        return Settings.get().chat.chatHistory * 3;
     }
 
     @ModifyConstant(method = ADD, constant = @Constant(intValue = 100, ordinal = 1), require = 0)
@@ -71,7 +71,8 @@ public abstract class ChatComponentMixin {
     }
 
     @Inject(method = ADD, at = @At("TAIL"), require = 0)
-    private void zenkaismp$listing(Component message, MessageSignature signature, int time, GuiMessageTag tag, boolean again, CallbackInfo ci) {
+    private void zenkaismp$listing(Component message, MessageSignature signature, int time, GuiMessageTag tag, boolean again,
+            CallbackInfo ci) {
         ListingBook.added(message, trimmedMessages);
     }
 

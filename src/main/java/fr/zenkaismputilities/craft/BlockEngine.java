@@ -1,6 +1,6 @@
 package fr.zenkaismputilities.craft;
 
-import fr.zenkaismputilities.ClientEvents;
+import fr.zenkaismputilities.ModCommands;
 import fr.zenkaismputilities.ZenkaiSMPUtilities;
 import fr.zenkaismputilities.camera.PhotoMode;
 import fr.zenkaismputilities.chat.ChatLogic;
@@ -14,6 +14,7 @@ import fr.zenkaismputilities.item.VaultRun;
 import fr.zenkaismputilities.market.Market;
 import fr.zenkaismputilities.market.SellEngine;
 import fr.zenkaismputilities.ui.Ui;
+import fr.zenkaismputilities.world.Planets;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -37,6 +38,7 @@ import net.minecraft.world.inventory.CraftingMenu;
 import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeType;
@@ -47,7 +49,8 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 
 /**
  * Ingots and others to blocks: sends /craft, keeps the crafting table off screen, requests the recipe like the recipe book, takes the
- * blocks and closes. Each step waits for the server's answer. Only reversible recipes: nothing is lost.
+ * blocks and closes. Each step waits for the server's answer. Reversible recipes, plus
+ * glowstone and quartz, which the player chooses.
  */
 public final class BlockEngine {
     private BlockEngine() {}
@@ -56,7 +59,11 @@ public final class BlockEngine {
     /** FIRST: first hotbar slot, in the crafting table. AFTER: ticks during which the server may still give the grid back after closing. */
     private static final int RESULT = 0, GRID = 9, FIRST = 37, AFTER = 40;
 
-    private record Recipe(RecipeHolder<CraftingRecipe> holder, ItemStack block) {}
+    /** Four items for a block that never gives them back: never packed without the player's choice or the option. */
+    private static final Set<Item> ONE_WAY = Set.of(Items.GLOWSTONE_DUST, Items.QUARTZ);
+
+    /** cost: items for a block, nine or four. */
+    private record Recipe(RecipeHolder<CraftingRecipe> holder, ItemStack block, int cost) {}
 
     private static final class Job {
         final SmeltEngine.Entry entry;
@@ -68,10 +75,10 @@ public final class BlockEngine {
         }
     }
 
-    private enum State { SEND, OPEN, NEXT, PLACED, TAKEN, PICK, DROP, LAY, CLEAR }
+    private enum State { SEND, OPEN, NEXT, BURST, PLACED, TAKEN, PICK, DROP, LAY, CLEAR }
 
     private static final Map<Item, Recipe> RECIPES = new HashMap<>();
-    private static final Recipe NONE = new Recipe(null, ItemStack.EMPTY);
+    private static final Recipe NONE = new Recipe(null, ItemStack.EMPTY, 1);
     private static List<SmeltEngine.Entry> entries = new ArrayList<>();
     private static final Deque<Job> queue = new ArrayDeque<>();
     private static State state = State.SEND;
@@ -130,22 +137,25 @@ public final class BlockEngine {
         return found;
     }
 
-    /** Nine of the same item give a block, and that block gives the nine back. */
+    /** Nine of the same item give a block, and that block gives the nine back; or one of the blocks of ONE_WAY. */
     private static Recipe search(ItemStack stack) {
         var level = Minecraft.getInstance().level;
         if (level == null) return NONE;
+        boolean oneWay = ONE_WAY.contains(stack.getItem());
         var all = level.getRecipeManager().getAllRecipesFor(RecipeType.CRAFTING);
         for (RecipeHolder<CraftingRecipe> holder : all) {
             CraftingRecipe recipe = holder.value();
             var parts = recipe.getIngredients();
-            if (recipe.isSpecial() || parts.size() != GRID || !parts.stream().allMatch(part -> part.test(stack))) continue;
+            if (recipe.isSpecial() || parts.size() != (oneWay ? BlockLogic.SMALL : BlockLogic.COST)
+                    || !parts.stream().allMatch(part -> part.test(stack))) continue;
             ItemStack block = recipe.getResultItem(level.registryAccess());
             if (block.getCount() != 1 || block.hasTag()) continue;
+            if (oneWay) return new Recipe(holder, block, BlockLogic.SMALL);
             for (RecipeHolder<CraftingRecipe> undo : all) {
                 var from = undo.value().getIngredients();
                 if (undo.value().isSpecial() || from.size() != 1 || !from.get(0).test(block)) continue;
                 ItemStack back = undo.value().getResultItem(level.registryAccess());
-                if (back.is(stack.getItem()) && back.getCount() == GRID) return new Recipe(holder, block);
+                if (back.is(stack.getItem()) && back.getCount() == GRID) return new Recipe(holder, block, BlockLogic.COST);
             }
         }
         return NONE;
@@ -159,16 +169,21 @@ public final class BlockEngine {
             ItemStack stack = player.getInventory().getItem(i);
             Recipe recipe = recipe(stack);
             if (recipe == NONE || find(fresh, stack) != null) continue;
-            int have = count(player.getInventory(), stack.getItem()) / GRID;
+            int have = count(player.getInventory(), stack.getItem()) / recipe.cost();
             if (have == 0) continue;
             SmeltEngine.Entry entry = find(entries, stack);
             if (entry == null) entry = new SmeltEngine.Entry(stack.copyWithCount(1), recipe.block().copy());
             entry.have = have;
-            entry.stored = ChestBook.any() ? (count(player.getInventory(), stack.getItem()) + ChestBook.count(entry.stack)) / GRID : 0;
+            entry.stored = ChestBook.any() ? (count(player.getInventory(), stack.getItem()) + ChestBook.count(entry.stack)) / recipe.cost() : 0;
             fresh.add(entry);
         }
         if (!running) for (SmeltEngine.Entry entry : fresh) entry.chosen = Math.min(entry.chosen, entry.have);
         entries = fresh;
+    }
+
+    /** False for what "everything" and the automatic mode leave alone. */
+    private static boolean packs(Item item) {
+        return Settings.get().craft.oneWayBlocks || !ONE_WAY.contains(item);
     }
 
     private static SmeltEngine.Entry find(List<SmeltEngine.Entry> list, ItemStack stack) {
@@ -203,7 +218,7 @@ public final class BlockEngine {
 
     static int total(boolean all) {
         int total = 0;
-        for (SmeltEngine.Entry entry : entries) total += all ? entry.have : entry.chosen;
+        for (SmeltEngine.Entry entry : entries) total += !all ? entry.chosen : packs(entry.stack.getItem()) ? entry.have : 0;
         return total;
     }
 
@@ -240,7 +255,7 @@ public final class BlockEngine {
     private static void fill(boolean all) {
         queue.clear();
         for (SmeltEngine.Entry entry : entries) {
-            if (all) entry.chosen = entry.have;
+            if (all) entry.chosen = packs(entry.stack.getItem()) ? entry.have : 0;
             if (entry.chosen > 0) queue.add(new Job(entry, entry.chosen));
         }
     }
@@ -279,7 +294,7 @@ public final class BlockEngine {
     /** Full inventory, more than two slots of items that pack into blocks (raw ores included), and at least one slot to gain. */
     private static void automatic(Minecraft mc) {
         LocalPlayer player = mc.player;
-        if (!Settings.get().autoBlocks || player == null || player == refused || mc.gameMode == null || player.isCreative()) return;
+        if (!Settings.get().craft.autoBlocks || player == null || player == refused || mc.gameMode == null || player.isCreative()) return;
         if (!Popup.room(mc) && !(mc.screen instanceof SmeltScreen) || PhotoMode.active()) return;
         Inventory inventory = player.getInventory();
         // The reserved first slot always stays empty: the inventory is full without it.
@@ -290,20 +305,24 @@ public final class BlockEngine {
             forgetRecipes();
         }
         queue.clear();
+        // Loot on its way takes every slot a recipe placed by hand frees, and the result would have no room.
+        boolean loot = Planets.delivering();
         CraftBook.refresh();
-        for (CraftBook.Saved recipe : CraftBook.entries()) {
+        if (!loot) for (CraftBook.Saved recipe : CraftBook.entries()) {
             if (recipe.source.auto && CraftBook.batch(inventory, recipe, recipe.have) > 0) queue.add(new Job(recipe, recipe.have));
         }
         int slots = 0;
         for (int i = 0; i < STORAGE; i++) {
-            if (recipe(inventory.getItem(i)) != NONE) slots++;
+            if (recipe(inventory.getItem(i)) != NONE && packs(inventory.getItem(i).getItem())) slots++;
         }
         refresh();
         if (slots > BlockLogic.SLOTS) for (SmeltEngine.Entry entry : entries) {
             int used = 0;
             Item item = entry.stack.getItem();
+            if (!packs(item) || loot && !known(recipe(entry.stack))) continue;
             for (int i = 0; i < STORAGE; i++) if (inventory.getItem(i).is(item) && !inventory.getItem(i).hasTag()) used++;
-            if (BlockLogic.freed(count(inventory, item), used, entry.stack.getMaxStackSize(), room(inventory, entry.result.getItem())) > 0) {
+            if (BlockLogic.freed(count(inventory, item), recipe(entry.stack).cost(), used, entry.stack.getMaxStackSize(),
+                    room(inventory, entry.result.getItem())) > 0) {
                 queue.add(new Job(entry, entry.have));
             }
         }
@@ -330,9 +349,35 @@ public final class BlockEngine {
         stop(why);
     }
 
-    /** Closes the crafting table without closing the player's screen; the server gives back what is in the grid. */
+    /** The recipe book places nine items at once, for the recipes the player has unlocked. */
+    private static boolean known(Recipe recipe) {
+        return recipe.cost() == GRID && recipe.holder() != null && owner().getRecipeBook().contains(recipe.holder());
+    }
+
+    private static LocalPlayer owner() {
+        return Minecraft.getInstance().player;
+    }
+
+    /** Puts the grid and the held stack back in the inventory: the server throws on the ground what has no room when the table closes. */
+    private static boolean gaveBack() {
+        put(menu, vacant ? FIRST : -1, GRID + 1, GRID + STORAGE);
+        for (int i = 1; i <= GRID; i++) if (!cell(i).isEmpty()) click(i, ClickType.QUICK_MOVE);
+        if (!menu.getCarried().isEmpty()) return false;
+        for (int i = 1; i <= GRID; i++) if (!cell(i).isEmpty()) return false;
+        return true;
+    }
+
+    /** Closes the crafting table without closing the player's screen. With items that have no room, shows it instead: nothing is lost. */
     private static void close() {
         if (!own && menu != null && Minecraft.getInstance().player == owner && owner.containerMenu == menu) {
+            if (!gaveBack()) {
+                Minecraft.getInstance().setScreen(new CraftingScreen(menu, owner.getInventory(), Ui.text(L.t("Make room first"))));
+                owner.displayClientMessage(Ui.text("[Zenkai] " + L.t(
+                        "Your inventory is full and items are still on this crafting table. Make room before closing it, or they fall on the ground.")), false);
+                refused = owner;
+                menu = null;
+                return;
+            }
             owner.connection.send(new ServerboundContainerClosePacket(menu.containerId));
             owner.containerMenu = owner.inventoryMenu;
             after = vacant ? AFTER : 0;
@@ -387,7 +432,8 @@ public final class BlockEngine {
     /** Crafting table closed: the server may have returned the grid into the first slot. */
     private static void afterwards(Minecraft mc) {
         after--;
-        if (mc.player != owner || mc.gameMode == null || owner.containerMenu != owner.inventoryMenu || !owner.containerMenu.getCarried().isEmpty()
+        if (mc.player != owner || mc.gameMode == null || owner.containerMenu != owner.inventoryMenu
+                || !owner.containerMenu.getCarried().isEmpty()
                 || mc.screen instanceof AbstractContainerScreen || SmeltEngine.running() || SellEngine.running() || !FirstSlot.reserved()) {
             after = 0;
             return;
@@ -414,7 +460,7 @@ public final class BlockEngine {
     /** Button above the crafting table, in the same place as the one of /ah: useful without /craft. */
     @SubscribeEvent
     public static void onInit(ScreenEvent.Init.Post event) {
-        if (!Settings.get().blockButton || !(event.getScreen() instanceof CraftingScreen screen)) return;
+        if (!Settings.get().craft.blockButton || !(event.getScreen() instanceof CraftingScreen screen)) return;
         CraftingMenu table = screen.getMenu();
         forgetRecipes();
         refresh();
@@ -427,7 +473,7 @@ public final class BlockEngine {
         }).icon("minecraft:knowledge_book").lit(() -> saved)
                 .usable(() -> !running && !saved && !CraftBook.full() && !table.getSlot(RESULT).getItem().isEmpty()).tip(L.t(
                 "Place a recipe, then click: it joins the Recipes tab of your workshop (/%s). Added by %s.")
-                .formatted(ClientEvents.BLOCKS, ZenkaiSMPUtilities.NAME)));
+                .formatted(ModCommands.BLOCKS, ZenkaiSMPUtilities.NAME)));
         event.addListener(new Market.Button(left, screen.height / 2 - 83 - 20, bw, 16,
                 () -> running ? L.t("STOP") : label, () -> {
             if (running) stop(L.t("Stopped"));
@@ -443,6 +489,9 @@ public final class BlockEngine {
     public static void tick(Minecraft mc) {
         if (spam > 0) spam--;
         if (!running) {
+            // The body of another lobby would keep its whole world in memory.
+            if (mc.player != owner) owner = null;
+            if (mc.player != refused) refused = null;
             if (after > 0) {
                 afterwards(mc);
                 if (after > 0) return;
@@ -479,6 +528,7 @@ public final class BlockEngine {
             case SEND -> send();
             case OPEN -> opened();
             case NEXT -> place();
+            case BURST -> burst();
             case PLACED -> take();
             case TAKEN -> taken();
             case PICK -> pick();
@@ -552,22 +602,49 @@ public final class BlockEngine {
             else next(State.LAY);
             return;
         }
-        // A recipe done earlier may have taken part of the ingots.
-        job.left = Math.min(job.left, count(owner.getInventory(), job.entry.stack.getItem()) / GRID);
         Recipe recipe = recipe(job.entry.stack);
+        // A recipe done earlier may have taken part of the ingots.
+        job.left = Math.min(job.left, count(owner.getInventory(), job.entry.stack.getItem()) / recipe.cost());
         if (recipe == NONE || job.left <= 0) {
             queue.poll();
             return;
         }
-        if (!owner.getRecipeBook().contains(recipe.holder())) {
-            // Recipe not unlocked yet: the server would refuse the book, so items are placed by hand.
+        if (!known(recipe)) {
+            // Recipe not unlocked yet: the server would refuse the book, so items are placed by hand. Blocks of four always are.
             queue.poll();
-            queue.addFirst(new Job(CraftBook.byHand(job.entry.stack, recipe.block()), job.left));
+            queue.addFirst(new Job(CraftBook.byHand(job.entry.stack, recipe.block(), recipe.cost()), job.left));
             job.entry.chosen = 0;
             return;
         }
+        int all = count(owner.getInventory(), job.entry.stack.getItem()) / GRID;
+        if (automatic) {
+            // Loot that came meanwhile goes too.
+            planned += all - job.left;
+            job.left = all;
+        }
+        before = count(owner.getInventory(), job.entry.result.getItem());
         Minecraft.getInstance().gameMode.handlePlaceRecipe(menu.containerId, recipe.holder(), true);
-        next(State.PLACED);
+        if (job.left < all) {
+            next(State.PLACED);
+            return;
+        }
+        // Everything goes: the blocks are taken in the same breath. Waiting for the answer would leave the freed slots to the loot of a
+        // planet, which the server delivers as soon as there is room, and the blocks would end on the ground.
+        wanted = Math.min(all, job.entry.stack.getMaxStackSize());
+        click(RESULT, ClickType.QUICK_MOVE);
+        next(State.BURST);
+    }
+
+    private static void burst() {
+        Job job = queue.peek();
+        int made = count(owner.getInventory(), job.entry.result.getItem()) - before;
+        if (gridEmpty() && made >= wanted) made();
+        else if (++ticks <= settled() + 10) return;
+        else if (gridEmpty() && made > 0) {
+            wanted = made;
+            made();
+        } else if (ready(job.entry) > 0) next(State.PLACED);
+        else if (ticks > TIMEOUT) fail(L.t("the server did not craft it"));
     }
 
     private static void take() {

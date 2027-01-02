@@ -27,6 +27,19 @@ public final class PlanetLogic {
     private static final Pattern GONE = Pattern.compile("(.{1,128}) was destroyed! \\(\\d+ fighters? rewarded\\)");
     private static final Pattern ITEM = Pattern.compile("\\+?([\\d.,]*\\d) (.+)");
 
+    /** Time during which the loot of a planet may still fall into the inventory. */
+    private static final long LOOT_MS = 5000, OWED_MS = 10_000;
+
+    private long lootUntil;
+    private boolean owed;
+
+    /** True as long as loot may still arrive. What is owed waits for room, however long that takes. */
+    public boolean delivering(boolean full, long now) {
+        if (owed && full) lootUntil = now + OWED_MS;
+        if (now >= lootUntil) owed = false;
+        return now < lootUntil;
+    }
+
     private String planet;
     private int share;
     private Map<String, Integer> got, left;
@@ -43,6 +56,7 @@ public final class PlanetLogic {
             Map<String, Integer> items = items(m.group(1));
             if (items == null) return late;
             if (late == null && planet != null) late = finish(planet);
+            lootUntil = Math.max(lootUntil, now + LOOT_MS);
             planet = m.group(3);
             share = Math.min(100, Integer.parseInt(m.group(2)));
             got = items;
@@ -54,6 +68,8 @@ public final class PlanetLogic {
         if (m.matches()) {
             Map<String, Integer> items = items(m.group(1));
             if (items == null) return late;
+            owed = true;
+            lootUntil = now + OWED_MS;
             left = items;
             at = now;
             return late;
@@ -122,7 +138,8 @@ public final class PlanetLogic {
         double value = n;
         for (String unit : new String[]{"k", "M"}) {
             value /= 1000;
-            if (value < 999.95) return (value < 100 ? String.format(Locale.ROOT, "%.1f", value).replace(".0", "") : "" + Math.round(value)) + unit;
+            if (value < 999.95) return (value < 100 ? String.format(Locale.ROOT, "%.1f", value).replace(".0", "")
+                    : "" + Math.round(value)) + unit;
         }
         return Math.round(value / 1000) + "G";
     }

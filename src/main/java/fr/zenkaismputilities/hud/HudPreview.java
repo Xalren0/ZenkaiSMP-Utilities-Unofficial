@@ -1,7 +1,9 @@
 package fr.zenkaismputilities.hud;
 
+import fr.zenkaismputilities.ZenkaiSMPUtilities;
 import fr.zenkaismputilities.core.L;
 import fr.zenkaismputilities.core.Settings;
+import fr.zenkaismputilities.session.SessionPanel;
 import fr.zenkaismputilities.ui.Theme;
 import fr.zenkaismputilities.ui.Ui;
 import java.util.HashMap;
@@ -43,7 +45,7 @@ public final class HudPreview {
     private static final ResourceLocation CLASH_BAR = new ResourceLocation("dragonminez", "textures/gui/hud/kicharge_hud.png");
 
     /** True only while the editor is open: nothing is measured in play. */
-    static boolean on;
+    private static boolean on;
     private static Live current;
     private static int language = -1;
     private static boolean clashArt;
@@ -152,16 +154,18 @@ public final class HudPreview {
     }
 
     private static void fill() {
-        String none = "";
         String needed = L.t("Only shown when it is needed.");
-        String fight = L.t("Only shown during a fight.");
-        String space = L.t("Only shown in space.");
-        String event = L.t("Only shown during its event.");
-        String lesson = L.t("Only shown during the tutorial.");
-        String training = L.t("Only shown during this training.");
-        String style = L.t("Only shown with this style of DragonMineZ HUD.");
+        minecraft("minecraft:", needed);
+        dragonMineZ("dragonminez:", needed);
+        server("zenkaiextra:", needed);
+        fights("zenkaiextra:");
+        activities("zenkaiextra:", needed);
+        put(ZenkaiSMPUtilities.ID + ":" + SessionPanel.ELEMENT, L.t("Dashboard panel"), L.t("Turn it on in the dashboard."), Kind.PANEL, false,
+                SessionPanel::place);
+    }
 
-        String m = "minecraft:", d = "dragonminez:", z = "zenkaiextra:";
+    private static void minecraft(String m, String needed) {
+        String none = "";
         put(m + "hotbar", L.t("Hotbar"), none, Kind.SLOT, true, centered(182, 1, -22, 22));
         put(m + "player_health", L.t("Hearts"), needed, Kind.ICONS, true, null);
         put(m + "armor_level", L.t("Armor points"), needed, Kind.ICONS, true, null);
@@ -188,7 +192,10 @@ public final class HudPreview {
                 (w, h) -> new double[]{0, h - 60, 160, 60});
         put(m + "network_graph", L.t("Network graph (F3)"), needed, Kind.BAR, false,
                 (w, h) -> new double[]{w - 160, h - 60, 160, 60});
+    }
 
+    private static void dragonMineZ(String d, String needed) {
+        String style = L.t("Only shown with this style of DragonMineZ HUD.");
         put(d + "xenoversehud", L.t("Character: Xenoverse HUD"), style, Kind.PANEL, true, null);
         put(d + "alternativehud", L.t("Character: alternative HUD"), style, Kind.PANEL, true, null);
         put(d + "modernhud", L.t("Character: modern HUD"), style, Kind.PANEL, true, null);
@@ -203,7 +210,11 @@ public final class HudPreview {
                 (w, h) -> new double[]{w - 190, 10, 180, 60});
         put(d + "scouterhud", L.t("Scouter"), L.t("Only shown with a scouter on."), Kind.PANEL, false,
                 (w, h) -> new double[]{0, h / 2.0 - 50, 175, 102});
+    }
 
+    private static void server(String z, String needed) {
+        String space = L.t("Only shown in space.");
+        String training = L.t("Only shown during this training.");
         put(z + "zenkai_hud", L.t("Clock, money and TP"), L.t(
                 "ZenkaiSMP hides it in space, on other planets, in dungeons, during invasions and boss fights."),
                 Kind.CHIPS, false, centered(220, 0, 3, 14));
@@ -216,6 +227,10 @@ public final class HudPreview {
         put(z + "galaxy_oxygen", L.t("Oxygen in space"), space, Kind.BAR, true,
                 (w, h) -> new double[]{w / 2.0 - 91, h - 49, 81, 9});
         put(z + "zenkai_spacepod_hint", L.t("Space pod hint"), needed, Kind.LINE, false, centered(150, 1, -84, 14));
+    }
+
+    private static void fights(String z) {
+        String fight = L.t("Only shown during a fight.");
         put(z + "zenkai_target_hud", L.t("Target"), fight, Kind.PANEL, false, (w, h) -> new double[]{8, 112, 140, 50});
         put(z + "zenkai_scouter_bp", L.t("Scouter power level"), L.t("Only shown with a scouter on."), Kind.LINE, false,
                 (w, h) -> new double[]{30, h / 2.0 + 6, 80, 12});
@@ -226,6 +241,12 @@ public final class HudPreview {
         put(z + "zenkai_finalizador", L.t("Finisher"), fight, Kind.KEYS, false, centered(150, 1, -114, 40));
         put(z + "zenkai_superdash_cd", L.t("Super dash cooldown"), fight, Kind.SLOT, false,
                 (w, h) -> new double[]{w / 2.0 + 96, h - 11, 10, 10});
+    }
+
+    private static void activities(String z, String needed) {
+        String event = L.t("Only shown during its event.");
+        String lesson = L.t("Only shown during the tutorial.");
+        String training = L.t("Only shown during this training.");
         put(z + "zenkai_treino_combate", L.t("Combat training"), training, Kind.PANEL, false,
                 (w, h) -> new double[]{w - 158, 8, 150, 74});
         put(z + "zenkai_treino_whis", L.t("Whis training"), training, Kind.PANEL, false,
@@ -252,10 +273,10 @@ public final class HudPreview {
     static void draw(GuiGraphics g, String id, int w, int h) {
         Info info = info(id);
         double[] r = raw(id, info, w, h);
-        Settings.Element e = Settings.get().layout.get(id);
+        HudSettings.Element e = Settings.get().hud.layout.get(id);
         g.pose().pushPose();
         HudLayout.transform(g, id, w, h);
-        HudAlpha.begin(g, Settings.get().hudOpacity * (e == null ? 1 : e.alpha));
+        HudAlpha.begin(g, Settings.get().hud.hudOpacity * (e == null ? 1 : e.alpha));
         g.pose().translate(r[0], r[1], 0);
         shape(g, info, (int) Math.round(r[2]), (int) Math.round(r[3]));
         HudAlpha.end(g);
@@ -346,4 +367,12 @@ public final class HudPreview {
     static final Set<String> IGNORED = Set.of("minecraft:vignette", "minecraft:spyglass",
             "minecraft:helmet", "minecraft:frostbite", "minecraft:portal", "minecraft:sleep_fade",
             "minecraft:debug_screen", "minecraft:crosshair");
+
+    static boolean on() {
+        return on;
+    }
+
+    static void on(boolean value) {
+        on = value;
+    }
 }

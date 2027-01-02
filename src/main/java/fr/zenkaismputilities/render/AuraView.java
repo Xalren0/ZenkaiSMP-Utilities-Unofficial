@@ -53,10 +53,10 @@ public final class AuraView {
     /** True when this aura is the player's own, seen through their eyes, and they do not want to see it. */
     public static boolean hidden(Player player) {
         Settings s = Settings.get();
-        if (!s.hideOwnAura && !s.hideFlightAura) return false;
+        if (!s.effects.hideOwnAura && !s.effects.hideFlightAura) return false;
         Minecraft mc = Minecraft.getInstance();
         if (player != mc.player || !mc.options.getCameraType().isFirstPerson() || mc.getCameraEntity() != player) return false;
-        return s.hideOwnAura || flying(player);
+        return s.effects.hideOwnAura || flying(player);
     }
 
     private static void search() {

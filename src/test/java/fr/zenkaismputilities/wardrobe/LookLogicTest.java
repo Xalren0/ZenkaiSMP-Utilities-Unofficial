@@ -43,7 +43,8 @@ public class LookLogicTest {
     public void learnedLookIsWornAtOnce() {
         Random random = new Random(3);
         for (int n = 0; n < 2000; n++) {
-            int[] first = random.ints(4, 0, 256).toArray(), next = random.ints(4, 0, 256).toArray(), other = random.ints(4, 0, 256).toArray();
+            int[] first = random.ints(4, 0, 256).toArray(), next = random.ints(4, 0, 256).toArray(),
+                    other = random.ints(4, 0, 256).toArray();
             Set<Integer> known = new java.util.HashSet<>(Set.of(LookLogic.number(first, 9)));
             if (!LookLogic.clear(LookLogic.number(next, 9), known)) continue;
             known.add(LookLogic.number(next, 9));
@@ -200,6 +201,34 @@ public class LookLogicTest {
         assertNull(LookLogic.gems("Purchased Race Reset for 630000 ? Dungeon Coin!"));
         assertEquals("Goku GI Boots", LookLogic.market("\u2714 Bought 1x Goku GI Boots for $60,000 \u2014 pick it up in /market stash."));
         assertNull(LookLogic.market("Someone: Bought 1x Goku GI Boots for $1"));
+    }
+
+    /** An emote touches none of the other choices, and they never start an emote. */
+    @Test
+    public void emoteIsHeardAlone() {
+        LookLogic.Ear ear = new LookLogic.Ear();
+        say(ear, LookLogic.form(3));
+        say(ear, LookLogic.emote(0x85));
+        assertEquals(0x85, ear.emote);
+        assertEquals(3, ear.form);
+        say(ear, LookLogic.form(5));
+        assertEquals(0x85, ear.emote);
+        say(ear, LookLogic.emote(0));
+        assertEquals(0, ear.emote);
+        assertEquals(5, ear.form);
+    }
+
+    /** The pose held at rest is heard apart from a launched emote with the same number. */
+    @Test
+    public void stanceIsHeardAlone() {
+        LookLogic.Ear ear = new LookLogic.Ear();
+        say(ear, LookLogic.emote(0x85));
+        for (int id : new int[]{8, 27, 127, 0}) {
+            say(ear, LookLogic.stance(id));
+            assertEquals(id, ear.stance);
+            assertEquals(0x85, ear.emote);
+            assertEquals(0, ear.form);
+        }
     }
 
     /** The body shown over the form touches neither the Senzu, nor the choices, nor the body parts. */

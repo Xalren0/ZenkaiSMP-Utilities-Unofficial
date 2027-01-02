@@ -54,10 +54,10 @@ public final class DragonBalls {
     private static final int LANDED = 20;
 
     private static final List<Ball> BALLS = new ArrayList<>();
-    static boolean known, here;
+    private static boolean known, here;
     private static String server = "";
     /** Next spawn, return of the Makai wish: time, or 0. */
-    static long next, wish, read;
+    private static long next, wish, read;
     private static long asked, near;
     private static Ball target;
     private static int ticks, landing = -1, version;
@@ -172,7 +172,7 @@ public final class DragonBalls {
                     name(ball), Ui.icon(ball.icon())), server, here);
             target = ball;
             near = 0;
-            Settings.get().dragonTrack = true;
+            Settings.get().world.dragonTrack = true;
         } catch (ReflectiveOperationException | RuntimeException e) {
             track = null;
             ZenkaiSMPUtilities.LOGGER.warn("Dragon ball tracker failed", e);
@@ -201,12 +201,12 @@ public final class DragonBalls {
     }
 
     public static void stop() {
-        Settings.get().dragonTrack = false;
+        Settings.get().world.dragonTrack = false;
         drop();
     }
 
     public static void start() {
-        Settings.get().dragonTrack = true;
+        Settings.get().world.dragonTrack = true;
         if (!known || System.currentTimeMillis() - read > REFRESH_MS) ask();
         else closest();
     }
@@ -230,8 +230,8 @@ public final class DragonBalls {
         if (++ticks % 20 != 0) return;
         long now = System.currentTimeMillis();
         Settings s = Settings.get();
-        if (!s.dragonRest.isEmpty()) rested(mc, s, now);
-        if (!s.dragonTrack || !available() || Busy.dungeon() || !Busy.settled()) return;
+        if (!s.world.dragonRest.isEmpty()) rested(mc, s, now);
+        if (!s.world.dragonTrack || !available() || Busy.dungeon() || !Busy.settled()) return;
         if (joined && mc.screen == null) {
             joined = false;
             ask();
@@ -266,9 +266,9 @@ public final class DragonBalls {
     // ------------------------------------------------------------------ rest of the dragons
 
     private static void rested(Minecraft mc, Settings s, long now) {
-        s.dragonRest.entrySet().removeIf(rest -> {
+        s.world.dragonRest.entrySet().removeIf(rest -> {
             if (rest.getValue() > now) return false;
-            if (s.dragonAlert && now - rest.getValue() < 60_000) {
+            if (s.world.dragonAlert && now - rest.getValue() < 60_000) {
                 mc.player.displayClientMessage(Ui.text("[Zenkai] " + L.t("%s has rested: the Dragon Balls can be used again.")
                         .formatted(dragon(rest.getKey()))), false);
                 Sfx.play(Sfx.Slot.ALERT);
@@ -288,7 +288,7 @@ public final class DragonBalls {
         String line = ChatLogic.plain(event.getMessage().getString());
         DragonLogic.Rest rest = DragonLogic.read(line);
         if (rest != null) {
-            Settings.get().dragonRest.put(rest.dragon(), System.currentTimeMillis() + rest.minutes() * 60_000L);
+            Settings.get().world.dragonRest.put(rest.dragon(), System.currentTimeMillis() + rest.minutes() * 60_000L);
             version++;
         } else if (target != null && DragonLogic.taken(line)) taken();
         String name = arrived(line);
@@ -311,7 +311,8 @@ public final class DragonBalls {
     }
 
     static Map<String, DragonLogic.Spot> spots() {
-        return Settings.get().homeSpots.computeIfAbsent(Minecraft.getInstance().getUser().getProfileId().toString(), k -> new HashMap<>());
+        return Settings.get().travel.homeSpots.computeIfAbsent(Minecraft.getInstance().getUser().getProfileId().toString(),
+                k -> new HashMap<>());
     }
 
     private static void spot(Minecraft mc) {
@@ -341,5 +342,26 @@ public final class DragonBalls {
         if (player == null || command == null) return;
         follow(ball);
         player.connection.sendCommand(command);
+    }
+
+    static boolean known() {
+        return known;
+    }
+
+    static boolean here() {
+        return here;
+    }
+
+    /** Next spawn of the balls: time, or 0 when it was never read. */
+    public static long newBalls() {
+        return next;
+    }
+
+    static long next() {
+        return next;
+    }
+
+    static long wish() {
+        return wish;
     }
 }

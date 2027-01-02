@@ -16,7 +16,7 @@ public final class HiddenFaces {
     private static final Map<RenderType, Boolean> ONE_SIDED = new IdentityHashMap<>();
     private static final Matrix4f VIEW = new Matrix4f();
     /** Everything is written, to compare the pictures. */
-    static boolean off;
+    private static boolean off;
     private static VertexConsumer consumer;
     private static RenderType type;
 
@@ -33,7 +33,8 @@ public final class HiddenFaces {
     void prepare(VertexConsumer writer) {
         side = 0;
         // The shadows of a shader are drawn with both sides.
-        if (off || writer != consumer || type == null || !ONE_SIDED.computeIfAbsent(type, HiddenFaces::oneSided) || ShaderView.shadows()) return;
+        if (off || writer != consumer || type == null || !ONE_SIDED.computeIfAbsent(type, HiddenFaces::oneSided)
+                || ShaderView.shadows()) return;
         eye(VIEW.set(RenderSystem.getProjectionMatrix()).mul(RenderSystem.getModelViewMatrix()));
     }
 
@@ -65,5 +66,10 @@ public final class HiddenFaces {
         float seen = (nx * ex + ny * ey + nz * ez) * side;
         // Three thousandths of a radian from the side, or an empty triangle: left to the card.
         return seen < 0 && seen * seen > 1e-5F * (nx * nx + ny * ny + nz * nz) * (ex * ex + ey * ey + ez * ez);
+    }
+
+    /** Only for the comparison of the pictures with and without it. */
+    static void off(boolean value) {
+        off = value;
     }
 }

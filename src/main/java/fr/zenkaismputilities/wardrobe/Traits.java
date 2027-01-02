@@ -18,8 +18,10 @@ public final class Traits {
 
     public static int mine() {
         Settings s = Settings.get();
-        return (s.hideKaiokenTint ? NO_TINT : 0) | (s.hideKaiokenAura ? NO_KAIOKEN_AURA : 0) | (s.hideAuraDust ? NO_DUST : 0)
-                | (s.hideAuraRocks ? NO_STONES : 0) | (s.champaSkin ? CHAMPA : 0) | (s.doomHoodDown ? HOOD_DOWN : 0);
+        return (s.effects.hideKaiokenTint ? NO_TINT : 0) | (s.effects.hideKaiokenAura ? NO_KAIOKEN_AURA : 0) | (s.effects.hideAuraDust
+                ? NO_DUST : 0)
+                | (s.effects.hideAuraRocks ? NO_STONES : 0) | (s.wardrobe.champaSkin ? CHAMPA : 0) | (s.wardrobe.doomHoodDown
+                ? HOOD_DOWN : 0);
     }
 
     /** True when this player made at least one of these choices. */

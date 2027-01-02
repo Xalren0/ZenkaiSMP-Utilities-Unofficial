@@ -1,6 +1,6 @@
 package fr.zenkaismputilities.ui;
 
-import fr.zenkaismputilities.ClientEvents;
+import fr.zenkaismputilities.ModKeys;
 import fr.zenkaismputilities.core.Settings;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.EditBox;
@@ -16,7 +16,7 @@ public abstract class ZScreen extends Screen {
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
         // During text input, the 9 must be written instead of closing.
         boolean typing = getFocused() instanceof EditBox;
-        if (!typing && ClientEvents.MENU.matches(keyCode, scanCode)) {
+        if (!typing && ModKeys.MENU.matches(keyCode, scanCode)) {
             onClose();
             return true;
         }

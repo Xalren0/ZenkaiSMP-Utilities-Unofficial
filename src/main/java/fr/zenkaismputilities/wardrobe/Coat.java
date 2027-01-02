@@ -173,7 +173,8 @@ public final class Coat {
         for (int i = 0; i + 2 < points.length; i += 3) {
             for (int part = 0; part < 3; part++) out(points, i, boxes, 18 * (part == 0 ? 0 : part + 1));
             double x = points[i] - t[3], y = points[i + 1] - t[7], z = points[i + 2] - t[11];
-            double bx = (t[0] * x + t[4] * y + t[8] * z) / wide, by = t[1] * x + t[5] * y + t[9] * z, bz = (t[2] * x + t[6] * y + t[10] * z) / deep;
+            double bx = (t[0] * x + t[4] * y + t[8] * z) / wide, by = t[1] * x + t[5] * y + t[9] * z,
+                    bz = (t[2] * x + t[6] * y + t[10] * z) / deep;
             double all = 0, near = 1.0E9, ax = 0, ay = 0, az = 0, nx = 0, ny = 0, nz = 0;
             for (int k = 0; k < at.length; k += 3) {
                 double dx = bx - at[k], dy = by - at[k + 1], dz = bz - at[k + 2], d = dx * dx + dy * dy + dz * dz;

@@ -1,6 +1,6 @@
 package fr.zenkaismputilities.travel;
 
-import fr.zenkaismputilities.ClientEvents;
+import fr.zenkaismputilities.ModCommands;
 import fr.zenkaismputilities.ZenkaiSMPUtilities;
 import fr.zenkaismputilities.chat.ChatLogic;
 import fr.zenkaismputilities.core.L;
@@ -8,6 +8,7 @@ import fr.zenkaismputilities.core.Settings;
 import fr.zenkaismputilities.market.Market;
 import fr.zenkaismputilities.ui.Sfx;
 import fr.zenkaismputilities.ui.Ui;
+import fr.zenkaismputilities.wheel.WheelSettings;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -94,11 +95,11 @@ public final class LobbyMap {
     }
 
     private static boolean favorite(Npc npc) {
-        return Settings.get().npcFavorites.contains(npc.id);
+        return Settings.get().travel.npcFavorites.contains(npc.id);
     }
 
     private static void star(Npc npc) {
-        List<String> list = Settings.get().npcFavorites;
+        List<String> list = Settings.get().travel.npcFavorites;
         if (!list.remove(npc.id) && list.size() < MAX_FAVORITES) list.add(npc.id);
         Settings.get().save();
         Sfx.click();
@@ -106,21 +107,22 @@ public final class LobbyMap {
     }
 
     private static String command(Npc npc) {
-        return "/" + ClientEvents.NPC + " " + npc.id;
+        return "/" + ModCommands.NPC + " " + npc.id;
     }
 
     /** Number of the wheel this NPC is in, 0 when it is in none. */
     private static int wheel(Npc npc) {
-        List<List<Settings.Shortcut>> wheels = Settings.get().wheels;
-        for (int i = 0; i < wheels.size(); i++) for (Settings.Shortcut s : wheels.get(i)) if (command(npc).equals(s.command.trim())) return i + 1;
+        List<List<WheelSettings.Shortcut>> wheels = Settings.get().wheel.wheels;
+        for (int i = 0; i < wheels.size(); i++) for (WheelSettings.Shortcut s : wheels.get(i)) if (command(npc).equals(s.command.trim()))
+            return i + 1;
         return 0;
     }
 
     private static void turnWheel(Npc npc) {
         Settings s = Settings.get();
         int wheel = wheel(npc);
-        if (wheel > 0) s.wheels.get(wheel - 1).removeIf(shortcut -> command(npc).equals(shortcut.command.trim()));
-        else s.place(new Settings.Shortcut(npc.name.length() > 14 ? npc.name.substring(0, 14).trim() : npc.name,
+        if (wheel > 0) s.wheel.wheels.get(wheel - 1).removeIf(shortcut -> command(npc).equals(shortcut.command.trim()));
+        else s.wheel.place(new WheelSettings.Shortcut(npc.name.length() > 14 ? npc.name.substring(0, 14).trim() : npc.name,
                 command(npc), FACES + npc.face + ".png"));
         s.save();
         Sfx.click();
@@ -132,7 +134,7 @@ public final class LobbyMap {
             Object pin = get(screen, "escolhido");
             if (pin == null) return;
             String id = npc(pin).id;
-            List<String> recent = Settings.get().npcRecent;
+            List<String> recent = Settings.get().travel.npcRecent;
             recent.remove(id);
             recent.add(0, id);
             while (recent.size() > MAX_RECENT) recent.remove(recent.size() - 1);
@@ -216,7 +218,7 @@ public final class LobbyMap {
         recentX = -1;
         if (shown != null) {
             int x = 66, y = shown.height - 25, end = shown.width - 20;
-            for (String id : Settings.get().npcFavorites) {
+            for (String id : Settings.get().travel.npcFavorites) {
                 Npc npc = find(id);
                 if (npc == null || x + CELL > end) continue;
                 list.add(new Cell(npc, x, y, true));
@@ -225,7 +227,7 @@ public final class LobbyMap {
             if (list.isEmpty()) x += Ui.width(hint()) + 4;
             int first = x + 24;
             x = first;
-            for (String id : Settings.get().npcRecent) {
+            for (String id : Settings.get().travel.npcRecent) {
                 Npc npc = find(id);
                 if (npc == null || favorite(npc) || x + CELL > end) continue;
                 list.add(new Cell(npc, x, y, false));
@@ -241,7 +243,7 @@ public final class LobbyMap {
     }
 
     private static boolean on(Screen screen) {
-        return !broken && Settings.get().lobbyMapExtras && is(screen);
+        return !broken && Settings.get().travel.lobbyMapExtras && is(screen);
     }
 
     private static Npc asking(Screen screen) throws ReflectiveOperationException {

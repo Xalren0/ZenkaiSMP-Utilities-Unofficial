@@ -15,7 +15,8 @@ public abstract class OptionsMixin {
     private void zenkaismp$skins(CallbackInfoReturnable<ClientInformation> cir) {
         ClientInformation info = cir.getReturnValue();
         int parts = Skins.parts(info.modelCustomisation());
-        if (parts != info.modelCustomisation()) cir.setReturnValue(new ClientInformation(info.language(), info.viewDistance(), info.chatVisibility(),
+        if (parts != info.modelCustomisation()) cir.setReturnValue(new ClientInformation(info.language(), info.viewDistance(),
+                info.chatVisibility(),
                 info.chatColors(), parts, info.mainHand(), info.textFilteringEnabled(), info.allowsListing()));
     }
 }

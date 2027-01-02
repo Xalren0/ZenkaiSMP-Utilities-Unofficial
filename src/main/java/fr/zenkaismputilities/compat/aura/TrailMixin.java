@@ -12,6 +12,6 @@ import org.spongepowered.asm.mixin.injection.ModifyVariable;
 public abstract class TrailMixin {
     @ModifyVariable(method = "drawPlayerTrail", at = @At("HEAD"), argsOnly = true, ordinal = 0, require = 0, remap = false)
     private static float zenkaismp$trail(float alpha) {
-        return alpha * Settings.get().flightTrail / 100f;
+        return alpha * Settings.get().effects.flightTrail / 100f;
     }
 }

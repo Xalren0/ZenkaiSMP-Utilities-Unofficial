@@ -20,7 +20,7 @@ public final class AuraMesh {
     private AuraMesh() {}
 
     /** To compare pictures with and without it, in the trials. */
-    static boolean off;
+    private static boolean off;
 
     /** In place of the normal upload of a shape. */
     public static void upload(VertexBuffer mesh, BufferBuilder.RenderedBuffer built) {
@@ -42,7 +42,8 @@ public final class AuraMesh {
             data.put(points, 0, kept * step).flip();
             // Same splitting of faces into triangles as the game.
             for (int i = 0; i + 3 < count; i += 4)
-                indices.putInt(order[i]).putInt(order[i + 1]).putInt(order[i + 2]).putInt(order[i + 2]).putInt(order[i + 3]).putInt(order[i]);
+                indices.putInt(order[i]).putInt(order[i + 1]).putInt(order[i + 2]).putInt(order[i + 2]).putInt(order[i
+                + 3]).putInt(order[i]);
             indices.flip();
             VertexBufferAccess inside = (VertexBufferAccess) mesh;
             GlStateManager._glBindBuffer(GL15.GL_ARRAY_BUFFER, inside.zenkaismp$points());
@@ -77,5 +78,14 @@ public final class AuraMesh {
      */
     public static String lighter(String source) {
         return source == null || off || !source.contains(MIX) ? source : source.replace(MIX, "(crown > 0.0 ? " + MIX + " : 1.0)");
+    }
+
+    static boolean off() {
+        return off;
+    }
+
+    /** Only for the comparison of the pictures with and without it. */
+    static void off(boolean value) {
+        off = value;
     }
 }

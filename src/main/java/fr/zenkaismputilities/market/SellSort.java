@@ -46,7 +46,6 @@ public final class SellSort {
         return (mode == NAME || mode == PRICE || mode == UNIT) != reversed;
     }
 
-    /** Without accents or capitals: "epee" finds "Épée". */
     /** "8.00M", "11.50M" as on the market, when exact, otherwise the whole price: a price is never rounded. */
     static String brief(long price) {
         long unit = 1_000_000_000_000L;

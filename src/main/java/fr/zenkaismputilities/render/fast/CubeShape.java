@@ -14,7 +14,8 @@ import org.lwjgl.system.MemoryUtil;
  */
 public final class CubeShape {
     /** A cube: pivot, return from the pivot, then rotations (null when the angle is zero). */
-    public record Cube(Object source, float px, float py, float pz, float ax, float ay, float az, Quaternionf z, Quaternionf y, Quaternionf x,
+    public record Cube(Object source, float px, float py, float pz, float ax, float ay, float az, Quaternionf z, Quaternionf y,
+            Quaternionf x,
                        boolean flatX, boolean flatY, boolean flatZ, float[] normals, float[] points) {}
 
     /** Matrices reused by each thread. */

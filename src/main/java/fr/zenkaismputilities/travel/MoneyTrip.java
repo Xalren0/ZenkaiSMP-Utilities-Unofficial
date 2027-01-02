@@ -50,14 +50,14 @@ public final class MoneyTrip {
     public static boolean watching() {
         if (step == Step.WAIT) return true;
         Settings s = Settings.get();
-        Long ready = s.fightPopup || s.fightTravel ? s.fightReady.get(FightLogic.MONEY) : null;
+        Long ready = s.combat.fightPopup || s.combat.fightTravel ? s.combat.fightReady.get(FightLogic.MONEY) : null;
         return ready != null && ready - System.currentTimeMillis() < 10_000;
     }
 
     /** The wait has just ended. */
     public static void due() {
         Settings s = Settings.get();
-        if (s.fightPopup || s.fightTravel) next(Step.WAIT);
+        if (s.combat.fightPopup || s.combat.fightTravel) next(Step.WAIT);
     }
 
     /** A fight starts, or the option has just been turned off. */
@@ -83,7 +83,7 @@ public final class MoneyTrip {
     }
 
     /** From the question, or automatically. */
-    static void go() {
+    public static void go() {
         rift = false;
         again = 0;
         begin();
@@ -130,9 +130,9 @@ public final class MoneyTrip {
         Vec3 here = mc.player.position();
         switch (step) {
             case WAIT -> {
-                if (spent > FightLogic.LATE_MS || !s.fightPopup && !s.fightTravel) step = Step.NONE;
+                if (spent > FightLogic.LATE_MS || !s.combat.fightPopup && !s.combat.fightTravel) step = Step.NONE;
                 else if (Popup.room(mc) && mc.getOverlay() == null && !Busy.now(mc) && Busy.settled() && Announce.sinceHit() > CALM_MS) {
-                    if (s.fightTravel) {
+                    if (s.combat.fightTravel) {
                         Quick.say(L.t("Teleporting to the Money Tournament, do not move."), Quick.TRAVEL);
                         go();
                     } else {
@@ -157,7 +157,8 @@ public final class MoneyTrip {
                 else if (spent > ANSWER_MS) step = Step.NONE;
             }
             case TRAVEL -> {
-                boolean known = Busy.knowsTravel() && arrival == 0, arrived = !known && (mc.level != level || here.distanceToSqr(from) > 64);
+                boolean known = Busy.knowsTravel() && arrival == 0,
+                        arrived = !known && (mc.level != level || here.distanceToSqr(from) > 64);
                 if (arrived || arrival > 0 && now > arrival || known && !Busy.travelling() || spent > (known ? TRAVEL_MS : BLIND_MS))
                     step = Step.NONE;
             }

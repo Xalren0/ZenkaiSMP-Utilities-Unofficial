@@ -18,7 +18,7 @@ import org.lwjgl.opengl.GL11;
 public final class AuraCrowd {
     private AuraCrowd() {}
 
-    static boolean off;
+    private static boolean off;
     private static final Class<?> KIND;
     private static final MethodHandle NEW, START, END;
     private static MultiBufferSource.BufferSource bodies, world;
@@ -115,5 +115,10 @@ public final class AuraCrowd {
         GL11.glDisable(GL11.GL_STENCIL_TEST);
         RenderSystem.stencilMask(0);
         world = null;
+    }
+
+    /** Only for the comparison of the pictures with and without it. */
+    static void off(boolean value) {
+        off = value;
     }
 }

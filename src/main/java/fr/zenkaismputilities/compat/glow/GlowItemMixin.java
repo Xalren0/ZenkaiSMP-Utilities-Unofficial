@@ -19,7 +19,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(ItemRenderer.class)
 public abstract class GlowItemMixin {
     @Shadow
-    public abstract void renderQuadList(PoseStack pose, VertexConsumer consumer, List<BakedQuad> quads, ItemStack stack, int light, int overlay);
+    public abstract void renderQuadList(PoseStack pose, VertexConsumer consumer, List<BakedQuad> quads, ItemStack stack, int light,
+            int overlay);
 
     @Inject(method = "renderQuadList", at = @At("HEAD"), cancellable = true, require = 0)
     private void zenkaismp$split(PoseStack pose, VertexConsumer consumer, List<BakedQuad> quads, ItemStack stack, int light,

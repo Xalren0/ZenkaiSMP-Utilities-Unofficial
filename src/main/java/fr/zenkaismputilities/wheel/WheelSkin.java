@@ -38,7 +38,7 @@ public final class WheelSkin {
 
     /** Theme colours requested for the wheels, or null for the original ones. */
     private static Theme.Look look() {
-        return look(Settings.get().wheelColors);
+        return look(Settings.get().wheel.wheelColors);
     }
 
     public static Theme.Look look(int mode) {
@@ -56,7 +56,7 @@ public final class WheelSkin {
     }
 
     static int bright(double angle) {
-        return bright(Settings.get().wheelStyle, look(), angle);
+        return bright(Settings.get().wheel.wheelStyle, look(), angle);
     }
 
     /** Centre where nothing is chosen, and edge of the wheel. */
@@ -70,7 +70,7 @@ public final class WheelSkin {
 
     /** The classic one shares the circle between its shortcuts; the others keep eight places. */
     static int slots(int style, int used) {
-        return style == CLASSIC ? Math.max(1, Math.min(used, Settings.MAX_SHORTCUTS)) : Settings.MAX_SHORTCUTS;
+        return style == CLASSIC ? Math.max(1, Math.min(used, WheelSettings.MAX_SHORTCUTS)) : WheelSettings.MAX_SHORTCUTS;
     }
 
     /** Colour between two values from 0 to 1, out of 255. */
@@ -82,7 +82,8 @@ public final class WheelSkin {
      * @param lit hover progress of each slice, from 0 to 1.
      * @param solid opacity of the background, 1 by default.
      */
-    public static void draw(GuiGraphics g, int style, List<Settings.Shortcut> list, float[] lit, float open, double solid, boolean player) {
+    public static void draw(GuiGraphics g, int style, List<WheelSettings.Shortcut> list, float[] lit, float open, double solid,
+            boolean player) {
         Theme.Look look = look();
         int slots = slots(style, list.size());
         double slice = 360.0 / slots;
@@ -133,13 +134,14 @@ public final class WheelSkin {
     }
 
     private static void server(VertexConsumer buffer, Matrix4f matrix, int used, float[] lit, float open, double solid, Theme.Look look) {
-        for (int i = 0; i < Settings.MAX_SHORTCUTS; i++) {
+        for (int i = 0; i < WheelSettings.MAX_SHORTCUTS; i++) {
             float k = lit[i];
             int bright = bright(SERVER, look, Math.toRadians(i * 45));
             // Chosen colours: visible at rest too, when the cursor does not aim at anything yet.
             int base = look == null ? 0x1C1C21 : Theme.mix(look.ink(), 0xFF000000 | bright, 0.38);
             int color = i < used ? alpha(0.60 * solid, 0.90, k) << 24 | Theme.mix(base, bright, k) & 0xFFFFFF
-                    : alpha(0.42 * solid, 0, 0) << 24 | (look == null ? 0x17171A : Theme.mix(look.ink(), 0xFF000000 | bright, 0.16) & 0xFFFFFF);
+                    : alpha(0.42 * solid, 0, 0) << 24 | (look == null ? 0x17171A
+                    : Theme.mix(look.ink(), 0xFF000000 | bright, 0.16) & 0xFFFFFF);
             float edge = (86 + 4 * k) * open;
             sector(buffer, matrix, (40 - 2 * k) * open, edge, i * 45 - 111, i * 45 - 69, color);
             if (look != null) sector(buffer, matrix, edge, edge + 2 * open, i * 45 - 111, i * 45 - 69,
@@ -155,7 +157,8 @@ public final class WheelSkin {
             double middle = i * slice - 90, from = middle - slice / 2 + 1.2, to = middle + slice / 2 - 1.2;
             float k = i < used ? lit[i] : 0, edge = (90 + 6 * k) * grow;
             int bright = bright(CLASSIC, look, Math.toRadians(i * slice));
-            sector(buffer, matrix, 26 * grow, edge, from, to, alpha(0.60 * solid * open, 0.90, k) << 24 | Theme.mix(ink, bright, k) & 0xFFFFFF);
+            sector(buffer, matrix, 26 * grow, edge, from, to,
+                    alpha(0.60 * solid * open, 0.90, k) << 24 | Theme.mix(ink, bright, k) & 0xFFFFFF);
             sector(buffer, matrix, edge, edge + 3, from, to, alpha(0.91 * open, 1, k) << 24 | bright);
         }
     }
@@ -169,10 +172,11 @@ public final class WheelSkin {
         // The thread of energy that links the balls.
         for (int i = 0; i < 24; i++) {
             int bright = bright(BALLS, look, Math.toRadians(i * 15 + 7.5));
-            sector(buffer, matrix, (RING - 1) * open, (RING + 1) * open, i * 15 - 90, i * 15 - 75, alpha(0.75 * solid, 0, 0) << 24 | bright);
+            sector(buffer, matrix, (RING - 1) * open, (RING + 1) * open, i * 15 - 90, i * 15 - 75,
+                    alpha(0.75 * solid, 0, 0) << 24 | bright);
             sector(buffer, matrix, 33 * open, 34.5f * open, i * 15 - 90, i * 15 - 75, 0xE0000000 | bright);
         }
-        for (int i = 0; i < Settings.MAX_SHORTCUTS; i++) {
+        for (int i = 0; i < WheelSettings.MAX_SHORTCUTS; i++) {
             double angle = Math.toRadians(i * 45 - 90);
             float x = (float) Math.cos(angle) * RING * open, y = (float) Math.sin(angle) * RING * open, k = lit[i];
             int bright = bright(BALLS, look, Math.toRadians(i * 45));
@@ -182,7 +186,8 @@ public final class WheelSkin {
             }
             float r = (BALL + 4 * k) * open;
             // Halo of the ball aimed at, outline, ball, then its reflection.
-            if (k > 0.02) disc(buffer, matrix, x, y, r + 12 * k, (int) (200 * k) << 24 | Theme.mix(bright, 0xFFFFFF, 0.4) & 0xFFFFFF, bright);
+            if (k > 0.02) disc(buffer, matrix, x, y, r + 12 * k,
+                    (int) (200 * k) << 24 | Theme.mix(bright, 0xFFFFFF, 0.4) & 0xFFFFFF, bright);
             disc(buffer, matrix, x, y, r + 1.5f, 0xFF000000 | ink, 0xFF000000 | ink);
             int deep = Theme.mix(bright, 0x000000, 0.62 - 0.34 * k), clear = Theme.mix(bright, 0x000000, 0.30 - 0.30 * k);
             disc(buffer, matrix, x, y, r, clear, deep);

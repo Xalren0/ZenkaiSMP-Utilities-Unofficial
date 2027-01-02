@@ -42,7 +42,7 @@ public final class PageWheel {
         Screen screen = event.getScreen();
         String type = screen.getClass().getName();
         int step = -(int) Math.signum(event.getDeltaY());
-        if (step == 0 || !type.startsWith(EXTRA) || BROKEN.contains(type) || !Settings.get().pageWheel) return;
+        if (step == 0 || !type.startsWith(EXTRA) || BROKEN.contains(type) || !Settings.get().menu.pageWheel) return;
         long now = System.currentTimeMillis();
         if (now - last < pause && now >= last) return;
         try {

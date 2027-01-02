@@ -1,5 +1,49 @@
 # Changelog
 
+## 3.1
+
+Your settings are kept.
+
+### New
+- **Emotes** (on your wheel, or `/zmpuemote`): 27 made for the mod, like waving, sitting or dancing, and 12 animations of the server, meditation included. Players who have the 3.1 see yours live. You keep walking and flying, and a fight always ends them. Choose a **base pose** too, like arms crossed, hands behind the back or a beast stance: you take it whenever you stand still.
+- **Tattoos and beard** (`/zmpubody`, or Menu > My style): 48 tattoos and scars, 11 beards and 7 moustaches. You choose their place, size and color. Sliders also change your height, width and shoulders, from 75 to 125%, only for the eyes: your hitbox and your reach stay the same. Players who have the 3.1 see it all. Known limits: on a Hakaishin, a tattoo on an arm or a leg shows on both sides; with your Minecraft skin as your body, a face tattoo goes over the eyes.
+- **Photo mode:** stop time, choose the hour and the weather, add cherry petals, embers or floating stones, and strike the pose of one of 12 attacks. Only on your screen: no attack is sent.
+- **Fluid or Pretty** (`/zmpuquality`, or Menu > View & screen): the whole game on FPS or on beauty, in one click. The settings follow what your PC can do, a search finds the best view distance in about a minute, and one button puts back what you had. Nothing changes until you click.
+- **New first wheel:** vault, home, spawn, auto menus, auction, emotes, menu and forms. If you had changed your first wheel, it is now the second one and the others follow. A button in the wheel editor puts your old wheels back.
+- **Auto menus** (`/zmpuauto`): the ON / OFF switches can be clicked right there.
+- **Dashboard** (`/zmpudash`): what comes next and what you earn, on one page. Time left for Mental Training, the time rifts and the Money Tournament, your money, TP and mastery per hour, and your last 7 days. A small panel can stay on your screen.
+- **Usual prices:** hover an item to see its usual price on the market. The mod learns it from the listings you see in the chat and in `/ah`, and needs three different sellers first. The auto sell page shows it too.
+- **Bargains:** a listing well below the usual price gets a green mark in the chat. Nothing is bought for you.
+- **Guide** (golden button of the menu, or `/zmputips`): say what you want to do, and it answers with short tips and a button that takes you there. 52 tips, all the useful commands, and a search. Some tips come from players of the Discord, and the page names them. Thank you Champa, KaruGame, Omen and JoaGamo!
+- **`/help`:** the useful commands, in the chat and on a page.
+- **`/rules`:** the rules of the server, word for word, in the chat and on a page, with the date of the copy. Only the Discord counts.
+- **Sleep mode:** a button at the bottom right of the menu. The world is no longer drawn, so your PC is free while you farm behind another window. The farm autoclick of the server, your auto vaults and the chat go on, and you see the orbs you gained. Escape to stop.
+- **Stats to the max:** in the character menu, hold Shift and a red + appears on each stat that can go up. One click raises it as far as your TP and its cap allow, even with billions of TP. The multiplier of the menu follows, then goes back to yours.
+- **Glowstone and quartz** are now in the Blocks tab of the workshop. Their blocks can never be turned back into items, so you choose them yourself, unless you turn on an option.
+- **Form appearance:** Ultimate is in the list. You get the hair of Super Saiyan 2, and nothing else of your body changes.
+- **The chat of last time:** close the game, play again, and your messages are still there, mentions and private messages included. Only on your PC, for 7 days, and a button erases it.
+- **Enough Senzu Beans?** Before a time rift or the Money Tournament, a window asks first if you have fewer than 16 on you. You can still go in, and choose the number.
+- **TIME TO EAT A SENZUWARMA:** after two hours in a row, a silly banner reminds you to stretch, drink some water and look at the time.
+- **First person sound** (off by default): in third person, you hear everything as loud as in first person.
+- **See-through menus:** you see the game behind the menus of the mod, and a slider sets how much.
+- **Auto vault:** give an item its own vault, leave out the vaults it must never touch, and start from one item or from real full stacks (64 coal, 16 ender pearls).
+- **Form presets:** the Ki can go down to 0%.
+
+### Changed
+- The Divine theme and see-through menus are now the default. If you had chosen a theme, yours stays.
+- Your crowns and hats now show with the Doom capes.
+
+### Fixes
+- Sleep mode: its screen follows the language of your game.
+- Hakaishin: your arm shows again in first person, under your outfit.
+- Destroying a planet with a full inventory and automatic blocks on: the loot no longer falls into space.
+- Changing computer: your form presets, chests, recipes and planets now come with your Minecraft folder. They used to be only in your user folder, in `ZenkaiSMPUtilities`.
+- Less work for the processor in places full of players, same picture.
+- The game no longer freezes on joining the server while Sound Physics works on sounds thousands of blocks away.
+- The camera no longer stays stuck against your character near walls and doorways.
+
+**Updating:** delete the older jar from your mods folder, so that only one version stays.
+
 ## 3.0
 
 The biggest update so far. Your settings, wheels, keys and favorites are kept.

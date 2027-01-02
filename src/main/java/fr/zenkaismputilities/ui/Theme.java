@@ -97,7 +97,7 @@ public final class Theme {
 
     public static Look painted() {
         Settings s = Settings.get();
-        int main = 0xFF000000 | s.customA, end = s.customGradient ? 0xFF000000 | s.customB : main;
+        int main = 0xFF000000 | s.look.customA, end = s.look.customGradient ? 0xFF000000 | s.look.customB : main;
         if (painted.main() != main || painted.end() != end) painted = Look.painted(main, end);
         return painted;
     }
@@ -133,7 +133,7 @@ public final class Theme {
     /** Applies the chosen theme when unlocked; otherwise the mod's own, without forgetting the choice. */
     public static void refresh() {
         Look wanted = DEFAULT;
-        String id = Settings.get().theme;
+        String id = Settings.get().look.theme;
         for (int i = 0; i < ALL.size(); i++) if (ALL.get(i).id().equals(id) && Trophies.owned(id)) wanted = look(i);
         if (wanted == current) return;
         current = wanted;
@@ -169,27 +169,50 @@ public final class Theme {
         return (int) Math.round(from + (to - from) * k) << 24 | mix(a, b, k) & 0xFFFFFF;
     }
 
+    /** What the player chose for the menus. Outside a world, there is nothing to see behind them. */
+    public static double clear() {
+        return Minecraft.getInstance().level == null ? 0 : Settings.get().look.menuClear;
+    }
+
+    private static int lighter(int color, double part) {
+        return (int) Math.round((color >>> 24) * (1 - part)) << 24 | color & 0xFFFFFF;
+    }
+
+    /** A colour laid over the whole game: gone at 100%. */
+    public static int veil(int color) {
+        return lighter(color, clear());
+    }
+
+    /** The background of a panel: always dark enough for its texts. */
+    public static int panel(int color) {
+        return lighter(color, clear() * 0.6);
+    }
+
     /** The theme image behind a panel, under a dark veil so that texts stay readable. */
     public static void backdrop(GuiGraphics g, int x, int y, int w, int h) {
+        RenderSystem.enableBlend();
+        g.setColor(1f, 1f, 1f, (float) (1 - clear() * 0.6));
         scenery(g, x, y, w, h);
-        g.fill(x, y, x + w, y + h, current.shade() << 24 | current.ink() & 0xFFFFFF);
+        g.setColor(1f, 1f, 1f, 1f);
+        g.fill(x, y, x + w, y + h, panel(current.shade() << 24 | current.ink() & 0xFFFFFF));
     }
 
     /** Behind the whole menu: the scenery of a trophy and its frame, or both colours of the player. False: the theme has nothing there. */
     public static boolean behind(GuiGraphics g, int w, int h, double k) {
         if (back != null) {
             RenderSystem.enableBlend();
-            g.setColor(1f, 1f, 1f, (float) k);
+            g.setColor(1f, 1f, 1f, (float) (k * (1 - clear())));
             scenery(g, 0, 0, w, h);
+            g.setColor(1f, 1f, 1f, (float) k);
             border(g, 0, 0, w, h);
             g.setColor(1f, 1f, 1f, 1f);
             int veil = (int) (current.scene().veil() * 2.55 * k);
-            if (veil > 0) g.fill(EDGE, EDGE, w - EDGE, h - EDGE, veil << 24 | current.ink() & 0xFFFFFF);
+            if (veil > 0) g.fill(EDGE, EDGE, w - EDGE, h - EDGE, veil(veil << 24 | current.ink() & 0xFFFFFF));
             return true;
         }
         if (!current.id().equals(CUSTOM)) return false;
-        g.fill(0, 0, w, h, (int) (0xB8 * k) << 24);
-        int alpha = (int) (0x4D * k) << 24;
+        g.fill(0, 0, w, h, veil((int) (0xB8 * k) << 24));
+        int alpha = veil((int) (0x4D * k) << 24);
         Ui.slant(g, 0, 0, w, h, alpha | current.main() & 0xFFFFFF, alpha | current.end() & 0xFFFFFF);
         return true;
     }
@@ -206,7 +229,8 @@ public final class Theme {
             return;
         }
         float scale = Math.max(w / 140f, h / 79f);
-        int across = Math.max(1, Math.min(70, Math.round(w / scale / 2))), down = Math.max(1, Math.min(79, Math.round(h / scale))), left = w / 2;
+        int across = Math.max(1, Math.min(70, Math.round(w / scale / 2))), down = Math.max(1, Math.min(79, Math.round(h / scale))),
+                left = w / 2;
         float from = Math.max(0, Math.min(116 - down, current.scene().middle() * 1.16f - down / 2f));
         // A negative width reads the image backwards. Both halves meet at the same column of the image.
         if (current.scene().mirrored()) {

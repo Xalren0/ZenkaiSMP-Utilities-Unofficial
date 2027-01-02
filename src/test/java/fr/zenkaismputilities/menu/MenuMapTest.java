@@ -42,31 +42,44 @@ public class MenuMapTest {
         assertEquals(written, names);
     }
 
+    /** A subject built twice, or never, gives doubled rows or a missing function: the text of its settings alone does not show it. */
+    @Test
+    public void everySubjectIsBuiltOnce() throws Exception {
+        String source = Files.readString(Path.of(System.getProperty("sources"), "fr/zenkaismputilities/menu/ConfigTabs.java"));
+        String build = source.substring(source.indexOf("void build("), source.indexOf("private static String stableName"));
+        Matcher subject = Pattern.compile("private void (\\w+)\\(").matcher(source);
+        while (subject.find()) {
+            String call = "\\b" + subject.group(1) + "\\(";
+            assertTrue(call + " is built twice", build.split(call, -1).length <= 2);
+            assertTrue(call + " is never called", source.split("\\b" + subject.group(1) + "\\b", -1).length >= 3);
+        }
+    }
+
     @Test
     public void aResetOnlyTouchesItsFunction() {
         Gson gson = new Gson();
         for (MenuMap.Fn fn : functions()) MenuReset.apply(new Settings(), new Settings(), fn, true);
         Settings s = Settings.fresh();
-        s.dungeonExit = true;
-        s.dungeonCode = "abc";
-        s.riftReturn = !s.riftReturn;
-        s.element("minecraft:food_level").hidden = true;
-        s.element("minecraft:food_level").dx = 0.2;
-        boolean rift = s.riftReturn;
+        s.travel.dungeonExit = true;
+        s.travel.dungeonCode = "abc";
+        s.travel.riftReturn = !s.travel.riftReturn;
+        s.hud.element("minecraft:food_level").hidden = true;
+        s.hud.element("minecraft:food_level").dx = 0.2;
+        boolean rift = s.travel.riftReturn;
         MenuMap.Fn dungeons = named("dungeons");
         MenuReset.apply(s, Settings.fresh(), dungeons, false);
-        assertFalse(s.dungeonExit);
-        assertEquals("the reset of the ball keeps it", "abc", s.dungeonCode);
+        assertFalse(s.travel.dungeonExit);
+        assertEquals("the reset of the ball keeps it", "abc", s.travel.dungeonCode);
         MenuReset.apply(s, Settings.fresh(), dungeons, true);
-        assertEquals("", s.dungeonCode);
-        assertEquals(rift, s.riftReturn);
+        assertEquals("", s.travel.dungeonCode);
+        assertEquals(rift, s.travel.riftReturn);
         MenuReset.apply(s, Settings.fresh(), named("elements"), false);
-        assertFalse(s.isHidden("minecraft:food_level"));
-        assertEquals(0.2, s.element("minecraft:food_level").dx, 0);
-        s.wheels.get(0).clear();
-        String before = gson.toJson(s.wheels);
+        assertFalse(s.hud.isHidden("minecraft:food_level"));
+        assertEquals(0.2, s.hud.element("minecraft:food_level").dx, 0);
+        s.wheel.wheels.get(0).clear();
+        String before = gson.toJson(s.wheel.wheels);
         MenuReset.apply(s, Settings.fresh(), named("wheel"), false);
-        assertEquals(before, gson.toJson(s.wheels));
+        assertEquals(before, gson.toJson(s.wheel.wheels));
     }
 
     private static MenuMap.Fn named(String id) {

@@ -72,7 +72,8 @@ public class CombatLogicTest {
         LockLogic.Turn close = new LockLogic.Turn();
         double swing = 0;
         // A very close enemy that goes from one side to the other on every tick.
-        for (int f = 0; f < 60; f++) swing = Math.max(swing, Math.abs(close.step(f / 3 % 2 == 0 ? 90 : -90, 1 / 60.0, LockLogic.ease(0.3))));
+        for (int f = 0; f < 60; f++) swing = Math.max(swing,
+                Math.abs(close.step(f / 3 % 2 == 0 ? 90 : -90, 1 / 60.0, LockLogic.ease(0.3))));
         assertTrue("jerk " + swing, swing < 3);
     }
 

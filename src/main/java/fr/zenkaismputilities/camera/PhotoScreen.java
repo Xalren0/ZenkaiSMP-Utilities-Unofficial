@@ -1,9 +1,10 @@
 package fr.zenkaismputilities.camera;
 
 import com.mojang.blaze3d.platform.InputConstants;
-import fr.zenkaismputilities.ClientEvents;
+import fr.zenkaismputilities.ModKeys;
 import fr.zenkaismputilities.core.L;
 import fr.zenkaismputilities.core.Settings;
+import fr.zenkaismputilities.emote.EmoteMenu;
 import fr.zenkaismputilities.hud.HudEraser;
 import fr.zenkaismputilities.ui.Ui;
 import fr.zenkaismputilities.wardrobe.Preview;
@@ -18,6 +19,7 @@ import org.lwjgl.glfw.GLFW;
 public final class PhotoScreen extends Screen {
     private static final int W = 130, H = 236;
     private boolean looking, dressing;
+    private ScenePanel scene;
     private long last = System.nanoTime();
 
     public PhotoScreen() {
@@ -31,25 +33,26 @@ public final class PhotoScreen extends Screen {
 
     @Override
     protected void init() {
-        if (!PhotoMode.panel) return;
+        if (!PhotoMode.panel()) return;
+        scene = new ScenePanel(height, this::addRenderableWidget, this::act, this::rebuildWidgets);
         int x = width - W - 2, y = (height - H) / 2 + 22, w = W - 8;
-        addRenderableWidget(new Ui.Slider(x, y, w, "FOV", PhotoMode.fov, 10, 120,
-                v -> PhotoMode.fov = v, Ui::whole));
-        addRenderableWidget(new Ui.Slider(x, y + 18, w, L.t("Tilt"), PhotoMode.roll, -45, 45,
-                v -> PhotoMode.roll = v, v -> Math.round(v) + "°"));
+        addRenderableWidget(new Ui.Slider(x, y, w, "FOV", PhotoMode.fov(), 10, 120,
+                v -> PhotoMode.fov(v), Ui::whole));
+        addRenderableWidget(new Ui.Slider(x, y + 18, w, L.t("Tilt"), PhotoMode.roll(), -45, 45,
+                v -> PhotoMode.roll(v), v -> Math.round(v) + "°"));
         addRenderableWidget(new Ui.Slider(x, y + 36, w, L.t("Brightness"),
                 minecraft.options.gamma().get(), 0, 1,
                 v -> minecraft.options.gamma().set(v), Ui::percent));
         addRenderableWidget(new Ui.Btn(x, y + 54, w, L.t("Character"),
-                PhotoMode.showPlayer ? L.t("Shown") : L.t("Hidden"), () -> {
-            PhotoMode.showPlayer(!PhotoMode.showPlayer);
+                PhotoMode.showPlayer() ? L.t("Shown") : L.t("Hidden"), () -> {
+            PhotoMode.showPlayer(!PhotoMode.showPlayer());
             rebuildWidgets();
         }));
         addRenderableWidget(new Ui.Btn(x, y + 72, w, L.t("Move it (C)"), "", PhotoMode::play)
                 .tip(L.t("The camera stays still and you control your character: walk, jump, attack, animations.")));
         addRenderableWidget(new Ui.Btn(x, y + 90, w, L.t("Aura stones"),
-                Settings.get().hideAuraRocks ? L.t("Hidden") : L.t("Shown"), () -> {
-            Settings.get().hideAuraRocks = !Settings.get().hideAuraRocks;
+                Settings.get().effects.hideAuraRocks ? L.t("Hidden") : L.t("Shown"), () -> {
+            Settings.get().effects.hideAuraRocks = !Settings.get().effects.hideAuraRocks;
             Settings.get().save();
             rebuildWidgets();
         }).tip(L.t("The small stones that your aura tears from the ground.")));
@@ -70,6 +73,12 @@ public final class PhotoScreen extends Screen {
         addRenderableWidget(new Ui.Btn(x, y + 186, w, L.t("Quit"), "", this::onClose));
     }
 
+    /** The emotes menu too. */
+    private void act() {
+        dressing = true;
+        minecraft.setScreen(new EmoteMenu());
+    }
+
     /** The wardrobe opens on top: photo mode waits behind. */
     private void dress() {
         dressing = true;
@@ -77,7 +86,7 @@ public final class PhotoScreen extends Screen {
     }
 
     private void togglePanel() {
-        PhotoMode.panel = !PhotoMode.panel;
+        PhotoMode.panel(!PhotoMode.panel());
         rebuildWidgets();
     }
 
@@ -103,7 +112,7 @@ public final class PhotoScreen extends Screen {
 
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
-        if (PhotoMode.panel) super.render(g, mouseX, mouseY, partialTick);
+        if (PhotoMode.panel()) super.render(g, mouseX, mouseY, partialTick);
         else renderBackground(g, mouseX, mouseY, partialTick);
     }
 
@@ -111,13 +120,14 @@ public final class PhotoScreen extends Screen {
     public void renderBackground(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
         HudEraser.inHud(false);
         fly();
-        if (System.currentTimeMillis() < PhotoMode.flashUntil) g.fill(0, 0, width, height, 0x60FFFFFF);
-        if (!PhotoMode.panel) return;
+        if (System.currentTimeMillis() < PhotoMode.flashUntil()) g.fill(0, 0, width, height, 0x60FFFFFF);
+        if (!PhotoMode.panel()) return;
         // The "Photo" button rebuilds the panel after the capture.
         if (children().isEmpty()) rebuildWidgets();
         int x = width - W - 6, y = (height - H) / 2;
         Ui.frame(g, x, y, W, H);
         Ui.banner(g, x + W / 2, y + 4, W - 8, L.t("Photo"));
+        if (scene != null) scene.draw(g, mouseX, mouseY);
         Ui.center(g, L.t("Drag to look, move keys to fly"),
                 width / 2, height - 22, Ui.TEXT);
         Ui.center(g, L.t("Wheel: FOV   F2: photo"), width / 2, height - 11, Ui.VALUE);
@@ -128,12 +138,13 @@ public final class PhotoScreen extends Screen {
         if (minecraft.player == null || minecraft.player.hurtTime > 0 || minecraft.player.isDeadOrDying()) {
             // Under attack: control is given back at once.
             onClose();
-        }
+        } else if (scene != null && !isDragging() && scene.stale() && PhotoMode.panel()) rebuildWidgets();
     }
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         if (super.mouseClicked(mouseX, mouseY, button)) return true;
+        if (PhotoMode.panel() && scene != null && scene.clicked(mouseX, mouseY)) return true;
         looking = true;
         return true;
     }
@@ -153,7 +164,7 @@ public final class PhotoScreen extends Screen {
 
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
-        PhotoMode.fov = Math.max(10, Math.min(120, PhotoMode.fov - scrollY * 3));
+        PhotoMode.fov(Math.max(10, Math.min(120, PhotoMode.fov() - scrollY * 3)));
         rebuildWidgets();
         return true;
     }
@@ -168,7 +179,7 @@ public final class PhotoScreen extends Screen {
             PhotoMode.play();
             return true;
         }
-        if (ClientEvents.PHOTO.getKey().getValue() == keyCode) {
+        if (ModKeys.PHOTO.getKey().getValue() == keyCode) {
             onClose();
             return true;
         }

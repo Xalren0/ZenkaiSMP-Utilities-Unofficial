@@ -17,6 +17,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.TreeMap;
+import java.util.TreeSet;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
@@ -43,10 +44,10 @@ public final class VaultRun {
     private enum State { SEND, MENU, PICK, VAULT, MOVE, CLOSE, CHEST, FILL }
 
     public static final ItemList LIST = new ItemList("vault", false);
-    static final int[] STACKS = {1, 3, 6, 9, 18, 27};
+    static final int[] STACKS = {0, 1, 3, 6, 9, 18, 27};
     private static final int INVENTORY = 36, HOTBAR = 9, SEND_WAIT = 12;
     /** After the player got in the way, and time during which a requested menu may still arrive. */
-    private static final long PAUSE_MS = 3000, LATE_MS = 5000, HALT_MS = 60_000;
+    private static final long PAUSE_MS = 3000, LATE_MS = 5000, HALT_MS = 60_000, REST_MS = 5000;
 
     /** Started by the button: everything is told to the player. */
     private static boolean running, pour, asked;
@@ -56,12 +57,16 @@ public final class VaultRun {
     /** Chest screen kept off screen: given back to the player at the end. */
     private static Screen hidden;
     private static int ticks, wait, vault, moved, failed, room, tries;
-    private static long later, late;
+    private static long later, late, ended;
     /** Failed runs in a row: the wait gets longer, and the chat only says it once. */
     private static int streak;
     /** Vaults full during this run, and those the server does not open: forgotten at the next connection. */
     private static final Set<Integer> FULL = new HashSet<>(), SHUT = new HashSet<>();
     private static LocalPlayer knownBy;
+    /** Vaults of the player, read in /vault; empty until then. */
+    static final Set<Integer> OWNED = new TreeSet<>();
+    /** Destinations without room at the last run (0: any vault): only their stacks wait before the next attempt. */
+    private static final Set<Integer> BLOCKED = new HashSet<>();
     /** Inventory slots filled from the vault. */
     private static final List<Integer> CARRIED = new ArrayList<>();
     private static BlockHitResult chest;
@@ -84,10 +89,39 @@ public final class VaultRun {
         List<Integer> slots = new ArrayList<>();
         for (int i = 0; i < INVENTORY; i++) {
             ItemStack stack = player.getInventory().items.get(i);
-            if (DropLogic.allowed(i, player.getInventory().selected, Settings.get().vaultBar) && !stack.isEmpty() && LIST.find(stack) != null
+            if (DropLogic.allowed(i, player.getInventory().selected, Settings.get().item.vaultBar) && !stack.isEmpty()
+                    && LIST.find(stack) != null
                     && !Favorites.has(stack)) slots.add(i);
         }
         return slots;
+    }
+
+    /** Vault chosen for the stack of this slot, 0 for any. */
+    private static int want(LocalPlayer player, int slot) {
+        ItemList.Rule rule = LIST.find(player.getInventory().items.get(slot));
+        return rule == null ? 0 : rule.vault;
+    }
+
+    private static Set<Integer> wants(LocalPlayer player) {
+        Set<Integer> wants = new TreeSet<>();
+        for (int slot : matching(player)) wants.add(want(player, slot));
+        return wants;
+    }
+
+    /** Enough for a new run? After a failure for lack of room, the stacks that go elsewhere do not wait. */
+    private static boolean ready(LocalPlayer player) {
+        List<Integer> slots = matching(player);
+        if (System.currentTimeMillis() < later) slots.removeIf(slot -> BLOCKED.isEmpty() || BLOCKED.contains(want(player, slot)));
+        List<ItemStack> kinds = new ArrayList<>();
+        for (int slot : slots) {
+            ItemStack stack = player.getInventory().items.get(slot);
+            ItemStack same = kinds.stream().filter(kind -> ItemStack.isSameItemSameTags(kind, stack)).findFirst().orElse(null);
+            if (same == null) kinds.add(stack.copy());
+            else same.grow(stack.getCount());
+        }
+        int whole = 0;
+        for (ItemStack kind : kinds) whole += kind.getCount() / kind.getMaxStackSize();
+        return VaultLogic.enough(Settings.get().item.vaultStacks, slots.size(), whole, spare(player).isEmpty());
     }
 
     static int waiting() {
@@ -108,10 +142,13 @@ public final class VaultRun {
         if (knownBy != player) {
             knownBy = player;
             SHUT.clear();
+            BLOCKED.clear();
+            OWNED.clear();
             later = streak = 0;
         }
-        if (!s.vaultOn || ++ticks % 20 != 0 || LIST.get().isEmpty() || !free(player) || taken(mc) || player.containerMenu != player.inventoryMenu
-                || System.currentTimeMillis() < later || matching(player).size() < s.vaultStacks) return;
+        if (!s.item.vaultOn || ++ticks % 20 != 0 || LIST.get().isEmpty() || !free(player) || taken(mc)
+                || player.containerMenu != player.inventoryMenu
+                || System.currentTimeMillis() - ended < REST_MS || !ready(player)) return;
         store();
     }
 
@@ -150,6 +187,7 @@ public final class VaultRun {
         wait = vault = moved = failed = tries = 0;
         emptied = false;
         FULL.clear();
+        BLOCKED.clear();
         CARRIED.clear();
     }
 
@@ -195,6 +233,7 @@ public final class VaultRun {
         if (!running) return;
         running = false;
         long now = System.currentTimeMillis();
+        ended = now;
         waitsMenu(now);
         streak = moved > 0 && failed == 0 ? 0 : streak + 1;
         // A vault too slow to open gets another chance at the next attempt.
@@ -217,6 +256,7 @@ public final class VaultRun {
     /** STOP button: one minute of rest, then the automatic storage resumes by itself. */
     static void halt() {
         stop(L.t("Stopped"));
+        BLOCKED.clear();
         later = System.currentTimeMillis() + HALT_MS;
     }
 
@@ -279,6 +319,8 @@ public final class VaultRun {
 
     private static void step(Minecraft mc) {
         if (!running) {
+            // The body of another lobby would keep its whole world in memory.
+            if (mc.player != owner) owner = null;
             automatic(mc);
             return;
         }
@@ -375,20 +417,26 @@ public final class VaultRun {
             stop(L.t("Vaults: the /vault menu could not be read."));
             return;
         }
+        OWNED.clear();
+        OWNED.addAll(slots.keySet());
         if (pour && !slots.containsKey(vault)) {
             failed++;
             stop(L.t("You don't have vault #%s.").formatted(vault));
             return;
         }
         if (!pour) {
-            slots.keySet().removeIf(number -> FULL.contains(number) || SHUT.contains(number));
-            if (slots.isEmpty()) {
+            Set<Integer> closed = new HashSet<>(FULL), wants = wants(owner);
+            closed.addAll(SHUT);
+            vault = VaultLogic.first(slots.keySet(), closed, Settings.get().item.vaultSkip, wants);
+            if (vault == 0) {
                 failed++;
-                stop(L.t("Your vaults are full: %s stacks stored, %s left. It will try again by itself.")
-                        .formatted(moved, matching(owner).size()));
+                BLOCKED.addAll(wants);
+                int only = wants.size() == 1 ? wants.iterator().next() : 0, left = matching(owner).size();
+                stop(only > 0 ? L.t("Vault #%s has no room or is not yours: %s stacks stay with you. It will try again by itself.")
+                        .formatted(only, left)
+                        : L.t("Your vaults are full: %s stacks stored, %s left. It will try again by itself.").formatted(moved, left));
                 return;
             }
-            vault = slots.firstKey();
         }
         int slot = slots.get(vault), id = menu.containerId;
         // The vault replaces this menu: the next screen is its own.
@@ -404,6 +452,7 @@ public final class VaultRun {
 
     private static void put(Minecraft mc) {
         List<Integer> slots = matching(owner);
+        slots.removeIf(slot -> !VaultLogic.takes(vault, want(owner, slot), Settings.get().item.vaultSkip));
         if (slots.isEmpty()) {
             // Leaves the server time to give back what it would refuse.
             if (tries++ == 0) wait = lag();
@@ -484,7 +533,8 @@ public final class VaultRun {
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void onOpen(ScreenEvent.Opening event) {
         LocalPlayer player = Minecraft.getInstance().player;
-        if (player == null || !(event.getNewScreen() instanceof AbstractContainerScreen<?> screen) || player.containerMenu != screen.getMenu())
+        if (player == null || !(event.getNewScreen() instanceof AbstractContainerScreen<?> screen)
+                || player.containerMenu != screen.getMenu())
             return;
         boolean list = VaultLogic.isMenu(screen.getTitle().getString());
         boolean box = VaultLogic.numbered(screen.getTitle().getString());
@@ -511,12 +561,13 @@ public final class VaultRun {
     static void buttons(ScreenEvent.Init.Post event, AbstractContainerScreen<?> screen, int x, int y, int w) {
         Settings s = Settings.get();
         String tip = L.t("Everything in this vault goes into this chest, through your inventory. Stay next to the chest. The arrows change the vault. Added by %s.").formatted(ZenkaiSMPUtilities.NAME);
-        event.addListener(new Market.Button(x, y, w, 16, () -> L.t("Empty vault #%s").formatted(s.vaultPour), () -> pour(s.vaultPour, screen))
+        event.addListener(new Market.Button(x, y, w, 16, () -> L.t("Empty vault #%s").formatted(s.item.vaultPour),
+                () -> pour(s.item.vaultPour, screen))
                 .tip(tip));
-        event.addListener(new Market.Button(x, y + 17, w / 2 - 1, 14, () -> "<", () -> s.vaultPour = Math.max(1, s.vaultPour - 1))
-                .usable(() -> s.vaultPour > 1));
+        event.addListener(new Market.Button(x, y + 17, w / 2 - 1, 14, () -> "<", () -> s.item.vaultPour = Math.max(1, s.item.vaultPour - 1))
+                .usable(() -> s.item.vaultPour > 1));
         event.addListener(new Market.Button(x + w / 2 + 1, y + 17, w - w / 2 - 1, 14, () -> ">",
-                () -> s.vaultPour = Math.min(Settings.MAX_VAULT, s.vaultPour + 1))
-                .usable(() -> s.vaultPour < Settings.MAX_VAULT));
+                () -> s.item.vaultPour = Math.min(ItemSettings.MAX_VAULT, s.item.vaultPour + 1))
+                .usable(() -> s.item.vaultPour < ItemSettings.MAX_VAULT));
     }
 }

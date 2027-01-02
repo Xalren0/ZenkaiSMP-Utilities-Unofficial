@@ -1,12 +1,13 @@
 package fr.zenkaismputilities.spell;
 
-import fr.zenkaismputilities.ClientEvents;
+import fr.zenkaismputilities.ModCommands;
 import fr.zenkaismputilities.core.L;
 import fr.zenkaismputilities.core.Settings;
 import fr.zenkaismputilities.ui.Sfx;
 import fr.zenkaismputilities.ui.Ui;
 import fr.zenkaismputilities.ui.ZScreen;
 import fr.zenkaismputilities.wardrobe.PresetLogic;
+import fr.zenkaismputilities.wheel.WheelSettings;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -23,16 +24,16 @@ public final class SpellPresetScreen extends ZScreen {
     private boolean sure;
     private String note = "";
     private EditBox name;
-    private List<SpellWheel.Spell> wheel = List.of();
+    private List<Spell> wheel = List.of();
 
     public SpellPresetScreen(Screen parent) {
         super(L.t("Spell presets"));
         this.parent = parent;
-        chosen = Math.max(0, PresetLogic.find(SpellPresets.names(), Settings.get().lastSpellPreset));
+        chosen = Math.max(0, PresetLogic.find(SpellPresets.names(), Settings.get().spell.lastSpellPreset));
     }
 
-    private Settings.SpellPreset preset() {
-        List<Settings.SpellPreset> all = SpellPresets.all();
+    private SpellSettings.SpellPreset preset() {
+        List<SpellSettings.SpellPreset> all = SpellPresets.all();
         return chosen < all.size() ? all.get(chosen) : null;
     }
 
@@ -49,8 +50,8 @@ public final class SpellPresetScreen extends ZScreen {
         int size = SpellPresets.all().size(), foot = top + H - 24, right = left + LIST + 22;
         chosen = Math.max(0, Math.min(chosen, size - 1));
         scroll = Math.max(0, Math.min(scroll, size - SHOWN));
-        Settings.SpellPreset preset = preset();
-        wheel = preset == null ? List.of() : SpellWheel.preview(preset.slots);
+        SpellSettings.SpellPreset preset = preset();
+        wheel = preset == null ? List.of() : SpellBook.preview(preset.slots);
         addRenderableWidget(new Ui.Btn(left + 12, foot, LIST, L.t("Save my spells"), "", () -> {
             boolean full = size >= PresetLogic.MAX;
             if (SpellPresets.save() != null) {
@@ -70,13 +71,13 @@ public final class SpellPresetScreen extends ZScreen {
             if (clean.isEmpty() || same >= 0 && same != chosen) return;
             Settings s = Settings.get();
             // The wheel shortcut follows the new name.
-            for (List<Settings.Shortcut> shortcuts : s.wheels) for (Settings.Shortcut shortcut : shortcuts) {
+            for (List<WheelSettings.Shortcut> shortcuts : s.wheel.wheels) for (WheelSettings.Shortcut shortcut : shortcuts) {
                 if (shortcut.command.equals(command(preset.name))) {
                     shortcut.command = command(clean);
                     shortcut.label = clean;
                 }
             }
-            if (s.lastSpellPreset.equals(preset.name)) s.lastSpellPreset = clean;
+            if (s.spell.lastSpellPreset.equals(preset.name)) s.spell.lastSpellPreset = clean;
             preset.name = clean;
         });
         addRenderableWidget(name);
@@ -85,13 +86,13 @@ public final class SpellPresetScreen extends ZScreen {
             onClose();
         }).tip(L.t("Puts these spells back in the same slots. An empty slot of the preset is left as it is.")));
         addRenderableWidget(new Ui.Btn(right, top + 76, 112, L.t("Replace"), "", () -> {
-            String[] now = SpellWheel.slots();
+            String[] now = SpellBook.slots();
             if (now == null || Arrays.stream(now).allMatch(String::isEmpty)) return;
             preset.slots = new ArrayList<>(Arrays.asList(now));
             select(chosen);
         }).tip(L.t("This preset takes the spells you have now.")));
         addRenderableWidget(new Ui.Btn(right, top + 96, 112, L.t("Add to my wheel"), "", () -> {
-            Settings.get().place(new Settings.Shortcut(preset.name, command(preset.name), "minecraft:blaze_powder"));
+            Settings.get().wheel.place(new WheelSettings.Shortcut(preset.name, command(preset.name), "minecraft:blaze_powder"));
             note = L.t("Added to your wheel.");
         })
                 .tip(L.t("One shortcut of your command wheel equips this preset.")));
@@ -107,7 +108,7 @@ public final class SpellPresetScreen extends ZScreen {
     }
 
     private static String command(String name) {
-        return "/" + ClientEvents.SPELL_PRESET + " " + name;
+        return "/" + ModCommands.SPELL_PRESET + " " + name;
     }
 
     private int rowAt(double mx, double my) {
@@ -147,7 +148,7 @@ public final class SpellPresetScreen extends ZScreen {
         backdrop(g);
         Ui.frame(g, left, top, W, H);
         Ui.banner(g, width / 2, top + 7, W - 40, L.t("Spell presets"));
-        List<Settings.SpellPreset> all = SpellPresets.all();
+        List<SpellSettings.SpellPreset> all = SpellPresets.all();
         if (all.isEmpty()) Ui.center(g, note.isEmpty() ? L.t("Equip your spells in the DragonMineZ menu, then save them here.") : note,
                 width / 2, top + H / 2 - 4, W - 40, Ui.TEXT);
         if (all.isEmpty()) return;
@@ -163,7 +164,7 @@ public final class SpellPresetScreen extends ZScreen {
         g.pose().pushPose();
         g.pose().translate(from + room / 2f, top + 104, 0);
         g.pose().scale(room / 196f, room / 196f, 1f);
-        SpellWheel.draw(g, wheel, -1, 1, 0, 0, false, System.currentTimeMillis());
+        SpellView.draw(g, wheel, -1, 1, 0, 0, false, System.currentTimeMillis());
         g.pose().popPose();
     }
 }

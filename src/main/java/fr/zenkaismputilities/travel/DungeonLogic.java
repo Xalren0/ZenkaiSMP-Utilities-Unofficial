@@ -1,7 +1,6 @@
 package fr.zenkaismputilities.travel;
 
 import fr.zenkaismputilities.chat.ChatLogic;
-import fr.zenkaismputilities.core.Settings;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
@@ -70,7 +69,7 @@ public final class DungeonLogic {
 
     /** Password as the server expects it, or empty. */
     public static String code(String text) {
-        return text == null || !allowed(text) || text.length() > Settings.MAX_CODE ? "" : text.toUpperCase(Locale.ROOT);
+        return text == null || !allowed(text) || text.length() > TravelSettings.MAX_CODE ? "" : text.toUpperCase(Locale.ROOT);
     }
 
     static String key(String player) {

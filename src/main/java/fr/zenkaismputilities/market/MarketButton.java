@@ -33,7 +33,7 @@ public final class MarketButton {
     @SubscribeEvent
     public static void onInit(ScreenEvent.Init.Post event) {
         Screen screen = event.getScreen();
-        if (!Settings.get().marketButton || !screen.getClass().getName().equals(MARKET)) return;
+        if (!Settings.get().market.marketButton || !screen.getClass().getName().equals(MARKET)) return;
         // The orange banner, to the left of the title, has no button.
         int w = width(screen), x = left(screen), y = top(screen);
         String label = L.t("Auto sell");

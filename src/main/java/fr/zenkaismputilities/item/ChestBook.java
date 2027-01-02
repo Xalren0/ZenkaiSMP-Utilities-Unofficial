@@ -2,7 +2,7 @@ package fr.zenkaismputilities.item;
 
 import com.google.gson.Gson;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
-import fr.zenkaismputilities.ClientEvents;
+import fr.zenkaismputilities.ModCommands;
 import fr.zenkaismputilities.ZenkaiSMPUtilities;
 import fr.zenkaismputilities.core.Disk;
 import fr.zenkaismputilities.core.L;
@@ -10,12 +10,6 @@ import fr.zenkaismputilities.core.Settings;
 import fr.zenkaismputilities.craft.SmeltEngine;
 import fr.zenkaismputilities.market.Market;
 import fr.zenkaismputilities.ui.Ui;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.NoSuchFileException;
-import java.nio.file.Path;
-import java.nio.file.Paths;
-import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -42,6 +36,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.ChestType;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraftforge.client.event.ScreenEvent;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import net.minecraftforge.eventbus.api.EventPriority;
@@ -130,7 +125,7 @@ public final class ChestBook {
     private static int size;
     private static long clickTime;
     /** The click that opened the chest shown, to be able to open it again. */
-    private static net.minecraft.world.phys.BlockHitResult hit, shownHit;
+    private static BlockHitResult hit, shownHit;
     private static AbstractContainerMenu menu;
 
     private static ItemStack one(Key key) {
@@ -141,8 +136,8 @@ public final class ChestBook {
 
     // ------------------------------------------------------------------ file
 
-    private static Path file() {
-        return Paths.get(System.getProperty("user.home"), "ZenkaiSMPUtilities", "chests-" + account + ".json");
+    private static String file() {
+        return "chests-" + account + ".json";
     }
 
     private static void load() {
@@ -150,23 +145,11 @@ public final class ChestBook {
         if (id.equals(account)) return;
         account = id;
         CHESTS.clear();
-        try {
-            Saved saved = GSON.fromJson(new String(Files.readAllBytes(file()), StandardCharsets.UTF_8), Saved.class);
-            if (saved != null && saved.chests != null) for (Chest chest : saved.chests) {
-                if (chest == null || chest.d == null || chest.b == null || chest.i == null || CHESTS.size() >= MAX) continue;
-                read(chest);
-                CHESTS.add(chest);
-            }
-        } catch (NoSuchFileException e) {
-            // No chest for now.
-        } catch (Exception e) {
-            ZenkaiSMPUtilities.LOGGER.warn("Cannot read the chests", e);
-            try {
-                // The damaged file is kept apart, never overwritten.
-                Files.move(file(), file().resolveSibling("chests-" + account + ".damaged.json"), StandardCopyOption.REPLACE_EXISTING);
-            } catch (Exception ignored) {
-                ZenkaiSMPUtilities.LOGGER.warn("Cannot keep a copy of the damaged chest file");
-            }
+        Saved saved = Disk.read(Disk.both(file()), text -> GSON.fromJson(text, Saved.class));
+        if (saved != null && saved.chests != null) for (Chest chest : saved.chests) {
+            if (chest == null || chest.d == null || chest.b == null || chest.i == null || CHESTS.size() >= MAX) continue;
+            read(chest);
+            CHESTS.add(chest);
         }
         sum();
     }
@@ -193,10 +176,9 @@ public final class ChestBook {
         sum();
         Saved saved = new Saved();
         saved.chests = CHESTS;
-        Path target = file();
+        String target = file();
         String text = GSON.toJson(saved);
-        // Settings.write goes through a side file: a power cut in the middle of writing does not lose the list.
-        Disk.later(target.toString(), () -> Settings.write(target, text));
+        Disk.later(target, () -> Disk.writeBoth(target, text));
     }
 
     // ------------------------------------------------------------------ workshop
@@ -348,7 +330,7 @@ public final class ChestBook {
         clicked = null;
     }
 
-    static net.minecraft.world.phys.BlockHitResult hit() {
+    static BlockHitResult hit() {
         return shownHit;
     }
 
@@ -378,7 +360,7 @@ public final class ChestBook {
             shownHit = real ? hit : null;
             clicked = null;
         }
-        if (shown == null || !Settings.get().chestButton) return;
+        if (shown == null || !Settings.get().craft.chestButton) return;
         String on = L.t("Counted in the workshop"), off = L.t("Count in the workshop");
         int bw = Math.max(Ui.width(on), Ui.width(off)) + 26;
         event.addListener(new Market.Button((screen.width - bw) / 2, Math.max(2, screen.getGuiTop() - 20), bw, 16,
@@ -392,7 +374,7 @@ public final class ChestBook {
             }
         }).icon("minecraft:chest").lit(() -> known() != null).usable(() -> known() != null || chests().size() < MAX).tip(L.t(
                 "The content of this chest joins the Chests tab of your workshop (/%s). It is read again each time you open it. Added by %s.")
-                .formatted(ClientEvents.BLOCKS, ZenkaiSMPUtilities.NAME)));
+                .formatted(ModCommands.BLOCKS, ZenkaiSMPUtilities.NAME)));
     }
 
     /** Last state seen before closing. */

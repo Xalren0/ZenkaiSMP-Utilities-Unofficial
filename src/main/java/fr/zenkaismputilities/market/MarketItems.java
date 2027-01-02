@@ -13,14 +13,19 @@ final class MarketItems {
     private static final String PACKAGE = "com.nonopichy.yggdrasilremake.client.market.";
     private static boolean broken;
 
-    static List<ItemStack> shown(Screen screen) {
+    record Offer(String seller, long price, ItemStack stack) {}
+
+    static List<Offer> shown(Screen screen) {
         if (broken || !screen.getClass().getName().equals(PACKAGE + "MarketScreen")) return List.of();
         try {
-            List<ItemStack> stacks = new ArrayList<>();
+            List<Offer> offers = new ArrayList<>();
             for (Object listing : (List<?>) Class.forName(PACKAGE + "MarketClientData").getField("listings").get(null)) {
-                stacks.add((ItemStack) listing.getClass().getMethod("stack").invoke(listing));
+                Class<?> type = listing.getClass();
+                ItemStack stack = (ItemStack) type.getMethod("stack").invoke(listing);
+                if (!stack.isEmpty()) offers.add(new Offer((String) type.getMethod("sellerName").invoke(listing),
+                        (long) type.getMethod("price").invoke(listing), stack));
             }
-            return stacks;
+            return offers;
         } catch (ReflectiveOperationException | RuntimeException e) {
             broken = true;
             ZenkaiSMPUtilities.LOGGER.info("Auction house of ZenkaiExtra changed, item colors are not learned from it", e);

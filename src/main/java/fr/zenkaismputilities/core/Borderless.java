@@ -29,9 +29,9 @@ public final class Borderless {
             }
             return;
         }
-        if (s.borderless && (!applied || appliedHdr != s.borderlessHdr)) {
-            apply(window, s.borderlessHdr);
-        } else if (!s.borderless && applied) {
+        if (s.general.borderless && (!applied || appliedHdr != s.general.borderlessHdr)) {
+            apply(window, s.general.borderlessHdr);
+        } else if (!s.general.borderless && applied) {
             restore(window);
         } else if (applied && ++ticks >= 20) {
             ticks = 0;
@@ -63,8 +63,8 @@ public final class Borderless {
     public static void toggle() {
         Minecraft mc = Minecraft.getInstance();
         Settings s = Settings.get();
-        s.borderless = !s.borderless;
-        if (s.borderless && mc.getWindow().isFullscreen()) {
+        s.general.borderless = !s.general.borderless;
+        if (s.general.borderless && mc.getWindow().isFullscreen()) {
             mc.getWindow().toggleFullScreen();
             mc.options.fullscreen().set(false);
             mc.options.save();
@@ -73,7 +73,7 @@ public final class Borderless {
 
     /** For a yes/no choice: does nothing when it is already the case. */
     public static void set(boolean on) {
-        if (Settings.get().borderless != on) toggle();
+        if (Settings.get().general.borderless != on) toggle();
     }
 
     private static void apply(long window, boolean hdr) {

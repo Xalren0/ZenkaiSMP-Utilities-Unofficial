@@ -44,6 +44,12 @@ abstract class SellState extends ZScreen {
         return minecraft.player == null || slot < 0 ? ItemStack.EMPTY : minecraft.player.getInventory().getItem(slot);
     }
 
+    /** Usual price of the lot being prepared, written short; empty when not enough sellers were seen. */
+    final String usualPrice() {
+        PriceLogic.Usual usual = PriceBook.of(inventory(picked));
+        return usual == null ? "" : PriceLogic.about(PriceLogic.times(usual.usual(), lot));
+    }
+
     static long sum(List<SellRules.Rule> plan) {
         long total = 0;
         for (SellRules.Rule r : plan) total += r.price;
@@ -87,7 +93,7 @@ abstract class SellState extends ZScreen {
 
     final void sort() {
         Settings s = Settings.get();
-        items = SellSort.view(all, search, s.sellStockOnly, s.sellSort, s.sellReversed);
+        items = SellSort.view(all, search, s.market.sellStockOnly, s.market.sellSort, s.market.sellReversed);
         target = Math.max(0, Math.min(target, maxScroll()));
     }
 

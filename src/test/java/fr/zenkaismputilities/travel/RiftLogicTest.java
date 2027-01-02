@@ -43,8 +43,10 @@ public class RiftLogicTest {
 
     @Test
     public void leavesThePlayerWhoGoesHome() {
-        for (String go : new String[] {"home base", "home", "warp mine", "spawn", "lobbymap", "tpa Goku", "clan home"}) assertTrue(go, RiftLogic.travels(go));
-        for (String stay : new String[] {"homes", "exit", "nv", "ah sell 5", "craft", "clan", "sethome a"}) assertFalse(stay, RiftLogic.travels(stay));
+        for (String go : new String[] {"home base", "home", "warp mine", "spawn", "lobbymap", "tpa Goku", "clan home"})
+            assertTrue(go, RiftLogic.travels(go));
+        for (String stay : new String[] {"homes", "exit", "nv", "ah sell 5", "craft", "clan", "sethome a"})
+            assertFalse(stay, RiftLogic.travels(stay));
         RiftLogic rift = new RiftLogic();
         rift.cleared(T);
         rift.elsewhere(T + 10_000);

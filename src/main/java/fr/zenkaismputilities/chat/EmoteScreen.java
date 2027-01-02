@@ -31,8 +31,8 @@ public final class EmoteScreen extends ZScreen {
 
     /** Value of the button that opens this screen. */
     public static String state() {
-        List<String> pick = Settings.get().emotePick;
-        return pick == null ? "Auto" : pick.size() + " / " + Settings.MAX_EMOTES;
+        List<String> pick = Settings.get().chat.emotePick;
+        return pick == null ? "Auto" : pick.size() + " / " + ChatSettings.MAX_EMOTES;
     }
 
     @Override
@@ -59,13 +59,14 @@ public final class EmoteScreen extends ZScreen {
             filter();
         });
         addRenderableWidget(box);
-        addRenderableWidget(new Ui.Toggle(left + w / 2 + 2, top + 71, w / 2 - 12, L.t("Automatic"), s.emotePick == null, () -> {
-            if (s.emotePick == null) edit();
-            else s.emotePick = null;
+        addRenderableWidget(new Ui.Toggle(left + w / 2 + 2, top + 71, w / 2 - 12, L.t("Automatic"), s.chat.emotePick == null, () -> {
+            if (s.chat.emotePick == null) edit();
+            else s.chat.emotePick = null;
             rebuildWidgets();
         }).tip(L.t("ON: the most used in the chat come first. OFF: your choice and your order, nothing moves by itself.")));
-        addRenderableWidget(new Ui.Slider(left + 11, top + h - 25, w / 2 - 14, L.t("Opacity"), s.emoteOpacity, Settings.MIN_EMOTE_OPACITY, 1,
-                v -> s.emoteOpacity = v, Ui::percent).tip(L.t("Of the bar in the chat. It is fully visible under the mouse.")));
+        addRenderableWidget(new Ui.Slider(left + 11, top + h - 25, w / 2 - 14, L.t("Opacity"), s.chat.emoteOpacity,
+                ChatSettings.MIN_EMOTE_OPACITY, 1,
+                v -> s.chat.emoteOpacity = v, Ui::percent).tip(L.t("Of the bar in the chat. It is fully visible under the mouse.")));
         addRenderableWidget(new Ui.Btn(left + w / 2 + 2, top + h - 25, w / 2 - 12, L.t("Back"), "", this::onClose));
     }
 
@@ -83,11 +84,11 @@ public final class EmoteScreen extends ZScreen {
     /** The player's choice, starting from what they already see. */
     private List<String> edit() {
         Settings s = Settings.get();
-        if (s.emotePick == null) {
-            s.emotePick = new ArrayList<>();
-            for (Emotes.Emote emote : bar) s.emotePick.add(emote.name());
+        if (s.chat.emotePick == null) {
+            s.chat.emotePick = new ArrayList<>();
+            for (Emotes.Emote emote : bar) s.chat.emotePick.add(emote.name());
         }
-        return s.emotePick;
+        return s.chat.emotePick;
     }
 
     private void changed() {
@@ -121,7 +122,7 @@ public final class EmoteScreen extends ZScreen {
         String name = found.get(picked).name();
         List<String> pick = edit();
         // One click adds it at the end, another removes it.
-        if (pick.remove(name) || pick.size() < Settings.MAX_EMOTES) {
+        if (pick.remove(name) || pick.size() < ChatSettings.MAX_EMOTES) {
             if (!bar.contains(found.get(picked))) pick.add(name);
             Sfx.click();
         }
@@ -175,14 +176,14 @@ public final class EmoteScreen extends ZScreen {
         backdrop(g);
         Ui.frame(g, left, top, w, h);
         Ui.banner(g, width / 2, top + 7, 200, L.t("Emote bar"));
-        Ui.center(g, bar.size() >= Settings.MAX_EMOTES ? L.t("Full: right click one to remove it")
+        Ui.center(g, bar.size() >= ChatSettings.MAX_EMOTES ? L.t("Full: right click one to remove it")
                 : L.t("Drag to move, right click to remove. Click one below to add it."), width / 2, top + 29, w - 20, Ui.LABEL);
         stripX = width / 2 - seen * CELL / 2;
         int y = top + STRIP, over = held >= 0 ? held : inStrip(mouseX, mouseY);
         if (bar.isEmpty()) Ui.center(g, L.t("Empty: click an emote below"), width / 2, y + 4, w - 20, Ui.VALUE);
         else {
             // As transparent as in the chat, to see the setting.
-            HudAlpha.begin(g, Settings.get().emoteOpacity);
+            HudAlpha.begin(g, Settings.get().chat.emoteOpacity);
             g.fill(stripX - 1, y - 1, stripX + seen * CELL + 1, y + CELL + 1, Ui.ORANGE);
             g.fill(stripX, y, stripX + seen * CELL, y + CELL, 0xFF000000 | Ui.INNER);
             for (int i = shift; i < shift + seen; i++) {

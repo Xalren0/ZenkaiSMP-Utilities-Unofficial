@@ -24,13 +24,13 @@ public final class MentalTimer {
     private static boolean broken;
 
     public static void entered() {
-        Settings.get().fightReady.put(FightLogic.MENTAL, System.currentTimeMillis() + WAIT_MS);
+        Settings.get().combat.fightReady.put(FightLogic.MENTAL, System.currentTimeMillis() + WAIT_MS);
         FightAlert.forget(FightLogic.MENTAL);
     }
 
     /** End time according to the server; 0: no cooldown in progress. */
     public static void server(long until) {
-        Map<String, Long> ready = Settings.get().fightReady;
+        Map<String, Long> ready = Settings.get().combat.fightReady;
         if (until > System.currentTimeMillis()) ready.put(FightLogic.MENTAL, until);
         else if (until == 0 && !inside()) ready.remove(FightLogic.MENTAL);
     }
@@ -50,13 +50,13 @@ public final class MentalTimer {
     public static void chosen(List<String> foes, String level) {
         if (ours) return;
         Settings s = Settings.get();
-        s.mentalFoes = new ArrayList<>(foes);
-        s.mentalLevel = level == null ? "" : level;
+        s.combat.mentalFoes = new ArrayList<>(foes);
+        s.combat.mentalLevel = level == null ? "" : level;
     }
 
     /** The wait is just over. */
     static void due() {
-        if (Settings.get().mentalAgain) next(Step.WAIT);
+        if (Settings.get().combat.mentalAgain) next(Step.WAIT);
     }
 
     public static void stop() {
@@ -77,7 +77,7 @@ public final class MentalTimer {
     public static void tick(Minecraft mc) {
         if (step == Step.NONE) return;
         long spent = System.currentTimeMillis() - since;
-        if (!Settings.get().mentalAgain) step = Step.NONE;
+        if (!Settings.get().combat.mentalAgain) step = Step.NONE;
         if (mc.player == null || mc.level == null) {
             if (step != Step.WAIT) step = Step.NONE;
             return;
@@ -101,7 +101,7 @@ public final class MentalTimer {
             case MENU -> {
                 // The server menu opens as usual, then the last choice is confirmed.
                 if (mc.screen != null && mc.screen.getClass().getName().equals(TRAINING + "TelaTreinoImagem")) {
-                    if (Settings.get().mentalFoes.isEmpty()) step = Step.NONE;
+                    if (Settings.get().combat.mentalFoes.isEmpty()) step = Step.NONE;
                     else start();
                 } else if (spent > ANSWER_MS) step = Step.NONE;
             }
@@ -119,7 +119,7 @@ public final class MentalTimer {
             Method begin = Class.forName(TRAINING + "ClientTreinoImagem").getDeclaredMethod("comecar", List.class, String.class);
             begin.setAccessible(true);
             ours = true;
-            begin.invoke(null, List.copyOf(s.mentalFoes), s.mentalLevel);
+            begin.invoke(null, List.copyOf(s.combat.mentalFoes), s.combat.mentalLevel);
         } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
             step = Step.NONE;
             ZenkaiSMPUtilities.LOGGER.warn("Mental training not restarted", e);

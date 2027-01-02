@@ -85,7 +85,7 @@ public final class CapeWork extends LateWork {
     private static final ArrayDeque<Glow> GLOWS = new ArrayDeque<>();
     /** CapaMalha has working arrays: one per cape model and per thread. */
     private static final ThreadLocal<Map<Object, Object>> SHAPES = ThreadLocal.withInitial(IdentityHashMap::new);
-    static MethodHandle frame, boxes, mesh, send, model, shape;
+    private static MethodHandle frame, boxes, mesh, send, model, shape;
     private static MethodHandle newPose, newMesh, trunkOf, boxesOf, baseOf, normalOf, scaleOf, setScale;
     private static boolean broken;
     /** Cape being drawn, from frame() to send(). */
@@ -177,7 +177,8 @@ public final class CapeWork extends LateWork {
                 // Unknown buffer: everything is done here, as before.
                 next = null;
                 LateWork.settle(buffer);
-                float[] points = (float[]) frame.invokeExact(work.state, work.pose, work.detail, work.x, work.y, work.z, work.ground, work.windX,
+                float[] points = (float[]) frame.invokeExact(work.state, work.pose, work.detail, work.x, work.y, work.z, work.ground,
+                        work.windX,
                         work.windY, work.windZ, work.paused, work.free, work.nanos);
                 boxes.invokeExact(work.original, work.body, 6);
                 mesh.invokeExact(work.original, points, work.trunk, work.time, work.glows, work.output);
@@ -243,7 +244,8 @@ public final class CapeWork extends LateWork {
                 float px = m.m00() * x + m.m10() * y + m.m20() * z + m.m30(), py = m.m01() * x + m.m11() * y + m.m21() * z + m.m31(),
                         pz = m.m02() * x + m.m12() * y + m.m22() * z + m.m32();
                 if (sink == null) {
-                    to.vertex(px, py, pz, v[i + 8], v[i + 9], v[i + 10], v[i + 11], v[i + 3], v[i + 4], overlay, light, ax * l, ay * l, az * l);
+                    to.vertex(px, py, pz, v[i + 8], v[i + 9], v[i + 10], v[i + 11], v[i + 3], v[i + 4], overlay, light, ax * l,
+                            ay * l, az * l);
                     continue;
                 }
                 int color = (int) (v[i + 8] * 255.0F) & 255 | ((int) (v[i + 9] * 255.0F) & 255) << 8 | ((int) (v[i
@@ -285,12 +287,14 @@ public final class CapeWork extends LateWork {
                     shape = Class.forName(CAPES + "CapaMalha"), kind = Class.forName(CAPES + "CapaModelo");
             Class<?> out = Class.forName(CAPES + "CapaMalha$Saida"), lot = Class.forName(CAPES + "CapaDesenho$Lote");
             frame = look.unreflect(open(method(state, "quadro")))
-                    .asType(MethodType.methodType(float[].class, Object.class, Object.class, int.class, double.class, double.class, double.class,
+                    .asType(MethodType.methodType(float[].class, Object.class, Object.class, int.class, double.class, double.class,
+                    double.class,
                     float.class, float.class, float.class, float.class, boolean.class, boolean.class, long.class));
             boxes = look.unreflect(open(method(shape, "colisores")))
                     .asType(MethodType.methodType(void.class, Object.class, float[].class, int.class));
             mesh = look.unreflect(open(method(shape, "desenhar")))
-                    .asType(MethodType.methodType(void.class, Object.class, float[].class, float[].class, float.class, boolean.class, Object.class));
+                    .asType(MethodType.methodType(void.class, Object.class, float[].class, float[].class, float.class, boolean.class,
+                    Object.class));
             send = look.unreflect(open(method(lot, "manda")))
                     .asType(MethodType.methodType(void.class, Object.class, VertexConsumer.class, Object.class, int.class, int.class));
             try {
@@ -305,7 +309,8 @@ public final class CapeWork extends LateWork {
                 scaleOf = getter(look, pose, "escala", float.class);
                 setScale = look.unreflectSetter(open(pose.getDeclaredField("escala")))
                         .asType(MethodType.methodType(void.class, Object.class, float.class));
-                newMesh = look.findConstructor(output(look, out), MethodType.methodType(void.class)).asType(MethodType.methodType(Mesh.class));
+                newMesh = look.findConstructor(output(look, out),
+                        MethodType.methodType(void.class)).asType(MethodType.methodType(Mesh.class));
             } catch (ReflectiveOperationException | LinkageError | RuntimeException e) {
                 broken = true;
                 FastLog.LOG.warn("Fast rendering: capes left to ZenkaiExtra", e);
@@ -337,7 +342,8 @@ public final class CapeWork extends LateWork {
         return member;
     }
 
-    private static MethodHandle getter(MethodHandles.Lookup look, Class<?> type, String name, Class<?> value) throws ReflectiveOperationException {
+    private static MethodHandle getter(MethodHandles.Lookup look, Class<?> type, String name,
+            Class<?> value) throws ReflectiveOperationException {
         Field field = open(type.getDeclaredField(name));
         return look.unreflectGetter(field).asType(MethodType.methodType(value, Object.class));
     }

@@ -14,9 +14,10 @@ import static org.junit.Assert.*;
 public class ItemLogicTest {
     @Test
     public void blocks() {
-        assertEquals("one stack into blocks", -1, BlockLogic.freed(64, 1, 64, 0));
-        assertEquals(9, BlockLogic.freed(9 * 64, 9, 64, 64));
-        assertEquals(0, BlockLogic.freed(8, 1, 64, 0));
+        assertEquals("one stack into blocks", -1, BlockLogic.freed(64, 9, 1, 64, 0));
+        assertEquals(9, BlockLogic.freed(9 * 64, 9, 9, 64, 64));
+        assertEquals(0, BlockLogic.freed(8, 9, 1, 64, 0));
+        assertEquals("glowstone, four for a block", 3, BlockLogic.freed(4 * 64, 4, 4, 64, 0));
         assertTrue(BlockLogic.fits(0, 7, 7, 0, 0, 64));
         assertFalse(BlockLogic.fits(0, 8, 7, 0, 0, 64));
         assertTrue(BlockLogic.fits(2, 64, 0, 5, 0, 64));
@@ -84,8 +85,13 @@ public class ItemLogicTest {
     public void planets() {
         PlanetLogic logic = new PlanetLogic();
         assertNull(logic.read("+168 Coal, +4 Raw Copper (100% of Zoon)", 0));
+        assertTrue(logic.delivering(false, 100));
         assertNull(logic.read("Inventory full! Still owed: 212 Coal, 68 Raw Iron (delivered automatically later)", 100));
         PlanetLogic.Destroyed done = logic.read("Zoon was destroyed! (1 fighter rewarded)", 200);
+        assertTrue("owed as long as it is full", logic.delivering(true, 60_000));
+        assertTrue(logic.delivering(false, 69_000));
+        assertFalse("room for ten seconds: all of it has arrived", logic.delivering(false, 70_000));
+        assertFalse(logic.delivering(true, 70_100));
         assertEquals("Zoon", done.planet());
         assertEquals(Map.of("Coal", 380, "Raw Copper", 4, "Raw Iron", 68), done.loot());
         assertNull("someone else's planet", logic.read("Zoon was destroyed! (3 fighters rewarded)", 300));

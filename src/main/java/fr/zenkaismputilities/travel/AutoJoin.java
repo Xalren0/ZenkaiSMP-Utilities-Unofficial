@@ -21,7 +21,7 @@ public final class AutoJoin {
 
     public static void tick() {
         // The first setup goes first: it offers this very setting.
-        if (done || !Settings.get().setupDone) return;
+        if (done || !Settings.get().menu.setupDone) return;
         Minecraft mc = Minecraft.getInstance();
         if (mc.level != null) {
             done = true;
@@ -37,7 +37,7 @@ public final class AutoJoin {
         done = true;
         menu = null;
         // SHIFT held at launch: stay on the menu.
-        if (!Settings.get().autoJoin || Screen.hasShiftDown()) return;
+        if (!Settings.get().general.autoJoin || Screen.hasShiftDown()) return;
 
         // Entry already saved: it keeps the consent for the resource pack.
         ServerData server = null;

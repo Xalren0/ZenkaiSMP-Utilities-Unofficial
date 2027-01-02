@@ -4,6 +4,7 @@ import fr.zenkaismputilities.ZenkaiSMPUtilities;
 import fr.zenkaismputilities.core.Settings;
 import fr.zenkaismputilities.mixin.AttackAccess;
 import fr.zenkaismputilities.mixin.MouseAccess;
+import fr.zenkaismputilities.session.SleepMode;
 import java.lang.reflect.Method;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.ReceivingLevelScreen;
@@ -54,7 +55,7 @@ public final class FarmFocus {
 
     /** Only asked when the window is not in front. */
     public static boolean active() {
-        return Settings.get().farmFocus && clicking();
+        return SleepMode.asleep() || Settings.get().general.farmFocus && clicking();
     }
 
     /**

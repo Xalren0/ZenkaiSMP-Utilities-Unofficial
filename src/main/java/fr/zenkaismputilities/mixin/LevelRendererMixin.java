@@ -25,7 +25,8 @@ public abstract class LevelRendererMixin {
 
     @Inject(method = "renderLevel", at = @At(value = "INVOKE",
             target = "Lnet/minecraft/client/renderer/MultiBufferSource$BufferSource;endLastBatch()V", ordinal = 0))
-    private void zenkaismp$over(PoseStack pose, float partial, long limit, boolean outline, Camera camera, GameRenderer game, LightTexture light,
+    private void zenkaismp$over(PoseStack pose, float partial, long limit, boolean outline, Camera camera, GameRenderer game,
+    LightTexture light,
             Matrix4f projection, CallbackInfo ci) {
         AuraCrowd.over();
     }

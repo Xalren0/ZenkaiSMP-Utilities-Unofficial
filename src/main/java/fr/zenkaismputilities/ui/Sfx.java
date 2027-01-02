@@ -106,22 +106,23 @@ public final class Sfx {
     }
 
     public static String chosen(Slot slot) {
-        return Settings.get().sounds.getOrDefault(slot.key, "");
+        return Settings.get().look.sounds.getOrDefault(slot.key, "");
     }
 
     public static void choose(Slot slot, String id) {
-        if (id.isEmpty()) Settings.get().sounds.remove(slot.key);
-        else Settings.get().sounds.put(slot.key, id);
+        if (id.isEmpty()) Settings.get().look.sounds.remove(slot.key);
+        else Settings.get().look.sounds.put(slot.key, id);
     }
 
     private static SoundInstance start(Slot slot, String id) {
-        double level = Settings.get().soundVolume;
+        double level = Settings.get().look.soundVolume;
         if (id.equals(NONE) || level <= 0) return null;
         // Chosen but missing sound (modpack changed): the original one.
         if (id.isEmpty() || !present(id)) id = present(slot.original) ? slot.original : slot.spare;
         // Same strength as the game click; the server sounds are already recorded at their level.
         float volume = id.equals(CLICK_ID) ? 0.25f : 1f;
-        SoundInstance sound = SimpleSoundInstance.forUI(SoundEvent.createVariableRangeEvent(new ResourceLocation(id)), 1f, (float) (volume * level));
+        SoundInstance sound = SimpleSoundInstance.forUI(SoundEvent.createVariableRangeEvent(new ResourceLocation(id)), 1f,
+                (float) (volume * level));
         Minecraft.getInstance().getSoundManager().play(sound);
         return sound;
     }

@@ -9,6 +9,7 @@ import java.util.WeakHashMap;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.network.chat.Style;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 
@@ -36,7 +37,7 @@ public final class NameTags {
     public static boolean hidden(Entity entity) {
         if (!(entity instanceof Player)) return false;
         Settings s = Settings.get();
-        return PhotoMode.active() || s.hideOwnName && mine(entity) || s.hideNames && s.hideTags && s.hideTitles;
+        return PhotoMode.active() || s.hud.hideOwnName && mine(entity) || s.hud.hideNames && s.hud.hideTags && s.hud.hideTitles;
     }
 
     public static void start(Entity entity) {
@@ -44,11 +45,11 @@ public final class NameTags {
     }
 
     public static boolean hidesTitle() {
-        return Settings.get().hideTitles;
+        return Settings.get().hud.hideTitles;
     }
 
     public static boolean hidesTag() {
-        return Settings.get().hideTags;
+        return Settings.get().hud.hideTags;
     }
 
     /** ZenkaiExtra line, without the hidden parts. */
@@ -63,15 +64,15 @@ public final class NameTags {
 
     private static Component cut(Component line, String name) {
         Settings s = Settings.get();
-        if (line == null || !s.hideNames && !s.hideTags) return line;
-        int wanted = (s.hideNames ? 1 : 0) + (s.hideTags ? 2 : 0);
+        if (line == null || !s.hud.hideNames && !s.hud.hideTags) return line;
+        int wanted = (s.hud.hideNames ? 1 : 0) + (s.hud.hideTags ? 2 : 0);
         if (cutFor != wanted) {
             CUT.clear();
             cutFor = wanted;
         }
         Component known = CUT.get(line);
         if (known != null) return known;
-        int[] keep = NameLogic.keep(line.getString(), name, s.hideNames, s.hideTags);
+        int[] keep = NameLogic.keep(line.getString(), name, s.hud.hideNames, s.hud.hideTags);
         MutableComponent out = Component.empty();
         int[] at = {0};
         line.visit((style, text) -> {
@@ -81,7 +82,7 @@ public final class NameTags {
             }
             if (!kept.isEmpty()) out.append(Ui.text(kept.toString()).setStyle(style));
             return Optional.empty();
-        }, net.minecraft.network.chat.Style.EMPTY);
+        }, Style.EMPTY);
         Component result = out.getString().isBlank() ? NOTHING : out;
         CUT.put(line, result);
         return result;

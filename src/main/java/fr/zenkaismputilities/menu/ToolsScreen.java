@@ -8,9 +8,9 @@ import fr.zenkaismputilities.craft.KeyForge;
 import fr.zenkaismputilities.craft.KeyForgeScreen;
 import fr.zenkaismputilities.craft.SmeltEngine;
 import fr.zenkaismputilities.craft.SmeltScreen;
+import fr.zenkaismputilities.item.DropRules;
 import fr.zenkaismputilities.item.DropScreen;
 import fr.zenkaismputilities.item.VaultRun;
-import fr.zenkaismputilities.market.Market;
 import fr.zenkaismputilities.market.SellEngine;
 import fr.zenkaismputilities.market.SellScreen;
 import fr.zenkaismputilities.ui.Motion;
@@ -67,22 +67,31 @@ public final class ToolsScreen extends ZScreen {
         y = Math.max(4, (height - h) / 2);
         Settings s = Settings.get();
         cards = new Card[]{
-                new Card(cardW, cardH, "sell", L.t("Sell"), L.t("Your items to /ah, lot after lot"), SellEngine::running, SellScreen::new),
+                new Card(cardW, cardH, "sell", L.t("Sell"), L.t("Your items to /ah, lot after lot"), SellEngine::running,
+                        () -> SellEngine.stop(L.t("Stopped")), SellScreen::new).engine(),
                 new Card(cardW, cardH, "smelt", L.t("Smelt"), L.t("Several items in a row"), SmeltEngine::running,
-                        () -> new SmeltScreen(SmeltScreen.SMELT)),
-                new Card(cardW, cardH, "blocks", L.t("Blocks"), L.t("Ingots and gems into blocks"), BlockEngine::running,
-                        () -> new SmeltScreen(SmeltScreen.BLOCKS)),
-                new Card(cardW, cardH, "recipes", L.t("Recipes"), L.t("Yours, crafted in one click"), () -> false,
+                        () -> SmeltEngine.stop(L.t("Stopped")), () -> new SmeltScreen(SmeltScreen.SMELT)).engine(),
+                new Card(cardW, cardH, "blocks", L.t("Blocks"), L.t("Ingots and gems into blocks"), () -> s.craft.autoBlocks || BlockEngine.running(),
+                        this::blocks, () -> new SmeltScreen(SmeltScreen.BLOCKS)),
+                new Card(cardW, cardH, "recipes", L.t("Recipes"), L.t("Yours, crafted in one click"), null, null,
                         () -> new SmeltScreen(SmeltScreen.RECIPES)),
-                new Card(cardW, cardH, "chests", L.t("Chests"), L.t("Everything your base holds"), () -> false,
+                new Card(cardW, cardH, "chests", L.t("Chests"), L.t("Everything your base holds"), null, null,
                         () -> new SmeltScreen(SmeltScreen.STOCK)),
-                new Card(cardW, cardH, "planets", L.t("Planets"), L.t("What you destroyed, and the loot"), () -> false, PlanetScreen::new),
-                new Card(cardW, cardH, "drop", L.t("Auto drop"), L.t("The items you never want to keep"), () -> s.dropOn, () -> new DropScreen()),
-                new Card(cardW, cardH, "favorites", L.t("Favorite items"), L.t("The items you can no longer drop"), () -> false,
+                new Card(cardW, cardH, "planets", L.t("Planets"), L.t("What you destroyed, and the loot"),
+                        () -> s.world.planetTracker, () -> s.world.planetTracker = !s.world.planetTracker, PlanetScreen::new),
+                new Card(cardW, cardH, "drop", L.t("Auto drop"), L.t("The items you never want to keep"), () -> s.item.dropOn,
+                        () -> {
+                            s.item.dropOn = !s.item.dropOn;
+                            if (s.item.dropOn && DropRules.LIST.get().isEmpty()) open(new DropScreen());
+                        }, () -> new DropScreen()),
+                new Card(cardW, cardH, "favorites", L.t("Favorite items"), L.t("The items you can no longer drop"),
+                        () -> s.item.favoriteItems, () -> s.item.favoriteItems = !s.item.favoriteItems,
                         () -> new DropScreen(DropScreen.KEEP)),
-                new Card(cardW, cardH, "keycraft", "Keycraft", L.t("Keys, made from your chests"), KeyForge::running, KeyForgeScreen::new),
-                new Card(cardW, cardH, "vault", L.t("Auto vault"), L.t("Chosen items go to your vaults"), () -> s.vaultOn || VaultRun.running(),
-                        () -> new DropScreen(DropScreen.VAULT))};
+                new Card(cardW, cardH, "keycraft", "Keycraft", L.t("Keys, made from your chests"), KeyForge::running,
+                        () -> KeyForge.stop(L.t("Stopped")), KeyForgeScreen::new).engine(),
+                new Card(cardW, cardH, "vault", L.t("Auto vault"), L.t("Chosen items go to your vaults"),
+                () -> s.item.vaultOn || VaultRun.running(),
+                        this::vault, () -> new DropScreen(DropScreen.VAULT))};
         // Large images when the longest text still fits below them.
         image = 32;
         for (Card card : cards) if (!card.fits(32)) image = 16;
@@ -102,8 +111,23 @@ public final class ToolsScreen extends ZScreen {
                 .tip(L.t("Their settings: automatic blocks, buttons, vaults.")));
     }
 
+    private void blocks() {
+        var craft = Settings.get().craft;
+        craft.autoBlocks = !craft.autoBlocks && !BlockEngine.running();
+        if (craft.autoBlocks) BlockEngine.retry();
+        else BlockEngine.stop(L.t("Stopped"));
+    }
+
+    /** Without any item in its list, it would stay on and do nothing: its screen opens to choose them. */
+    private void vault() {
+        var item = Settings.get().item;
+        item.vaultOn = !item.vaultOn && !VaultRun.running();
+        if (!item.vaultOn) VaultRun.stop(L.t("Stopped"));
+        else if (VaultRun.LIST.get().isEmpty()) open(new DropScreen(DropScreen.VAULT));
+    }
+
     private static List<List<Integer>> order() {
-        return MenuLogic.clean(List.of(Settings.get().toolOrder), CARDS);
+        return MenuLogic.clean(List.of(Settings.get().menu.toolOrder), CARDS);
     }
 
     @Override
@@ -111,12 +135,13 @@ public final class ToolsScreen extends ZScreen {
         Motion.frame();
         backdrop(g);
         // The world steps back behind the cards, like on the home page of the menu.
-        if (!Theme.behind(g, width, height, Motion.fade(openedAt, 160))) g.fill(0, 0, width, height, (int) (0xA8 * Motion.fade(openedAt, 160)) << 24);
+        if (!Theme.behind(g, width, height, Motion.fade(openedAt, 160)))
+            g.fill(0, 0, width, height, Theme.veil((int) (0xA8 * Motion.fade(openedAt, 160)) << 24));
         int plate = Math.min(200, w), left = width / 2 - plate / 2;
         Ui.frame(g, left, y, plate, 24);
         Ui.drawIcon(g, ICON, left + 7, y + 4);
         Ui.center(g, getTitle().getString(), width / 2 + 8, y + 8, plate - 44, 0xFF5BE4F0);
-        Ui.center(g, L.t("Click to open, drag to move"), width / 2, y + 33, w, Ui.SOFT);
+        Ui.center(g, L.t("Click to open, drag to move. The switches turn on and off."), width / 2, y + 33, w, Ui.SOFT);
         for (var each : renderables) each.render(g, mouseX, mouseY, partialTick);
         if (drag.held() >= 0) drag.draw(g, mouseX, mouseY, cards[drag.held()].icon);
     }
@@ -137,9 +162,9 @@ public final class ToolsScreen extends ZScreen {
         int clicked = drag.clicked();
         List<List<Integer>> next = drag.drop(mouseX, mouseY, order());
         if (clicked >= 0 || next != null) Sfx.click();
-        if (clicked >= 0) cards[clicked].onPress();
+        if (clicked >= 0) cards[clicked].press(mouseX, mouseY);
         else if (next != null) {
-            Settings.get().toolOrder = new ArrayList<>(next.get(0));
+            Settings.get().menu.toolOrder = new ArrayList<>(next.get(0));
             Settings.get().save();
             rebuildWidgets();
         }
@@ -150,22 +175,51 @@ public final class ToolsScreen extends ZScreen {
         private final String icon, name, text;
         /** Cut only once, when the screen opens. */
         private final List<FormattedCharSequence> lines;
-        private final BooleanSupplier running;
+        /** What the switch shows and does; null without one. */
+        private final BooleanSupplier on;
+        private final Runnable flip;
+        private boolean engine;
         private final Supplier<Screen> screen;
         private int rank;
 
-        Card(int w, int h, String image, String name, String text, BooleanSupplier running, Supplier<Screen> screen) {
+        Card(int w, int h, String image, String name, String text, BooleanSupplier on, Runnable flip, Supplier<Screen> screen) {
             super(0, 0, w, h, name);
             this.icon = IMAGES + image + ".png";
             this.name = name;
             this.text = text;
             this.lines = Ui.split(text, w - 10);
-            this.running = running;
+            this.on = on;
+            this.flip = flip;
             this.screen = screen;
         }
 
         private boolean fits(int size) {
             return size + 27 + lines.size() * 10 <= height;
+        }
+
+        /** It starts from its own screen, where the player chooses: here, it can only be stopped. */
+        private Card engine() {
+            engine = true;
+            return this;
+        }
+
+        private boolean switched() {
+            return on != null && (!engine || on.getAsBoolean());
+        }
+
+        private boolean overSwitch(double mouseX, double mouseY) {
+            return switched() && mouseX >= getX() + width - MenuRows.PILL - 7 && mouseX < getX() + width && mouseY >= getY() && mouseY < getY() + 19;
+        }
+
+        private void press(double mouseX, double mouseY) {
+            if (!overSwitch(mouseX, mouseY)) {
+                onPress();
+                return;
+            }
+            boolean was = on.getAsBoolean();
+            flip.run();
+            if (on.getAsBoolean() != was) Ui.Toggle.flipped(name, getX() + width - 4 - MenuRows.PILL / 2, getY() + 9, !was);
+            Settings.get().save();
         }
 
         @Override
@@ -177,12 +231,15 @@ public final class ToolsScreen extends ZScreen {
         public void renderWidget(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
             double k = Motion.at(openedAt, rank * 20, 200);
             if (k <= 0) return;
-            boolean hover = isHoveredOrFocused(), busy = running.getAsBoolean();
+            boolean hover = isHoveredOrFocused();
             int left = getX(), top = getY(), middle = left + width / 2, size = image;
             g.pose().pushPose();
             g.pose().translate(0, (1 - Motion.out(k)) * 14, 0);
             Ui.card(g, left, top, width, height, hover);
-            if (busy) Ui.Toggle.pill(g, left + width - MenuRows.PILL - 4, top + 4, true, name);
+            if (switched()) {
+                if (overSwitch(mouseX, mouseY)) g.fill(left + width - MenuRows.PILL - 6, top + 2, left + width - 2, top + 17, Ui.EDGE);
+                Ui.Toggle.pill(g, left + width - MenuRows.PILL - 4, top + 4, on.getAsBoolean(), name);
+            }
             g.pose().pushPose();
             g.pose().translate(middle - size / 2f, top + 8, 0);
             g.pose().scale(size / 16f, size / 16f, 1f);

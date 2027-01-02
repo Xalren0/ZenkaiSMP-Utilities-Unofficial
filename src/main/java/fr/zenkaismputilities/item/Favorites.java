@@ -1,12 +1,13 @@
 package fr.zenkaismputilities.item;
 
-import fr.zenkaismputilities.ClientEvents;
+import fr.zenkaismputilities.ModKeys;
 import fr.zenkaismputilities.core.L;
 import fr.zenkaismputilities.core.Settings;
 import fr.zenkaismputilities.ui.Sfx;
 import fr.zenkaismputilities.ui.Ui;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -31,7 +32,7 @@ public final class Favorites {
     private static long told;
 
     public static boolean has(ItemStack stack) {
-        return Settings.get().favoriteItems && LIST.find(stack) != null;
+        return Settings.get().item.favoriteItems && LIST.find(stack) != null;
     }
 
     /** True: the item stays, and the player knows why. */
@@ -57,10 +58,10 @@ public final class Favorites {
     /** The key adds or removes the item under the mouse, in any inventory. */
     @SubscribeEvent(priority = EventPriority.HIGH)
     public static void onKey(ScreenEvent.KeyPressed.Pre event) {
-        if (ClientEvents.FAVORITE.isUnbound() || !(event.getScreen() instanceof AbstractContainerScreen<?> screen)
-                || screen.getFocused() instanceof net.minecraft.client.gui.components.EditBox) return;
+        if (ModKeys.FAVORITE.isUnbound() || !(event.getScreen() instanceof AbstractContainerScreen<?> screen)
+                || screen.getFocused() instanceof EditBox) return;
         Slot slot = screen.getSlotUnderMouse();
-        if (slot == null || slot.getItem().isEmpty() || !ClientEvents.FAVORITE.matches(event.getKeyCode(), event.getScanCode())) return;
+        if (slot == null || slot.getItem().isEmpty() || !ModKeys.FAVORITE.matches(event.getKeyCode(), event.getScanCode())) return;
         toggle(slot.getItem());
         event.setCanceled(true);
     }
@@ -82,7 +83,7 @@ public final class Favorites {
     /** Small star on the player's favourites, in every inventory. */
     @SubscribeEvent
     public static void onDraw(ContainerScreenEvent.Render.Foreground event) {
-        if (!Settings.get().favoriteItems || LIST.get().isEmpty()) return;
+        if (!Settings.get().item.favoriteItems || LIST.get().isEmpty()) return;
         LocalPlayer player = Minecraft.getInstance().player;
         for (Slot slot : event.getContainerScreen().getMenu().slots) {
             if (player != null && slot.container == player.getInventory() && slot.isActive() && has(slot.getItem()))

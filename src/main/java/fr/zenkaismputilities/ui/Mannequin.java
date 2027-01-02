@@ -7,7 +7,7 @@ import fr.zenkaismputilities.ZenkaiSMPUtilities;
 import fr.zenkaismputilities.core.Reflect;
 import fr.zenkaismputilities.wardrobe.PresetLogic;
 import fr.zenkaismputilities.wardrobe.Preview;
-import fr.zenkaismputilities.wardrobe.Wardrobe;
+import fr.zenkaismputilities.wardrobe.WardrobeApi;
 import java.lang.reflect.Method;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -39,7 +39,7 @@ public final class Mannequin {
         g.pose().pushPose();
         try {
             String style = tried == null ? "" : tried.startsWith(PresetLogic.FREE_3D)
-                    ? tried.substring(PresetLogic.FREE_3D.length()) : Wardrobe.cosmetic3D(tried);
+                    ? tried.substring(PresetLogic.FREE_3D.length()) : WardrobeApi.cosmetic3D(tried);
             if (tried != null && style.isEmpty()) flames(g, player, tried, x, y, size);
             player.yBodyRot = player.yBodyRotO = 180 + turn;
             player.setYRot(180 + turn);
@@ -108,7 +108,7 @@ public final class Mannequin {
 
     /** Flat aura: four 256 pixel images, blended into one another as in the server menus. */
     private static void flames(GuiGraphics g, Player player, String id, int x, int y, int size) {
-        ResourceLocation image = Wardrobe.flames(id);
+        ResourceLocation image = WardrobeApi.flames(id);
         float tall = size * 1.85f;
         int side = Math.round(tall * 2.05f), left = x - side / 2, top = Math.round(y - tall * 0.84f - side / 2f);
         double time = System.currentTimeMillis() % 1_000_000 / 100.0;

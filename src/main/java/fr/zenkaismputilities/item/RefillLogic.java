@@ -21,7 +21,8 @@ final class RefillLogic {
         int best = -1;
         for (int i = 9; i < counts.length; i++) if (counts[i] > 0 && (best < 0 || counts[i] > counts[best])) best = i;
         if (best >= 0) return best;
-        for (int i = 0; i < Math.min(9, counts.length); i++) if (i != held && counts[i] > 0 && (best < 0 || counts[i] > counts[best])) best = i;
+        for (int i = 0; i < Math.min(9, counts.length); i++)
+            if (i != held && counts[i] > 0 && (best < 0 || counts[i] > counts[best])) best = i;
         return best;
     }
 }

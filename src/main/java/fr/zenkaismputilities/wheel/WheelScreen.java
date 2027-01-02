@@ -1,7 +1,7 @@
 package fr.zenkaismputilities.wheel;
 
 import com.mojang.blaze3d.platform.InputConstants;
-import fr.zenkaismputilities.ClientEvents;
+import fr.zenkaismputilities.ModKeys;
 import fr.zenkaismputilities.combat.FarmFocus;
 import fr.zenkaismputilities.combat.KiShot;
 import fr.zenkaismputilities.core.L;
@@ -19,7 +19,7 @@ import org.joml.Quaternionf;
 import org.lwjgl.glfw.GLFW;
 
 /**
- * Hold the key, aim at a slice, then release or click, as preferred (Settings.wheelClick). In the centre: cancel. The mouse wheel goes
+ * Hold the key, aim at a slice, then release or click, as preferred (WheelSettings.wheelClick). In the centre: cancel. The mouse wheel goes
  * from one wheel to another, technique wheel included when it has a key. Style to choose: see WheelSkin. On the /home shortcut, pushing
  * the cursor out of the wheel opens the list of the player's homes.
  */
@@ -43,8 +43,8 @@ public final class WheelScreen extends ZScreen {
     /** Last press on "-" waiting for confirmation. */
     private long removeAsked;
     private String message = "";
-    private static final int SLOTS = Settings.MAX_SHORTCUTS;
-    private final int style = Settings.get().wheelStyle;
+    private static final int SLOTS = WheelSettings.MAX_SHORTCUTS;
+    private final int style = Settings.get().wheel.wheelStyle;
 
     /** Slice aimed at, empty or not; -1 in the centre. */
     private int hovered = -1;
@@ -67,8 +67,8 @@ public final class WheelScreen extends ZScreen {
         this.page = page;
     }
 
-    private List<Settings.Shortcut> list() {
-        List<List<Settings.Shortcut>> wheels = Settings.get().wheels;
+    private List<WheelSettings.Shortcut> list() {
+        List<List<WheelSettings.Shortcut>> wheels = Settings.get().wheel.wheels;
         page = Math.max(0, Math.min(page, wheels.size() - 1));
         return wheels.get(page);
     }
@@ -85,13 +85,13 @@ public final class WheelScreen extends ZScreen {
         started = true;
         WheelLook.sound();
         WheelLook.blur();
-        if (Settings.get().wheelHomes && Homes.list().isEmpty()) Homes.refresh();
+        if (Settings.get().wheel.wheelHomes && Homes.list().isEmpty()) Homes.refresh();
     }
 
     @Override
     public void removed() {
         WheelLook.sharp();
-        spent = ClientEvents.held(ClientEvents.WHEEL);
+        spent = ModKeys.held(ModKeys.WHEEL);
         super.removed();
     }
 
@@ -108,24 +108,24 @@ public final class WheelScreen extends ZScreen {
 
     private void add() {
         Settings s = Settings.get();
-        if (s.addWheel()) {
-            show(s.wheels.size() - 1);
+        if (s.wheel.addWheel()) {
+            show(s.wheel.wheels.size() - 1);
             s.save();
         } else {
-            message = L.t("%s wheels maximum").formatted(Settings.MAX_WHEELS);
+            message = L.t("%s wheels maximum").formatted(WheelSettings.MAX_WHEELS);
         }
     }
 
     /** A wheel that holds shortcuts requires a second press. */
     private void remove() {
         Settings s = Settings.get();
-        if (s.wheels.size() <= 1) {
+        if (s.wheel.wheels.size() <= 1) {
             message = L.t("Last wheel: it stays");
         } else if (!list().isEmpty() && System.nanoTime() - removeAsked > 3_000_000_000L) {
             removeAsked = System.nanoTime();
             message = L.t("Press again to delete this wheel");
-        } else if (s.removeWheel(page)) {
-            show(Math.min(page, s.wheels.size() - 1));
+        } else if (s.wheel.removeWheel(page)) {
+            show(Math.min(page, s.wheel.wheels.size() - 1));
             s.save();
         }
     }
@@ -141,11 +141,11 @@ public final class WheelScreen extends ZScreen {
 
     @Override
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-        if (pressed(ClientEvents.WHEEL_ADD, keyCode, scanCode, "+", "=")) {
+        if (pressed(ModKeys.WHEEL_ADD, keyCode, scanCode, "+", "=")) {
             add();
             return true;
         }
-        if (pressed(ClientEvents.WHEEL_REMOVE, keyCode, scanCode, "-")) {
+        if (pressed(ModKeys.WHEEL_REMOVE, keyCode, scanCode, "-")) {
             remove();
             return true;
         }
@@ -157,7 +157,7 @@ public final class WheelScreen extends ZScreen {
         double server = Math.max(1, Math.min(width / 320.0, height / 240.0)) * 2 / 3;
         // The classic one has always had a fixed size, that of the setting.
         if (style == WheelSkin.CLASSIC) server = 1;
-        return Math.min(server * Settings.get().wheelRadius / 90, (height / 2.0 - 54) / (WheelSkin.outer(style) + 4));
+        return Math.min(server * Settings.get().wheel.wheelRadius / 90, (height / 2.0 - 54) / (WheelSkin.outer(style) + 4));
     }
 
     private void update(double mouseX, double mouseY) {
@@ -181,7 +181,7 @@ public final class WheelScreen extends ZScreen {
     }
 
     private boolean hasHomes(int slot) {
-        return Settings.get().wheelHomes && slot >= 0 && slot < list().size()
+        return Settings.get().wheel.wheelHomes && slot >= 0 && slot < list().size()
                 && HomeLogic.isHome(list().get(slot).command) && !Homes.list().isEmpty();
     }
 
@@ -215,7 +215,7 @@ public final class WheelScreen extends ZScreen {
 
     /** Shortcut wheels, then the technique one, then the first one again. */
     private void scroll(int step) {
-        int count = Settings.get().wheels.size(), next = page + step;
+        int count = Settings.get().wheel.wheels.size(), next = page + step;
         if (next >= 0 && next < count) show(next);
         else if (SpellWheel.available()) {
             done = true;
@@ -227,7 +227,7 @@ public final class WheelScreen extends ZScreen {
     private void choose() {
         if (done) return;
         done = true;
-        List<Settings.Shortcut> list = list();
+        List<WheelSettings.Shortcut> list = list();
         String command = hovered >= 0 && hovered < list.size() ? list.get(hovered).command.trim() : "";
         List<String> homes = Homes.list();
         if (homesOpen && home >= 0 && home < homes.size()) command = "/home " + homes.get(home);
@@ -257,8 +257,8 @@ public final class WheelScreen extends ZScreen {
                 move.setDown(InputConstants.isKeyDown(window, key.getValue()));
             }
         }
-        if (done || ClientEvents.held(key)) return;
-        if (Settings.get().wheelClick) {
+        if (done || ModKeys.held(key)) return;
+        if (Settings.get().wheel.wheelClick) {
             done = true;
             onClose();
         } else choose();
@@ -266,8 +266,8 @@ public final class WheelScreen extends ZScreen {
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        if (ClientEvents.WHEEL_ADD.matchesMouse(button)) add();
-        else if (ClientEvents.WHEEL_REMOVE.matchesMouse(button)) remove();
+        if (ModKeys.WHEEL_ADD.matchesMouse(button)) add();
+        else if (ModKeys.WHEEL_REMOVE.matchesMouse(button)) remove();
         else if (isWheelKey(button)) return true;
         else if (button == GLFW.GLFW_MOUSE_BUTTON_RIGHT) {
             if (KiShot.fromWheel(key, opened)) {
@@ -276,13 +276,13 @@ public final class WheelScreen extends ZScreen {
             } else turn(1);
         }
         else if (button == GLFW.GLFW_MOUSE_BUTTON_LEFT) {
-            boolean click = Settings.get().wheelClick, back = Settings.get().wheelLeftBack && !click;
+            boolean click = Settings.get().wheel.wheelClick, back = Settings.get().wheel.wheelLeftBack && !click;
             SpellWheel.muteClick();
             update(mouseX, mouseY);
             // On an empty wheel, clicking a slice fills it; in the centre, we go back.
             if (list().isEmpty() && (!back || hovered >= 0)) {
                 done = true;
-                WheelEditor.page = page;
+                WheelEditor.page(page);
                 open(new WheelEditor());
             } else if (back) turn(-1);
             // A slice without a shortcut does not close the wheel, the centre does.
@@ -292,29 +292,29 @@ public final class WheelScreen extends ZScreen {
     }
 
     private void turn(int step) {
-        int count = Settings.get().wheels.size();
+        int count = Settings.get().wheel.wheels.size();
         if (count > 1) show(Math.floorMod(page + step, count));
     }
 
     @Override
     public void renderBackground(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
         Settings s = Settings.get();
-        List<Settings.Shortcut> list = list();
+        List<WheelSettings.Shortcut> list = list();
         update(mouseX, mouseY);
         long now = System.nanoTime();
-        double t = s.wheelAnimation ? Math.min(1, (now - opened) / 1.4e8) : 1;
+        double t = s.wheel.wheelAnimation ? Math.min(1, (now - opened) / 1.4e8) : 1;
         float open = (float) (1 - (1 - t) * (1 - t) * (1 - t));
-        float step = s.wheelAnimation ? (float) Math.min(1, (now - lastFrame) / 1.0e9 * 14) : 1;
+        float step = s.wheel.wheelAnimation ? (float) Math.min(1, (now - lastFrame) / 1.0e9 * 14) : 1;
         lastFrame = now;
         for (int i = 0; i < SLOTS; i++) lit[i] += ((i < list.size() && i == hovered ? 1 : 0) - lit[i]) * step;
 
         double unit = unit();
         int outer = WheelSkin.outer(style);
-        HudAlpha.begin(g, s.wheelAllOpacity);
+        HudAlpha.begin(g, s.wheel.wheelAllOpacity);
         g.pose().pushPose();
         g.pose().translate(width / 2f, height / 2f, 0);
         g.pose().scale((float) unit, (float) unit, 1f);
-        WheelSkin.draw(g, style, list, lit, open, s.wheelOpacity / 0.6, true);
+        WheelSkin.draw(g, style, list, lit, open, s.wheel.wheelOpacity / 0.6, true);
         for (int i = 0; i < list.size() && i < SLOTS; i++) if (hasHomes(i)) arrow(g, i, outer + 5 + 3 * lit[i]);
         g.pose().popPose();
         if (homesOpen) homes(g);
@@ -328,16 +328,16 @@ public final class WheelScreen extends ZScreen {
             Ui.center(g, aimed, cx, height / 2 - 4, (int) (46 * unit), Ui.VALUE);
             below -= 11;
         } else Ui.center(g, aimed, cx, below, Ui.VALUE);
-        Ui.center(g, L.t("Wheel %s").formatted(page + 1) + " / " + s.wheels.size(), cx, below + 11, Ui.VALUE);
+        Ui.center(g, L.t("Wheel %s").formatted(page + 1) + " / " + s.wheel.wheels.size(), cx, below + 11, Ui.VALUE);
         String hint = !message.isEmpty() ? message : list.isEmpty()
                 ? L.t("Empty: left click a slot to fill it")
                 : !homesOpen && hasHomes(hovered) ? L.t("Push the cursor further out: your homes")
-                : s.wheelClick ? L.t("Left click: use. Scroll: change wheel.")
+                : s.wheel.wheelClick ? L.t("Left click: use. Scroll: change wheel.")
                 : L.t("Release: use. Scroll: change wheel.");
         Ui.center(g, hint, cx, below + 22, Ui.TEXT);
-        Ui.center(g, L.t("%s: add").formatted(ClientEvents.WHEEL_ADD.getTranslatedKeyMessage().getString())
+        Ui.center(g, L.t("%s: add").formatted(ModKeys.WHEEL_ADD.getTranslatedKeyMessage().getString())
                 + "   " + L.t("%s: delete")
-                .formatted(ClientEvents.WHEEL_REMOVE.getTranslatedKeyMessage().getString()), cx, below + 33, Ui.LABEL);
+                .formatted(ModKeys.WHEEL_REMOVE.getTranslatedKeyMessage().getString()), cx, below + 33, Ui.LABEL);
         HudAlpha.end(g);
     }
 
@@ -353,7 +353,7 @@ public final class WheelScreen extends ZScreen {
 
     private void homes(GuiGraphics g) {
         List<String> names = Homes.list();
-        double t = Settings.get().wheelAnimation ? Math.min(1, (System.nanoTime() - homesAt) / 1.2e8) : 1;
+        double t = Settings.get().wheel.wheelAnimation ? Math.min(1, (System.nanoTime() - homesAt) / 1.2e8) : 1;
         int bright = WheelSkin.bright(Math.PI / 2), h = homeRows * ROW, shown = (int) Math.ceil(h * t);
         g.pose().pushPose();
         // In front of the character and icons when the window is narrow.

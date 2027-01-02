@@ -38,7 +38,7 @@ public final class DropRules {
         if (++ticks % DropLogic.EVERY != 0) return;
         Settings s = Settings.get();
         LocalPlayer player = mc.player;
-        if (!s.dropOn || player == null || get().isEmpty()) return;
+        if (!s.item.dropOn || player == null || get().isEmpty()) return;
         // Open menu, sale, smelting or travel: items are already moving for another reason.
         if (!Popup.room(mc) || player.isSpectator() || player.isDeadOrDying() || player.containerMenu != player.inventoryMenu
                 || !player.inventoryMenu.getCarried().isEmpty() || SellEngine.running() || SmeltEngine.running() || BlockEngine.running()
@@ -47,8 +47,9 @@ public final class DropRules {
         long now = System.currentTimeMillis();
         if (!PACE.free(now)) return;
         for (int slot = 0; slot < DropLogic.SLOTS; slot++) {
-            if (!DropLogic.allowed(slot, player.getInventory().selected, s.dropBar) || find(player.getInventory().items.get(slot)) == null
-                    || Favorites.has(player.getInventory().items.get(slot)) || s.vaultOn
+            if (!DropLogic.allowed(slot, player.getInventory().selected, s.item.dropBar)
+                    || find(player.getInventory().items.get(slot)) == null
+                    || Favorites.has(player.getInventory().items.get(slot)) || s.item.vaultOn
                     && VaultRun.LIST.find(player.getInventory().items.get(slot)) != null) continue;
             PACE.add(now);
             // Like Ctrl + the Drop key on the slot.

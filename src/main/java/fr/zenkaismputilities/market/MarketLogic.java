@@ -24,8 +24,12 @@ public final class MarketLogic {
     public record Listing(String seller, int count, String item, long price, int from, int to) {
         /** Price of a single item, rounded up: never announced lower than it is. */
         long unit() {
-            return price / count + (price % count == 0 ? 0 : 1);
+            return MarketLogic.unit(price, count);
         }
+    }
+
+    static long unit(long price, int count) {
+        return price / count + (price % count == 0 ? 0 : 1);
     }
 
     private static final String CODE = "(?:\u00a7.)*";
@@ -41,7 +45,8 @@ public final class MarketLogic {
         String digits = m.group(4).replace(",", "");
         if (count < 1 || digits.isEmpty()) return null;
         BigInteger price = new BigInteger(digits);
-        return new Listing(m.group(1), count, m.group(3), price.bitLength() > 62 ? Long.MAX_VALUE : price.longValue(), m.start(3), m.end(3));
+        return new Listing(m.group(1), count, m.group(3), price.bitLength() > 62 ? Long.MAX_VALUE : price.longValue(),
+                m.start(3), m.end(3));
     }
 
     // ------------------------------------------------------------------ colours

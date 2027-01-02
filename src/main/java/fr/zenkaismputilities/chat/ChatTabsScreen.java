@@ -46,12 +46,12 @@ public final class ChatTabsScreen extends ZScreen {
 
     /** Value of the button that opens this screen. */
     public static String count() {
-        return Settings.get().tabs.size() + 1 + " / " + (Settings.MAX_TABS + 1);
+        return Settings.get().chat.tabs.size() + 1 + " / " + (ChatSettings.MAX_TABS + 1);
     }
 
     @Override
     protected void init() {
-        List<Settings.ChatTab> tabs = Settings.get().tabs;
+        List<ChatSettings.ChatTab> tabs = Settings.get().chat.tabs;
         chosen = Math.max(0, Math.min(chosen, tabs.size()));
         wide = Math.min(420, width - 8);
         left = (width - wide) / 2;
@@ -63,9 +63,9 @@ public final class ChatTabsScreen extends ZScreen {
             addRenderableWidget(new Ui.Btn(left + 9, y0 + TOP + i * ROW, 106, i == 0 ? L.t("All") : ChatTabs.name(tabs.get(i - 1)), "",
                     () -> show(index)).lit(i == chosen));
         }
-        if (tabs.size() < Settings.MAX_TABS) {
+        if (tabs.size() < ChatSettings.MAX_TABS) {
             addRenderableWidget(new Ui.Btn(left + 9, y0 + TOP + (tabs.size() + 1) * ROW + 4, 106, L.t("+ Add a tab"), "", () -> {
-                tabs.add(new Settings.ChatTab(L.t("Tab %s").formatted(tabs.size() + 2)));
+                tabs.add(new ChatSettings.ChatTab(L.t("Tab %s").formatted(tabs.size() + 2)));
                 show(tabs.size());
             }));
         }
@@ -79,13 +79,13 @@ public final class ChatTabsScreen extends ZScreen {
         rebuildWidgets();
     }
 
-    private void tab(Settings.ChatTab tab) {
-        EditBox name = Ui.input(rightX + 40, y0 + TOP + 1, rightW - 118, 14, L.t("Name"), Settings.MAX_TAB_NAME);
+    private void tab(ChatSettings.ChatTab tab) {
+        EditBox name = Ui.input(rightX + 40, y0 + TOP + 1, rightW - 118, 14, L.t("Name"), ChatSettings.MAX_TAB_NAME);
         name.setValue(ChatTabs.name(tab));
         name.setResponder(v -> tab.name = v);
         addRenderableWidget(name);
         addRenderableWidget(new Ui.Btn(rightX + rightW - 72, y0 + TOP, 72, deleting ? L.t("Sure?") : L.t("Delete"), "", () -> {
-            if (deleting) Settings.get().tabs.remove(tab);
+            if (deleting) Settings.get().chat.tabs.remove(tab);
             deleting = !deleting;
             rebuildWidgets();
         }).tip(L.t("Its messages stay in All.")));

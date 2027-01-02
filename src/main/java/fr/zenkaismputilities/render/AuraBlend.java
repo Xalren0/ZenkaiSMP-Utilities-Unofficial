@@ -44,7 +44,8 @@ public final class AuraBlend {
                         zmpuOut = vec4(c, k);
                     }
 
-                    vec2 zmpuPlace(float cell) { return (vec2(mod(cell, 4096.), floor(cell / 4096.)) + .5) / vec2(textureSize(DistSampler, 0)); }
+                    vec2 zmpuPlace(float cell) { return (vec2(mod(cell, 4096.),
+                            floor(cell / 4096.)) + .5) / vec2(textureSize(DistSampler, 0)); }
 
                     vec4 zmpuAura(float cell, float slot) {
                         zmpuNear = cell < 0. ? vec4(-1., -1., 0., 0.) : vec4(zmpuPlace(cell), 1., 1.);
@@ -86,15 +87,17 @@ public final class AuraBlend {
     private static final String FLAT_TRUE = FLAT + """
 
                 if (finalColor.a > 0.0)
-                    finalColor.rgb = mix(currentFrameColor.rgb * currentFrameColor.a, nextFrameColor.rgb * nextFrameColor.a, fract(speed)) / finalColor.a;""";
+                    finalColor.rgb = mix(currentFrameColor.rgb * currentFrameColor.a, nextFrameColor.rgb * nextFrameColor.a,
+                    fract(speed)) / finalColor.a;""";
 
     /** Trials: keeps the original drawing of the divine auras. */
-    static boolean off;
+    private static boolean off;
 
     public static String smoother(String source) {
-        if (source == null || AuraMesh.off) return source;
+        if (source == null || AuraMesh.off()) return source;
         if (source.contains(FLAT)) return source.replace(FLAT, FLAT_TRUE);
-        if (off || !source.contains(SEED) && !source.contains(JUMP) && !source.contains("vec4 nearest = texture(DistSampler, uv);")) return source;
+        if (off || !source.contains(SEED) && !source.contains(JUMP) && !source.contains("vec4 nearest = texture(DistSampler, uv);"))
+            return source;
         return smoother(source, text("ritual_aura_seed"), text("ritual_aura_jump"), text("ritual_aura"));
     }
 
@@ -124,7 +127,8 @@ public final class AuraBlend {
 
     private static String text(String name) {
         try {
-            var file = Minecraft.getInstance().getResourceManager().getResource(new ResourceLocation("zenkaismp", "shaders/core/" + name + ".fsh"));
+            var file = Minecraft.getInstance().getResourceManager().getResource(new ResourceLocation("zenkaismp",
+                    "shaders/core/" + name + ".fsh"));
             if (file.isEmpty()) return null;
             try (InputStream in = file.get().open()) {
                 return new String(in.readAllBytes(), StandardCharsets.UTF_8).replace("\r", "");
@@ -190,4 +194,9 @@ public final class AuraBlend {
                 fragColor = vec4(cells, max(slots.x, 0.0) + 8.0 * max(slots.y, 0.0) + 64.0 * max(slots.z, 0.0));
             }
             """;
+
+    /** Only for the comparison of the pictures with and without it. */
+    static void off(boolean value) {
+        off = value;
+    }
 }

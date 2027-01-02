@@ -1,6 +1,6 @@
 package fr.zenkaismputilities.menu;
 
-import fr.zenkaismputilities.ClientEvents;
+import fr.zenkaismputilities.ModKeys;
 import fr.zenkaismputilities.core.KeyBind;
 import fr.zenkaismputilities.core.L;
 import fr.zenkaismputilities.core.Profiles;
@@ -76,13 +76,13 @@ public final class WelcomeScreen extends Screen {
         Settings s = Settings.get();
         int x = left(), y = top(), nav = y + H - 24;
         if (page == KEYS) {
-            addRenderableWidget(KeyBind.button(x + 20, y + 160, 136, L.t("Command wheels"), ClientEvents.WHEEL, this::rebuildWidgets));
-            addRenderableWidget(KeyBind.button(x + 164, y + 160, 136, L.t("Mod menu"), ClientEvents.MENU, this::rebuildWidgets));
+            addRenderableWidget(KeyBind.button(x + 20, y + 160, 136, L.t("Command wheels"), ModKeys.WHEEL, this::rebuildWidgets));
+            addRenderableWidget(KeyBind.button(x + 164, y + 160, 136, L.t("Mod menu"), ModKeys.MENU, this::rebuildWidgets));
         } else if (page == END) {
-            addRenderableWidget(new Ui.Btn(x + 20, y + 160, 136, L.t("Auto join"), ConfigScreen.onOff(s.autoJoin), () -> {
-                s.autoJoin = !s.autoJoin;
+            addRenderableWidget(new Ui.Btn(x + 20, y + 160, 136, L.t("Auto join"), ConfigScreen.onOff(s.general.autoJoin), () -> {
+                s.general.autoJoin = !s.general.autoJoin;
                 rebuildWidgets();
-            }).lit(s.autoJoin).tip(L.t("The game opens on ZenkaiSMP")));
+            }).lit(s.general.autoJoin).tip(L.t("The game opens on ZenkaiSMP")));
             addRenderableWidget(new Ui.Btn(x + 164, y + 160, 136, L.t("All the features"), "", () -> {
                 finish();
                 minecraft.setScreen(new SetupScreen(parent));
@@ -113,8 +113,8 @@ public final class WelcomeScreen extends Screen {
 
     private void finish() {
         // A new player has just discovered everything: nothing to announce.
-        if (!Settings.get().setupDone) Features.markSeen();
-        Settings.get().setupDone = true;
+        if (!Settings.get().menu.setupDone) Features.markSeen();
+        Settings.get().menu.setupDone = true;
         Settings.get().save();
     }
 
@@ -165,7 +165,7 @@ public final class WelcomeScreen extends Screen {
                 int cx = left() + 18 + (i % 2) * 146, cy = top() + 56 + (i / 2) * 58;
                 if (mouseX < cx || mouseX >= cx + 138 || mouseY < cy || mouseY >= cy + 50) continue;
                 Sfx.click();
-                Settings.get().language = L.CODES[i];
+                Settings.get().general.language = L.CODES[i];
                 rebuildWidgets();
                 return true;
             }

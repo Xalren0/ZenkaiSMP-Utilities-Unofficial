@@ -1,7 +1,7 @@
 package fr.zenkaismputilities.menu;
 
 import com.mojang.blaze3d.platform.InputConstants;
-import fr.zenkaismputilities.ClientEvents;
+import fr.zenkaismputilities.ModKeys;
 import fr.zenkaismputilities.ZenkaiSMPUtilities;
 import fr.zenkaismputilities.chat.Heart;
 import fr.zenkaismputilities.core.KeyBind;
@@ -10,7 +10,9 @@ import fr.zenkaismputilities.core.Quick;
 import fr.zenkaismputilities.core.Settings;
 import fr.zenkaismputilities.hud.HudAlpha;
 import fr.zenkaismputilities.market.Market;
+import fr.zenkaismputilities.tips.TipsScreen;
 import fr.zenkaismputilities.ui.Motion;
+import fr.zenkaismputilities.ui.CustomScreen;
 import fr.zenkaismputilities.ui.Sfx;
 import fr.zenkaismputilities.ui.Theme;
 import fr.zenkaismputilities.ui.Ui;
@@ -116,7 +118,7 @@ public final class ConfigScreen extends ConfigTabs {
         catalog.clear();
         for (int i = 0; i < mine.size(); i++) catalog.putIfAbsent(english.get(i).id(), mine.get(i).named(english.get(i).id()));
         // The fast spell left the Wheel tab: the player's favourites follow it.
-        List<String> favorites = Settings.get().favorites;
+        List<String> favorites = Settings.get().menu.favorites;
         favorites.replaceAll(id -> id.startsWith("2:") && !catalog.containsKey(id) && catalog.containsKey(COMBAT + id.substring(1))
                 ? COMBAT + id.substring(1) : id);
         place();
@@ -156,7 +158,7 @@ public final class ConfigScreen extends ConfigTabs {
     private List<Entry> inSheet(MenuMap.Fn fn) {
         List<Entry> wanted = new ArrayList<>(settings.get(fn.id()));
         if (fn.id().equals(MenuMap.KEYS)) for (Entry entry : catalog.values()) if (entry.key() != null) wanted.add(entry);
-        List<String> favorites = Settings.get().favorites;
+        List<String> favorites = Settings.get().menu.favorites;
         Map<KeyMapping, Integer> keys = new HashMap<>();
         List<Entry> list = new ArrayList<>();
         for (Entry entry : wanted) {
@@ -211,7 +213,8 @@ public final class ConfigScreen extends ConfigTabs {
     /** The hearts, the clock and the hotbar would show through the menu. They stay for the settings seen at once. */
     public static boolean covers() {
         var screen = Minecraft.getInstance().screen;
-        return screen instanceof ToolsScreen || screen instanceof ConfigScreen menu && (menu.shown == null || !menu.shown.live());
+        return screen instanceof ToolsScreen || screen instanceof TipsScreen || screen instanceof CustomScreen || screen instanceof NewsScreen
+                || screen instanceof ConfigScreen menu && (menu.shown == null || !menu.shown.live());
     }
 
     // ------------------------------------------------------------------ home page
@@ -223,25 +226,31 @@ public final class ConfigScreen extends ConfigTabs {
         h = 50 + cardH * 2 + 6;
         x = (width - w) / 2;
         y = Math.max(4, (height - h) / 2);
-        int field = Math.min(260, w - 8);
-        addSearch((width - field) / 2, y + 29, field, L.t("Search a feature: lock, vault, aura..."));
+        // Room is kept on both sides, for the guide and the automatic menus.
+        int field = Math.min(260, w - 144);
+        String hint = L.t("Search a feature: lock, vault, aura...");
+        addSearch((width - field) / 2, y + 29, field, Ui.width(hint) > field - 10 ? L.t("Search...") : hint);
         int side = Math.min(96, (w - field) / 2 - 6);
-        if (side >= 60) addRenderableWidget(new Market.Button(x + w - side, y + 29, side, 16, () -> L.t("Auto menus"), () -> open(new ToolsScreen()))
+        addRenderableWidget(new Market.Button(x, y + 29, side, 16, () -> L.t("Guide"), () -> open(new TipsScreen())).icon("minecraft:writable_book")
+                .lit(() -> true).tip(L.t("What to do, how to get stronger, and all the useful commands. Also: /zmputips.")));
+        addRenderableWidget(new Market.Button(x + w - side, y + 29, side, 16, () -> L.t("Auto menus"), () -> open(new ToolsScreen()))
                 .tip(L.t("Sell, smelt, blocks, recipes, chests, planets, drops, vaults: all in one place. Also: /zmpuauto.")));
         List<Integer> order = MenuMap.order();
         for (int i = 0; i < order.size(); i++) {
             int ball = order.get(i), cx = x + i % 4 * (cardW + gap), cy = y + 50 + i / 4 * (cardH + 6);
             MenuMap.Ball about = balls.get(ball - 1);
-            MenuRows.Card card = new MenuRows.Card(cx, cy, cardW, cardH, ball, i, about, about.functions().size(), narrow, () -> enter(ball));
+            MenuRows.Card card = new MenuRows.Card(cx, cy, cardW, cardH, ball, i, about, about.functions().size(), narrow,
+                    () -> enter(ball));
             card.since = homeAt;
             cards.add(addRenderableWidget(card));
             drag.add(new MenuDrag.Place(ball, 0, i, cx, cy, cardW, cardH));
         }
         int cx = x + 3 * (cardW + gap), cy = y + 50 + cardH + 6;
-        MenuRows.Stars stars = addRenderableWidget(new MenuRows.Stars(cx, cy, cardW, cardH, () -> go(STARS, cx + cardW / 2.0, cy + cardH / 2.0)));
+        MenuRows.Stars stars = addRenderableWidget(new MenuRows.Stars(cx, cy, cardW, cardH,
+                () -> go(STARS, cx + cardW / 2.0, cy + cardH / 2.0)));
         stars.since = homeAt;
         int at = cy + 24;
-        for (String id : Settings.get().favorites) {
+        for (String id : Settings.get().menu.favorites) {
             Entry entry = catalog.get(id);
             if (entry == null) continue;
             if (at + 17 > cy + cardH) break;
@@ -350,7 +359,7 @@ public final class ConfigScreen extends ConfigTabs {
     private void reset(MenuMap.Fn fn, List<Entry> list, boolean all) {
         MenuReset.run(fn, all);
         KeyMapping[] keys = list.stream().map(Entry::key).filter(key -> key != null).toArray(KeyMapping[]::new);
-        if (keys.length > 0) ClientEvents.resetKeys(keys);
+        if (keys.length > 0) ModKeys.reset(keys);
     }
 
     private void openSheet(MenuMap.Fn fn) {
@@ -390,7 +399,8 @@ public final class ConfigScreen extends ConfigTabs {
                 // Names before descriptions.
                 for (int wanted = 3; wanted > 0; wanted--) {
                     for (Entry entry : settings.get(fn.id())) {
-                        if (SearchLogic.score(search, entry.label(), entry.tip() + ' ' + entry.id() + ' ' + title + ' ' + fn.phrase()) == wanted) found.add(entry);
+                        if (SearchLogic.score(search, entry.label(),
+                                entry.tip() + ' ' + entry.id() + ' ' + title + ' ' + fn.phrase()) == wanted) found.add(entry);
                     }
                 }
                 if (found.isEmpty()) continue;
@@ -406,7 +416,7 @@ public final class ConfigScreen extends ConfigTabs {
     }
 
     private void favorites() {
-        for (String id : Settings.get().favorites) if (catalog.containsKey(id)) rows.add(starred(id, catalog.get(id).row()));
+        for (String id : Settings.get().menu.favorites) if (catalog.containsKey(id)) rows.add(starred(id, catalog.get(id).row()));
         note(rows.isEmpty() ? L.t("Click the star in front of a setting to put it here.") : "");
         column(y + h - 26);
         addRenderableWidget(new Ui.Btn(x + w / 2 - 90, y + h - 23, 180, L.t("Stop automatic trips"), "", () -> {
@@ -436,7 +446,8 @@ public final class ConfigScreen extends ConfigTabs {
         if (!resets) return;
         String name = L.t("Back to the original");
         boolean asked = name.equals(confirming);
-        addRenderableWidget(new Ui.Btn(sheetX + SHEET / 2 - 80, sheetY + sheetH - 22, 160, asked ? L.t("Click again to confirm") : name, "", () -> {
+        addRenderableWidget(new Ui.Btn(sheetX + SHEET / 2 - 80, sheetY + sheetH - 22, 160, asked ? L.t("Click again to confirm") : name,
+                "", () -> {
             if (asked) reset(shown, list, true);
             confirming = asked ? null : name;
             rebuildWidgets();
@@ -460,7 +471,7 @@ public final class ConfigScreen extends ConfigTabs {
                 rebuildWidgets();
             } else {
                 // These keys are optional: Delete removes them.
-                boolean none = ClientEvents.optional(binding) && keyCode == GLFW.GLFW_KEY_DELETE;
+                boolean none = ModKeys.optional(binding) && keyCode == GLFW.GLFW_KEY_DELETE;
                 bind(none ? InputConstants.UNKNOWN : InputConstants.getKey(keyCode, scanCode));
             }
             return true;
@@ -479,7 +490,7 @@ public final class ConfigScreen extends ConfigTabs {
         }
         int ball = keyCode - GLFW.GLFW_KEY_0;
         boolean typing = getFocused() instanceof EditBox;
-        if (!typing && modifiers == 0 && ball >= 1 && ball <= MenuMap.BALLS && !ClientEvents.MENU.matches(keyCode, scanCode)) {
+        if (!typing && modifiers == 0 && ball >= 1 && ball <= MenuMap.BALLS && !ModKeys.MENU.matches(keyCode, scanCode)) {
             Sfx.click();
             if (page == HOME && shown == null) enter(ball);
             else show(ball);
@@ -526,7 +537,7 @@ public final class ConfigScreen extends ConfigTabs {
         if (clicked >= 0 || next != null) Sfx.click();
         if (clicked >= 0) enter(clicked);
         else if (next != null) {
-            Settings.get().ballOrder = next.get(0);
+            Settings.get().menu.ballOrder = next.get(0);
             Settings.get().save();
             rebuildWidgets();
         }
@@ -568,14 +579,14 @@ public final class ConfigScreen extends ConfigTabs {
 
     private void drawHome(GuiGraphics g, boolean themed, int mouseX, int mouseY, float partialTick) {
         // The world and its interface step back behind the cards.
-        if (!themed) g.fill(0, 0, width, height, (int) (0xA8 * Motion.fade(homeAt, 160)) << 24);
+        if (!themed) g.fill(0, 0, width, height, Theme.veil((int) (0xA8 * Motion.fade(homeAt, 160)) << 24));
         double down = Motion.out(Motion.at(homeAt, 0, 220));
         int plate = Math.min(200, w), left = width / 2 - plate / 2, top = (int) (y - (1 - down) * 40);
         Ui.frame(g, left, top, plate, 24);
         g.blit(Ui.EMBLEM, left + 6, top + 3, 18, 18, 0f, 0f, 64, 64, 64, 64);
         Ui.center(g, ZenkaiSMPUtilities.NAME, width / 2 + 11, top + 8, plate - 40, 0xFF5BE4F0);
         // As long as this player ignores the author.
-        if (Settings.get().heartBroken) Heart.draw(g, left + plate + 12, top + 13, 2, 0.7, 0);
+        if (Settings.get().menu.heartBroken) Heart.draw(g, left + plate + 12, top + 13, 2, 0.7, 0);
         Market.field(g, searchBox);
         for (Renderable each : renderables) each.render(g, mouseX, mouseY, partialTick);
         g.pose().pushPose();
@@ -642,13 +653,14 @@ public final class ConfigScreen extends ConfigTabs {
     private void drawSheet(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
         // A setting seen at once: nothing hides the game.
         if (!shown.live()) {
-            if (page != HOME) {
+            // See-through, the page would mix with the texts of the sheet.
+            if (page != HOME && Theme.clear() == 0) {
                 panel(g);
                 for (Renderable each : behind) each.render(g, -1, -1, partialTick);
             }
             g.pose().pushPose();
             g.pose().translate(0, 0, 190);
-            g.fill(0, 0, width, height, (int) (0xA0 * Motion.fade(sheetAt, 120)) << 24);
+            g.fill(0, 0, width, height, Theme.veil((int) (0xA0 * Motion.fade(sheetAt, 120)) << 24));
             g.pose().popPose();
         }
         double k = Motion.at(sheetAt, 0, 200);

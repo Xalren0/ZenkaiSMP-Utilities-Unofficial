@@ -40,14 +40,14 @@ public final class HudEraser {
     }
 
     /** Area of the small flight icon, to the right of where the hotbar is. */
-    private static final Settings.Zone FLIGHT = new Settings.Zone(0.5, 1, 92, -22, 24, 22);
+    private static final HudSettings.Zone FLIGHT = new HudSettings.Zone(0.5, 1, 92, -22, 24, 22);
     /** Reused for each draw, to allocate nothing. */
     private static final Vector3f A = new Vector3f(), B = new Vector3f();
 
-    public static List<Settings.Zone> zones() {
+    public static List<HudSettings.Zone> zones() {
         Settings s = Settings.get();
-        List<Settings.Zone> list = new ArrayList<>(s.zones);
-        if (s.hideFlightIcon) list.add(FLIGHT);
+        List<HudSettings.Zone> list = new ArrayList<>(s.hud.zones);
+        if (s.hud.hideFlightIcon) list.add(FLIGHT);
         return list;
     }
 
@@ -56,20 +56,20 @@ public final class HudEraser {
         hooked = true;
         if (own) return false;
         Minecraft mc = Minecraft.getInstance();
-        return mc.level != null && mc.player != null && (HudPreview.on || erasing(mc));
+        return mc.level != null && mc.player != null && (HudPreview.on() || erasing(mc));
     }
 
     private static boolean erasing(Minecraft mc) {
         Screen screen = mc.screen;
         if (!inHud && screen != null && !(screen instanceof ChatScreen)) return false;
         Settings s = Settings.get();
-        return !s.zones.isEmpty() || s.hideFlightIcon;
+        return !s.hud.zones.isEmpty() || s.hud.hideFlightIcon;
     }
 
     /** A text is only inside an area when its start is: its width, longer to compute, is only requested afterwards. */
     public static boolean starts(Matrix4f pose, float x, float y) {
         if (!watching()) return false;
-        if (HudPreview.on) return true;
+        if (HudPreview.on()) return true;
         pose.transformPosition(A.set(x, y, 0));
         return covered(Minecraft.getInstance(), A.x, A.y, A.x, A.y);
     }
@@ -77,7 +77,7 @@ public final class HudEraser {
     public static boolean erases(Matrix4f pose, float x1, float y1, float x2, float y2) {
         if (!watching()) return false;
         Minecraft mc = Minecraft.getInstance();
-        if (HudPreview.on) {
+        if (HudPreview.on()) {
             HudPreview.grow(pose, x1, y1, x2, y2);
             if (!erasing(mc)) return false;
         }
@@ -91,13 +91,13 @@ public final class HudEraser {
     private static boolean covered(Minecraft mc, float left, float top, float right, float bottom) {
         Settings s = Settings.get();
         int w = mc.getWindow().getGuiScaledWidth(), h = mc.getWindow().getGuiScaledHeight();
-        for (int i = 0; i < s.zones.size(); i++) {
-            if (inside(s.zones.get(i), w, h, left, top, right, bottom)) return true;
+        for (int i = 0; i < s.hud.zones.size(); i++) {
+            if (inside(s.hud.zones.get(i), w, h, left, top, right, bottom)) return true;
         }
-        return s.hideFlightIcon && inside(FLIGHT, w, h, left, top, right, bottom);
+        return s.hud.hideFlightIcon && inside(FLIGHT, w, h, left, top, right, bottom);
     }
 
-    private static boolean inside(Settings.Zone z, int w, int h, float left, float top, float right, float bottom) {
+    private static boolean inside(HudSettings.Zone z, int w, int h, float left, float top, float right, float bottom) {
         double zx = z.ax * w + z.x, zy = z.ay * h + z.y;
         return left >= zx - 0.5 && right <= zx + z.w + 0.5 && top >= zy - 0.5 && bottom <= zy + z.h + 0.5;
     }

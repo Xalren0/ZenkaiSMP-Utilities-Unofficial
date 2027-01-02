@@ -76,6 +76,6 @@ public final class FinerItems {
 
     /** Our model in place of the server's, or null. */
     public static BakedModel of(BakedModel server) {
-        return Settings.get().armorsHd ? ready.get(server) : null;
+        return Settings.get().wardrobe.armorsHd ? ready.get(server) : null;
     }
 }

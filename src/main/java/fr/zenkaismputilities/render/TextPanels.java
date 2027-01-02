@@ -40,7 +40,8 @@ public final class TextPanels {
     private static boolean world;
 
     /** True when this panel is kept for the end of the frame. */
-    public static boolean later(DisplayRenderer.TextDisplayRenderer renderer, Display.TextDisplay entity, Display.TextDisplay.TextRenderState state,
+    public static boolean later(DisplayRenderer.TextDisplayRenderer renderer, Display.TextDisplay entity,
+            Display.TextDisplay.TextRenderState state,
                                 PoseStack pose, int light, float partial) {
         if (!world) return false;
         if (count == PANELS.size()) PANELS.add(new Panel());

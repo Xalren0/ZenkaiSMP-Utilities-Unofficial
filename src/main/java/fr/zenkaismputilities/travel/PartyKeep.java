@@ -21,7 +21,10 @@ import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
 import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 
-/** DMZ party kept from one lobby to another and after a dungeon: reads the party in DragonMineZ, decides with PartyLogic, sends /dmzparty. */
+/**
+ * DMZ party kept from one lobby to another and after a dungeon: reads the party in DragonMineZ, decides with PartyLogic, sends
+ * /dmzparty.
+ */
 public final class PartyKeep {
     private PartyKeep() {}
 
@@ -92,7 +95,7 @@ public final class PartyKeep {
         if (!event.isSystem()) return;
         long now = System.currentTimeMillis();
         String from = logic().line(english(event.getMessage()), now);
-        if (from == null || !Settings.get().partyKeep) return;
+        if (from == null || !Settings.get().travel.partyKeep) return;
         accept = from;
         // The server sends the invitation right before the message: a short delay is enough.
         acceptAt = now + 500;
@@ -103,7 +106,7 @@ public final class PartyKeep {
         if (!searched) search();
         if (broken) return;
         long now = System.currentTimeMillis();
-        boolean on = Settings.get().partyKeep;
+        boolean on = Settings.get().travel.partyKeep;
         if (accept != null && now >= acceptAt && Busy.settled()) {
             if (on) {
                 mc.player.connection.sendCommand("dmzparty accept");
@@ -124,7 +127,8 @@ public final class PartyKeep {
                     mc.player.connection.sendCommand("dmzparty invite " + act.name());
                     Quick.say(L.t("Party lost in the change: %s is invited again.").formatted(act.name()), Quick.PARTY);
                 }
-                case STUCK -> Quick.say(L.t("%s did not come back to your party: an old party of this lobby may hold them. They can type /dmzparty leave.").formatted(act.name()), Quick.PARTY);
+                case STUCK -> Quick.say(
+                        L.t("%s did not come back to your party: an old party of this lobby may hold them. They can type /dmzparty leave.").formatted(act.name()), Quick.PARTY);
             }
         } catch (ReflectiveOperationException | RuntimeException e) {
             fail(e);

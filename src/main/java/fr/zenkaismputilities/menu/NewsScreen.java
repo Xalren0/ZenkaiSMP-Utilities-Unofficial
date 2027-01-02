@@ -16,7 +16,8 @@ import net.minecraft.util.FormattedCharSequence;
 /** The news, shown once after an update. Same presentation as the UPDATE panel of the server. */
 public final class NewsScreen extends ZScreen {
     private static final int BAND = 15, ROW = 12, GAP = 9, STEP = 36;
-    private static final int GRAY = 0xFFAAAAAA, WHITE = 0xFFFFFFFF, DARK = 0xFF5C5A5E, PINK = 0xFFFF55FF, YELLOW = 0xFFFFFF55, RULE = 0xFF3A3642;
+    private static final int GRAY = 0xFFAAAAAA, WHITE = 0xFFFFFFFF, DARK = 0xFF5C5A5E, PINK = 0xFFFF55FF, YELLOW = 0xFFFFFF55,
+            RULE = 0xFF3A3642;
 
     /** A row ready to draw; band: section title, on its banner. */
     private record Row(FormattedCharSequence text, int y, boolean band) {}
@@ -96,7 +97,8 @@ public final class NewsScreen extends ZScreen {
         }
         content = y;
 
-        addRenderableWidget(new Market.Button(width / 2 - 64, top + h - 25, 128, 18, () -> L.t("Close"), this::onClose).look(Market.Look.GOLD));
+        addRenderableWidget(new Market.Button(width / 2 - 64, top + h - 25, 128, 18, () -> L.t("Close"),
+                this::onClose).look(Market.Look.GOLD));
         scrollTo(scroll);
     }
 
@@ -122,7 +124,8 @@ public final class NewsScreen extends ZScreen {
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        if (button == 0 && content > room && mouseY >= listTop && mouseY < listTop + room && mouseX >= left + w - 22 && mouseX < left + w - 8) {
+        if (button == 0 && content > room && mouseY >= listTop && mouseY < listTop + room && mouseX >= left + w - 22
+                && mouseX < left + w - 8) {
             dragging = true;
             drag(mouseY);
             return true;
@@ -164,7 +167,7 @@ public final class NewsScreen extends ZScreen {
 
     @Override
     public void renderBackground(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
-        g.fill(0, 0, width, height, 0xB4000000);
+        g.fill(0, 0, width, height, Theme.veil(0xB4000000));
         Market.frame(g, left, top, w, h, L.t("Update"));
         center(g, title, top + 20, 2f);
         int rule = Theme.on() ? Market.LINE : RULE;

@@ -5,6 +5,7 @@ import fr.zenkaismputilities.core.Reflect;
 import fr.zenkaismputilities.hud.MenuTwin;
 import fr.zenkaismputilities.render.GlowMask;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -46,7 +47,7 @@ public final class BackWeapon {
     private static final long KEPT = 600_000;
     private static final Map<String, String> ANCHORS = Map.of("espada", "z_sword", "espadatrunks", "brave_sword", "baculo", "power_pole",
             "katana", "yajirobe_katana");
-    private static final Map<String, Item> ITEMS = new java.util.HashMap<>();
+    private static final Map<String, Item> ITEMS = new HashMap<>();
     private static final Map<String, ItemStack> SEEN = new LinkedHashMap<>(64, 0.75f, true) {
         @Override
         protected boolean removeEldestEntry(Map.Entry<String, ItemStack> eldest) {
@@ -168,7 +169,8 @@ public final class BackWeapon {
         if (!stack.hasTag() || stack.getTag().getInt("CustomModelData") == 0) return null;
         var items = Minecraft.getInstance().getItemRenderer();
         BakedModel model = items.getModel(stack, player.level(), player, 0);
-        return model == items.getModel(new ItemStack(stack.getItem()), player.level(), player, 0) || model.isCustomRenderer() ? null : model;
+        return model == items.getModel(new ItemStack(stack.getItem()), player.level(), player, 0) || model.isCustomRenderer()
+                ? null : model;
     }
 
     /** Hand size, laid flat across the back: the handle at one shoulder and the blade towards the hip, or the head up for an axe. */
@@ -179,7 +181,8 @@ public final class BackWeapon {
         Vector3f along = new Vector3f(shoulder * half * sign, half * sign, 0f), across = new Vector3f(-along.y, along.x, 0f);
         if (across.y < 0) across.negate();
         Vector3f out = new Vector3f(along).cross(across);
-        Matrix3f from = new Matrix3f((float) fit.along[0], (float) fit.along[1], (float) fit.along[2], (float) fit.across[0], (float) fit.across[1],
+        Matrix3f from = new Matrix3f((float) fit.along[0], (float) fit.along[1], (float) fit.along[2], (float) fit.across[0],
+                (float) fit.across[1],
                 (float) fit.across[2], (float) fit.out[0], (float) fit.out[1], (float) fit.out[2]);
         Quaternionf turn = new Matrix3f(along, across, out).mul(from.transpose()).getNormalizedRotation(new Quaternionf());
         pose.pushPose();

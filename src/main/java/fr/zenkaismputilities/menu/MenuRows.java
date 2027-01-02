@@ -1,6 +1,7 @@
 package fr.zenkaismputilities.menu;
 
 import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.math.Axis;
 import fr.zenkaismputilities.ZenkaiSMPUtilities;
 import fr.zenkaismputilities.core.L;
 import fr.zenkaismputilities.ui.Motion;
@@ -16,7 +17,10 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.item.ItemStack;
 
-/** What the menu is made of: the balls, the cards of the home page, the rows of functions. They draw themselves and say they were clicked. */
+/**
+ * What the menu is made of: the balls, the cards of the home page, the rows of functions. They draw themselves and say they were
+ * clicked.
+ */
 final class MenuRows {
     private MenuRows() {}
 
@@ -32,7 +36,7 @@ final class MenuRows {
     static void ball(GuiGraphics g, int stars, double cx, double cy, double size, double angle) {
         g.pose().pushPose();
         g.pose().translate(cx, cy, 0);
-        if (angle != 0) g.pose().mulPose(com.mojang.math.Axis.ZP.rotationDegrees((float) angle));
+        if (angle != 0) g.pose().mulPose(Axis.ZP.rotationDegrees((float) angle));
         g.pose().scale((float) (size / 32), (float) (size / 32), 1f);
         g.blit(BALLS[stars], -16, -16, 0f, 0f, 32, 32, 32, 32);
         g.pose().popPose();
@@ -241,7 +245,8 @@ final class MenuRows {
             long switches = settings.stream().filter(entry -> entry.on() != null).count();
             this.count = main == null && switches > 0 ? on + "/" + switches : "";
             // The phrase is already on the row: the help only says more.
-            String tip = main != null && !main.tip().isEmpty() ? main.tip() : settings.size() == 1 ? settings.get(0).tip() : Ui.cut(fn.phrase(), w - 60) ? fn.phrase() : "";
+            String tip = main != null && !main.tip().isEmpty() ? main.tip() : settings.size() == 1 ? settings.get(0).tip()
+                    : Ui.cut(fn.phrase(), w - 60) ? fn.phrase() : "";
             if (!tip.isEmpty()) setTooltip(Tooltip.create(Ui.text(tip)));
             setTooltipDelay(700);
         }

@@ -4,6 +4,7 @@ import com.google.gson.Gson;
 import fr.zenkaismputilities.core.Settings;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Base64;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -51,7 +52,7 @@ public final class HudProfiles {
         byte[] out = new byte[MAX_BYTES];
         int size = zip.deflate(out);
         zip.end();
-        return "ZHUD1-" + Base64.getUrlEncoder().withoutPadding().encodeToString(java.util.Arrays.copyOf(out, size)) + ".";
+        return "ZHUD1-" + Base64.getUrlEncoder().withoutPadding().encodeToString(Arrays.copyOf(out, size)) + ".";
     }
 
     /** Null when this text is not a whole and healthy profile. It comes from another player: everything in it is checked. */
@@ -80,7 +81,8 @@ public final class HudProfiles {
         if (d.e.size() > MAX_PARTS || d.z.size() > MAX_PARTS || !finite(d.scale, d.alpha, d.fightScale, d.fightAlpha)) return false;
         for (Map.Entry<String, double[]> e : d.e.entrySet()) {
             double[] v = e.getValue();
-            if (e.getKey().length() > 100 || !ID.matcher(e.getKey()).matches() || v == null || v.length != 6 || !finite(v) || Math.abs(v[0]) > 4
+            if (e.getKey().length() > 100 || !ID.matcher(e.getKey()).matches() || v == null || v.length != 6 || !finite(v)
+                    || Math.abs(v[0]) > 4
                     || Math.abs(v[1]) > 4) return false;
         }
         for (double[] v : d.z) if (v == null || v.length != 6 || !finite(v)) return false;
@@ -112,27 +114,27 @@ public final class HudProfiles {
         d.name = name(name);
         d.w = window.getGuiScaledWidth();
         d.h = window.getGuiScaledHeight();
-        d.bar = s.hotbarVertical;
-        d.scale = round(s.hudScale);
-        d.alpha = round(s.hudOpacity);
-        d.flight = s.hideFlightIcon;
-        d.story = s.hideStoryQuest;
-        d.side = s.hideSideQuest;
-        d.hint = s.hideMissionsHint;
-        d.book = s.hideMissionsBook;
-        d.fight = s.announceCombat;
-        d.fightScale = round(s.announceScale);
-        d.fightAlpha = round(s.announceAlpha);
-        s.layout.forEach((id, e) -> {
+        d.bar = s.hud.hotbarVertical;
+        d.scale = round(s.hud.hudScale);
+        d.alpha = round(s.hud.hudOpacity);
+        d.flight = s.hud.hideFlightIcon;
+        d.story = s.hud.hideStoryQuest;
+        d.side = s.hud.hideSideQuest;
+        d.hint = s.hud.hideMissionsHint;
+        d.book = s.hud.hideMissionsBook;
+        d.fight = s.hud.announceCombat;
+        d.fightScale = round(s.hud.announceScale);
+        d.fightAlpha = round(s.hud.announceAlpha);
+        s.hud.layout.forEach((id, e) -> {
             if (moved(e) || e.hidden || e.alpha != 1 || e.anchor >= 0) {
                 d.e.put(id, new double[]{round(e.dx), round(e.dy), round(e.scale), round(e.alpha), e.anchor, e.hidden ? 1 : 0});
             }
         });
-        for (Settings.Zone z : s.zones) d.z.add(new double[]{z.ax, z.ay, round(z.x), round(z.y), round(z.w), round(z.h)});
+        for (HudSettings.Zone z : s.hud.zones) d.z.add(new double[]{z.ax, z.ay, round(z.x), round(z.y), round(z.w), round(z.h)});
         return d;
     }
 
-    private static boolean moved(Settings.Element e) {
+    private static boolean moved(HudSettings.Element e) {
         return e.dx != 0 || e.dy != 0 || e.scale != 1;
     }
 
@@ -140,20 +142,20 @@ public final class HudProfiles {
     static void apply(Data d) {
         Settings s = Settings.get();
         String before = encode(current(""));
-        s.hotbarVertical = d.bar;
-        s.hudScale = d.scale;
-        s.hudOpacity = d.alpha;
-        s.hideFlightIcon = d.flight;
-        s.hideStoryQuest = d.story;
-        s.hideSideQuest = d.side;
-        s.hideMissionsHint = d.hint;
-        s.hideMissionsBook = d.book;
-        s.announceCombat = d.fight;
-        s.announceScale = d.fightScale;
-        s.announceAlpha = d.fightAlpha;
-        s.layout.clear();
+        s.hud.hotbarVertical = d.bar;
+        s.hud.hudScale = d.scale;
+        s.hud.hudOpacity = d.alpha;
+        s.hud.hideFlightIcon = d.flight;
+        s.hud.hideStoryQuest = d.story;
+        s.hud.hideSideQuest = d.side;
+        s.hud.hideMissionsHint = d.hint;
+        s.hud.hideMissionsBook = d.book;
+        s.hud.announceCombat = d.fight;
+        s.hud.announceScale = d.fightScale;
+        s.hud.announceAlpha = d.fightAlpha;
+        s.hud.layout.clear();
         d.e.forEach((id, v) -> {
-            Settings.Element e = s.element(id);
+            HudSettings.Element e = s.hud.element(id);
             e.dx = v[0];
             e.dy = v[1];
             e.scale = v[2];
@@ -161,35 +163,36 @@ public final class HudProfiles {
             e.anchor = (int) v[4];
             e.hidden = v[5] != 0;
         });
-        s.zones.clear();
-        for (double[] v : d.z) s.zones.add(new Settings.Zone(v[0], v[1], v[2], v[3], v[4], v[5]));
+        s.hud.zones.clear();
+        for (double[] v : d.z) s.hud.zones.add(new HudSettings.Zone(v[0], v[1], v[2], v[3], v[4], v[5]));
         s.sanitize();
         var window = Minecraft.getInstance().getWindow();
         adapt(s, d.w, d.h, window.getGuiScaledWidth(), window.getGuiScaledHeight());
-        s.hudUndo = before;
+        s.hud.hudUndo = before;
         s.save();
     }
 
     private static void adapt(Settings s, int w1, int h1, int w2, int h2) {
         if (w1 == w2 && h1 == h2) return;
         List<HudFit.Box> shown = new ArrayList<>();
-        Set<String> all = new HashSet<>(s.layout.keySet());
+        Set<String> all = new HashSet<>(s.hud.layout.keySet());
         all.addAll(BASE);
         Map<String, HudFit.Spot> spots = new HashMap<>();
         for (String id : all) {
-            Settings.Element e = s.layout.get(id);
+            HudSettings.Element e = s.hud.layout.get(id);
             boolean moved = e != null && moved(e);
             // Unknown original place: the offset stays proportional to the screen.
             double[] from = HudPreview.natural(id, w1, h1), to = HudPreview.natural(id, w2, h2);
             if (from == null || to == null) continue;
             double[] r = HudLayout.place(id, from, w1, h1);
-            HudFit.Box box = new HudFit.Box(id, r[0], r[1], r[2], r[3], !id.equals(HudLayout.CHAT), moved ? null : HudLayout.place(id, to, w2, h2));
+            HudFit.Box box = new HudFit.Box(id, r[0], r[1], r[2], r[3], !id.equals(HudLayout.CHAT),
+                    moved ? null : HudLayout.place(id, to, w2, h2));
             if (e == null || !e.hidden) shown.add(box);
             else if (moved) spots.putAll(HudFit.fit(List.of(box), w1, h1, w2, h2));
         }
         spots.putAll(HudFit.fit(shown, w1, h1, w2, h2));
         spots.forEach((id, spot) -> {
-            Settings.Element e = s.layout.get(id);
+            HudSettings.Element e = s.hud.layout.get(id);
             double[] old = HudLayout.place(id, HudPreview.natural(id, w1, h1), w1, h1);
             e.scale = Math.max(0.4, e.scale * spot.scale());
             e.dx = e.dy = 0;

@@ -33,7 +33,7 @@ public final class SagaButton {
     private static int x, y, w, h;
 
     private static boolean on(Screen screen) {
-        if (!Settings.get().sagaButton || screen == null || !screen.getClass().getName().equals(SCREEN)) return false;
+        if (!Settings.get().world.sagaButton || screen == null || !screen.getClass().getName().equals(SCREEN)) return false;
         if (!searched) {
             searched = true;
             try {

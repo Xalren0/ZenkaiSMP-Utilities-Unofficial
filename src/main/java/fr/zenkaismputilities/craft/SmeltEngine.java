@@ -189,8 +189,12 @@ public final class SmeltEngine {
 
     public static void tick() {
         if (spam > 0) spam--;
-        if (!running) return;
         Minecraft mc = Minecraft.getInstance();
+        if (!running) {
+            // The body of another lobby would keep its whole world in memory.
+            if (mc.player != owner) owner = null;
+            return;
+        }
         if (mc.player != owner || mc.level == null) {
             running = false;
             queue.clear();

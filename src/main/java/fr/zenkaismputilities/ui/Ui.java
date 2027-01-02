@@ -10,9 +10,11 @@ import fr.zenkaismputilities.mixin.FontAccessor;
 import java.io.InputStream;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.function.DoubleConsumer;
 import java.util.function.DoubleFunction;
+import java.util.function.DoubleSupplier;
 import java.util.function.Function;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
@@ -125,22 +127,42 @@ public final class Ui {
         if (art(g, centerX, y, height - 8)) center(g, text(BRAND).withStyle(ChatFormatting.BOLD), centerX, y + height - 9, 110, UTILITIES);
     }
 
+    /** Panel of the mod. Its border is drawn as four sides, so that the game can show through the middle. */
     public static void frame(GuiGraphics g, int x, int y, int w, int h) {
-        g.fill(x + 2, y, x + w - 2, y + h + 1, 0xFF000000);
-        g.fill(x, y + 2, x + w, y + h - 1, 0xFF000000);
+        int right = x + w, bottom = y + h;
+        g.fill(x + 2, y, right - 2, y + 3, 0xFF000000);
+        g.fill(x + 2, bottom - 2, right - 2, bottom + 1, 0xFF000000);
+        g.fill(x, y + 2, x + 3, bottom - 1, 0xFF000000);
+        g.fill(right - 3, y + 2, right, bottom - 1, 0xFF000000);
         if (Theme.art()) {
             Theme.backdrop(g, x + 3, y + 3, w - 6, h - 5);
             Theme.border(g, x, y, w, h + 1);
             return;
         }
-        slant(g, x + 3, y + 1, x + w - 3, y + h, ORANGE, END);
-        slant(g, x + 1, y + 3, x + w - 1, y + h - 2, ORANGE, END);
+        sides(g, x + 1, y + 1, right - 1, bottom, 2, ORANGE, END);
         if (END == ORANGE) {
             g.fill(x + 3, y + 1, x + w - 3, y + 2, ORANGE_LIGHT);
             g.fill(x + 3, y + h - 1, x + w - 3, y + h, ORANGE_DARK);
         }
-        g.fill(x + 3, y + 3, x + w - 3, y + h - 2, INNER);
-        for (int line = y + 9; line < y + h - 6; line += 12) g.fill(x + 3, line, x + w - 3, line + 2, STRIPE);
+        g.fill(x + 3, y + 3, right - 3, bottom - 2, Theme.panel(INNER));
+        int stripe = Theme.panel(STRIPE);
+        for (int line = y + 9; line < bottom - 6; line += 12) g.fill(x + 3, line, right - 3, line + 2, stripe);
+    }
+
+    /** The four sides of a slant, without its corners when they are thick. */
+    private static void sides(GuiGraphics g, int x1, int y1, int x2, int y2, int size, int from, int to) {
+        int cut = size > 1 ? size : 0;
+        side(g, x1 + cut, y1, x2 - cut, y1 + size, x1, y1, x2, y2, from, to);
+        side(g, x1 + cut, y2 - size, x2 - cut, y2, x1, y1, x2, y2, from, to);
+        side(g, x1, y1 + size, x1 + size, y2 - size, x1, y1, x2, y2, from, to);
+        side(g, x2 - size, y1 + size, x2, y2 - size, x1, y1, x2, y2, from, to);
+    }
+
+    /** One part of a slant that covers x1, y1, x2, y2, with the colours it has there. */
+    private static void side(GuiGraphics g, int left, int top, int right, int bottom, int x1, int y1, int x2, int y2, int from, int to) {
+        double w = 2.0 * (x2 - x1), h = 2.0 * (y2 - y1), a = (left - x1) / w, b = (right - x1) / w, c = (top - y1) / h, d = (bottom - y1) / h;
+        corners(g, left, top, right, bottom, Theme.blend(from, to, a + c), Theme.blend(from, to, b + c), Theme.blend(from, to, b + d),
+                Theme.blend(from, to, a + d));
     }
 
     /** Bright colour of the theme, from left to right when it has two. */
@@ -175,24 +197,27 @@ public final class Ui {
         int right = x + w, bottom = y + h;
         if (Theme.art()) {
             int border = lit ? ORANGE_LIGHT : 0x73000000 | ORANGE_LIGHT & 0xFFFFFF, fill = lit ? look.cardLit() : look.card();
-            g.fillGradient(x + 1, y + 1, right - 1, bottom - 1, look.top() << 24 | fill, look.bottom() << 24 | fill);
+            g.fillGradient(x + 1, y + 1, right - 1, bottom - 1, Theme.panel(look.top() << 24 | fill),
+                    Theme.panel(look.bottom() << 24 | fill));
             g.fill(x, y, right, y + 1, border);
             g.fill(x, bottom - 1, right, bottom, border);
             g.fill(x, y + 1, x + 1, bottom - 1, border);
             g.fill(right - 1, y + 1, right, bottom - 1, border);
         } else if (END != ORANGE) {
-            slant(g, x, y, right, bottom, lit ? ORANGE_LIGHT : ORANGE, END);
-            if (lit) slant(g, x + 1, y + 1, right - 1, bottom - 1, Theme.mix(INNER, ORANGE, 0.5), Theme.mix(INNER, END, 0.5));
-            else g.fillGradient(x + 1, y + 1, right - 1, bottom - 1, Theme.mix(INNER, ORANGE, 0.17), Theme.mix(INNER, END, 0.17));
+            sides(g, x, y, right, bottom, 1, lit ? ORANGE_LIGHT : ORANGE, END);
+            double part = lit ? 0.5 : 0.17;
+            int first = Theme.panel(Theme.mix(INNER, ORANGE, part)), last = Theme.panel(Theme.mix(INNER, END, part));
+            if (lit) slant(g, x + 1, y + 1, right - 1, bottom - 1, first, last);
+            else g.fillGradient(x + 1, y + 1, right - 1, bottom - 1, first, last);
         } else {
-            g.fill(x, y, right, bottom, lit ? 0xFF000000 | GLOW : EDGE);
-            g.fill(x + 1, y + 1, right - 1, bottom - 1, lit ? HOVER : ROW);
+            g.renderOutline(x, y, w, h, lit ? 0xFF000000 | GLOW : EDGE);
+            g.fill(x + 1, y + 1, right - 1, bottom - 1, Theme.panel(lit ? HOVER : ROW));
         }
     }
 
     public static void banner(GuiGraphics g, int centerX, int y, int w, String text) {
         // The title takes the place of its text, without crossing the whole panel.
-        MutableComponent title = text(text.toUpperCase()).withStyle(ChatFormatting.BOLD);
+        MutableComponent title = text(text.toUpperCase(Locale.ROOT)).withStyle(ChatFormatting.BOLD);
         w = Math.min(w, Math.max(80, Minecraft.getInstance().font.width(title) + 24));
         int x = centerX - w / 2;
         g.fill(x, y - 1, x + w, y + 16, 0xFF000000);
@@ -632,6 +657,7 @@ public final class Ui {
         private final double min, max;
         private final DoubleConsumer setter;
         private final DoubleFunction<String> text;
+        private DoubleSupplier source;
         private final String label;
 
         public Slider(int x, int y, int w, String label, double current, double min, double max,
@@ -649,6 +675,12 @@ public final class Ui {
         public Slider tip(String text) {
             setTooltipDelay(TIP_DELAY);
             setTooltip(Tooltip.create(Ui.text(text)));
+            return this;
+        }
+
+        /** The value also changes by itself: read again on every frame. */
+        public Slider follow(DoubleSupplier source) {
+            this.source = source;
             return this;
         }
 
@@ -674,6 +706,7 @@ public final class Ui {
         @Override
         public void renderWidget(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
             flatRow(g, getX(), getY(), getWidth(), getHeight(), isHoveredOrFocused());
+            if (source != null) value = Math.max(0, Math.min(1, (source.getAsDouble() - min) / (max - min)));
             int fill = (int) ((getWidth() - 2) * value);
             int bar = getY() + getHeight() - 2;
             g.fill(getX() + 1, bar, getX() + getWidth() - 1, bar + 1, LINE);

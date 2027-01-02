@@ -32,7 +32,7 @@ public final class RiftCall {
     public static void tick(Minecraft mc) {
         if (NAMES.isEmpty()) return;
         long spent = System.currentTimeMillis() - since;
-        if (spent > RiftLogic.CALL_MS || !Settings.get().riftPopup) {
+        if (spent > RiftLogic.CALL_MS || !Settings.get().travel.riftPopup) {
             NAMES.clear();
             return;
         }

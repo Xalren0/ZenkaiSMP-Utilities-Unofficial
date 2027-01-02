@@ -14,7 +14,7 @@ public final class MajinHair {
 
     /** Called for every head drawn: no allocation. */
     public static boolean allowed(Object sheet) {
-        if (sheet == null || broken || !Settings.get().majinHair) return false;
+        if (sheet == null || broken || !Settings.get().wardrobe.majinHair) return false;
         try {
             return "majin".equalsIgnoreCase((String) Reflect.call(sheet, "getRace"));
         } catch (ReflectiveOperationException | RuntimeException e) {
