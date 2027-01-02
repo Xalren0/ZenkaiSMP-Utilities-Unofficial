@@ -1,10 +1,11 @@
 {
   "homepage": "https://www.curseforge.com/minecraft/mc-mods/zenkaismp-utilities-unofficial",
   "promos": {
-    "1.20.2-latest": "3.0",
-    "1.20.2-recommended": "3.0"
+    "1.20.2-latest": "3.1",
+    "1.20.2-recommended": "3.1"
   },
   "1.20.2": {
+    "3.1": "Emotes, tattoos and beards, Fluid or Pretty, dashboard, usual prices, guide and sleep mode.",
     "3.0": "New menu, themes, the whole wardrobe in HD, Senzuwarma, form appearance."
   }
 }
